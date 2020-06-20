@@ -84,8 +84,9 @@
                         style="flex:1"
                         v-model="selectedItem.status"
                     >
-                        <option value="1">発売</option>
-                        <option value="0">販売終了</option>
+                        <option value="1">ON SALE</option>
+                        <option value="0">SOLD OUT</option>
+                        <option value="-1">DELETE</option>
                     </select>
 				</div>
 				<!-- <div class="flex items-start p1">
@@ -144,7 +145,7 @@
 					/>
 				</div>
 
-				<div class="flex items-start p1" v-for="sku, idx in selectedItem.skus" v-if="selectedItem.skus">
+				<!-- <div class="flex items-start p1" v-for="sku, idx in selectedItem.skus" v-if="selectedItem.skus">
 					<span style="width:80px;" class="px1 right-align"
 						><%=__('規格')%> {{idx+1}}:
 					</span>
@@ -166,7 +167,7 @@
 				</div>
 				<div class="flex blue bold items-start p1" @click="addItemSku(selectedItem)">
 					<span style="width:80px;" class="px1 right-align"></span>
-					追加規格</div>
+					追加規格</div> -->
 				<div class="flex justify-end p1">
 					<div class="btn btn--black ml1" v-if="selectedItem._id" @click="removeItem(selectedItem)"><%=__('删除')%></div>
 					<div class="btn btn--blue ml1" v-if="!selectedItem._id" @click="addItem(selectedItem)"><%=__('追加')%></div>
