@@ -19,7 +19,7 @@ a{
     max-width: 1280px;
     margin: 0 auto;
 }
-input[type='text'], input[type='password'], input[type='number'] {
+input {
     border: 1px solid;
     font-size: 1em;
     padding: 8px 6px;

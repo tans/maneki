@@ -88,17 +88,7 @@
                         <option value="0">SOLD OUT</option>
                         <option value="-1">HIDE</option>
                     </select>
-				</div>
-				<!-- <div class="flex items-start p1">
-					<span style="width:80px;" class="px1 right-align"
-						><%=__('优先级')%>:
-					</span>
-					<input
-						name="priority"
-						style="flex:1"
-						v-model="selectedItem.priority"
-					/>
-				</div> -->
+				</div> 
 				<div class="flex items-start p1">
 					<span style="width:80px;" class="px1 right-align"
 						><%=__('写真')%>:
@@ -107,14 +97,22 @@
 				</div>
 				<div class="flex items-start p1">
 					<span style="width:80px;" class="px1 right-align"
-						><%=__('分类')%>:
+						><%=__('他の写真')%>:
 					</span>
-					<!-- <input
-						name="cateid"
-						style="flex:1"
-						v-model="selectedItem.cateid"
-                    /> -->
-
+					<div >
+						<img v-for="photo, i in selectedItem.photos"
+							class="mr1"
+							@click="addItemPhoto(photo, i)"
+							v-bind:src="photo"
+							style="width:60px;height:60px;"
+						/>
+						<img src='/img/plus.png' @click="addItemPhoto('', -1)" style="width:60px;height:60px;"/>
+					</div>
+				</div>
+				<div class="flex items-start p1">
+					<span style="width:80px;" class="px1 right-align"
+						><%=__('分类')%>:
+					</span>  
                     <select v-model="selectedItem.cateid">
                         <option v-for="cate in menu" v-bind:value="cate._id">
                             {{cate.name}}
@@ -141,30 +139,7 @@
 						v-model="selectedItem.desc"
 					/>
 				</div>
-
-				<!-- <div class="flex items-start p1" v-for="sku, idx in selectedItem.skus" v-if="selectedItem.skus">
-					<span style="width:80px;" class="px1 right-align"
-						><%=__('規格')%> {{idx+1}}:
-					</span>
-					<input
-						name="desc"
-						style="flex:1"
-						v-model="sku.sku"
-						placeholder="規格<%=__('名称')%>"
-						class="mr1"
-					/>
-					<input
-						name="desc"
-						class="ml1"
-						style="flex:1"
-						v-model="sku.price"
-						placeholder="規格<%=__('价格')%>"
-					/>
-					<img src="/img/feather/x.svg" class="dim p1 border border--silver rounded ml1" style="width: 16px;" @click="subItemSku(selectedItem , idx)" />
-				</div>
-				<div class="flex blue bold items-start p1" @click="addItemSku(selectedItem)">
-					<span style="width:80px;" class="px1 right-align"></span>
-					追加規格</div> -->
+ 
 				<div class="flex justify-end p1">
 					<div class="btn btn--black ml1" v-if="selectedItem._id" @click="removeItem(selectedItem)"><%=__('删除')%></div>
 					<div class="btn btn--blue ml1" v-if="!selectedItem._id" @click="addItem(selectedItem)"><%=__('追加')%></div>
@@ -287,6 +262,24 @@
 				photoSelectorVm.callback = function(photo){
 					that.$set(that.selectedItem, 'photo' , photo.url);
 				}
+			},
+			addItemPhoto: function(photo, index){
+                var that = this;
+                photoSelectorVm.show();
+                photoSelectorVm.callback = function(photo) {
+                    if(index>=0){
+                        var photos = that.selectedItem.photos?that.selectedItem.photos:[] ;
+                        console.log(photos)
+                        // photos[index] = photo.url;
+                        photos.splice(index,1 ,photo.url) 
+                        that.$set(that.selectedItem, "photos", photos);
+                    }else{
+                        var photos = that.selectedItem.photos?that.selectedItem.photos:[] ;
+                        photos = photos.concat([photo.url]);
+                        that.$set(that.selectedItem, "photos", photos);
+                    }
+                };
+                
 			},
             cancelCate: function(){
                 this.closeModal()
