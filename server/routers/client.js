@@ -6,7 +6,8 @@ const UUID = require("uuid/v1");
 const router = new Router({ prefix: "/client" });
 
 router.get("/", async ctx => {
-	await ctx.render("index");
+	await ctx.redirect('/client/shop/5eedc2ac91abdfe9c53cb3a1');
+	// await ctx.render("index");
 });
 
 var setUUID = async (ctx, next) => {

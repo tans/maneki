@@ -22,7 +22,7 @@ a{
 input[type='text'], input[type='password'], input[type='number'] {
     border: 1px solid;
     font-size: 1em;
-    padding: 4px 4px;
+    padding: 8px 6px;
     -webkit-appearance: none;
     appearance: none;
     outline: none;
