@@ -1,0 +1,109 @@
+<%- include('../includes/empty_navs'); -%>
+
+<style>
+</style>
+
+<div id="app" class="p1 bold">
+    
+    <div class="center">店舗加入</div>
+    <div
+        style="max-width: 720px;"
+        class="p1  border-box  mx-auto m1"
+    >
+        <div class="md-flex items-end mt2 font-13">
+
+            <div style="width:120px;" class=""><%=__('邮箱')%>: </div>
+            <input
+                name="email"
+                style="flex:1;width:100%"
+                v-model="form.email"
+            />
+        </div>
+        <div class="md-flex items-end mt2 font-13">
+            <div style="width:120px;" class=""><%=__('密码')%>: </div>
+            <input
+                name="password"
+                style="flex:1;width:100%"
+                type="password"
+                v-model="form.password"
+            />
+        </div>
+
+        <div class="md-flex items-end mt2 font-13">
+            <div style="width:120px;" class="">店舗<%=__('名字')%>: </div>
+            <input
+                name="name"
+                style="flex:1;width:100%" 
+                v-model="form.name"
+            />
+        </div>
+
+        <div class="md-flex items-end mt2 font-13">
+            <div style="width:120px;" class="">電話番号: </div>
+            <input
+                name="tel"
+                style="flex:1;width:100%" 
+                v-model="form.tel"
+            />
+        </div>
+
+
+        <div class="md-flex items-end mt2 font-13">
+            <div style="width:120px;" class=""><%=__('店铺地址')%>: </div>
+            <input
+                name="address"
+                style="flex:1;width:100%" 
+                v-model="form.address"
+            />
+        </div>
+        
+
+        <div class="md-flex items-end mt2 font-13">
+            <div style="width:120px;" class=""><%=__('担当')%>: </div>
+            <input
+                name="concat"
+                style="flex:1;width:100%" 
+                v-model="form.concat"
+            />
+        </div>
+
+        <div class="py2 font-13 right-align">
+            <div
+                class="btn btn--blue btn--s inline-block right-align"
+                @click="signup"
+            >
+                <%=__('注册')%>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script>
+    var app = new Vue({
+        el: "#app",
+        data: { 
+            form: {}
+        },
+        methods: {
+            signup: function() {
+                axios.post("/api/signup", this.form).then(function(res) {
+                    if (res.data.status) {
+                        toast.success({
+                            title: "OK",
+                            message: "<%=__('成功')%>"
+                        });
+                        return (location.href = "/mine");
+                    }
+                    toast.error({
+                        message: res.data.content
+                    });
+                }).catch(function(err){
+                    toast.error({
+                        message: err.message
+                    });
+                });
+            } 
+        }
+    });
+</script>

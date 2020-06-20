@@ -1,0 +1,16 @@
+
+<%for(order of orders){%>
+  <div class="flex">
+    <div class="p1"><%=order.createTime%></div>
+    <div class="p1">
+      <a href="http://maneki.cc/client/shop/<%=order.shopid%>" target="_blank"><%=order.shopName%></a>
+      </div>
+    <div class="p1"><%=order.no%></div>
+    <div class="p1">
+      <%for(item of order.items){%>
+        <%=item.name%>x<%=item.cnt%>
+      <%}%>
+    </div>
+    <div class="p1"><%=order.address%></div>
+  </div>
+<%}%>

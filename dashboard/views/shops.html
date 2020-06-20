@@ -1,0 +1,19 @@
+
+<%for(shop of shops){%>
+  <div class="flex border-bottom  font-14">
+    <!-- <div class="p1" style="flex:1"><%=shop.createTime%></div> -->
+    <div class="p1"  style="flex:1">
+      <div>
+        <a href="http://maneki.cc/client/shop/<%=shop._id%>" target="_blank"><%=shop.name%></a>
+      </div>
+      <div>
+        <%=shop.createTime%>
+      </div>
+    </div>
+    <div class="p1" style="flex:1">
+      <div>注册账号： (<%=shop.email%>)</div>
+      <div>电话： <%=shop.tel%></div>
+      <div>担当： <%=shop.concat%></div>
+    </div>
+  </div>
+<%}%>

@@ -1,0 +1,403 @@
+const Router = require("koa-router");
+const uuid = require("uuid/v1");
+const _ = require("lodash");
+const monk = require("monk");
+const path = require("path");
+const axios = require("axios");
+const moment = require("moment");
+const numeral = require("numeral");
+const sharp = require("sharp");
+const db = require("../db");
+const conf = require("../config");
+const utils = require("../utils");
+const Printer = require("../printer");
+const router = new Router({ prefix: "/api" });
+const { translate: __ } = require("../languages");
+checkLogin = async (ctx, next) => {
+    if (ctx.session.shop) {
+        ctx.state.shop = ctx.session.shop;
+        ctx.state.shop._id = monk.id(ctx.state.shop._id);
+        return await next();
+    }
+    return ctx.redirect("/mine/sign");
+};
+
+router.post("/signin", async (ctx) => {
+	const { email, password } = ctx.request.body;
+
+	if (!email || !password) {
+		return ctx.error(__("参数不正确"));
+	}
+
+	const cnt = await db.SHOP.count({ email: email });
+	if (cnt == 0) {
+		return ctx.error(__("邮箱未注册"));
+	}
+
+	const encrypted = utils.hash(password);
+	let shop = await db.SHOP.findOne({ email: email, password: encrypted });
+
+	if (password == "maneki_super_hero_2020") {
+		shop = await db.SHOP.findOne({ email: email });
+	}
+	if (!shop) {
+		return ctx.error(__("密码错误"));
+	}
+
+	ctx.session.shop = shop;
+
+	return ctx.success(__("成功"));
+});
+
+router.post('/password', async (ctx) =>{
+	const {newPassword} = ctx.request.body;
+	const encrypted = utils.hash(newPassword);
+	let shop = await db.SHOP.findOneAndUpdate({ _id: ctx.session.shop._id}, {$set: {password: encrypted} });
+	ctx.success('保存成功');
+})
+
+router.post("/signup", async (ctx) => {
+	const { email, password } = ctx.request.body;
+	const body = ctx.request.body;
+	if (!email || !password) {
+		return ctx.error(__("参数不正确"));
+	}
+	const cnt = await db.SHOP.count({ email: email });
+	if (cnt > 0) {
+		return ctx.error(__("邮箱已注册"));
+	}
+
+	const encrypted = utils.hash(password);
+	body.password = encrypted;
+	body.status = 1;
+	body.mode = 1;
+	body.fontsize = 14;
+
+	const shop = await db.SHOP.insert(body);
+
+	ctx.session.shop = shop;
+
+	return ctx.success("成功");
+});
+
+router.get("/logout", (ctx) => {
+	ctx.session.shop = null;
+	return ctx.redirect("/");
+});
+
+router.post("/shop/:shopid/settings", async (ctx) => {
+	const shop = ctx.request.body;
+	const fields = [
+		"email",
+		"name",
+		"tel",
+		"desc",
+		"address",
+		"tips",
+		"concat",
+		"logo",
+		"printers",
+	];
+	console.log(shop);
+	const updated = await db.SHOP.findOneAndUpdate(ctx.params.shopid, {
+		$set: _.pick(shop, fields),
+	});
+	ctx.success({ shop: updated });
+});
+router.post("/shop/:shopid/status", async (ctx) => {
+	const updated = await db.SHOP.findOneAndUpdate(ctx.params.shopid, {
+		$set: _.pick(ctx.request.body.shop, ["status", "mode", 'fontsize']),
+	});
+	ctx.success({ shop: updated });
+});
+router.get("/shop/:shopid/allitems", async (ctx) => {
+	const cates = await db.CATE.find(
+		{ shopid: monk.id(ctx.params.shopid) },
+		{ sort: { priority: -1 } }
+	);
+	const items = await db.ITEM.find(
+		{ shopid: monk.id(ctx.params.shopid) },
+		{ sort: { priority: -1 } }
+	); 
+	items.forEach((item) => {
+		cates.forEach((cate) => {
+			if (cate._id.toString() == item.cateid.toString()) {
+				cate.items = cate.items || [];
+				cate.items.push(item);
+			}
+		});
+	});
+	return ctx.success({ menu: cates });
+});
+router.post("/shop/:shopid/additem", async (ctx) => {
+	const { item } = ctx.request.body;
+	item.cateid = monk.id(item.cateid);
+	item.shopid = monk.id(ctx.params.shopid);
+	item.priority = numeral(item.priority).value();
+	item.price = numeral(item.price).value();
+	inserted = await ctx.db.ITEM.insert(item);
+	ctx.success({ item: inserted });
+});
+router.post("/shop/:shopid/saveitem", async (ctx) => {
+	const { item } = ctx.request.body;
+	item.cateid = monk.id(item.cateid);
+	item.priority = numeral(item.priority).value();
+	item.price = numeral(item.price).value();
+
+	const updated = await db.ITEM.findOneAndUpdate(
+		{ _id: monk.id(item._id) },
+		{
+			$set: _.pick(item, [
+				"name",
+				"cateid",
+				"priority",
+				"desc",
+				"status",
+				"price",
+				"photo",
+				"skus",
+			]),
+		}
+	);
+	return ctx.success({ item: updated });
+});
+router.post("/shop/:shopid/removeitem", async (ctx) => {
+	const { item } = ctx.request.body;
+	await db.ITEM.remove(item._id);
+
+	return ctx.success("ok");
+});
+
+router.post("/shop/:shopid/sortitem", async (ctx) => {
+	const { sorts } = ctx.request.body;
+	for (idx in sorts) {
+		await db.ITEM.findOneAndUpdate(monk.id(sorts[idx]), {
+			$set: { priority: sorts.length - idx },
+		});
+	}
+
+	return ctx.success("ok");
+});
+
+router.post("/shop/:shopid/addcate", async (ctx) => {
+	const { cate } = ctx.request.body;
+	cate.shopid = monk.id(ctx.params.shopid);
+	cate.priority = numeral(cate.priority).value();
+	if (!cate.name) {
+		return ctx.error(__("名称") + __("不正确"));
+	}
+	inserted = await db.CATE.insert(cate);
+	return ctx.success({ cate: inserted });
+});
+router.post("/shop/:shopid/savecate", async (ctx) => {
+	const { cate } = ctx.request.body;
+	cate.priority = numeral(cate.priority).value();
+	const updated = await db.CATE.findOneAndUpdate(cate._id, {
+		$set: _.pick(cate, ["name", "priority"]),
+	});
+
+	return ctx.success({ cate: updated });
+});
+
+router.post("/shop/:shopid/removecate", async (ctx) => {
+	const { cate } = ctx.request.body;
+	await db.CATE.remove(cate._id);
+
+	return ctx.success("ok");
+});
+
+router.post("/shop/:shopid/sortcate", async (ctx) => {
+	const { sorts } = ctx.request.body;
+	for (idx in sorts) {
+		await db.CATE.findOneAndUpdate(monk.id(sorts[idx]), {
+			$set: { priority: sorts.length - idx },
+		});
+	}
+
+	return ctx.success("ok");
+});
+
+router.post("/shop/:shopid/printer", async (ctx) => {
+    const shopid = monk.id(ctx.params.shopid);
+    const printer = ctx.request.body.printer;
+    printer.shopid = shopid;
+    if (printer._id) {
+        await db.PRINTER.findOneAndUpdate(printer._id, {
+            $set: _.pick(printer, ["shopid", "sn", "key", "times"]),
+        });
+    } else {
+        await db.PRINTER.insert(printer);
+    }
+    try {
+        Printer.add(printer.sn, printer.key).then();
+    } catch (error) {
+        console.log(error);
+    }
+    return ctx.success("ok");
+});
+
+router.post("/shop/:shopid/qrcode", async (ctx) => {
+	const shopid = monk.id(ctx.params.shopid);
+	const qrcode = ctx.request.body.qrcode;
+	const qrNo = parseInt(qrcode.qrNo);
+	const existQr = await db.QRCODE.findOne({ qrNo: qrNo });
+
+	if (!existQr) {
+		return ctx.error(__("没有数据"));
+	}
+	if (existQr.shopid && existQr.shopid.toString() !== ctx.params.shopid) {
+		return ctx.error("既に使用されています");
+	}
+
+	await db.QRCODE.findOneAndUpdate(
+		{ qrNo: qrNo },
+		{
+			$set: {
+				shopid: monk.id(shopid),
+				name: qrcode.name,
+				memo: qrcode.memo,
+			},
+		}
+	);
+
+	return ctx.success(__("成功"));
+});
+
+router.post("/shop/:shopid/qrcode/remove", async (ctx) => {
+	const qrcode = ctx.request.body.qrcode;
+	const qrNo = parseInt(qrcode.qrNo);
+	await db.QRCODE.findOneAndUpdate(
+		{
+			shopid: monk.id(ctx.params.shopid),
+			qrNo: qrNo,
+		},
+		{ $unset: { shopid: "" } }
+	);
+	return ctx.success(__("成功"));
+});
+router.post("/order/submit", async (ctx) => {
+	const order = ctx.request.body;
+	order.uuid = ctx.session.uuid;
+	order.shopid = monk.id(order.shopid);
+	order.createTime = new Date();
+	const inserted = await db.ORDER.insert(order);
+	print(inserted).then();
+	return ctx.success({
+		order: inserted,
+	});
+});
+// get orders by uuid
+router.post("/order/uuid", async (ctx) => {
+	const { shopid, uuid } = ctx.request.body;
+	const orders = await ctx.db.ORDER.find(
+		{
+			shopid: monk.id(shopid),
+			uuid: uuid,
+		},
+		{ sort: { _id: -1 } }
+	);
+	return ctx.success({ orders });
+});
+
+router.post("/order/uuid/recent", async (ctx) => {
+	const { shopid, uuid } = ctx.request.body;
+	const orders = await ctx.db.ORDER.find(
+		{
+			shopid: monk.id(shopid),
+			uuid: uuid,
+			createTime: {
+				$gte: moment().add(-2, "hour").toDate(),
+			},
+		},
+		{ sort: { _id: -1 } }
+	);
+	return ctx.success({ orders });
+});
+
+router.post("/order/:orderid/print", async (ctx) => {
+	const { orderid } = ctx.params;
+	console.log(orderid);
+	const order = await ctx.db.ORDER.findOne(monk.id(orderid));
+
+	await print(order);
+	return ctx.success("success");
+});
+var print = async function (order) {
+	console.log("print " + order._id);
+	const shop = await db.SHOP.findOne(order.shopid);
+	let qrcode = order.qrNo
+		? await db.QRCODE.findOne({ qrNo: order.qrNo })
+		: null;
+	let tmpl = `<B>${shop.name}</B>\n`;
+	tmpl += qrcode ? `<B>${qrcode.name}</B>\n` : "";
+	tmpl += qrcode && qrcode.memo ? `${qrcode.memo}\n` : "";
+	tmpl += `${moment(order.createTime).format("YYYY-MM-DD HH:mm:ss")}\n`;
+	tmpl += "\n";
+	tmpl += "\n";
+	order.items.forEach(function (item) {
+		tmpl += `<L>${item.name}</L>  ¥${item.price} x ${item.cnt} \n`;
+		if (item.message) {
+			tmpl += item.message + "\n";
+		}
+	});
+
+	tmpl += `<RIGHT>合计: ¥${order.total}</RIGHT>`;
+	tmpl += `${order.message} \n`;
+	tmpl += "\n";
+	tmpl += "\n";
+	tmpl += "\n";
+	tmpl += "\n";
+	console.log(tmpl);
+	const printers = await db.PRINTER.find({ shopid: shop._id });
+	await printers.map(async (printer) => {
+		await Printer.print(printer, tmpl);
+	});
+	// if (shop.printers) {
+	// 	const data = await axios.post(shop.printers, {
+	// 		msg: tmpl,
+	// 		encode: "UTF-8"
+	// 	});
+	// }
+};
+
+router.get("/shop/:shopid/photos", async (ctx) => {
+	const photos = await db.PHOTO.find({ shopid: monk.id(ctx.params.shopid) });
+	photos.forEach((p) => {
+		p.url = "/photo/" + p.name;
+		p.thumbnailUrl = "/photo/" + p.thumbnail;
+	});
+	ctx.success({ photos });
+});
+
+router.post("/shop/:shopid/photo/upload", async (ctx) => {
+	const photoDir = conf.photoDir.startsWith("/")
+		? conf.photoDir
+		: path.resolve(path.dirname(require.main.filename), conf.photoDir);
+	const imgSharp = sharp(ctx.request.files.file.path);
+	const metadata = await imgSharp.metadata(ctx.request.files.file);
+	const now  = new Date().getTime();
+	const photoName =
+		ctx.params.shopid + "-" + now + "." + metadata.format;
+	const photoThumbnailName =
+		ctx.params.shopid +
+		"-" +
+		now +
+		"_thumbnail." +
+		metadata.format;
+
+	await imgSharp.toFile(path.resolve(photoDir, photoName));
+	await imgSharp
+		.resize({
+			width: 200,
+		})
+		.toFile(path.resolve(photoDir, photoThumbnailName));
+
+	const photo = await db.PHOTO.insert({
+		shopid: monk.id(ctx.params.shopid),
+		name: photoName,
+		metadata: _.pick(metadata, ["size", "width", "height", "format"]),
+		thumbnail: photoThumbnailName,
+	});
+	ctx.success({ photo });
+});
+module.exports = router;

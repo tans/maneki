@@ -1,0 +1,364 @@
+<script src="https://cdn.jsdelivr.net/npm/qrious@4.0.2/dist/qrious.min.js"></script>
+<div id="app">
+	<%if(shop.name){%>
+	<div class="p1 m1 bold">
+		<div class="p1 h3"><%=__('店铺')%></div>
+		<!-- <div class="flex p1">
+			<div style="width: 80px;"><%=__('名称')%> :</div>
+			<span class="gray"><%=shop.name%></span>
+		</div>
+		<div class="flex p1">
+			<div style="width: 80px;" class="nowrap"><%=__('公告')%> :</div>
+			<div style="flex: 1;max-width:480px" class="gray">
+				<%-shop.desc?shop.desc.replace(/\n/g, '<br />'):''%>
+			</div>
+		</div> -->
+		<div class="flex p1">
+			<div style="width: 80px;"><%=__('営業状态')%> :</div>
+			<select @change="changeStatus" v-model="shop.status">
+				<option value="1"><%=__('开启')%></option>
+				<option value="-1"><%=__('关闭')%></option>
+			</select>
+		</div>
+
+		<div class="flex p1">
+			<div style="width: 80px;"><%=__('文字サイズ')%> :</div>
+			<select @change="changeStatus" v-model="shop.fontsize">
+				<option value="13"><%=__('小')%></option>
+				<option value="14"><%=__('中')%></option>
+				<option value="16"><%=__('大')%></option>
+				<option value="18"><%=__('特大')%></option>
+			</select>
+		</div>
+
+	</div>
+
+	<!-- <div class="bold p1 m1"><%=__('今日概括')%></div>
+        <div class="p1 m1 flex">
+            <div style="flex:1"><%=__('订单')%> 12</div>
+            <div style="flex:1"><%=__('收入')%> 5000</div>
+        </div> -->
+	<div class="p1 m1 bold">
+		<div class="p1 h3">
+			<%=__('菜单')%>
+		</div>
+		<div class="flex p1">
+			<div style="width: 80px;">ページ:</div>
+			<div style="flex: 1;">
+                <a
+                    class="navy"
+					href="/client/shop/<%=shop._id%>"
+					>SHOP 入口</a
+                >
+                
+                <a
+					class="navy"
+					href="/client/shop/<%=shop._id%>/view"
+					>MENU ご覧</a
+                >
+                
+			</div>
+		</div>
+		<!-- <div class="p1 flex items-start">
+			<div style="width: 80px;">QRCode :</div>
+			<div style="flex: 1;">
+				<canvas height="100" width="100" id="qr"> </canvas>
+			</div>
+		</div> -->
+
+		<div class="p1 flex items-start">
+			<div style="width: 80px;"><%=__('自定义') %> QRCode:</div>
+			<div>
+				<div
+					v-for="qrcode in qrcodes"
+					class="inline-block underline dim mr1"
+					style="line-height: 13px;"
+					@click="showQrModal(qrcode)"
+				>
+					{{qrcode.qrNo}}
+				</div>
+				<div
+					class="btn btn--s"
+					style="line-height: 0;"
+					@click="showQrModal"
+				>
+					<img src="/img/feather/plus.svg" style="width: 13px;" />
+				</div>
+			</div>
+			<!-- <div>
+                <div><canvas height=100 width=100 id="qr"> </canvas></div>
+            </div> -->
+		</div>
+		<div class="p1">
+			<div class="flex">
+				<div style="width: 80px;"><%=__('注文モード')%> :</div>
+				<div style="flex: 1;">
+					<select @change="changeStatus" v-model="shop.mode">
+						<option value="0"><%=__('フリー')%></option>
+						<option value="1"><%=__('スキャン')%></option>
+					</select>
+				</div>
+			</div>
+			<div class="gray">
+				SCAN MODE: only scan into menu can make order, and have 20
+				minutes limit
+			</div>
+		</div>
+	</div>
+
+	<div class="p1 m1">
+		<div class="flex p1">
+			<div class="bold" style="width: 80px;">
+				<%=__('打印机')%>:
+			</div>
+			<div class="mb1 flex items-center">
+				<!-- <a target="_blank" :href="shop.printers">设置</a></div> -->
+				<div
+					v-for="printer in printers"
+					style="line-height: 13px;"
+					class="btn btn--s mr1"
+					@click="showNewPrinterModal(printer)"
+				>
+					{{printer.sn}}
+				</div>
+				<div
+					class="btn btn--s"
+					style="line-height: 0;"
+					@click="showNewPrinterModal()"
+				>
+					<img src="/img/feather/plus.svg" style="width: 13px;" />
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div
+		v-if="isQrModal || newPrinterModal"
+		@click="closeModal"
+		class="fixed bottom-0 top-0 right-0 left-0 z1 bg-black"
+		style="opacity: 0.5;"
+	></div>
+	<div v-if="isQrModal" class="fixed bottom-0 left-0 right-0 z2 bg-white">
+		<div
+			class="mx-auto border-box p1"
+			style="min-height: 100%; max-width: 720px;"
+		>
+			<div class="p1">
+				<div class="bold py1">QRCODE</div>
+				<div class="p2"></div>
+				<div class="flex items-start p1">
+					<span style="width: 80px;" class="px1 right-align"
+						>番号 :
+					</span>
+					<div v-if="currentQRCode._id">
+						{{currentQRCode.qrNo}}
+					</div>
+					<input
+						v-else
+						name="qrNo"
+						style="flex: 1;"
+						v-model="currentQRCode.qrNo"
+					/>
+				</div>
+				<div class="flex items-start p1">
+					<span style="width: 80px;" class="px1 right-align"
+						><%=__('名称')%> :
+					</span>
+					<input
+						name="name"
+						style="flex: 1;"
+						v-model="currentQRCode.name"
+					/>
+				</div>
+				<div class="flex items-start p1">
+					<span style="width: 80px;" class="px1 right-align"
+						><%=__('备注')%> :
+					</span>
+					<textarea
+						name="memo"
+						style="flex: 1;"
+						v-model="currentQRCode.memo"
+						rows="5"
+					></textarea>
+				</div>
+
+				<div class="flex p1">
+					<div style="flex: 1;">
+						<div
+							v-if="currentQRCode._id"
+							class="btn btn--black ml1"
+							@click="deleteQRCode"
+						>
+							<%=__('删除')%>
+						</div>
+						<a
+							v-bind:href="'/qr/'+currentQRCode.qrNo"
+							v-if="currentQRCode._id"
+							class="btn btn--blue ml1"
+							><%=__('访问')%></a
+						>
+					</div>
+					<div class="btn btn--blue ml1" @click="saveQRCode">
+						<%=__('保存')%>
+					</div>
+					<div class="btn btn--white ml1" @click="closeModal">
+						<%=__('取消')%>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div
+		v-if="newPrinterModal"
+		class="fixed bottom-0 left-0 right-0 z2 bg-white"
+	>
+		<div
+			class="mx-auto border-box p1"
+			style="min-height: 100%; max-width: 720px;"
+		>
+			<div class="p1">
+				<div class="bold py1"><%=__('打印机')%></div>
+				<div class="flex items-start p1">
+					<span style="width: 100px;" class="px1 right-align"
+						><%=__('打印机')%> SN:
+					</span>
+					<input
+						name="sn"
+						style="flex: 1;"
+						v-model="currentPrinter.sn"
+					/>
+				</div>
+				<div class="flex items-start p1">
+					<span style="width: 100px;" class="px1 right-align"
+						><%=__('打印机')%> KEY:
+					</span>
+					<input
+						name="key"
+						style="flex: 1;"
+						v-model="currentPrinter.key"
+					/>
+				</div>
+				<div class="flex items-start p1">
+					<span style="width: 100px;" class="px1 right-align"
+						><%=__('プリント枚数')%> :
+					</span>
+					<input
+						name="times"
+						style="flex: 1;"
+						v-model="currentPrinter.times"
+					/>
+				</div>
+				<div class="flex justify-end p2">
+					<div class="btn btn--blue ml1" @click="savePrinter">
+						<%=__('保存')%>
+					</div>
+					<div class="btn btn--white ml1" @click="closeModal">
+						<%=__('取消')%>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<%}else{%>
+	<div class="p4 center">
+		<a href="mine/settings" class="btn btn--blue"><%=__('完善资料')%></a>
+	</div>
+	<%}%>
+</div>
+<script>
+	var app = new Vue({
+	    el: '#app',
+	    data: function () {
+	        return {
+	            shop: {
+	                status: <%= shop.status || -1 %>,
+	                mode: <%= shop.mode || -1 %>,
+	                fontsize: <%= shop.fontsize || -1 %>,
+	            },
+	            currentPrinter: {},
+	            currentQRCode: {},
+	            printers: <%- JSON.stringify(printers) %> ,
+	            qrcodes: <%- JSON.stringify(qrcodes) %> ,
+	            newPrinterModal: false,
+	            isQrModal: false
+	        }
+	    },
+	    created: function () {
+	        // setTimeout(() => {
+	        //     var qr = new QRious({
+	        //         element: document.getElementById('qr'),
+	        //         value: '<%=config.homeUrl%>client/shop/<%=shop._id%>'
+	        //     });
+	        // }, 10);
+	    },
+
+
+	    methods: {
+	        changeStatus: function (e) {
+	            request.post('/api/shop/<%=shop._id%>/status', {
+	                shop: {
+	                    status: this.shop.status,
+	                    mode: this.shop.mode,
+	                    fontsize: this.shop.fontsize
+	                }
+	            }).then(function (res) {
+	                toast.success({
+	                message: "成功"
+	                });
+	            })
+	        },
+	        closeModal: function () {
+	            this.isQrModal = false;
+	            this.newPrinterModal = false;
+	        },
+	        savePrinter: function () {
+	            request.post('/api/shop/<%=shop._id%>/printer', {
+	                printer: this.currentPrinter
+	            }).then(function () {
+	                toast.success({
+	                    message: "<%=__('成功')%>"
+
+	                })
+	                location.reload();
+	            });
+	        },
+	        showQrModal: function (qrcode) {
+	            this.currentQRCode = qrcode || {};
+	            this.isQrModal = true;
+
+	        },
+	        hideQrModal: function () {
+	            this.isQrModal = false;
+	        },
+	        saveQRCode: function(){
+	            request.post('/api/shop/<%=shop._id%>/qrcode', {
+	                qrcode: this.currentQRCode
+	            }).then(function () {
+	                toast.success({
+	                    message: "<%=__('成功')%>"
+	                });
+	                location.reload();
+	            });
+	        },
+	        deleteQRCode: function(){
+	            request.post('/api/shop/<%=shop._id%>/qrcode/remove', {
+	                qrcode: this.currentQRCode
+	            }).then(function () {
+	                toast.success({
+	                    message: "<%=__('成功')%>"
+	                });
+	                location.reload();
+	            });
+	        },
+	        showNewPrinterModal: function (printer) {
+	            this.currentPrinter = printer || {}
+	            this.newPrinterModal = true;
+	        },
+	        hideNewPrinterModal: function () {
+	            this.newPrinterModal = false;
+	            }
+	        }
+	    })
+</script>

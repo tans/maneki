@@ -1,0 +1,8 @@
+{
+	"dbUrl": "jtl:jtl2020620@db.maneki.cc:27018/jtl?authSource=admin",
+	"language": "ja",
+	"homeUrl": "http://worldtime26.jp/",
+	"cdnUrl":"//cdn.maneki.cc",
+	"dev": false,
+	"photoDir": "/data/photo/"
+}

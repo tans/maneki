@@ -1,0 +1,92 @@
+const koa = require("koa");
+const path = require("path");
+const config = require("./config");
+const Router = require("koa-router");
+const koaBody = require("koa-body");
+const serve = require("koa-static");
+const _ = require("lodash");
+const __ = require("./languages").translate;
+const render = require("koa-ejs");
+const cache = require("./cache");
+const db = require("./db");
+const mount = require("koa-mount");
+const app = new koa();
+const session = require("koa-session");
+
+app.keys = ["maneki-miaodan"];
+
+render(app, {
+	root: path.join(__dirname, "views"),
+	layout: "layout",
+	viewExt: "html",
+	map: { html: "ejs" },
+	cache: false,
+	debug: false
+});
+
+app.use(async (ctx, next) => {
+	console.log(ctx.path);
+	if (ctx.path == "/") {
+		return ctx.redirect("/client");
+	}
+	ctx.db = db;
+	ctx.cache = cache;
+	ctx.state.__ = __;
+	ctx.state.config = config;
+	ctx.error = message => {
+		ctx.body = {
+			status: false,
+			content: message
+		};
+	};
+	ctx.success = data => {
+		ctx.body = {
+			status: true,
+			content: data
+		};
+	};
+	try {
+		await next();
+	} catch (err) {
+		console.log(err);
+		if (ctx.path.indexOf("/api") == 0) {
+			return (ctx.body = {
+				status: false,
+				content: err.message
+			});
+		}
+		await ctx.render("500", { message: err.message });
+	}
+});
+app.use(
+	session(
+		{ key: "sessid", maxAge: 1000 * 60 * 60 * 24 * 30, renew: true },
+		app
+	)
+);
+app.use(koaBody({ multipart: true }));
+app.use(serve(path.join(__dirname, "public"), { maxage: 604800000 }));
+app.use(require("./routers/client").routes());
+app.use(require("./routers/mine").routes());
+
+app.use(require("./routers/api").routes());
+app.use(require("./routers/pos").routes());
+
+const router = new Router();
+
+router.get("/qr/:qrNo", ctx => {
+	ctx.redirect("/client" + ctx.path);
+});
+
+app.use(mount("/photo", serve(path.join(__dirname, config.photoDir))));
+app.use(router.routes());
+app.on("error", function(err) {
+	console.log(err);
+});
+
+app.listen(21000, err => {
+	if (err) {
+		console.log(err);
+	}
+	console.log("maneki server listen 21000");
+});

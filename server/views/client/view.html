@@ -1,0 +1,381 @@
+<style>
+    .disabled {
+        background: #999;
+    }
+    body{
+        max-width:780px;margin:0 auto;
+    }
+    .category-a {
+        color: #333  !important;
+        font-weight: bold !important;
+    }
+
+    .items-div .item-div:last-child{
+        border-bottom: none;
+    }
+</style>
+
+<div id="app" class="pb4">
+    <div style="background: #fafafa;border-width: 2px;" class="border-bottom">
+        <div class="bold font-20 p1 flex items-center">
+            <%if(shop.logo){%>
+                <img class="mr1"  src="<%=shop.logo%>" style="width:60px;height:60px" />
+            <%}%>
+            <div style="flex:1"><%=shop.name%></div>
+            <div class="font-16"><%=qrcode.name%></div>
+        </div>
+        <div class="p1 bold" >
+            <div v-if="shop.tel" class="font-13 pt1"><%=__('联系电话')%> :<%=shop.tel%></div>
+            <div v-if="shop.address" class="font-13 pt1"><%=__('店铺地址')%>: <%=shop.address%></div>
+            <div v-if="shop.desc" class="font-13 pt1 flex">
+                <div class="nowrap"><%=__('公告')%> :</div>
+                <div v-html="shop.desc"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="flex" id="menu-container">
+        <div style="width: 30%;" id="menu">
+                <div v-for="(cate, cindex) in menu" id="menu-inner" class="font-12 bold" v-if="cate.items && cate.status">
+                        <a class="dim block p1 my1 text-decoration-none category-a" v-bind:href="'#cate'+cindex">{{cate.name}}</a>
+                </div>
+        </div>
+        <div style="flex:1" >
+            <div v-for="(cate, cindex) in menu" class="p1 m1"  v-if="cate.items && cate.status" >
+                    <div v-bind:id="'cate'+cindex" class="mt1 px1 gray font-14 bold">{{cate.name}}</div>
+                    <div v-for="(item,index) in cate.items" v-if="item.status" style="background: #fafafa;" class="item-div dim p1 my1" @click="showItem(item)">
+                            <div class="flex bold items-center">
+                                <div v-if="item.photo" class="mr1"> <img style="width: 60px; height:60px;" v-bind:src="item.photo | thumbnail" /> </div>
+                                <div style="flex:1">
+                                    <div>{{item.name}}</div>
+                                    <div class="font-12 gray">{{item.desc}}</div>
+                                </div>
+                                <div class="relative">{{item.price |currency}}
+                                    <div v-if="countItem(item)" class="absolute font-12 bg-red white circle center" style="height:18px;width:18px;top:-10px;right:-10px;line-height: 18px;">{{item| itemcnt}}</div>
+                                </div>
+                            </div>
+
+                    </div>
+                </div>
+        </div>
+
+
+    </div>
+
+
+    <!-- 商品 -->
+
+    <div
+		v-show="selected"
+		@click="hideItem"
+		class="fixed bottom-0 top-0 right-0 left-0 z1 bg-black"
+		style="opacity: 0.5;"
+    ></div>
+    <div
+		v-show="selected"
+		class="fixed left-0 right-0 z2 bg-white" style="bottom:0;"
+    >
+        <div class="mx-auto border-box p1 py3" style="min-height:100%;max-width: 720px;" >
+            <div class="bold flex items-center">
+                <div class="mr1" v-if="selectedItem.photo"><img v-bind:src="selectedItem.photo | thumbnail" style="width: 60px; height: 60px;"/></div>
+                <div style="flex:1">{{selectedItem.name}}
+
+                    <div class="gray font-12">{{selectedItem.desc}}</div>
+                </div>
+                <div class="normal">{{selectedItem.price | currency}}</div>
+            </div>
+
+            <div v-if="!selectedItem.skus" class="flex items-center pt1 justify-center">
+                 
+            </div>
+
+            <div v-else>
+
+                <div class="flex items-center pt1">
+                    <div style="flex:1">基本  {{selectedItem.price | currency}}</div>
+                     
+                </div>
+
+
+                <div class="flex items-center pt1" v-for="sku in selectedItem.skus">
+                    <div style="flex:1">{{sku.sku}}  {{sku.price | currency}}</div>
+                     
+                </div>
+            </div>
+
+
+        </div>
+    </div>
+</div>
+
+<script>
+    var shopid = '<%=shop._id%>';
+    numeral.locale('ja');
+    var app = new Vue({
+        el: "#app",
+        data: function() {
+            return {
+                shop: <%-JSON.stringify(shop)%>,
+                menu: <%-JSON.stringify(menu)%>,
+                qrcode: <%-JSON.stringify(qrcode)%>,
+                t: <%-JSON.stringify(t)%>,
+                orders:[],
+                selected: false,
+                isShowCart: false,
+                isShowConfirm:false,
+                isOrderable: true,
+                selectedItem: {cnt:0, ismessage:false},
+                isShowOrders: false,
+                cart: {},
+            }
+        },
+        created:function(){
+            if(this.shop.desc){
+                this.shop.desc  = this.shop.desc.replace(/\n/g, '<br/>')
+            }
+            var that = this;
+            setInterval(function(){ 
+                if(that.shop.mode == 1 && that.qrcode){ 
+                    axios.post('/client/qr/'+that.qrcode.qrNo+'/live', {shopid: shopid,t: that.t}).then(function(res){
+                        if(res.data.content.t =='fail'){
+                            that.isOrderable = false;
+                        }
+                    })                    
+                
+                }
+            }, 2000)
+            this.getOrders();
+            this.clearCart();
+        },
+        methods:  {
+            clearCart: function(){
+                this.cart = {
+                    items:[],
+                    shopid: '<%=shop._id%>',
+                    total: 0,
+                    totalCnt:0,
+                    message:''
+                }
+                this.menu.forEach(function(cate){
+                    if(cate.items){
+                        cate.items.forEach( function(i){
+                            i.cnt = 0;
+                            i.message =''
+                            if(i.skus){
+                                i.skus.forEach((sku)=>{
+                                    sku.cnt = 0
+                                })
+                            }
+                        })
+                    }
+                });
+
+            },
+            getOrders:function(){
+                var self = this;
+                request.post('/api/order/uuid/recent', {shopid: shopid,uuid: '<%=uuid%>'}).then(function(res){
+                    self.orders = res.content.orders
+                })
+            },
+            showItem: function(item){
+
+                this.selected = true;
+                this.selectedItem = item;
+                feather.replace();
+            },
+            hideItem: function(){
+                this.selected = false;
+                this.selectedItem = {cnt:0};
+
+            },
+            addItemSku: function(item,sku){
+                sku.cnt?sku.cnt++:sku.cnt=1;
+                this.$set(sku, 'cnt', sku.cnt);
+                let cartItem = _.find(this.cart.items, function(i){
+                    return (item._id == i._id) && (i.sku == sku.sku);
+                });
+                if(cartItem){
+                    cartItem.cnt++
+                }else{
+                    this.cart.items.push({
+                        _id: item._id,
+                        name:item.name +' '+sku.sku,
+                        sku: sku.sku,
+                        cateid: item.cateid,
+                        priority: item.priority,
+                        price: sku.price,
+                        cnt:1
+                    })
+                }
+                this.cart.total +=sku.price*1;
+                this.cart.totalCnt++;
+            },
+            addItem: function(item){
+                this.selectedItem.cnt?this.selectedItem.cnt++:this.selectedItem.cnt=1;
+
+                let cartItem = _.find(this.cart.items, function(i){
+                    return (item._id == i._id) && !i.sku;
+                });
+                if(cartItem){
+                    cartItem.cnt++
+                }else{
+                    this.cart.items.push({
+                        _id: item._id,
+                        name:item.name,
+                        cateid: item.cateid,
+                        priority: item.priority,
+                        price: item.price,
+                        cnt:1
+                    })
+                }
+                this.cart.total +=item.price*1;
+                this.cart.totalCnt++;
+            },
+            subItemSku: function(item, sku){
+
+                if(sku.cnt ==0){
+                    return
+                }
+                sku.cnt--;
+
+                let cartItem = _.find(this.cart.items, function(i){
+                    return (item._id == i._id) && (i.sku == sku.sku);
+                });
+
+
+                if(cartItem){
+                    cartItem.cnt--
+                }
+                this.cart.items = this.cart.items.filter((i)=>i.cnt>0);
+                this.cart.total -= cartItem.price
+                this.cart.totalCnt--;
+
+
+            },
+            subItem: function(item){
+                if(this.selectedItem.cnt ==0){
+                    return
+                }
+                this.selectedItem.cnt--;
+                let cartItem = _.find(this.cart.items, function(i){
+                    return item._id == i._id && !i.sku;
+                });
+                if(cartItem){
+                    cartItem.cnt--
+                }
+                this.cart.items = this.cart.items.filter((i)=>i.cnt>0);
+                this.cart.total -=item.price
+                this.cart.totalCnt--;
+            },
+            selectedItemMessageToggle: function(){
+                this.$set(this.selectedItem, 'ismessage', !this.selectedItem.ismessage);
+            },
+            showCart: function(){
+                if(this.isShowCart){
+                    return  this.isShowCart = false;
+                }
+                this.selected = false;
+
+                this.isShowCart = true;
+            },
+            hideCart: function(){
+                this.isShowCart = false;
+            },
+            showConfirm: function(){
+                this.isShowConfirm = true;
+                this.selected = false;
+                this.isShowCart = false;
+            },
+            hideConfirm: function(){
+                this.isShowConfirm = false;
+            },
+            changeItemMessage: function(e){
+                var self = this;
+                var cartItem = _.find(this.cart.items, function(i){
+                    return i._id == self.selectedItem._id;
+                });
+                if(cartItem){
+                    cartItem.message = e.target.value ;
+                }
+            },
+            submitOrder: function(){
+                var self = this;
+                if(this.qrcode){
+
+                    this.cart.qrNo = this.qrcode.qrNo;
+                }
+                request.post('/api/order/submit', this.cart).then(function(res){
+                    self.clearCart();
+                    self.isShowConfirm = false;
+                    toast.success({message:'<%=__("成功")%>'});
+                    self.getOrders()
+
+                })
+            },
+            showOrders: function(){
+                this.isShowOrders =  !this.isShowOrders;
+            },
+            hideOrders: function(){
+                this.isShowOrders = false;
+            },
+            countItem: function(item){
+                var sum =item.cnt || 0;
+                if(!item.skus){
+                    return sum
+                }
+
+                item.skus.forEach((sku)=>{
+                    if(sku.cnt) sum+= sku.cnt||0
+                })
+                return  sum;
+            }
+        },
+        filters: {
+            thumbnail: function(url){
+                url = url.replace('.', '_thumbnail.');
+                if(!url.startsWith('http')){
+                    url = '<%=config.cdnUrl%>'+ url
+                }
+                return url;
+            },
+            currency: function(num){
+                return numeral(num).format('$0[.]00')
+            },
+            ordersSum: function(orders){
+                var sum = 0;
+                orders.forEach(function(order){
+                    sum += order.total;
+                })
+                return sum;
+            },
+            linebreak: function(text){
+                return text.replace(/\n/g, '<br/>');
+            },
+            timestr: function(str){
+                var d = new Date(str)
+                if(d && d.toLocaleString){
+                    return d.toLocaleString()
+                }
+            },
+            itemcnt: function(item){
+                var sum =item.cnt || 0;
+                if(!item.skus){
+                    return sum
+                }
+
+                item.skus.forEach((sku)=>{
+
+                    if(sku.cnt ) sum+= sku.cnt||0
+                })
+                return  sum;
+            }
+        }
+    });
+
+    var sidebar = new StickySidebar('#menu', {
+        containerSelector: '#menu-container',
+        topSpacing: 20,
+        bottomSpacing: 20
+    });
+
+</script>

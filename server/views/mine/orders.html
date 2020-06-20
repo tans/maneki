@@ -1,0 +1,143 @@
+<script src="https://cdn.jsdelivr.net/npm/d3@4.12.2/build/d3.min.js" ></script>
+<script src="/js/chart.js"></script>
+<style>
+    .red {
+        color: RGB(243, 42, 100)
+    }
+    .green {
+        color: RGB(19, 170, 82);
+    }
+    .chart {
+        /*border: 1px dotted #ddd;*/
+        overflow: overlay;
+    }
+
+    .chart .column {
+        fill: RGB(230, 237, 244);
+    }
+
+    .chart .bar {
+        fill: RGB(19, 170, 82);
+    }
+
+    .chart .axis text {
+        font: 9px sans-serif;
+    }
+
+    .chart .axis path,
+    .chart .axis line {
+        fill: none;
+        stroke: RGB(230, 237, 244);
+        stroke-width: 1.5px;
+        shape-rendering: crispEdges;
+    }
+
+    .chart .axis path {
+        display: none;
+    }
+
+
+    .chart .column {
+    fill: RGB(230, 237, 244);
+    }
+
+    .chart .line {
+    stroke: RGB(243, 42, 100);
+    stroke-width: 3px;
+    fill: none;
+    }
+
+    .chart .axis text {
+    font: 9px sans-serif;
+    }
+
+    .chart .axis path,
+    .chart .axis line {
+        fill: none;
+        stroke: RGB(230, 237, 244);
+        stroke-width: 1.5px;
+        shape-rendering: crispEdges;
+    }
+
+    .chart .axis path {
+    display: none;
+    }
+</style>
+<div class="p1 m1">
+    <div class="bold py1">30日の統計 :</div>
+    <svg id="chart" class="chart"   ></svg>
+</div >
+<script>
+    new BarChart({
+        target: document.getElementById('chart'),
+        height:100,
+        axis:false,
+        width:300,
+        height:20,
+        barPadding: 5,
+    }).render(<%-JSON.stringify(series)%>.map(function(i){
+        return {
+            bin: new Date(i.time),
+            value: i.value
+        }
+    }));
+</script>
+<div id="app">
+    <div v-if="orders.length>0" style="max-width:640px;" class="m1 p1">
+        <div class="bold py1">30日の<%=__('订单')%> :</div>
+        <div style="box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.06);" class="items-start my1 p1" v-for="order in orders">
+            <div class="px1 flex items-center">
+                <div style="flex:1" class=" bold font-12 silver">NO: {{order._id}} {{order.qrcode?order.qrcode.name:''}}</div>
+                <!-- <div class="blue bold font-13"  @click="printOrder(order._id)">打印</div> -->
+            </div>
+            <div class="px1 font-12" v-if="order.qrcode && order.qrcode.memo" v-html="'qrcode memo : <br/>' + order.qrcode.memo.replace(/\n/g, '<br\/>')"></div>
+            <div class="flex">
+                <div style="flex:1" class="px1 bold gray">
+                    {{order.createTime |timestr}}
+                </div>
+                <div class="px1 bold red">¥{{order.total | currency}}</div>
+            </div>
+
+            <div v-for="item in order.items" class="px1">
+                <div class="flex">
+                    <div class="flex:1">{{item.name}} </div>
+                    <div class="px1 bold"> x {{item.cnt}}</div>
+                </div>
+                <div class="bold navy" v-if="item.message"><%=__('商品')%><%=__('message')%>: {{item.message}}</div>
+            </div>
+            <div v-if="order.message" class="p1 bold navy"><%=__('订单')%><%=__('message')%>: {{order.message}}</div>
+        </div>
+
+    </div>
+    <div v-else class="bold p4 m1 center gray"><%=__('没有数据')%></div>
+</div>
+<script>
+        var app = new Vue({
+            el: '#app',
+            data: function(){
+                return {
+                    orders: <%-JSON.stringify(orders)%>
+                }
+            },
+            filters: {
+                currency: function(num){
+                    return numeral(num).format('0[.]00')
+                },
+                timestr: function(str){
+                    var d = new Date(str)
+                    if(d && d.toLocaleString){
+                        return d.toLocaleString()
+                    }
+                },
+
+            },
+            methods: {
+                printOrder: function(orderid){
+                    console.log(orderid)
+                    axios.post('/api/order/'+orderid+'/print').then(function(){
+                        notice.success({message:'ok'})
+                    })
+                }
+            }
+        })
+</script>

@@ -1,0 +1,377 @@
+
+<%- include('../includes/photo_selector'); -%>
+
+
+<script src="/js/Sortable.min.js"></script>
+<!-- CDNJS :: Vue.Draggable (https://cdnjs.com/) -->
+<script src="/js/vuedraggable.umd.min.js"></script>
+
+<div  id="app">
+	<div class="flex p1">
+		<div class="btn btn--blue btn--s  mr2" @click="showAddCate">
+			<%=__('添加分类')%>
+		</div>
+		<div v-if="menu.length" class="btn btn--blue btn--s" @click="showAddItem"><%=__('添加商品')%></div>
+	</div>
+	<div class="md-flex" v-if="menu.length">
+		<div class="m1 p1 " style="min-width: 200px;">
+            <div class="bold"><%=__('分类')%></div>
+
+			<draggable v-model="menu" handle=".handle" @change="cateMove()" >
+				<div  v-for="(cate,index) in menu" :class="{vhidden: cate.status == 0}" class="dim underline bold flex items-center" @click="showEditCate(cate)">
+					<img src="/img/feather/list.svg" style="width: 14px;" class="p1 handle" />{{index+1}}. {{cate.name}}
+				</div>
+			</draggable>
+		</div>
+		<div class="m1 p1" style="flex:1">
+            <div class="bold px1 flex">
+              <div style="flex:1"><%=__('商品')%><%=__('名称')%></div>
+              <div><%=__('税抜き価格')%></div>
+            </div>
+            <div v-for="(cate, cindex) in menu" >
+				<div class="px1 my1 font-13 bg-gray white rounded">{{cindex+1}} {{cate.name}}</div>
+
+				<draggable v-model="cate.items" handle=".handle" @change="itemMove(cate)">
+					<div @click="showEditItem(item)" :class="{vhidden: item.status == 0}" v-for="(item,index) in cate.items" class="dim flex items-center">
+						<img src="/img/feather/list.svg" style="width: 14px;" class="p1 handle" />
+						<div class="p1" v-if="item.photo">
+							<img v-bind:src="item.photo" style="width:60px;height:60px" />
+						</div>
+						<div class="bold underline p1" style="flex:1">
+							<div style="flex:1">{{index+1}}.  {{item.name}}</div>
+							<div class="font-12 gray">{{item.desc}}</div>
+						</div>
+						<div class="p1">¥{{item.price}}</div>
+					</div>
+				</draggable>
+            </div>
+		</div>
+	</div>
+
+	<div
+		v-if="itemModal || cateModal"
+		@click="closeModal"
+		class="fixed bottom-0 top-0 right-0 left-0 z1 bg-black"
+		style="opacity: 0.5;"
+	></div>
+
+	<div
+		class=" fixed bottom-0 left-0 right-0 z2 bg-white"
+		v-if="itemModal"
+	>
+		<div
+			class="mx-auto border-box p1"
+			style="min-height:100%;max-width: 720px;"
+		>
+			<div class="p1">
+				<div class="bold py1"><%=__('商品编辑')%></div>
+				<div class="flex items-start p1">
+					<span style="width:80px;" class="px1 right-align"
+						><%=__('名称')%>:
+					</span>
+					<input
+						name="name"
+						style="flex:1"
+						v-model="selectedItem.name"
+					/>
+				</div>
+				<div class="flex items-center p1">
+                    <span style="width:80px;" class="px1 right-align"
+                        ><%=__('状態')%>:
+                    </span>
+                    <select
+                        name="status"
+                        style="flex:1"
+                        v-model="selectedItem.status"
+                    >
+                        <option value="1">発売</option>
+                        <option value="0">販売終了</option>
+                    </select>
+				</div>
+				<!-- <div class="flex items-start p1">
+					<span style="width:80px;" class="px1 right-align"
+						><%=__('优先级')%>:
+					</span>
+					<input
+						name="priority"
+						style="flex:1"
+						v-model="selectedItem.priority"
+					/>
+				</div> -->
+				<div class="flex items-start p1">
+					<span style="width:80px;" class="px1 right-align"
+						><%=__('写真')%>:
+					</span>
+
+					<img  @click="selectItemPhoto()" v-bind:src="selectedItem.photo || '/img/plus.png'" style="width:60px;height:60px;" />
+
+
+				</div>
+				<div class="flex items-start p1">
+					<span style="width:80px;" class="px1 right-align"
+						><%=__('分类')%>:
+					</span>
+					<!-- <input
+						name="cateid"
+						style="flex:1"
+						v-model="selectedItem.cateid"
+                    /> -->
+
+                    <select v-model="selectedItem.cateid">
+                        <option v-for="cate in menu" v-bind:value="cate._id">
+                            {{cate.name}}
+                        </option>
+                    </select>
+				</div>
+				<div class="flex items-start p1">
+					<span style="width:80px;" class="px1 right-align"
+						><%=__('税抜き価格')%>:
+					</span>
+					<input
+						name="price"
+						style="flex:1"
+						v-model="selectedItem.price"
+					/>
+				</div>
+				<div class="flex items-start p1">
+					<span style="width:80px;" class="px1 right-align"
+						><%=__('説明')%>:
+					</span>
+					<input
+						name="desc"
+						style="flex:1"
+						v-model="selectedItem.desc"
+					/>
+				</div>
+
+				<div class="flex items-start p1" v-for="sku, idx in selectedItem.skus" v-if="selectedItem.skus">
+					<span style="width:80px;" class="px1 right-align"
+						><%=__('規格')%> {{idx+1}}:
+					</span>
+					<input
+						name="desc"
+						style="flex:1"
+						v-model="sku.sku"
+						placeholder="規格<%=__('名称')%>"
+						class="mr1"
+					/>
+					<input
+						name="desc"
+						class="ml1"
+						style="flex:1"
+						v-model="sku.price"
+						placeholder="規格<%=__('价格')%>"
+					/>
+					<img src="/img/feather/x.svg" class="dim p1 border border--silver rounded ml1" style="width: 16px;" @click="subItemSku(selectedItem , idx)" />
+				</div>
+				<div class="flex blue bold items-start p1" @click="addItemSku(selectedItem)">
+					<span style="width:80px;" class="px1 right-align"></span>
+					追加規格</div>
+				<div class="flex justify-end p1">
+					<div class="btn btn--black ml1" v-if="selectedItem._id" @click="removeItem(selectedItem)"><%=__('删除')%></div>
+					<div class="btn btn--blue ml1" v-if="!selectedItem._id" @click="addItem(selectedItem)"><%=__('追加')%></div>
+					<div class="btn btn--blue ml1" v-if="selectedItem._id" @click="saveItem(selectedItem)"><%=__('保存')%></div>
+					<div class="btn btn--white ml1" @click="cancelItem"><%=__('取消')%></div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div
+		v-if="cateModal"
+		class="fixed bottom-0 left-0 right-0 z2 bg-white"
+	>
+		<div
+			class=" mx-auto border-box p1"
+			style="min-height:100%;max-width: 720px;"
+		>
+			<div class="p1">
+				<div class="bold py1"><%=__('分类编辑')%></div>
+				<div class="flex items-start p2">
+					<span style="width:80px;" class="px1 right-align"
+						><%=__('名称')%>:
+					</span>
+					<input
+						name="name"
+						style="flex:1"
+						v-model="selectedCate.name"
+					/>
+				</div>
+				<div class="flex items-center p1">
+                    <span style="width:80px;" class="px1 right-align"
+                        ><%=__('状態')%>:
+                    </span>
+                    <select
+                        name="status"
+                        style="flex:1"
+                        v-model="selectedItem.status"
+                    >
+                        <option value="1">発売</option>
+                        <option value="0">販売終了</option>
+                    </select>
+				</div>
+				<!-- <div class="flex items-start p2">
+					<span style="width:80px;" class="px1 right-align"
+						><%=__('优先级')%>:
+					</span>
+					<input
+						name="priority"
+						style="flex:1"
+						v-model="selectedCate.priority"
+					/>
+				</div> -->
+
+				<div class="flex justify-end p2">
+                        <div class="btn btn--black ml1" v-if="selectedCate._id" @click="removeCate(selectedCate)"><%=__('删除')%></div>
+					<div class="btn btn--blue ml1" v-if="!selectedCate._id" @click="addCate(selectedCate)"><%=__('追加')%></div>
+					<div class="btn btn--blue ml1" v-if="selectedCate._id" @click="saveCate(selectedCate)"><%=__('保存')%></div>
+					<div class="btn btn--white ml1" @click="cancelCate"><%=__('取消')%></div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<script>
+    var shopid = '<%=shop._id%>';
+	var app = new Vue({
+		el: "#app",
+		data: function() {
+			return {
+				menu: [],
+				itemModal: false,
+				cateModal: false,
+				selectedItem: {},
+				selectedCate: {},
+				showCate: false
+			};
+        },
+        created:function(){
+            this.refresh()
+        },
+		methods: {
+            refresh: function(){
+				var self = this;
+				NProgress.start();
+                request.get('/api/shop/'+shopid+'/allitems').then(function(data){
+					self.menu = data.content.menu;
+					NProgress.done();
+                })
+            },
+			closeModal: function() {
+				this.itemModal = false;
+				this.cateModal = false;
+				document.body.style.overflow = 'auto';
+			},
+			showAddItem: function() {
+				this.itemModal = true;
+				this.selectedItem = {status:1};
+				document.body.style.overflow = 'hidden';
+			},
+			showAddCate: function() {
+				this.cateModal = true;
+				this.selectedCate = {status:1};
+            },
+            showEditItem: function(item){
+                this.itemModal = true;
+				this.selectedItem = item;
+				document.body.style.overflow = 'hidden';
+			},
+			
+            showEditCate: function(cate){
+                this.cateModal = true;
+				this.selectedCate = cate;
+				document.body.style.overflow = 'hidden';
+			},
+			selectItemPhoto:function(){
+				var that = this;
+				photoSelectorVm.show = true;
+				photoSelectorVm.callback = function(photo){
+					that.$set(that.selectedItem, 'photo' , photo.url);
+				}
+			},
+            cancelCate: function(){
+                this.closeModal()
+            },
+            cancelItem: function(){
+                this.closeModal()
+            },
+            addItem: function(item){
+                var self = this;
+                request.post('/api/shop/'+shopid+'/additem', {item: item}).then(function(res){
+                    self.cancelItem();
+                    self.refresh();
+                })
+            },
+            saveItem: function(item){
+                var self = this;
+                request.post('/api/shop/'+shopid+'/saveitem', {item: item}).then(function(res){
+                    self.cancelItem();
+                    self.refresh();
+                })
+			},
+			addItemSku: function(item){
+				var skus = item.skus || [];
+				skus.push({
+					sku:'',
+					price: ''
+				})
+				this.$set(item, 'skus', skus);
+			},
+			subItemSku: function(item, idx){
+				var skus = item.skus
+				console.log(idx)
+				skus.splice(idx, 1);
+				console.log(skus)
+				this.$set(item, 'skus', skus);
+			},
+            removeItem: function(item){
+                var self = this;
+                request.post('/api/shop/'+shopid+'/removeitem', {item: {_id:item._id}}).then(function(res){
+                    self.cancelItem();
+                    self.refresh();
+                })
+			},
+			itemMove:function(cate){
+				var self = this;
+				request.post('/api/shop/'+shopid+'/sortitem', {cateid: cate._id, sorts: cate.items.map((c)=>{return c._id})}).then(function(res){
+                    self.refresh();
+                })
+			},
+            addCate: function(cate){
+                var self = this;
+                request.post('/api/shop/'+shopid+'/addcate', {cate: cate}).then(function(res){
+                    self.cancelCate();
+                    self.refresh();
+                })
+            },
+            saveCate: function(cate){
+                var self = this;
+                request.post('/api/shop/'+shopid+'/savecate', {cate: cate}).then(function(res){
+                    self.cancelCate();
+                    self.refresh();
+                })
+            },
+            removeCate:function(cate){
+                var self = this;
+                request.post('/api/shop/'+shopid+'/removecate', {cate: cate}).then(function(res){
+                    self.cancelCate();
+                    self.refresh();
+                })
+			},
+			cateMove:function(){
+				var self = this;
+				request.post('/api/shop/'+shopid+'/sortcate', {sorts: this.menu.map((c)=>{return c._id})}).then(function(res){
+                    self.refresh();
+                })
+			}
+		}
+	});
+</script>
+
+<style>
+    .vhidden {
+        text-decoration: line-through;
+        color: gray;
+    }
+</style>

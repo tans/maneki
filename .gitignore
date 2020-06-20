@@ -1,0 +1,8 @@
+node_modules
+yarn.lock
+server/yarn-error.log
+server/tmp
+package-lock.json
+server/config.js
+tmp
+.DS_Store

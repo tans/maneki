@@ -1,0 +1,29 @@
+{
+  "name": "maneki",
+  "version": "1.0.0",
+  "description": "",
+  "main": "maneki_server.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "axios": "^0.19.0",
+    "cacheman-file": "^0.2.1",
+    "cacheman-promise": "^1.6.0",
+    "koa": "^2.10.0",
+    "koa-body": "^4.1.1",
+    "koa-ejs": "^4.3.0",
+    "koa-mount": "^4.0.0",
+    "koa-router": "^7.4.0",
+    "koa-session": "^5.12.3",
+    "koa-static": "^5.0.0",
+    "lodash": "^4.17.15",
+    "moment": "^2.24.0",
+    "sharp": "^0.24.0",
+    "monk": "^7.1.1",
+    "numeral": "^2.0.6",
+    "uuid": "^3.3.3"
+  }
+}

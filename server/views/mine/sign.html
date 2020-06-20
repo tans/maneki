@@ -1,0 +1,77 @@
+<%- include('../includes/empty_navs'); -%>
+
+<style></style>
+
+<div id="app" class="p1 bold border-bottom" style="border-width:2px">
+
+	<div class="center bold h3 my3">
+		Maneki 店舗<%=__('システム')%>
+	</div>
+	<div style="max-width: 480px;" class="p1 border-box mx-auto m1">
+		<div class="mt2 font-13">
+			<div class="p1"><%=__('邮箱')%>:</div>
+			<div class="p1">
+				<input style="width: 100%;" name="email" v-model="form.email" />
+			</div>
+		</div>
+		<div class="mt2 font-13">
+			<div class="p1"><%=__('密码')%>:</div>
+			<div class="p1">
+				<input
+					name="password"
+					style="width: 100%;"
+					type="password"
+					v-model="form.password"
+					@keypress="enterToSign"
+				/>
+			</div>
+		</div>
+
+		<div class="p2 right-align font-13">
+			<div class="btn btn--blue btn--s mb0 inline-block" @click="signin">
+				<%=__('登陆')%>
+			</div>
+		</div>
+	</div>
+</div>
+
+<div class="center m4">
+	<a class="btn btn--black btn--s" href="/mine/signup">店舗加入</a>
+</div>
+
+<script>
+	var app = new Vue({
+		el: "#app",
+		data: {
+			form: {},
+		},
+		methods: {
+			signin: function () {
+				axios
+					.post("/api/signin", this.form)
+					.then(function (res) {
+						if (res.data.status) {
+							toast.success({
+								title: "OK",
+								message: "<%=__('成功')%>",
+							});
+							return (location.href = "/mine");
+						}
+						toast.error({
+							message: res.data.content,
+						});
+					})
+					.catch(function (err) {
+						toast.error({
+							message: err.message,
+						});
+					});
+			},
+			enterToSign: function(e){
+				if(e.key =='Enter'){
+					this.signin()
+				}
+			}
+		},
+	});
+</script>
