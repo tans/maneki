@@ -156,6 +156,7 @@ router.post("/shop/:shopid/saveitem", async (ctx) => {
 				"price",
 				"photo",
 				"photos",
+				"content",
 				"skus",
 			]),
 		}

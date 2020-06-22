@@ -1,5 +1,5 @@
-<div id="photo-selector" v-if="show" v-cloak>
-    <div @click="show=false" class="fixed top-0 bottom-0 left-0 right-0 z3" style="background: #000; opacity: 0.9;"> </div>
+<div id="photo-selector" v-if="showFlag" v-cloak>
+    <div @click="close" class="fixed top-0 bottom-0 left-0 right-0 z3" style="background: #000; opacity: 0.9;"> </div>
     <div class="z4 bg-white p1 border-box fixed" style="left: 50%;"  v-bind:style="pickerStyle">
         <div class="flex py1 items-center items-center border-bottom border--silver relative">
             <div style="flex:1">
@@ -8,7 +8,7 @@
                 <input multiple class="absolute top-0 bottom-0 left-0 right-0" style="opacity: 0;" id="global-upload-input" type="file"  @change="upload()"/>
                 </button>
             </div>
-            <button @click="show=false" class="btn">close</button>
+            <button @click="close" class="btn">close</button>
         </div>
         <div v-bind:style="bodyStyle" class="overflow-auto">
             <img @click="select(photo)"  v-for="photo in photos" v-bind:src="photo.thumbnailUrl" class="m1 dim"  style="width:40px;height:40px;"/>
@@ -23,7 +23,7 @@
         data: function(){
             var width = Math.min(600, window.innerWidth *0.8) ;
             return {
-                show:false,
+                showFlag:false,
                 photos:[],
                 callback:null,
                 pickerStyle: {
@@ -47,6 +47,14 @@
                     that.photos  = data.content.photos;
                 })
             },
+            close:function(){
+                this.showFlag = false;
+                document.body.style.overflow='auto'
+            },
+            show:function(){
+                this.showFlag = true;
+                document.body.style.overflow='hidden'
+            },
             upload:function(){
                 var that = this;
                 Array.prototype.forEach.bind(document.getElementById('global-upload-input').files)(function(imgfile){
@@ -63,7 +71,8 @@
                 })
             }
             ,select:function(photo){
-                this.show = false
+                this.close();
+                
                 if(this.callback){
                     this.callback(photo)
                 }

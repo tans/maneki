@@ -60,10 +60,10 @@
 		v-if="itemModal"
 	>
 		<div
-			class="mx-auto border-box p1"
-			style="min-height:100%;max-width: 720px;"
+			class="overflow-auto border-bottom border--black mx-auto p1"
+			v-bind:style="{maxHeight:modalHeight+'px',maxWidth: '720px'}"
 		>
-			<div class="p1">
+			<div class="p1 border mx-auto  border--silver rounded">
 				<div class="bold py1"><%=__('商品编辑')%></div>
 				<div class="flex items-start p1">
 					<span style="width:80px;" class="px1 right-align"
@@ -139,15 +139,28 @@
 						v-model="selectedItem.desc"
 					/>
 				</div>
- 
-				<div class="flex justify-end p1">
-					<div class="btn btn--black ml1" v-if="selectedItem._id" @click="removeItem(selectedItem)"><%=__('删除')%></div>
-					<div class="btn btn--blue ml1" v-if="!selectedItem._id" @click="addItem(selectedItem)"><%=__('追加')%></div>
-					<div class="btn btn--blue ml1" v-if="selectedItem._id" @click="saveItem(selectedItem)"><%=__('保存')%></div>
-					<div class="btn btn--white ml1" @click="cancelItem"><%=__('取消')%></div>
+				
+				<div class="flex items-start p1">
+					<span style="width:80px;" class="px1 right-align"
+						>内容:
+					</span>
+					<textarea
+						name="content"
+						style="flex:1"
+						v-model="selectedItem.content"
+						rows="4"
+					></textarea>
 				</div>
 			</div>
 		</div>
+
+		<div class="flex justify-end p2 mx-auto" style="max-width: 720px;">
+			<div class="btn btn--black ml1" v-if="selectedItem._id" @click="removeItem(selectedItem)"><%=__('删除')%></div>
+			<div class="btn btn--blue ml1" v-if="!selectedItem._id" @click="addItem(selectedItem)"><%=__('追加')%></div>
+			<div class="btn btn--blue ml1" v-if="selectedItem._id" @click="saveItem(selectedItem)"><%=__('保存')%></div>
+			<div class="btn btn--white ml1" @click="cancelItem"><%=__('取消')%></div>
+		</div>
+			
 	</div>
 
 	<div
@@ -212,6 +225,7 @@
 		data: function() {
 			return {
 				menu: [],
+				modalHeight: window.innerHeight-100,
 				itemModal: false,
 				cateModal: false,
 				selectedItem: {},
@@ -258,7 +272,7 @@
 			},
 			selectItemPhoto:function(){
 				var that = this;
-				photoSelectorVm.show = true;
+				photoSelectorVm.show()
 				photoSelectorVm.callback = function(photo){
 					that.$set(that.selectedItem, 'photo' , photo.url);
 				}
