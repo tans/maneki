@@ -37,7 +37,7 @@
     </div>
 
     <div class="flex" id="menu-container">
-        <div style="width: 30%;" id="menu">
+        <div style="width: 28%;" id="menu">
                 <div v-for="(cate, cindex) in menu" id="menu-inner" class="font-13 bold" v-if="cate.items">
                         <a class="dim block p1 my1 text-decoration-none category-a" v-bind:href="'#cate'+cindex">{{cate.name}}</a>
                 </div>
@@ -49,15 +49,15 @@
                             <div class="flex bold items-center">
                                 <div v-if="item.photo" class="mr1"> <img style="width: 60px; height:60px;" v-bind:src="item.photo | thumbnail" /> </div>
                                 <div style="flex:1">
-                                    <div>{{item.name}}</div>
-                                    <div class="font-12 red" v-if="item.status==0">Sold Out</div>
-                                    <div class="font-12 navy">{{item.desc}}</div>
+                                    <div  class="relative">{{item.name}}
+                                        <div v-if="countItem(item)" class="absolute font-12 bg-red white circle center" style="height:18px;width:18px;top:-10px;right:-10px;line-height: 18px;">{{item| itemcnt}}</div>
+                                    </div>
+                                    <div>{{item.price |currency}} 
+                                        <span class="font-12 red pl1" v-if="item.status==0">Sold Out</span>
+                                    </div>
+                                    <!-- <div class="font-12 navy">{{item.desc}}</div> -->
                                 </div>
-                                <div class="relative">{{item.price |currency}}
-                                    <div v-if="countItem(item)" class="absolute font-12 bg-red white circle center" style="height:18px;width:18px;top:-10px;right:-10px;line-height: 18px;">{{item| itemcnt}}</div>
-                                </div>
-                            </div>
-
+                            </div> 
                     </div>
                 </div>
         </div>
@@ -126,9 +126,9 @@
         <div class="flex items-center px2  bg-gray"  style="flex:1;height: 50px;" @click="showCart">
             <div class="flex items-center " style="flex:1">
                     <i data-feather="shopping-cart" style="width: 18px;"></i>
-                    <span class="px1 font-16"> x {{cart.totalCnt}}</span>
+                    <!-- <span class="px1 font-16"> x {{cart.totalCnt}}</span> -->
             </div>
-            <span class="px2 font-16 bold">
+            <span class="px2 font-15 bold">
                 {{cart.total| currency}}
             </span>
         </div>
@@ -461,7 +461,8 @@
                     self.clearCart();
                     self.isShowConfirm = false;
                     toast.success({message:'<%=__("成功")%>'});
-                    self.getOrders()
+                    // self.getOrders()
+                    location.reload();
 
                 })
             },
