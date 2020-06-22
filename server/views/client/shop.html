@@ -50,6 +50,7 @@
                                 <div v-if="item.photo" class="mr1"> <img style="width: 60px; height:60px;" v-bind:src="item.photo | thumbnail" /> </div>
                                 <div style="flex:1">
                                     <div>{{item.name}}</div>
+                                    <div class="font-12 red" v-if="item.status==0">Sold Out</div>
                                     <div class="font-12 navy">{{item.desc}}</div>
                                 </div>
                                 <div class="relative">{{item.price |currency}}

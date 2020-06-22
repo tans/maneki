@@ -3,6 +3,7 @@ const monk = require("monk");
 const moment = require("moment");
 const _ = require("lodash");
 const UUID = require("uuid/v1");
+const { gt } = require("lodash");
 const router = new Router({ prefix: "/client" });
 
 router.get("/", async ctx => {
@@ -23,11 +24,11 @@ router.get("/shop/:shopid", setUUID, async ctx => {
 	ctx.state.shop = await ctx.db.SHOP.findOne(ctx.params.shopid);
 
 	const cates = await ctx.db.CATE.find(
-		{ shopid: monk.id(ctx.params.shopid) },
+		{ shopid: monk.id(ctx.params.shopid)  },
 		{ sort: { priority: -1 } }
 	);
 	const items = await ctx.db.ITEM.find(
-		{ shopid: monk.id(ctx.params.shopid) },
+		{ shopid: monk.id(ctx.params.shopid), status: {'&gte':0} },
 		{ sort: { priority: -1 } }
 	);
 
@@ -66,52 +67,52 @@ router.get("/shop/:shopid", setUUID, async ctx => {
 });
 
 
-router.get("/shop/:shopid/view", setUUID, async ctx => {
-	const shop = await ctx.db.SHOP.findOne(ctx.params.shopid);
-	ctx.state.shop = await ctx.db.SHOP.findOne(ctx.params.shopid);
+// router.get("/shop/:shopid/view", setUUID, async ctx => {
+// 	const shop = await ctx.db.SHOP.findOne(ctx.params.shopid);
+// 	ctx.state.shop = await ctx.db.SHOP.findOne(ctx.params.shopid);
 
-	const cates = await ctx.db.CATE.find(
-		{ shopid: monk.id(ctx.params.shopid) },
-		{ sort: { priority: -1 } }
-	);
-	const items = await ctx.db.ITEM.find(
-		{ shopid: monk.id(ctx.params.shopid) },
-		{ sort: { priority: -1 } }
-	);
+// 	const cates = await ctx.db.CATE.find(
+// 		{ shopid: monk.id(ctx.params.shopid) , status: { '&gte':0} },
+// 		{ sort: { priority: -1 } }
+// 	);
+// 	const items = await ctx.db.ITEM.find(
+// 		{ shopid: monk.id(ctx.params.shopid) , status: { '&gte':0} },
+// 		{ sort: { priority: -1 } }
+// 	);
 
-	items.forEach(item => {
-		cates.forEach(cate => {
-			if (cate._id.toString() == item.cateid.toString()) {
-				cate.items = cate.items || [];
-				cate.items.push(item);
-			}
-		});
-	});
-	ctx.state.menu = cates;
-	console.log(ctx.query);
-	let qrcode = {};
-	if (ctx.query.qrNo) {
-		qrcode = await ctx.db.QRCODE.findOne({
-			qrNo: parseInt(ctx.query.qrNo)
-		});
-	}
-	await ctx.render("client/view", {
-		shop: _.pick(shop, [
-			"_id",
-			"name",
-			"desc",
-			"tel",
-			"address",
-			"status",
-			"fontsize",
-			"mode",
-			"tips",
-			"logo"
-		]),
-		t: ctx.request.query.t?ctx.request.query.t:0,
-		qrcode: qrcode
-	});
-});
+// 	items.forEach(item => {
+// 		cates.forEach(cate => {
+// 			if (cate._id.toString() == item.cateid.toString()) {
+// 				cate.items = cate.items || [];
+// 				cate.items.push(item);
+// 			}
+// 		});
+// 	});
+// 	ctx.state.menu = cates;
+// 	console.log(ctx.query);
+// 	let qrcode = {};
+// 	if (ctx.query.qrNo) {
+// 		qrcode = await ctx.db.QRCODE.findOne({
+// 			qrNo: parseInt(ctx.query.qrNo)
+// 		});
+// 	}
+// 	await ctx.render("client/view", {
+// 		shop: _.pick(shop, [
+// 			"_id",
+// 			"name",
+// 			"desc",
+// 			"tel",
+// 			"address",
+// 			"status",
+// 			"fontsize",
+// 			"mode",
+// 			"tips",
+// 			"logo"
+// 		]),
+// 		t: ctx.request.query.t?ctx.request.query.t:0,
+// 		qrcode: qrcode
+// 	});
+// });
 
 
 

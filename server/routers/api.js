@@ -284,6 +284,7 @@ router.post("/order/submit", async (ctx) => {
 	order.createTime = new Date();
 	const inserted = await db.ORDER.insert(order);
 	print(inserted).then();
+	// for(item of )
 	return ctx.success({
 		order: inserted,
 	});

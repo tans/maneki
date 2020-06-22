@@ -37,8 +37,9 @@
 						<div class="p1" v-if="item.photo">
 							<img v-bind:src="item.photo" style="width:60px;height:60px" />
 						</div>
-						<div class="bold underline p1" style="flex:1">
+						<div class="bold p1" style="flex:1">
 							<div style="flex:1">{{index+1}}.  {{item.name}}</div>
+							<div class="font-12 gray">{{ {'1':'ON SALE', '0': 'SOLD OUT', '-1': 'HIDE'}[item.status]}}</div>
 							<div class="font-12 gray">{{item.desc}}</div>
 						</div>
 						<div class="p1">¥{{item.price}}</div>
