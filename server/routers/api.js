@@ -285,7 +285,9 @@ router.post("/order/submit", async (ctx) => {
 	order.createTime = new Date();
 	const inserted = await db.ORDER.insert(order);
 	print(inserted).then();
-	// for(item of )
+	for(item of order.items){
+		await db.ITEM.findOneAndUpdate(item._id, {$set:{status:0}});
+	}
 	return ctx.success({
 		order: inserted,
 	});
