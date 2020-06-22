@@ -73,8 +73,7 @@
         <div class="p1 m1">
             <div class="btn" @click="goToPanel(2)">返回</div>
             <div>追加商品</div>
-        </div>
-
+        </div> 
     </div>
     <div v-if="pannels['level4']">
         <div class="p1 m1">
@@ -150,6 +149,7 @@
                         this.pannels['level'+level] = false;
                     }
                 }
+                console.log(this.pannels)
             },
             loadMenu: function(){
                 var that = this;
