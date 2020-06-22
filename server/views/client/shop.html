@@ -90,11 +90,11 @@
             <div v-if="selectedItem.content">
                 <div v-html="selectedItem.content.replace(/\n/g, '<br/>')"></div>
             </div>
-            <div class="py1">
+            <div class="py1" v-if="selectedItem.photos">
                 <div>商品画像:</div>
                 <div class="gallery" v-if="selectedItem.photos">
                     <a v-for="photo in selectedItem.photos" v-bind:href="photo">
-                        <img  v-bind:src="photo" style="width: 60px; height:60px;" class="mr1"/>
+                        <img  v-bind:src="photo" style="width: 80px; height:80px;" class="mr1"/>
                     </a>
                 </div>
             </div>
