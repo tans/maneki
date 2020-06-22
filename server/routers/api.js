@@ -143,6 +143,7 @@ router.post("/shop/:shopid/saveitem", async (ctx) => {
 	item.cateid = monk.id(item.cateid);
 	item.priority = numeral(item.priority).value();
 	item.price = numeral(item.price).value();
+	item.status = numeral(item.status).value();
 
 	const updated = await db.ITEM.findOneAndUpdate(
 		{ _id: monk.id(item._id) },

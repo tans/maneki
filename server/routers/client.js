@@ -28,7 +28,7 @@ router.get("/shop/:shopid", setUUID, async ctx => {
 		{ sort: { priority: -1 } }
 	);
 	const items = await ctx.db.ITEM.find(
-		{ shopid: monk.id(ctx.params.shopid), status: {'&gte':0} },
+		{ shopid: monk.id(ctx.params.shopid), status: {'$gte':0} },
 		{ sort: { priority: -1 } }
 	);
 
