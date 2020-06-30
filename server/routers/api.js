@@ -171,6 +171,15 @@ router.post("/shop/:shopid/removeitem", async (ctx) => {
 	return ctx.success("ok");
 });
 
+router.post("/shop/:shopid/copyitem", async (ctx)=>{
+	const {itemid } = ctx.request.body;
+	let item = await db.ITEM.findOne(itemid);
+	item.name = item.name + ' copy '
+	delete item._id;
+	await db.ITEM.insert(item);
+	return ctx.success('ok')
+})
+
 router.post("/shop/:shopid/sortitem", async (ctx) => {
 	const { sorts } = ctx.request.body;
 	for (idx in sorts) {

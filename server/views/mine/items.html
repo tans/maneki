@@ -155,8 +155,11 @@
 			</div>
 		</div>
 
-		<div class="flex justify-end p2 mx-auto" style="max-width: 720px;">
-			<div class="btn btn--black ml1" v-if="selectedItem._id" @click="removeItem(selectedItem)"><%=__('删除')%></div>
+		<div class="flex p2 mx-auto" style="max-width: 720px;">
+			<div style="flex: 1;">
+				<div class="btn btn--black ml1" v-if="selectedItem._id" @click="removeItem(selectedItem)"><%=__('删除')%></div>
+				<div class="btn  ml1" v-if="selectedItem._id" @click="copyItem(selectedItem)"><%=__('复制')%></div>
+			</div>
 			<div class="btn btn--blue ml1" v-if="!selectedItem._id" @click="addItem(selectedItem)"><%=__('追加')%></div>
 			<div class="btn btn--blue ml1" v-if="selectedItem._id" @click="saveItem(selectedItem)"><%=__('保存')%></div>
 			<div class="btn btn--white ml1" @click="cancelItem"><%=__('取消')%></div>
@@ -337,6 +340,17 @@
                     self.cancelItem();
                     self.refresh();
                 })
+			},
+			copyItem: function(item){
+				var self = this;
+				request
+					.post("/api/shop/" + shopid + "/copyitem", {
+						itemid: item._id,
+					})
+					.then(function (res) {
+						self.cancelItem();
+						self.refresh();
+					});
 			},
 			itemMove:function(cate){
 				var self = this;
