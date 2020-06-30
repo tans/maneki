@@ -50,13 +50,6 @@
 					href="/client/shop/<%=shop._id%>"
 					>SHOP 入口</a
                 >
-                
-                <a
-					class="navy"
-					href="/client/shop/<%=shop._id%>/view"
-					>MENU ご覧</a
-                >
-                
 			</div>
 		</div>
 		<!-- <div class="p1 flex items-start">
@@ -75,7 +68,7 @@
 					style="line-height: 13px;"
 					@click="showQrModal(qrcode)"
 				>
-					{{qrcode.qrNo}}
+					{{qrcode.name || qrcode.qrNo}}
 				</div>
 				<div
 					class="btn btn--s"
