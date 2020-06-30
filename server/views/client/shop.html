@@ -84,12 +84,14 @@
                 <div style="flex:1">{{selectedItem.name}}
 
                     <div class="gray font-12">{{selectedItem.desc}}</div>
+
+                    <div class="red font-14 bold" v-if="selectedItem.status<=0">
+                        SOLD OUT
+                    </div>
                 </div>
                 <div class="normal">{{selectedItem.price | currency}}</div>
             </div>
-            <div v-if="selectedItem.content">
-                <div v-html="selectedItem.content.replace(/\n/g, '<br/>')"></div>
-            </div>
+            
             <div class="py1" v-if="selectedItem.photos">
                 <div>商品画像:</div>
                 <div class="gallery" v-if="selectedItem.photos">
@@ -98,7 +100,9 @@
                     </a>
                 </div>
             </div>
-
+            <div v-if="selectedItem.content">
+                <div v-html="selectedItem.content.replace(/\n/g, '<br/>')"></div>
+            </div>
             <!-- <div v-if="!selectedItem.skus" class="flex items-center pt1 justify-center">
                 <div class="flex dim p1 border rounded items-center" @click="subItem(selectedItem)">
                     <img src="<%=config.cdnUrl%>/img/feather/minus.svg" style="width: 12px;" />
@@ -110,9 +114,7 @@
             </div> -->
             <!-- <textarea v-if="selectedItem.ismessage"   rows="4" class="my1 font-15 p1 border-box" style="width:100%" placeholder="<%=__('商品')%><%=__('留言')%>"  v-model="selectedItem.message" @change="changeItemMessage"></textarea> -->
             <!-- <div @click="selectedItemMessageToggle()" v-else   class="p1 btn-link blue bold font-15 dim"><%=__('商品')%><%=__('留言')%></div> -->
-            <div class="center bold h3 red p1" v-if="selectedItem.status<=0">
-                SOLD OUT
-            </div>
+            
             <div v-else>
                 <div v-if="selectedItem.cnt==0" @click="confirmSelect" class="px3 white dim bg-blue center" style="height: 50px;line-height: 50px;"><%=__('確定')%></div>
                 <div v-if="selectedItem.cnt>0" @click="cancelSelect" class="px3 white dim bg-black center" style="height: 50px;line-height: 50px;"><%=__('取消')%></div>

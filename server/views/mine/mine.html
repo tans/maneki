@@ -82,21 +82,6 @@
                 <div><canvas height=100 width=100 id="qr"> </canvas></div>
             </div> -->
 		</div>
-		<div class="p1">
-			<div class="flex">
-				<div style="width: 80px;"><%=__('注文モード')%> :</div>
-				<div style="flex: 1;">
-					<select @change="changeStatus" v-model="shop.mode">
-						<option value="0"><%=__('フリー')%></option>
-						<option value="1"><%=__('スキャン')%></option>
-					</select>
-				</div>
-			</div>
-			<div class="gray">
-				SCAN MODE: only scan into menu can make order, and have 20
-				minutes limit
-			</div>
-		</div>
 	</div>
 
 	<div class="p1 m1">
