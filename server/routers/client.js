@@ -20,9 +20,10 @@ var setUUID = async (ctx, next) => {
 };
 
 router.get("/shop/:shopid", setUUID, async ctx => {
+
 	const shop = await ctx.db.SHOP.findOne(ctx.params.shopid);
 	ctx.state.shop = await ctx.db.SHOP.findOne(ctx.params.shopid);
-
+	const {qrNo} = ctx.request.query
 	const cates = await ctx.db.CATE.find(
 		{ shopid: monk.id(ctx.params.shopid)  },
 		{ sort: { priority: -1 } }
@@ -33,6 +34,9 @@ router.get("/shop/:shopid", setUUID, async ctx => {
 	);
 
 	items.forEach(item => {
+		if(!qrNo){
+			delete item.price;
+		}
 		cates.forEach(cate => {
 			if (cate._id.toString() == item.cateid.toString()) {
 				cate.items = cate.items || [];
@@ -41,7 +45,6 @@ router.get("/shop/:shopid", setUUID, async ctx => {
 		});
 	});
 	ctx.state.menu = cates;
-	console.log(ctx.query);
 	let qrcode = {};
 	if (ctx.query.qrNo) {
 		qrcode = await ctx.db.QRCODE.findOne({
@@ -62,7 +65,8 @@ router.get("/shop/:shopid", setUUID, async ctx => {
 			"logo"
 		]),
 		t: ctx.request.query.t?ctx.request.query.t:0,
-		qrcode: qrcode
+		qrcode: qrcode,
+		qrNo:qrNo
 	});
 });
 
