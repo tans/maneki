@@ -34,7 +34,7 @@ module.exports = {
 			.update(USER + UKEY + STIME)
 			.digest("hex"); //获取签名
 
-		for (var i = 0; i < (printer.times || 1); i++) {
+		for (var i = 0; i < Math.min((printer.times || 1), 10 ) ; i++) {
 			await axios.post(
 				apiUrl,
 				qs.stringify({
