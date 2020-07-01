@@ -1,9 +1,12 @@
 <style>
+    html{
+        font-size: <%=shop.fontsize||14%>px;
+    }
     .disabled {
         background: #999;
     }
     body{
-        font-size: <%=shop.fontsize||14%>px;
+        
         max-width:780px;margin:0 auto;
     }
     .category-a {
@@ -24,13 +27,13 @@
             <%}%>
             <div style="flex:1"><%=shop.name%></div>
             <div class="font-16"><%=qrcode.name%></div>
-            <div class="p1 red bold font-13">{{shop.status==-1?'休息中':''}}</div>
+            <div class="p1 red bold font-13">{{shop.status==-1?'休業中':''}}</div>
         </div>
         <div class="p1 bold" >
             <div v-if="shop.tel" class="font-13 pt1"><%=__('联系电话')%> :<%=shop.tel%></div>
             <div v-if="shop.address" class="font-13 pt1"><%=__('店铺地址')%>: <%=shop.address%></div>
             <div v-if="shop.desc" class="font-13 pt1 flex">
-                <div class="nowrap"><%=__('公告')%> :</div>
+                <div class="nowrap"><%=__('お知らせ')%> :</div>
                 <div v-html="shop.desc"></div>
             </div>
         </div>
@@ -41,6 +44,9 @@
                 <div v-for="(cate, cindex) in menu" id="menu-inner" class="font-13 bold" v-if="cate.items">
                         <a class="dim block p1 my1 text-decoration-none category-a" v-bind:href="'#cate'+cindex">{{cate.name}}</a>
                 </div>
+                <div class="pb3" id="menu-inner">
+                    
+                </div>
         </div>
         <div style="flex:1" >
             <div v-for="(cate, cindex) in menu" class="p1 m1"  v-if="cate.items " >
@@ -49,7 +55,7 @@
                             <div class="flex bold items-center">
                                 <div v-if="item.photo" class="mr1"> <img style="width: 60px; height:60px;" v-bind:src="item.photo | thumbnail" /> </div>
                                 <div style="flex:1">
-                                    <div  class="relative">{{item.name}}
+                                    <div  class="relative font-14">{{item.name}}
                                         <div v-if="countItem(item)" class="absolute font-12 bg-red white circle center" style="height:18px;width:18px;top:-10px;right:-10px;line-height: 18px;">{{item| itemcnt}}</div>
                                     </div>
                                     <div>{{item.price |currency}} 
@@ -76,10 +82,14 @@
     ></div>
     <div
 		v-show="selected"
-		class="fixed left-0 right-0 z2 bg-white" style="bottom:0;"
+		class="fixed left-0 right-0 z2 bg-white" style="bottom:0;border-top-right-radius: 8px; border-top-left-radius: 8px;"
     >
-        <div  class="overflow-auto mx-auto border-box p1 py3"  v-bind:style="{maxHeight:modalHeight+'px',maxWidth: '720px'}" >
-            <div class="bold flex items-center">
+		<div class="p1">
+		<div class="border-bottom py1 border--silver" >
+            <div @click="hideItem" class="btn">戻る</div>
+        </div>
+        <div  class="overflow-auto mx-auto border-box"  v-bind:style="{maxHeight:modalHeight+'px',maxWidth: '720px'}" >
+            <div class="bold flex items-center p1 ">
                 <div class="mr1" v-if="selectedItem.photo"><img v-bind:src="selectedItem.photo | thumbnail" style="width: 60px; height: 60px;"/></div>
                 <div style="flex:1">{{selectedItem.name}}
 
@@ -114,11 +124,11 @@
             </div> -->
             <!-- <textarea v-if="selectedItem.ismessage"   rows="4" class="my1 font-15 p1 border-box" style="width:100%" placeholder="<%=__('商品')%><%=__('留言')%>"  v-model="selectedItem.message" @change="changeItemMessage"></textarea> -->
             <!-- <div @click="selectedItemMessageToggle()" v-else   class="p1 btn-link blue bold font-15 dim"><%=__('商品')%><%=__('留言')%></div> -->
-            
-            <div v-if="selectedItem.status>0 && qrNo">
+            <div v-if="selectedItem.status>0 && qrNo" class="mt1">
                 <div v-if="selectedItem.cnt==0" @click="confirmSelect" class="px3 white dim bg-blue center" style="height: 50px;line-height: 50px;"><%=__('確定')%></div>
                 <div v-if="selectedItem.cnt>0" @click="cancelSelect" class="px3 white dim bg-black center" style="height: 50px;line-height: 50px;"><%=__('取消')%></div>
             </div>
+			</div>
         </div>
     </div>
 
@@ -254,7 +264,7 @@
         el: "#app",
         data: function() {
             return {
-                modalHeight: window.innerHeight - 60,
+                modalHeight: window.innerHeight - 100,
                 shop: <%-JSON.stringify(shop)%>,
                 menu: <%-JSON.stringify(menu)%>,
                 qrcode: <%-JSON.stringify(qrcode)%>,
@@ -336,13 +346,14 @@
                 this.hideItem();
             },
             showItem: function(item){
-
+                document.body.style.overflow = 'hidden;'
                 this.selected = true;
                 this.selectedItem = item;
                 feather.replace();
             },
             hideItem: function(){
                 this.selected = false;
+                document.body.style.overflow = 'auto;'
                 this.selectedItem = {cnt:0}; 
             },
             // addItemSku: function(item,sku){
