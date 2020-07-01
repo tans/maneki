@@ -115,7 +115,7 @@
             <!-- <textarea v-if="selectedItem.ismessage"   rows="4" class="my1 font-15 p1 border-box" style="width:100%" placeholder="<%=__('商品')%><%=__('留言')%>"  v-model="selectedItem.message" @change="changeItemMessage"></textarea> -->
             <!-- <div @click="selectedItemMessageToggle()" v-else   class="p1 btn-link blue bold font-15 dim"><%=__('商品')%><%=__('留言')%></div> -->
             
-            <div v-if="selectedItem.status>0">
+            <div v-if="selectedItem.status>0 && qrNo">
                 <div v-if="selectedItem.cnt==0" @click="confirmSelect" class="px3 white dim bg-blue center" style="height: 50px;line-height: 50px;"><%=__('確定')%></div>
                 <div v-if="selectedItem.cnt>0" @click="cancelSelect" class="px3 white dim bg-black center" style="height: 50px;line-height: 50px;"><%=__('取消')%></div>
             </div>
