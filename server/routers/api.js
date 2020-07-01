@@ -329,11 +329,20 @@ router.post("/order/uuid/recent", async (ctx) => {
 	return ctx.success({ orders });
 });
 
+router.post('/order/:orderid/cancel', async (ctx)=>{
+	const {orderid } = ctx.params;
+	const order = await ctx.db.ORDER.findOneAndUpdate({_id:monk.id(orderid)}, {$set:{status:-1}});
+	for(item of order.items){
+		await ctx.db.ITEM.findOneAndUpdate({_id: item._id}, {$set:{status:1}});
+	}
+
+	return ctx.success('ok')
+});
+
 router.post("/order/:orderid/print", async (ctx) => {
 	const { orderid } = ctx.params;
-	console.log(orderid);
+	
 	const order = await ctx.db.ORDER.findOne(monk.id(orderid));
-
 	await print(order);
 	return ctx.success("success");
 });

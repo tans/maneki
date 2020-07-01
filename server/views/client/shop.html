@@ -17,8 +17,7 @@
     .items-div .item-div:last-child{
         border-bottom: none;
     }
-</style>
-
+</style> 
 <div id="app" class="pb4">
     <div style="background: #fafafa;" class="border--silver border-bottom">
         <div class="bold font-20 p1 flex items-center">
@@ -40,7 +39,7 @@
     </div>
 
     <div class="flex" id="menu-container">
-        <div style="width: 28%;" id="menu">
+        <div style="width: 28%;" id="menu" class="border--silver border-right">
                 <div v-for="(cate, cindex) in menu" id="menu-inner" class="font-13 bold" v-if="cate.items">
                         <a class="dim block p1 my1 text-decoration-none category-a" v-bind:href="'#cate'+cindex">{{cate.name}}</a>
                 </div>
