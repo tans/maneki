@@ -88,8 +88,7 @@
         <div style="box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.06);" class="items-start my2 p1" v-for="order in orders">
             <div class="px1 flex items-center">
                 <div style="flex:1" class=" bold font-12">{{order.createTime |timestr}} <span class="blue"> {{order.qrcode?order.qrcode.name:''}}</span></div>
-                <div v-if="order.status==-1" >キャンセルしました</div>
-                <div v-else class="btn bold font-11"  @click="cancelOrder(order._id)">キャンセル</div>
+                
             </div>
             <div class="px1 font-12" v-if="order.qrcode && order.qrcode.memo" v-html="'qrcode memo : <br/>' + order.qrcode.memo.replace(/\n/g, '<br\/>')"></div>
             <div class="flex">
@@ -107,6 +106,12 @@
                 <div class="bold navy" v-if="item.message"><%=__('商品')%><%=__('message')%>: {{item.message}}</div>
             </div>
             <div v-if="order.message" class="p1 bold navy"><%=__('订单')%><%=__('message')%>: {{order.message}}</div>
+
+            <div class="flex items-center justify-end p1" >
+                <div v-if="order.status==-1" >キャンセルしました</div>
+                <div v-else class="btn bold font-11 "  @click="cancelOrder(order._id)">キャンセル</div>
+                <div class="btn bold font-11 ml1"  @click="printOrder(order._id)">プリント</div>
+            </div>
         </div>
 
     </div>

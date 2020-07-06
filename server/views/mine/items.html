@@ -336,6 +336,9 @@
 			},
             removeItem: function(item){
                 var self = this;
+				if(!confirm("削除の確認？")){
+					return;
+				};
                 request.post('/api/shop/'+shopid+'/removeitem', {item: {_id:item._id}}).then(function(res){
                     self.cancelItem();
                     self.refresh();
@@ -374,6 +377,9 @@
             },
             removeCate:function(cate){
                 var self = this;
+				if(!confirm("削除の確認？")){
+					return;
+				};
                 request.post('/api/shop/'+shopid+'/removecate', {cate: cate}).then(function(res){
                     self.cancelCate();
                     self.refresh();
