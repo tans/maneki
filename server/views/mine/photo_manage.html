@@ -1,0 +1,42 @@
+    <div id="app" class="p1">
+        <div v-for="photo,i in photos" class="flex items-center p1 m1">
+            <div style="width: 50px;">{{i+1}}</div>
+            <img v-bind:src="photo.thumbnailUrl" style="width: 40px; height: 40px;" />
+            <div class="p1"><div class="btn btn--s btn--blue" @click="remove(photo)">削除</div></div>
+        </div>
+        <div class="m1 p1">empty photo, please upload first</div>
+    </div>
+
+    <script>
+        var app = new Vue({
+            el:"#app",
+            data: function(){
+                return {
+                    photos:[]
+                }
+            },
+            created: function(){
+                this.load();
+            },
+            methods: {
+                load:function(){
+                    var that = this;
+                    request.get('/api/shop/<%=shop._id%>/photos').then(function(data){
+                        that.photos  = data.content.photos;
+                    })
+                },
+                remove:function(photo){
+                    if(!confirm("削除の確認？")){
+                        return;
+                    };
+                    var that = this;
+                    request.post('/api/photo/'+photo._id+'/remove').then(function(){
+                        that.load();
+                        toast.success({
+                            message:"削除しました"
+                        })
+                    });
+                }
+            }
+        })
+    </script>

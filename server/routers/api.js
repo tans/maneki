@@ -385,7 +385,7 @@ var print = async function (order) {
 };
 
 router.get("/shop/:shopid/photos", async (ctx) => {
-	const photos = await db.PHOTO.find({ shopid: monk.id(ctx.params.shopid) });
+	const photos = await db.PHOTO.find({ shopid: monk.id(ctx.params.shopid), deleted:{$ne:true} }, {sort:{_id:-1}});
 	photos.forEach((p) => {
 		p.url = "/photo/" + p.name;
 		p.thumbnailUrl = "/photo/" + p.thumbnail;
@@ -393,6 +393,11 @@ router.get("/shop/:shopid/photos", async (ctx) => {
 	ctx.success({ photos });
 });
 
+router.post('/photo/:photoid/remove', async (ctx)=>{
+	const photoid = ctx.params.photoid;
+	await ctx.db.PHOTO.findOneAndUpdate(photoid, {$set:{deleted:true}});
+	ctx.success('ok');
+})
 router.post("/shop/:shopid/photo/upload", async (ctx) => {
 	const photoDir = conf.photoDir.startsWith("/")
 		? conf.photoDir

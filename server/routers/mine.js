@@ -47,6 +47,9 @@ router.get("/items", checkLogin, async ctx => {
 	await ctx.render("mine/items", { layout: "mine_layout" });
 });
 
+router.get("/photo/manage", checkLogin, async ctx=>{
+	await ctx.render('mine/photo_manage', {layout: 'mine_layout'});
+})
 router.get("/orders", checkLogin, async ctx => {
 	const orders = await ctx.db.ORDER.find(
 		{
