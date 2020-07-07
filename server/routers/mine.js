@@ -163,4 +163,9 @@ router.get("/settings", checkLogin, async ctx => {
 	});
 });
 
+router.get('/qrcodes', checkLogin, async ctx=>{
+	await ctx.render("mine/qrcodes", {
+		layout: "mine_layout"
+	});
+})
 module.exports = router;
