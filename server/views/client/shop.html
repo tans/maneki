@@ -90,7 +90,7 @@
         <div  class="overflow-auto mx-auto border-box"  v-bind:style="{maxHeight:modalHeight+'px',maxWidth: '720px'}" >
             <div class="bold flex items-center p1 ">
                 <div class="mr1 main-photo" v-if="selectedItem.photo">
-                    <a v-bind:href="selectedItem.photo | thumbnail" >
+                    <a v-bind:href="selectedItem.photo" >
                         <img v-bind:src="selectedItem.photo | thumbnail" style="width: 60px; height: 60px;"/>
                     </a>
                 </div>
@@ -106,7 +106,7 @@
                 <div>商品画像:</div>
                 <div class="gallery" v-if="selectedItem.photos">
                     <a v-for="photo in selectedItem.photos" v-bind:href="photo">
-                        <img  v-bind:src="photo" style="width: 80px; height:80px;" class="mr1"/>
+                        <img  v-bind:src="photo|thumbnail" style="width: 80px; height:80px;" class="mr1"/>
                     </a>
                 </div>
             </div>
@@ -352,8 +352,7 @@
                 request.get('/client/shop/<%=shop._id%>/data?qrNo='<%=qrNo%>).then(function(res){
                     self.$set(self, 'menu',  res.content.menu) 
 
-                    setTimeout(function(){
-                        
+                    setTimeout(function(){ 
                         var sidebar = new StickySidebar('#menu', {
                             containerSelector: '#menu-container',
                             topSpacing: 20,
