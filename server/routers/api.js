@@ -307,7 +307,7 @@ router.post("/order/uuid", async (ctx) => {
 	const orders = await ctx.db.ORDER.find(
 		{
 			shopid: monk.id(shopid),
-			uuid: uuid,
+			uuid: uuid  || '-',
 		},
 		{ sort: { _id: -1 } }
 	);
@@ -319,7 +319,7 @@ router.post("/order/uuid/recent", async (ctx) => {
 	const orders = await ctx.db.ORDER.find(
 		{
 			shopid: monk.id(shopid),
-			uuid: uuid,
+			uuid: uuid || '-',
 			createTime: {
 				$gte: moment().add(-2, "hour").toDate(),
 			},

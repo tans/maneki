@@ -17,7 +17,20 @@ checkLogin = async (ctx, next) => {
 
 router.get("/", checkLogin, async ctx => {
 	let printers = await ctx.db.PRINTER.find({ shopid: ctx.state.shop._id });
-	let qrcodes = await ctx.db.QRCODE.find({ shopid: ctx.state.shop._id }, {sort:{name:1}});
+	let qrcodes = await ctx.db.QRCODE.find(
+		{ shopid: ctx.state.shop._id },
+		{ sort: { name: 1 } }
+	);
+	qrcodes = qrcodes.sort(function (a, b) {
+		if (a.name.replace(/\d/g, "") == b.name.replace(/\d/g, "")) {
+			return parseInt(a.name.replace(/\D/g, "")) >
+				parseInt(b.name.replace(/\D/g, ""))
+				? 1
+				: -1;
+		} else {
+			return a > b ? 1 : -1;
+		}
+	});
 	await ctx.render("mine/mine", { printers, qrcodes, layout: "mine_layout" });
 });
 router.get("/sign", async ctx => {
