@@ -20,25 +20,30 @@ var setUUID = async (ctx, next) => {
 };
 
 router.get("/shop/:shopid/data", setUUID, async (ctx) => {
+	const { qrNo } = ctx.request.query;
 	const cates = await ctx.db.CATE.find(
 		{ shopid: monk.id(ctx.params.shopid) ,status: {$gte:0} },
 		{ sort: { priority: -1 } }
 	); 
 	const items = await ctx.db.ITEM.find(
-		{ shopid: monk.id(ctx.params.shopid), status: { $gte: 0 }, cateid: {$in: cates.map((c)=>{c._id})} },
+		{ shopid: monk.id(ctx.params.shopid), status: { $gte: 0 }, cateid: {$in: cates.map((c)=>c._id)} },
 		{ sort: { priority: -1 } }
 	);
  
+	console.log(items.length);
+	catesObj = {} 
+
+	cates.forEach((cate) => {
+		catesObj[cate._id.toString()] = cate;
+	})
 	items.forEach((item) => {
 		if (!qrNo) {
 			delete item.price;
 		}
-		cates.forEach((cate) => {
-			if (cate._id.toString() == item.cateid.toString()) {
-				cate.items = cate.items || [];
-				cate.items.push(item);
-			}
-		});
+		
+		cate = catesObj[item.cateid.toString()];
+		cate.items = cate.items || [];
+		cate.items.push(item);		
 	});  
 	await ctx.success({menu: cates});
 });

@@ -343,13 +343,22 @@
             getOrders:function(){
                 var self = this;
                 request.post('/api/order/uuid/recent', {shopid: shopid,uuid: '<%=uuid%>'}).then(function(res){
-                    self.orders = res.content.orders
+                    self.$set(self, 'orders',  res.content.orders) 
                 })
             },
             getMenu:function(){
                 var self = this;
-                request.get('/client/shop/<%=shop._id%>/data').then(function(res){
-                    self.menu = res.content.menu
+                request.get('/client/shop/<%=shop._id%>/data?qrNo='<%=qrNo%>).then(function(res){
+                    self.$set(self, 'menu',  res.content.menu) 
+
+                    setTimeout(function(){
+
+                        var sidebar = new StickySidebar('#menu', {
+                            containerSelector: '#menu-container',
+                            topSpacing: 20,
+                            bottomSpacing: 20
+                        });
+                    }, 200)
                 })
             },
             confirmSelect: function(){
@@ -563,10 +572,6 @@
         }
     });
 
-    var sidebar = new StickySidebar('#menu', {
-        containerSelector: '#menu-container',
-        topSpacing: 20,
-        bottomSpacing: 20
-    });
+    
 
 </script>
