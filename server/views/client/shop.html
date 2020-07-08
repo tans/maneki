@@ -137,7 +137,6 @@
         <div @click="showOrders" class="px2 bold flex items-center " style="width: 80px;height: 50px;"><%=__('我的订单')%></div>
         <div class="flex items-center px2  bg-gray"  style="flex:1;height: 50px;" @click="showCart">
             <div class="flex items-center " style="flex:1">
-                    <i data-feather="shopping-cart" style="width: 18px;"></i>
                     <!-- <span class="px1 font-16"> x {{cart.totalCnt}}</span> -->
             </div>
             <span class="px2 font-15 bold">
@@ -165,7 +164,7 @@
     class="fixed left-0 right-0 z2 bg-white" style="bottom:50px;">
         <div class="mx-auto border-box p1 py3" style="min-height:100%;max-width: 720px;" >
             <div class="p1 center bold flex items-center justify-center">
-                <i data-feather="shopping-cart"></i>
+                <img src="/img/feather/cart.svg"  style="width: 16px;"/>
                 <span class="m1">
                     <%=__('购物车')%>
                 </span>
@@ -377,7 +376,6 @@
                 document.body.style.overflow = 'hidden;'
                 this.selected = true;
                 this.selectedItem = item;
-                feather.replace();
             },
             hideItem: function(){
                 this.selected = false;
