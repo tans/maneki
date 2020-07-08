@@ -89,7 +89,11 @@
         </div>
         <div  class="overflow-auto mx-auto border-box"  v-bind:style="{maxHeight:modalHeight+'px',maxWidth: '720px'}" >
             <div class="bold flex items-center p1 ">
-                <div class="mr1" v-if="selectedItem.photo"><img v-bind:src="selectedItem.photo | thumbnail" style="width: 60px; height: 60px;"/></div>
+                <div class="mr1 main-photo" v-if="selectedItem.photo">
+                    <a v-bind:href="selectedItem.photo | thumbnail" >
+                        <img v-bind:src="selectedItem.photo | thumbnail" style="width: 60px; height: 60px;"/>
+                    </a>
+                </div>
                 <div style="flex:1">{{selectedItem.name}}
 
                     <div class="gray font-12">{{selectedItem.desc}}</div>
@@ -301,8 +305,15 @@
             "selectedItem.photos": function(){
                 setTimeout(function(){
                     baguetteBox.run('.gallery')
+                    
                 },200);
                 // console.log('gallery init')
+            },
+            "selectedItem.photo":function(){
+                setTimeout(function(){
+                    baguetteBox.run('.main-photo')
+                    
+                },200);
             }
         },
         methods:  {
