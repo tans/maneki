@@ -266,11 +266,11 @@
                 modalHeight: window.innerHeight - 100,
                 shop: <%-JSON.stringify(shop)%>,
                 
+                menu: <%-JSON.stringify(menu)%>,
                 qrcode: <%-JSON.stringify(qrcode)%>,
                 qrNo: '<%-JSON.stringify(qrNo)%>',
                 t: <%-JSON.stringify(t)%>,
-                orders:[],
-                menu: [],
+                orders:[], 
                 selected: false,
                 isShowCart: false,
                 isShowConfirm:false,
@@ -349,6 +349,7 @@
                 var self = this;
                 NProgress.start();
                 request.get('/client/shop/<%=shop._id%>/data?qrNo='<%=qrNo%>).then(function(res){
+                    NProgress.start();
                     self.$set(self, 'menu',  res.content.menu) 
 
                     setTimeout(function(){ 
