@@ -266,11 +266,12 @@
             return {
                 modalHeight: window.innerHeight - 100,
                 shop: <%-JSON.stringify(shop)%>,
-                menu: <%-JSON.stringify(menu)%>,
+                
                 qrcode: <%-JSON.stringify(qrcode)%>,
                 qrNo: '<%-JSON.stringify(qrNo)%>',
                 t: <%-JSON.stringify(t)%>,
                 orders:[],
+                menu: [],
                 selected: false,
                 isShowCart: false,
                 isShowConfirm:false,
@@ -281,6 +282,7 @@
             }
         },
         created:function(){
+             
             if(this.shop.desc){
                 this.shop.desc  = this.shop.desc.replace(/\n/g, '<br/>')
             }
@@ -296,6 +298,7 @@
             //     }
             // }, 2000)
             this.getOrders();
+            this.getMenu();
             this.clearCart();
         },
         watch:{
@@ -341,6 +344,12 @@
                 var self = this;
                 request.post('/api/order/uuid/recent', {shopid: shopid,uuid: '<%=uuid%>'}).then(function(res){
                     self.orders = res.content.orders
+                })
+            },
+            getMenu:function(){
+                var self = this;
+                request.get('/client/shop/<%=shop._id%>/data').then(function(res){
+                    self.menu = res.content.menu
                 })
             },
             confirmSelect: function(){
