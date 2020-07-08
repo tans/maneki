@@ -29,8 +29,7 @@ router.get("/shop/:shopid/data", setUUID, async (ctx) => {
 		{ shopid: monk.id(ctx.params.shopid), status: { $gte: 0 }, cateid: {$in: cates.map((c)=>c._id)} },
 		{ sort: { priority: -1 } }
 	);
- 
-	console.log(items.length);
+  
 	catesObj = {} 
 
 	cates.forEach((cate) => {

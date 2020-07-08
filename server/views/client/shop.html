@@ -348,11 +348,12 @@
             },
             getMenu:function(){
                 var self = this;
+                NProgress.start();
                 request.get('/client/shop/<%=shop._id%>/data?qrNo='<%=qrNo%>).then(function(res){
                     self.$set(self, 'menu',  res.content.menu) 
 
                     setTimeout(function(){
-
+                        NProgress.done();
                         var sidebar = new StickySidebar('#menu', {
                             containerSelector: '#menu-container',
                             topSpacing: 20,
