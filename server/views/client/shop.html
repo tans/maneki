@@ -353,13 +353,16 @@
                     self.$set(self, 'menu',  res.content.menu) 
 
                     setTimeout(function(){
-                        NProgress.done();
+                        
                         var sidebar = new StickySidebar('#menu', {
                             containerSelector: '#menu-container',
                             topSpacing: 20,
                             bottomSpacing: 20
                         });
                     }, 200)
+                    setTimeout(function(){
+                        NProgress.done();
+                    }, 1000)
                 })
             },
             confirmSelect: function(){
