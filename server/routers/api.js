@@ -125,7 +125,7 @@ router.get("/shop/:shopid/allitems", async (ctx) => {
 	});
 
 	items.forEach((item) => {
-		cate = cates[item.cateid] ;
+		cate = cates[item.cateid.toString()] ;
 		if(cate){
 			cate.items = cate.items || [];
 			cate.items.push(item);
