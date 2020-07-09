@@ -123,11 +123,11 @@ router.get("/shop/:shopid/allitems", async (ctx) => {
 	cates.forEach((cate) => {
 		catesObj[cate._id.toString()] = cate;
 	});
+
 	items.forEach((item) => {
-			cate = cates[item.cateid] ;
-			cate.items = cate.items || [];
-			cate.items.push(item);
-		});
+		cate = cates[item.cateid] ;
+		cate.items = cate.items || [];
+		cate.items.push(item);
 	});
 	return ctx.success({ menu: cates });
 });
