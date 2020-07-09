@@ -116,15 +116,17 @@ router.get("/shop/:shopid/allitems", async (ctx) => {
 		{ sort: { priority: -1 } }
 	);
 	const items = await db.ITEM.find(
-		{ shopid: monk.id(ctx.params.shopid) },
+		{ shopid: monk.id(ctx.params.shopid), cateid: {$in: cates.map((cate)=>cate._id)} },
 		{ sort: { priority: -1 } }
 	); 
+	const catesObj = {}
+	cates.forEach((cate) => {
+		catesObj[cate._id.toString()] = cate;
+	});
 	items.forEach((item) => {
-		cates.forEach((cate) => {
-			if (cate._id.toString() == item.cateid.toString()) {
-				cate.items = cate.items || [];
-				cate.items.push(item);
-			}
+			cate = cates[item.cateid] ;
+			cate.items = cate.items || [];
+			cate.items.push(item);
 		});
 	});
 	return ctx.success({ menu: cates });
