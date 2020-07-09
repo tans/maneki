@@ -90,7 +90,7 @@
         <div  class="overflow-auto mx-auto border-box"  v-bind:style="{maxHeight:modalHeight+'px',maxWidth: '720px'}" >
             <div class="bold flex items-center p1 ">
                 <div class="mr1 main-photo" v-if="selectedItem.photo">
-                    <a v-bind:href="selectedItem.photo" >
+                    <a v-bind:href="selectedItem.photo |cdn" >
                         <img v-bind:src="selectedItem.photo | thumbnail" style="width: 60px; height: 60px;"/>
                     </a>
                 </div>
@@ -105,7 +105,7 @@
             <div class="py1" v-if="selectedItem.photos">
                 <div>商品画像:</div>
                 <div class="gallery" v-if="selectedItem.photos">
-                    <a v-for="photo in selectedItem.photos" v-bind:href="photo">
+                    <a v-for="photo in selectedItem.photos" v-bind:href="photo|cdn">
                         <img  v-bind:src="photo|thumbnail" style="width: 80px; height:80px;" class="mr1"/>
                     </a>
                 </div>
@@ -529,8 +529,14 @@
         filters: {
             thumbnail: function(url){
                 url = url.replace('.', '_thumbnail.');
-                url = '<%=config.cdnUrl%>'+ url
                 if(!url.startsWith('http')){
+                    url = '<%=config.cdnUrl%>'+ url
+                }
+                return url;
+            },
+            cdn: function(url){
+                if(!url.startsWith('http')){
+                    url = '<%=config.cdnUrl%>'+ url
                 }
                 return url;
             },
