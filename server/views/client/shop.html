@@ -348,7 +348,7 @@
             getMenu:function(){
                 var self = this;
                 NProgress.start();
-                request.get('/client/shop/<%=shop._id%>/data?qrNo='<%=qrNo%>).then(function(res){
+                request.get('/client/shop/<%=shop._id%>/data?qrNo=<%=qrNo%>').then(function(res){
                     NProgress.start();
                     self.$set(self, 'menu',  res.content.menu) 
 
