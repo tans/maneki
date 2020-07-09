@@ -126,8 +126,10 @@ router.get("/shop/:shopid/allitems", async (ctx) => {
 
 	items.forEach((item) => {
 		cate = cates[item.cateid] ;
-		cate.items = cate.items || [];
-		cate.items.push(item);
+		if(cate){
+			cate.items = cate.items || [];
+			cate.items.push(item);
+		}
 	});
 	return ctx.success({ menu: cates });
 });
