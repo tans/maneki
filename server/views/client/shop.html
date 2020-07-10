@@ -52,7 +52,7 @@
                     <div v-bind:id="'cate'+cindex" class="mt1 px1 gray font-14 bold">{{cate.name}}</div>
                     <div v-for="(item,index) in cate.items"  style="background: #fafafa;" class="item-div dim p1 my1" @click="showItem(item)">
                             <div class="flex bold items-center">
-                                <div v-if="item.photo" class="mr1"> <img style="width: 60px; height:60px;" v-bind:src="item.photo | thumbnail" /> </div>
+                                <div v-if="item.photo" class="mr1"> <img style="width: 60px; height:60px;" v-lazy="item.photo|thumbnail" /> </div>
                                 <div style="flex:1">
                                     <div  class="relative font-14">{{item.name}}
                                         <div v-if="countItem(item)" class="absolute font-12 bg-red white circle center" style="height:18px;width:18px;top:-10px;right:-10px;line-height: 18px;">{{item| itemcnt}}</div>
@@ -255,8 +255,13 @@
 
 <link rel="stylesheet" href="/lib/gallery/baguetteBox.min.css">
 <script src="/lib/gallery/baguetteBox.min.js"></script>
+<script src="/js/vue-lazyload.js"></script>
+
+
+
 
 <script>
+    Vue.use(VueLazyload)
     var shopid = '<%=shop._id%>';
     numeral.locale('ja');
     var app = new Vue({

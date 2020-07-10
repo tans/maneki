@@ -35,7 +35,7 @@
 					<div @click="showEditItem(item)" :class="{vhidden: item.status == 0}" v-for="(item,index) in cate.items" class="dim flex items-center">
 						<img src="/img/feather/list.svg" style="width: 14px;" class="p1 handle" />
 						<div class="p1" v-if="item.photo">
-							<img v-bind:src="item.photo | thumbnail" style="width:60px;height:60px" />
+							<img v-lazy="item.photo | thumbnail" style="width:60px;height:60px" />
 						</div>
 						<div class="bold p1" style="flex:1">
 							<div style="flex:1">{{index+1}}.  {{item.name}}</div>
@@ -222,8 +222,9 @@
 		</div>
 	</div>
 </div>
-
+<script src="/js/vue-lazyload.js"></script>
 <script>
+	Vue.use(VueLazyload)
     var shopid = '<%=shop._id%>';
 	var app = new Vue({
 		el: "#app",

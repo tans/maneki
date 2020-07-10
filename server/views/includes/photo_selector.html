@@ -14,13 +14,15 @@
             <button @click="close" class="btn">close</button>
         </div>
         <div v-bind:style="bodyStyle" class="overflow-auto">
-            <img @click="select(photo)"  v-for="photo in photos" v-bind:src="photo.thumbnailUrl" class="m1 dim"  style="width:40px;height:40px;"/>
+            <img @click="select(photo)"  v-for="photo in photos" v-lazy="photo.thumbnailUrl" class="m1 dim"  style="width:40px;height:40px;"/>
         </div>
     </div>
 </div>
 
 <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/browser-image-compression@latest/dist/browser-image-compression.js"></script>
+<script src="/js/vue-lazyload.js"></script>
 <script>
+    Vue.use(VueLazyload)
     var photoSelectorVm = new Vue({
         el: '#photo-selector',
         data: function(){
