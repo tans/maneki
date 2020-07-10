@@ -52,7 +52,7 @@
                     <div v-bind:id="'cate'+cindex" class="mt1 px1 gray font-14 bold">{{cate.name}}</div>
                     <div v-for="(item,index) in cate.items"  style="background: #fafafa;" class="item-div dim p1 my1" @click="showItem(item)">
                             <div class="flex bold items-center">
-                                <div v-if="item.photo" class="mr1"> <img style="width: 60px; height:60px;" v-lazy="item.photo |thumbnail" /> </div>
+                                <div v-if="item.photo" class="mr1"> <img style="width: 60px; height:60px;" v-lazy="thumbnail(item.photo)" /> </div>
                                 <div style="flex:1">
                                     <div  class="relative font-14">{{item.name}}
                                         <div v-if="countItem(item)" class="absolute font-12 bg-red white circle center" style="height:18px;width:18px;top:-10px;right:-10px;line-height: 18px;">{{item| itemcnt}}</div>
@@ -262,14 +262,7 @@
 
 <script>
     Vue.use(VueLazyload);
-    Vue.filter('thumbnail',  function(url){
-        url = url.replace('.', '_thumbnail.');
-        if(!url.startsWith('http')){
-            url = '<%=config.cdnUrl%>'+ url
-        }
-        return url;
-    })
-
+     
     Vue.filter('cdn', function(url){
         if(!url.startsWith('http')){
             url = '<%=config.cdnUrl%>'+ url
@@ -335,6 +328,13 @@
             }
         },
         methods:  {
+            thumbnail:function(url){
+                url = url.replace('.', '_thumbnail.');
+                if(!url.startsWith('http')){
+                    url = '<%=config.cdnUrl%>'+ url
+                }
+                return url;
+            },
             clearCart: function(){
                 this.cart = {
                     items:[],
