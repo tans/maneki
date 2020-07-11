@@ -298,16 +298,13 @@
                 this.shop.desc  = this.shop.desc.replace(/\n/g, '<br/>')
             }
             var that = this;
-            // setInterval(function(){ 
-            //     if((that.shop.mode == 1) && that.qrcode && that.qrcode.shopid){ 
-            //         axios.post('/client/qr/'+that.qrcode.qrNo+'/live', {shopid: shopid,t: that.t}).then(function(res){
-            //             if(res.data.content.t =='fail'){
-            //                 that.isOrderable = false;
-            //             }
-            //         })                    
-                
-            //     }
-            // }, 2000)
+            setInterval(function(){ 
+                if(that.qrcode && that.qrcode.shopid){ 
+                    axios.post('/client/qr/'+that.qrcode.qrNo+'/live', {shopid: shopid,t: that.t}).then(function(res){
+                        
+                    }) 
+                }
+            }, 2000)
             this.getOrders();
             this.getMenu();
             this.clearCart();

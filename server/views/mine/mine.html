@@ -2,7 +2,7 @@
 <div id="app">
 	<%if(shop.name){%>
 	<div class="p1 m1 bold">
-		<div class="p1 h3"><%=__('店铺')%></div>
+		<!-- <div class="p1 h3"><%=__('店铺')%></div> -->
 		<!-- <div class="flex p1">
 			<div style="width: 80px;"><%=__('名称')%> :</div>
 			<span class="gray"><%=shop.name%></span>
@@ -39,9 +39,9 @@
             <div style="flex:1"><%=__('收入')%> 5000</div>
         </div> -->
 	<div class="p1 m1 bold">
-		<div class="p1 h3">
+		<!-- <div class="p1 h3">
 			<%=__('菜单')%>
-		</div>
+		</div> -->
 		<div class="flex p1">
 			<div style="width: 80px;">ページ:</div>
 			<div style="flex: 1;">
@@ -77,10 +77,7 @@
 				>
 					<img src="/img/feather/plus.svg" style="width: 13px;" />
 				</div>
-			</div>
-			<!-- <div>
-                <div><canvas height=100 width=100 id="qr"> </canvas></div>
-            </div> -->
+			</div> 
 		</div>
 	</div>
 
@@ -91,6 +88,7 @@
 			</div>
 			<div class="mb1 flex items-center">
 				<!-- <a target="_blank" :href="shop.printers">设置</a></div> -->
+				
 				<div
 					v-for="printer in printers"
 					style="line-height: 13px;"
@@ -197,7 +195,8 @@
 		>
 			<div class="p1">
 				<div class="bold py1"><%=__('打印机')%></div>
-				<div class="flex items-start p1">
+				<div class="flex items-start p1">  
+
 					<span style="width: 100px;" class="px1 right-align"
 						><%=__('打印机')%> SN:
 					</span>
@@ -228,6 +227,15 @@
 					/>
 				</div>
 				<div class="flex justify-end p2">
+					<div style="flex:1" v-if="currentPrinter._id">
+						<div
+							v-if="currentPrinter._id"
+							class="btn btn--black ml1"
+							@click="deletePrinter"
+						>
+							<%=__('删除')%>
+						</div> 
+					</div>
 					<div class="btn btn--blue ml1" @click="savePrinter">
 						<%=__('保存')%>
 					</div>
@@ -321,6 +329,9 @@
 	            });
 	        },
 	        deleteQRCode: function(){
+				if(!confirm("削除の確認？")){
+					return;
+				};
 	            request.post('/api/shop/<%=shop._id%>/qrcode/remove', {
 	                qrcode: this.currentQRCode
 	            }).then(function () {
@@ -329,7 +340,20 @@
 	                });
 	                location.reload();
 	            });
-	        },
+			},
+			deletePrinter:function(){
+				if(!confirm("削除の確認？")){
+					return ;
+				}
+				request.post('/api/shop/<%=shop._id%>/printer/remove', {
+					printerid:this.currentPrinter._id
+				}).then(function(){
+					toast.success({
+	                    message: "<%=__('成功')%>"
+	                });
+	                location.reload();
+				})
+			},
 	        showNewPrinterModal: function (printer) {
 	            this.currentPrinter = printer || {}
 	            this.newPrinterModal = true;

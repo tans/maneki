@@ -170,7 +170,7 @@ router.get("/qr/:qrNo", async (ctx) => {
 router.post("/qr/:qrNo/live", async (ctx) => {
 	const qrNo = parseInt(ctx.params.qrNo);
 	var { t } = ctx.request.body;
-	var qrcode = await ctx.db.QRCODE.findOne({ qrNo: qrNo });
+	var qrcode = await ctx.db.QRCODE.findOneAndUpdate({ qrNo: qrNo }, {$set:{lastAccess: new Date()}});
 	var shop = await ctx.db.SHOP.findOne(qrcode.shopid);
 
 	if (t < new Date().getTime()) {
@@ -183,4 +183,5 @@ router.post("/qr/:qrNo/live", async (ctx) => {
 		t: "ok",
 	});
 });
+
 module.exports = router;

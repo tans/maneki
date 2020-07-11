@@ -209,7 +209,7 @@ router.post("/shop/:shopid/savecate", async (ctx) => {
 	const { cate } = ctx.request.body;
 	cate.priority = numeral(cate.priority).value();
 	const updated = await db.CATE.findOneAndUpdate(cate._id, {
-		$set: _.pick(cate, ["name", "priority"]),
+		$set: _.pick(cate, ["name", "priority", "status",]),
 	});
 
 	return ctx.success({ cate: updated });
@@ -252,6 +252,16 @@ router.post("/shop/:shopid/printer", async (ctx) => {
     return ctx.success("ok");
 });
 
+router.post('/shop/:shopid/printer/remove', checkLogin, async ctx=>{
+	const printerid = monk.id(ctx.request.body.printerid); 
+	await db.PRINTER.remove(
+		{
+			 _id:printerid,
+			 shopid: ctx.state.shop._id
+		}
+	);
+	return ctx.success(__("成功"));
+})
 router.post("/shop/:shopid/qrcode", async (ctx) => {
 	const shopid = monk.id(ctx.params.shopid);
 	const qrcode = ctx.request.body.qrcode;
