@@ -450,7 +450,7 @@ router.post("/shop/:shopid/photo/upload", async (ctx) => {
 router.get('/items/export', checkLogin, async (ctx)=>{
 	let items = await ctx.db.ITEM.find({shopid:ctx.state.shop._id, deleted : {$ne:true}});
 	let csv = items.map((item)=>{
-		[item.name,item.price].join(',')
+		return [item.name,item.price].join(',')
 	}).join('\n');
 	csv = '商品名前,価格\n'+csv;
 
