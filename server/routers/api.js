@@ -195,6 +195,7 @@ router.post("/shop/:shopid/sortitem", async (ctx) => {
 	return ctx.success("ok");
 });
 
+
 router.post("/shop/:shopid/addcate", async (ctx) => {
 	const { cate } = ctx.request.body;
 	cate.shopid = monk.id(ctx.params.shopid);
@@ -443,4 +444,20 @@ router.post("/shop/:shopid/photo/upload", async (ctx) => {
 	});
 	ctx.success({ photo });
 });
+
+
+router.get('/items/export', checkLogin, async (ctx)=>{
+	let items = await ctx.db.ITEM.find({shopid:ctx.state.shop._id, deleted : {$ne:true}});
+	let csv = items.map((item)=>{
+		[item.name,item.price].join(',')
+	}).join('\n');
+	csv = '商品名前,価格\n'+csv;
+
+	ctx.type = "text/csv; charset=Shift_JIS"
+	ctx.attachment(
+        `${ctx.state.shop.name}.csv`
+	);
+
+	ctx.body = iconv.encode(csv, "Shift_JIS");
+})
 module.exports = router;

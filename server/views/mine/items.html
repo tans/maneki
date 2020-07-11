@@ -8,10 +8,10 @@
 
 <div  id="app">
 	<div class="flex p1">
-		<div class="btn btn--blue btn--s  mr2" @click="showAddCate">
+		<div class="btn btn--blue btn--s  mr1" @click="showAddCate">
 			<%=__('添加分类')%>
 		</div>
-		<div v-if="menu.length" class="btn btn--blue btn--s" @click="showAddItem"><%=__('添加商品')%></div>
+		<div v-if="menu.length" class="btn btn--blue btn--s mr1" @click="showAddItem"><%=__('添加商品')%></div>
 		<a class="btn btn--blue btn--s" href="/mine/items_csv">インポート/エクスポート</a>
 	</div>
 	<div class="md-flex" v-if="menu.length">
