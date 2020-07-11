@@ -12,7 +12,7 @@
 			<%=__('添加分类')%>
 		</div>
 		<div v-if="menu.length" class="btn btn--blue btn--s mr1" @click="showAddItem"><%=__('添加商品')%></div>
-		<a class="btn btn--blue btn--s" href="/mine/items_csv">インポート/エクスポート</a>
+		<a v-if="menu.length" class="btn btn--blue btn--s" href="/mine/items_csv">インポート/エクスポート</a>
 	</div>
 	<div class="md-flex" v-if="menu.length">
 		<div class="m1 p1 " style="min-width: 200px;">
