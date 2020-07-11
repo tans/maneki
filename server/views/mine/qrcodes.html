@@ -5,7 +5,7 @@
         <div style="width: 50px;">sale</div>
         <div style="width: 50px;">online</div>
     </div>
-    <div v-for="qrcode in qrcodes" class="flex items-center m1 bg-silver p1" v-bind:class="{bold: qrcode.isActive}">
+    <div style="background-color: #f9fafa;" v-for="qrcode in qrcodes" class="flex items-center m1 p1" v-bind:class="{bold: qrcode.isActive}">
         <div style="width: 80px;">{{qrcode.qrNo}}</div>
         <div style="flex:1">
             <div class="bold">{{qrcode.name}}</div>
