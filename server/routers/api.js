@@ -164,6 +164,7 @@ router.post("/shop/:shopid/saveitem", async (ctx) => {
 				"photos",
 				"content",
 				"skus",
+				"storeid",
 			]),
 		}
 	);
@@ -449,17 +450,20 @@ router.post("/shop/:shopid/photo/upload", async (ctx) => {
 
 router.get('/items/export', checkLogin, async (ctx)=>{
 	let addMaohao = (name)=> {return '"'+name+'"'};
-	let items = await ctx.db.ITEM.find({shopid:ctx.state.shop._id, deleted : {$ne:true}});
+	let items = await ctx.db.ITEM.find({shopid:ctx.state.shop._id, deleted : {$ne:true}}, {fields:['name', 'price']});
+	
+	let encode = ctx.query.encode;
 	let csv = items.map((item)=>{
-		return [item.name,item.price].join(',')
+		return [addMaohao(item.name),item.price].join(',')
 	}).join('\n');
+
 	csv = '商品名前,価格\n'+csv;
 
-	ctx.type = "text/csv; charset=Shift_JIS"
+	ctx.type = "text/csv; charset="+encode
 	ctx.attachment(
         `${ctx.state.shop.name}.csv`
 	);
 
-	ctx.body = iconv.encode(csv, "Shift_JIS");
+	ctx.body = iconv.encode(csv, encode);
 })
 module.exports = router;

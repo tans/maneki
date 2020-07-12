@@ -122,6 +122,16 @@
                         </option>
                     </select>
 				</div>
+				<div class="flex items-center p1">
+					<span style="width:80px;" class="px1 right-align"
+						><%=__('倉庫')%>:
+					</span> 
+					<select v-model="selectedItem.storeid">
+                        <option v-for="(name, id) in stores" v-bind:value="id">
+                            {{name}}
+                        </option>
+                    </select>
+				</div>
 				<div class="flex items-start p1">
 					<span style="width: 80px;" class="px1 right-align"></span>
 				</div>
@@ -192,6 +202,7 @@
 						v-model="selectedCate.name"
 					/>
 				</div>
+				
 				<div class="flex items-center p1">
                     <span style="width:80px;" class="px1 right-align"
                         ><%=__('状態')%>:
@@ -227,6 +238,7 @@
 	</div>
 </div>
 <script src="/js/vue-lazyload.js"></script>
+
 <script>
 	Vue.use(VueLazyload); 
     Vue.filter('cdn', function(url){
@@ -245,6 +257,7 @@
 				itemModal: false,
 				cateModal: false,
 				selectedItem: {},
+				stores: JTL.store,
 				selectedCate: {},
 				showCate: false
 			};

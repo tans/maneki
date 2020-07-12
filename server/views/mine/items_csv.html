@@ -1,21 +1,80 @@
+<style>
+    td{
+        border: 1px solid #cccccc;
+    }
+</style>
 <div id="app">
 	<div class="m1 p1">
-		<a class="btn btn--blue btn--s"  target="_blank" href="/api/items/export">エクスポート</a>
+		<div class="gray py1">エクスポート</div>
+		<div class="flex">
+			<div class="p1">文字エンコード</div>
+			<div class="flex gray">
+				<div
+					class="bold p1"
+					v-bind:class="{black: exrule.encode == 'UTF8' }"
+					@click="changeEncode('UTF8')"
+				>
+					UTF8
+				</div>
+				<div
+					class="bold p1"
+					v-bind:class="{black: exrule.encode == 'Shift_JIS' }"
+					@click="changeEncode('Shift_JIS')"
+				>
+					Shift_JIS
+				</div>
+			</div>
+		</div>
+		<div class="p1">
+			<a
+				class="btn btn--blue btn--s"
+				target="_blank"
+				v-bind:href="'/api/items/export?encode='+exrule.encode"
+				>エクスポート</a
+			>
+		</div>
 	</div>
 	<div class="m1 p1">
-        <div class="mt2 gray py1">インポート</div>
-		<input type="file" />
+		<div class="mt2 gray py1">インポート</div>
+		<div class="p1">
+			<input type="file" @change="parse" />
+		</div>
+		<div class="p1">
+            <table>
+                <tr v-for="item in menu">
+                    <td>{{item[0]}}</td>
+                    <td>{{item[1]}}</td>
+                </tr>
+            </table>
+		</div>
 	</div>
 </div>
+
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.2.0/papaparse.min.js"></script>
 
 <script>
 	var app = new Vue({
 		el: "#app",
-        data: function () {
-            return {}
-        },
-        methods: {
-
-        }
+		data: function () {
+			return {
+				exrule: {
+					encode: "UTF8",
+				},
+				menu: [],
+			};
+		},
+		methods: {
+			changeEncode: function (encode) {
+				this.exrule.encode = encode;
+			},
+			parse: function (e) {
+				var that = this;
+				Papa.parse(e.target.files[0], {
+					complete: function (results) {
+						that.$set(that, "menu", results.data);
+					},
+				});
+			},
+		},
 	});
 </script>
