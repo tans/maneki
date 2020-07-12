@@ -53,11 +53,11 @@ router.get("/shop/:shopid", setUUID, async (ctx) => {
 	const start = new Date();
 	 
 	const cates = await ctx.db.CATE.find(
-		{ shopid: monk.id(ctx.params.shopid) ,status: {$gte:0} },
+		{ shopid: monk.id(ctx.params.shopid) ,status: {$gte:0}, deleted: {$ne:true} },
 		{ sort: { priority: -1 } , limit:3}
 	); 
 	const items = await ctx.db.ITEM.find(
-		{ shopid: monk.id(ctx.params.shopid), status: { $gte: 0 }, cateid: {$in: cates.map((c)=>c._id)} },
+		{ shopid: monk.id(ctx.params.shopid), status: { $gte: 0 }, deleted: {$ne:true}, cateid: {$in: cates.map((c)=>c._id)} },
 		{ sort: { priority: -1 }, limit:20 }
 	);
   

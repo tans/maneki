@@ -4,5 +4,13 @@
 	"homeUrl": "https://worldtime26.jp/",
 	"cdnUrl":"https://cdn.worldtime26.jp",
 	"dev": true,
-	"photoDir": "/data/photo/"
+	"photoDir": "/data/photo/",
+	"store": {
+        "001":"東京",
+        "002":"静岡",
+        "003":"福岡",
+        "004":"瀋陽",
+        "005":"上海",
+        "006":"タイ"
+    }
 }

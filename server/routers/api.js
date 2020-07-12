@@ -113,11 +113,11 @@ router.post("/shop/:shopid/status", async (ctx) => {
 });
 router.get("/shop/:shopid/allitems", async (ctx) => {
 	const cates = await db.CATE.find(
-		{ shopid: monk.id(ctx.params.shopid) },
+		{ shopid: monk.id(ctx.params.shopid) , deleted: {$ne:true}},
 		{ sort: { priority: -1 } }
 	);
 	const items = await db.ITEM.find(
-		{ shopid: monk.id(ctx.params.shopid), cateid: {$in: cates.map((cate)=>cate._id)} },
+		{ shopid: monk.id(ctx.params.shopid), cateid: {$in: cates.map((cate)=>cate._id)}, deleted: {$ne:true} },
 		{ sort: { priority: -1 } }
 	); 
 	const catesObj = {}
@@ -172,8 +172,7 @@ router.post("/shop/:shopid/saveitem", async (ctx) => {
 });
 router.post("/shop/:shopid/removeitem", async (ctx) => {
 	const { item } = ctx.request.body;
-	await db.ITEM.remove(item._id);
-
+	await db.ITEM.findOneAndUpdate({_id:monk.id(item._id)}, {$set:{deleted:true}});
 	return ctx.success("ok");
 });
 
@@ -220,8 +219,7 @@ router.post("/shop/:shopid/savecate", async (ctx) => {
 
 router.post("/shop/:shopid/removecate", async (ctx) => {
 	const { cate } = ctx.request.body;
-	await db.CATE.remove(cate._id);
-
+	await db.CATE.findOneAndUpdate({_id:monk.id(cate._id)}, {$set:{deleted:true}});
 	return ctx.success("ok");
 });
 
@@ -450,14 +448,26 @@ router.post("/shop/:shopid/photo/upload", async (ctx) => {
 
 router.get('/items/export', checkLogin, async (ctx)=>{
 	let addMaohao = (name)=> {return '"'+name+'"'};
-	let items = await ctx.db.ITEM.find({shopid:ctx.state.shop._id, deleted : {$ne:true}}, {fields:['name', 'price']});
+	let items = await ctx.db.ITEM.find({shopid:ctx.state.shop._id, deleted : {$ne:true}});
+	let cates = await ctx.db.CATE.find({shopid:ctx.state.shop._id, delete:{$ne:true}});
 	
+	catesObj = {} 
+
+	cates.forEach((cate) => {
+		catesObj[cate._id.toString()] = cate;
+	})
+
+	items.forEach((item)=>{
+		item.catename = catesObj[item.cateid.toString()].name;
+		item.storename = config.store[item.storeid] || ''
+	})
+
 	let encode = ctx.query.encode;
 	let csv = items.map((item)=>{
-		return [addMaohao(item.name),item.price].join(',')
+		return [addMaohao(item.name),item.price, item.catename, item.storename,  addMaohao(item.desc)].join(',')
 	}).join('\n');
 
-	csv = '商品名前,価格\n'+csv;
+	csv = '商品名前,税抜き価格,カテゴリー,倉庫,説明\n'+csv;
 
 	ctx.type = "text/csv; charset="+encode
 	ctx.attachment(
@@ -466,4 +476,11 @@ router.get('/items/export', checkLogin, async (ctx)=>{
 
 	ctx.body = iconv.encode(csv, encode);
 })
+
+
+router.get('/items/import', checkLogin, async (ctx)=>{
+	let {items} = ctx.request.body
+
+	ctx.body = ''
+});
 module.exports = router;

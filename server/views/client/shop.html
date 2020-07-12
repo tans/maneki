@@ -18,20 +18,46 @@
         border-bottom: none;
     }
 </style> 
-<div id="app" class="pb4">
-    <div style="background: #fafafa;" class="border--silver border-bottom">
-        <div class="bold font-20 p1 flex items-center">
+<div id="app" class="pb4 pt3">
+    <div class="fixed top-0 bg-white z2" style="width: 100%;max-width:780px;margin:0 auto;"> 
+        <div class="weui-search-bar " v-bind:class="{'weui-search-bar_focusing':searchFlag}" id="searchBar">
+            <form class="weui-search-bar__form">
+                <div class="weui-search-bar__box">
+                    <i class="weui-icon-search"></i>
+                    <input type="search" class="weui-search-bar__input" id="searchInput" placeholder="検索" required/>
+                    <a href="javascript:" class="weui-icon-clear" id="searchClear"></a>
+                </div>
+                <label class="weui-search-bar__label" @click="showSearch" id="searchText">
+                    <i class="weui-icon-search"></i>
+                    <span>検索</span>
+                </label>
+            </form>
+            <a href="javascript:void(0)" @click="cancelSearch" class="weui-search-bar__cancel-btn" id="searchCancel">キャンセル</a>
+        </div>
+        <div class="weui-cells searchbar-result" id="searchResult">
+            <div class="weui-cell weui-cell_active weui-cell_access">
+                <div class="weui-cell__bd weui-cell_primary">
+                    <p>实时搜索文本</p>
+                </div>
+                <div class="weui-cell__ft">
+                    <p>下一个</p>
+                </div>
+            </div> 
+        </div>
+    </div>
+    <div style="background: #fafafa;" class="pt2 border--silver border-bottom">
+        <div class="bold font-14 p1 flex items-center">
             <%if(shop.logo){%>
                 <img class="mr1"  src="<%=shop.logo%>" style="width:60px;height:60px" />
             <%}%>
             <div style="flex:1"><%=shop.name%></div>
-            <div class="font-16"><%=qrcode.name%></div>
+            <div class="font-13"><%=qrcode.name%></div>
             <div class="p1 red bold font-13">{{shop.status==-1?'休業中':''}}</div>
         </div>
         <div class="p1 bold" >
-            <div v-if="shop.tel" class="font-13 pt1"><%=__('联系电话')%> :<%=shop.tel%></div>
-            <div v-if="shop.address" class="font-13 pt1"><%=__('店铺地址')%>: <%=shop.address%></div>
-            <div v-if="shop.desc" class="font-13 pt1 flex">
+            <div v-if="shop.tel" class="font-12 pt1"><%=__('联系电话')%> :<%=shop.tel%></div>
+            <div v-if="shop.address" class="font-12 pt1"><%=__('店铺地址')%>: <%=shop.address%></div>
+            <div v-if="shop.desc" class="font-12 pt1 flex">
                 <div class="nowrap"><%=__('お知らせ')%> :</div>
                 <div v-html="shop.desc"></div>
             </div>
@@ -275,6 +301,7 @@
         el: "#app",
         data: function() {
             return {
+                searchFlag: false,
                 modalHeight: window.innerHeight - 100,
                 shop: <%-JSON.stringify(shop)%>,
                 
@@ -540,6 +567,12 @@
                     if(sku.cnt) sum+= sku.cnt||0
                 })
                 return  sum;
+            },
+            showSearch:function(){
+                this.searchFlag = true;
+            },
+            cancelSearch:function(){
+                this.searchFlag = false;
             }
         },
         filters: {
@@ -580,7 +613,8 @@
                     if(sku.cnt ) sum+= sku.cnt||0
                 })
                 return  sum;
-            }
+            },
+            
         }
     });
 
