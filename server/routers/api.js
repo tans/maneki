@@ -448,8 +448,8 @@ router.post("/shop/:shopid/photo/upload", async (ctx) => {
 
 router.get('/items/export', checkLogin, async (ctx)=>{
 	let addMaohao = (name)=> {return '"'+name+'"'};
-	let items = await ctx.db.ITEM.find({shopid:ctx.state.shop._id, deleted : {$ne:true}});
-	let cates = await ctx.db.CATE.find({shopid:ctx.state.shop._id, delete:{$ne:true}});
+	let cates = await ctx.db.CATE.find({shopid:ctx.state.shop._id, delete: {$ne:true}});
+	let items = await ctx.db.ITEM.find({shopid:ctx.state.shop._id, deleted : {$ne:true}, cateid:{$in:cates.map((c)=>{return c._id})}});
 	
 	catesObj = {} 
 
