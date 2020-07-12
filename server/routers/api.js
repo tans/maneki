@@ -459,7 +459,7 @@ router.get('/items/export', checkLogin, async (ctx)=>{
 
 	items.forEach((item)=>{
 		item.catename = catesObj[item.cateid.toString()].name || '';
-		item.storename = config.store[item.storeid] || ''
+		item.storename = conf.store[item.storeid] || ''
 	})
 
 	let encode = ctx.query.encode;
