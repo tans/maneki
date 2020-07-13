@@ -15,12 +15,12 @@ const Printer = require("../printer");
 const router = new Router({ prefix: "/api" });
 const { translate: __ } = require("../languages");
 checkLogin = async (ctx, next) => {
-    if (ctx.session.shop) {
-        ctx.state.shop = ctx.session.shop;
-        ctx.state.shop._id = monk.id(ctx.state.shop._id);
-        return await next();
-    }
-    return ctx.redirect("/mine/sign");
+	if (ctx.session.shop) {
+		ctx.state.shop = ctx.session.shop;
+		ctx.state.shop._id = monk.id(ctx.state.shop._id);
+		return await next();
+	}
+	return ctx.redirect("/mine/sign");
 };
 
 router.post("/signin", async (ctx) => {
@@ -50,12 +50,15 @@ router.post("/signin", async (ctx) => {
 	return ctx.success(__("成功"));
 });
 
-router.post('/password', async (ctx) =>{
-	const {newPassword} = ctx.request.body;
+router.post("/password", async (ctx) => {
+	const { newPassword } = ctx.request.body;
 	const encrypted = utils.hash(newPassword);
-	let shop = await db.SHOP.findOneAndUpdate({ _id: ctx.session.shop._id}, {$set: {password: encrypted} });
-	ctx.success('保存成功');
-})
+	let shop = await db.SHOP.findOneAndUpdate(
+		{ _id: ctx.session.shop._id },
+		{ $set: { password: encrypted } }
+	);
+	ctx.success("保存成功");
+});
 
 router.post("/signup", async (ctx) => {
 	const { email, password } = ctx.request.body;
@@ -107,27 +110,31 @@ router.post("/shop/:shopid/settings", async (ctx) => {
 });
 router.post("/shop/:shopid/status", async (ctx) => {
 	const updated = await db.SHOP.findOneAndUpdate(ctx.params.shopid, {
-		$set: _.pick(ctx.request.body.shop, ["status", "mode", 'fontsize']),
+		$set: _.pick(ctx.request.body.shop, ["status", "mode", "fontsize"]),
 	});
 	ctx.success({ shop: updated });
 });
 router.get("/shop/:shopid/allitems", async (ctx) => {
 	const cates = await db.CATE.find(
-		{ shopid: monk.id(ctx.params.shopid) , deleted: {$ne:true}},
+		{ shopid: monk.id(ctx.params.shopid), deleted: { $ne: true } },
 		{ sort: { priority: -1 } }
 	);
 	const items = await db.ITEM.find(
-		{ shopid: monk.id(ctx.params.shopid), cateid: {$in: cates.map((cate)=>cate._id)}, deleted: {$ne:true} },
+		{
+			shopid: monk.id(ctx.params.shopid),
+			cateid: { $in: cates.map((cate) => cate._id) },
+			deleted: { $ne: true },
+		},
 		{ sort: { priority: -1 } }
-	); 
-	const catesObj = {}
+	);
+	const catesObj = {};
 	cates.forEach((cate) => {
 		catesObj[cate._id.toString()] = cate;
 	});
 
 	items.forEach((item) => {
-		cate = catesObj[item.cateid.toString()] ;
-		if(cate){
+		cate = catesObj[item.cateid.toString()];
+		if (cate) {
 			cate.items = cate.items || [];
 			cate.items.push(item);
 		}
@@ -172,18 +179,21 @@ router.post("/shop/:shopid/saveitem", async (ctx) => {
 });
 router.post("/shop/:shopid/removeitem", async (ctx) => {
 	const { item } = ctx.request.body;
-	await db.ITEM.findOneAndUpdate({_id:monk.id(item._id)}, {$set:{deleted:true}});
+	await db.ITEM.findOneAndUpdate(
+		{ _id: monk.id(item._id) },
+		{ $set: { deleted: true } }
+	);
 	return ctx.success("ok");
 });
 
-router.post("/shop/:shopid/copyitem", async (ctx)=>{
-	const {itemid } = ctx.request.body;
+router.post("/shop/:shopid/copyitem", async (ctx) => {
+	const { itemid } = ctx.request.body;
 	let item = await db.ITEM.findOne(itemid);
-	item.name = item.name + ' copy '
+	item.name = item.name + " copy ";
 	delete item._id;
 	await db.ITEM.insert(item);
-	return ctx.success('ok')
-})
+	return ctx.success("ok");
+});
 
 router.post("/shop/:shopid/sortitem", async (ctx) => {
 	const { sorts } = ctx.request.body;
@@ -195,7 +205,6 @@ router.post("/shop/:shopid/sortitem", async (ctx) => {
 
 	return ctx.success("ok");
 });
-
 
 router.post("/shop/:shopid/addcate", async (ctx) => {
 	const { cate } = ctx.request.body;
@@ -211,7 +220,7 @@ router.post("/shop/:shopid/savecate", async (ctx) => {
 	const { cate } = ctx.request.body;
 	cate.priority = numeral(cate.priority).value();
 	const updated = await db.CATE.findOneAndUpdate(cate._id, {
-		$set: _.pick(cate, ["name", "priority", "status",]),
+		$set: _.pick(cate, ["name", "priority", "status"]),
 	});
 
 	return ctx.success({ cate: updated });
@@ -219,7 +228,10 @@ router.post("/shop/:shopid/savecate", async (ctx) => {
 
 router.post("/shop/:shopid/removecate", async (ctx) => {
 	const { cate } = ctx.request.body;
-	await db.CATE.findOneAndUpdate({_id:monk.id(cate._id)}, {$set:{deleted:true}});
+	await db.CATE.findOneAndUpdate(
+		{ _id: monk.id(cate._id) },
+		{ $set: { deleted: true } }
+	);
 	return ctx.success("ok");
 });
 
@@ -235,34 +247,32 @@ router.post("/shop/:shopid/sortcate", async (ctx) => {
 });
 
 router.post("/shop/:shopid/printer", async (ctx) => {
-    const shopid = monk.id(ctx.params.shopid);
-    const printer = ctx.request.body.printer;
-    printer.shopid = shopid;
-    if (printer._id) {
-        await db.PRINTER.findOneAndUpdate(printer._id, {
-            $set: _.pick(printer, ["shopid", "sn", "key", "times"]),
-        });
-    } else {
-        await db.PRINTER.insert(printer);
-    }
-    try {
-        Printer.add(printer.sn, printer.key).then();
-    } catch (error) {
-        console.log(error);
-    }
-    return ctx.success("ok");
+	const shopid = monk.id(ctx.params.shopid);
+	const printer = ctx.request.body.printer;
+	printer.shopid = shopid;
+	if (printer._id) {
+		await db.PRINTER.findOneAndUpdate(printer._id, {
+			$set: _.pick(printer, ["shopid", "sn", "key", "times"]),
+		});
+	} else {
+		await db.PRINTER.insert(printer);
+	}
+	try {
+		Printer.add(printer.sn, printer.key).then();
+	} catch (error) {
+		console.log(error);
+	}
+	return ctx.success("ok");
 });
 
-router.post('/shop/:shopid/printer/remove', checkLogin, async ctx=>{
-	const printerid = monk.id(ctx.request.body.printerid); 
-	await db.PRINTER.remove(
-		{
-			 _id:printerid,
-			 shopid: ctx.state.shop._id
-		}
-	);
+router.post("/shop/:shopid/printer/remove", checkLogin, async (ctx) => {
+	const printerid = monk.id(ctx.request.body.printerid);
+	await db.PRINTER.remove({
+		_id: printerid,
+		shopid: ctx.state.shop._id,
+	});
 	return ctx.success(__("成功"));
-})
+});
 router.post("/shop/:shopid/qrcode", async (ctx) => {
 	const shopid = monk.id(ctx.params.shopid);
 	const qrcode = ctx.request.body.qrcode;
@@ -309,8 +319,8 @@ router.post("/order/submit", async (ctx) => {
 	order.createTime = new Date();
 	const inserted = await db.ORDER.insert(order);
 	print(inserted).then();
-	for(item of order.items){
-		await db.ITEM.findOneAndUpdate(item._id, {$set:{status:0}});
+	for (item of order.items) {
+		await db.ITEM.findOneAndUpdate(item._id, { $set: { status: 0 } });
 	}
 	return ctx.success({
 		order: inserted,
@@ -322,7 +332,7 @@ router.post("/order/uuid", async (ctx) => {
 	const orders = await ctx.db.ORDER.find(
 		{
 			shopid: monk.id(shopid),
-			uuid: uuid  || '-',
+			uuid: uuid || "-",
 		},
 		{ sort: { _id: -1 } }
 	);
@@ -334,7 +344,7 @@ router.post("/order/uuid/recent", async (ctx) => {
 	const orders = await ctx.db.ORDER.find(
 		{
 			shopid: monk.id(shopid),
-			uuid: uuid || '-',
+			uuid: uuid || "-",
 			createTime: {
 				$gte: moment().add(-2, "hour").toDate(),
 			},
@@ -344,19 +354,25 @@ router.post("/order/uuid/recent", async (ctx) => {
 	return ctx.success({ orders });
 });
 
-router.post('/order/:orderid/cancel', async (ctx)=>{
-	const {orderid } = ctx.params;
-	const order = await ctx.db.ORDER.findOneAndUpdate({_id:monk.id(orderid)}, {$set:{status:-1}});
-	for(item of order.items){
-		await ctx.db.ITEM.findOneAndUpdate({_id: item._id}, {$set:{status:1}});
+router.post("/order/:orderid/cancel", async (ctx) => {
+	const { orderid } = ctx.params;
+	const order = await ctx.db.ORDER.findOneAndUpdate(
+		{ _id: monk.id(orderid) },
+		{ $set: { status: -1 } }
+	);
+	for (item of order.items) {
+		await ctx.db.ITEM.findOneAndUpdate(
+			{ _id: item._id },
+			{ $set: { status: 1 } }
+		);
 	}
 
-	return ctx.success('ok')
+	return ctx.success("ok");
 });
 
 router.post("/order/:orderid/print", async (ctx) => {
 	const { orderid } = ctx.params;
-	
+
 	const order = await ctx.db.ORDER.findOne(monk.id(orderid));
 	await print(order);
 	return ctx.success("success");
@@ -400,7 +416,10 @@ var print = async function (order) {
 };
 
 router.get("/shop/:shopid/photos", async (ctx) => {
-	const photos = await db.PHOTO.find({ shopid: monk.id(ctx.params.shopid), deleted:{$ne:true} }, {sort:{_id:-1}});
+	const photos = await db.PHOTO.find(
+		{ shopid: monk.id(ctx.params.shopid), deleted: { $ne: true } },
+		{ sort: { _id: -1 } }
+	);
 	photos.forEach((p) => {
 		p.url = "/photo/" + p.name;
 		p.thumbnailUrl = "/photo/" + p.thumbnail;
@@ -408,26 +427,21 @@ router.get("/shop/:shopid/photos", async (ctx) => {
 	ctx.success({ photos });
 });
 
-router.post('/photo/:photoid/remove', async (ctx)=>{
+router.post("/photo/:photoid/remove", async (ctx) => {
 	const photoid = ctx.params.photoid;
-	await ctx.db.PHOTO.findOneAndUpdate(photoid, {$set:{deleted:true}});
-	ctx.success('ok');
-})
+	await ctx.db.PHOTO.findOneAndUpdate(photoid, { $set: { deleted: true } });
+	ctx.success("ok");
+});
 router.post("/shop/:shopid/photo/upload", async (ctx) => {
 	const photoDir = conf.photoDir.startsWith("/")
 		? conf.photoDir
 		: path.resolve(path.dirname(require.main.filename), conf.photoDir);
 	const imgSharp = sharp(ctx.request.files.file.path);
 	const metadata = await imgSharp.metadata(ctx.request.files.file);
-	const now  = new Date().getTime();
-	const photoName =
-		ctx.params.shopid + "-" + now + "." + metadata.format;
+	const now = new Date().getTime();
+	const photoName = ctx.params.shopid + "-" + now + "." + metadata.format;
 	const photoThumbnailName =
-		ctx.params.shopid +
-		"-" +
-		now +
-		"_thumbnail." +
-		metadata.format;
+		ctx.params.shopid + "-" + now + "_thumbnail." + metadata.format;
 
 	await imgSharp.toFile(path.resolve(photoDir, photoName));
 	await imgSharp
@@ -445,52 +459,126 @@ router.post("/shop/:shopid/photo/upload", async (ctx) => {
 	ctx.success({ photo });
 });
 
-
-router.get('/items/export', checkLogin, async (ctx)=>{
-	let addMaohao = (name)=> {
-		if(typeof(name) =='undefined' ){
-			name = ''
+router.get("/items/export", checkLogin, async (ctx) => {
+	let addMaohao = (name) => {
+		if (typeof name == "undefined") {
+			name = "";
 		}
-		return '"'+name+'"'
+		return '"' + name + '"';
 	};
-	let cates = await ctx.db.CATE.find({shopid:ctx.state.shop._id, delete: {$ne:true}});
-	let items = await ctx.db.ITEM.find({shopid:ctx.state.shop._id, deleted : {$ne:true}, cateid:{$in:cates.map((c)=>{return c._id})}});
-	
-	catesObj = {} 
+	let cates = await ctx.db.CATE.find({
+		shopid: ctx.state.shop._id,
+		delete: { $ne: true },
+	});
+	let items = await ctx.db.ITEM.find({
+		shopid: ctx.state.shop._id,
+		deleted: { $ne: true },
+		cateid: {
+			$in: cates.map((c) => {
+				return c._id;
+			}),
+		},
+	});
+
+	catesObj = {};
 
 	cates.forEach((cate) => {
 		catesObj[cate._id.toString()] = cate;
-	})
+	});
 
-	items.forEach((item)=>{
-		item.catename = catesObj[item.cateid.toString()].name || '';
-		item.storename = conf.store[item.storeid] || ''
-	})
+	items.forEach((item) => {
+		item.catename = catesObj[item.cateid.toString()].name || "";
+		item.storename = conf.store[item.storeid] || "";
+	});
 
 	let encode = ctx.query.encode;
-	let csv = items.map((item)=>{
-		return [item._id.toString(),addMaohao(item.name),item.price, item.catename, item.storename,  addMaohao(item.desc)].join(',')
-	}).join('\n');
+	let csv = items
+		.map((item) => {
+			return [
+				item._id.toString(),
+				addMaohao(item.name),
+				item.price,
+				item.catename,
+				item.storename,
+				addMaohao(item.desc),
+			].join(",");
+		})
+		.join("\n");
 
-	csv = 'システムID,商品名前,税抜き価格,カテゴリー,倉庫,説明\n'+csv;
+	csv = "システムID,商品名前,税抜き価格,カテゴリー,倉庫,説明\n" + csv;
 
-	ctx.type = "text/csv; charset="+encode
-	ctx.attachment(
-        `${ctx.state.shop.name}.csv`
-	);
+	ctx.type = "text/csv; charset=" + encode;
+	ctx.attachment(`${ctx.state.shop.name}.csv`);
 
 	ctx.body = iconv.encode(csv, encode);
-})
+});
 
+router.post("/items/import", checkLogin, async (ctx) => {
+	let { items } = ctx.request.body;
 
-router.get('/items/import', checkLogin, async (ctx)=>{
-	let {items} = ctx.request.body;
-	
+	items = items.map((i) => {
+		return {
+			_id: i[0],
+			name: i[1],
+			price: i[2],
+			catename: i[3],
+			storename: i[4],
+			desc: i[5],
+			shopid: ctx.state.shop._id,
+			status: 1,
+		};
+	});
+	let cates = await ctx.db.CATE.find({
+		shopid: ctx.state.shop._id,
+		delete: { $ne: true },
+	});
+	catesObj = {};
+	cates.forEach((cate) => {
+		catesObj[cate._id.toString()] = cate;
+		catesObj[cate.name] = cate._id;
+	});
 
-	for(item of items){
-		item.storename
-		// if(item._id)	
+	for (item of items) {
+		if (item.storename) {
+			item.storeid = ctx.db.ITEM.getStoreid(item.storename);
+		}
+
+		item.cateid = catesObj[item.catename];
+		if (!item.cateid) {
+			let cate = await ctx.db.CATE.insert({ name: item.catename });
+			catesObe[cate.name] = cate._id;
+			item.cateid = cate._id;
+		}
+
+		if (item._id) {
+			await ctx.db.ITEM.findOneAndUpdate(
+				{ _id: monk.id(item._id) },
+				{
+					$set: _.pick(item, [
+						"price",
+						"name",
+						"cateid",
+						"shopid",
+						"status",
+						"storeid",
+						"desc",
+					]),
+				}
+			);
+		} else {
+			await ctx.db.ITEM.insert(
+				_.pick(item, [
+					"price",
+					"name",
+					"cateid",
+					"shopid",
+					"status",
+					"storeid",
+					"desc",
+				])
+			);
+		}
 	}
-	ctx.body = ''
+	ctx.body = "ok";
 });
 module.exports = router;

@@ -5,7 +5,7 @@
 </style>
 <div id="app">
 	<div class="m1 p1">
-		<div class="gray py1">エクスポート</div>
+		<div class="gray font-15 bold py1">エクスポート</div>
 		<div class="flex">
 			<div class="p1">文字エンコード</div>
 			<div class="flex gray">
@@ -35,22 +35,29 @@
 		</div>
 	</div>
 	<div class="m1 p1">
-		<div class="mt2 gray py1">インポート</div>
+		<div class="mt2 gray font-15 py1">インポート</div>
 		<div class="p1">
 			<input type="file" @change="parse" />
 		</div>
 		<div>
 			説明: 
 			<div>导入格式与导出一致</div>
-			<div>有系统id为更新,没有则是新增</div>
+			<div>导入商品有系统id为更新,没有则是新增</div>
 		</div>
 		<div class="p1">
             <table>
-                <tr v-for="item in items">
+                <tr v-bind:class="{'bg-silver': index==0}" v-for="item, index in items">
                     <td>{{item[0]}}</td>
                     <td>{{item[1]}}</td>
+                    <td>{{item[2]}}</td>
+                    <td>{{item[3]}}</td>
+                    <td>{{item[4]}}</td>
+                    <td>{{item[5]}}</td> 
                 </tr>
             </table>
+		</div>
+		<div v-if="items.length>1"  class="p1">
+			<div class="btn btn--blue" @click="importItem">インポート</div>
 		</div>
 	</div>
 </div>
@@ -76,15 +83,15 @@
 				var that = this;
 				Papa.parse(e.target.files[0], {
 					complete: function (results) {
-						that.$set(that, "menu", results.data);
+						that.$set(that, "items", results.data);
 					},
 				});
 			},
-			import:function(e){
+			importItem:function(e){
 				var that = this;
-				request.post('/api/items/import', {items}).then(function(res){
+				request.post('/api/items/import', {items: this.items.slice(1, this.items.length)}).then(function(res){
 					toast.success({
-						message:''
+						message:'import success'
 					})
 				})
 			}

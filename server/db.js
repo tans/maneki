@@ -15,8 +15,14 @@ const LOG = DB.get("log");
 const POS = DB.get('pos');
 
 
-ITEM.changeStore = function(storename){
-
+ITEM.getStoreid = function(storename){
+    let storeid = ''
+    for(let  s in config.store){
+        if(config.store[s]== storename){
+            storeid = s
+        }
+    }
+    return storeid;
 }
 LOG.insert2 = async msg => {
     return await LOG.insert({ msg: msg });
