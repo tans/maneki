@@ -14,6 +14,10 @@ const PHOTO = DB.get("photo");
 const LOG = DB.get("log");
 const POS = DB.get('pos');
 
+
+ITEM.changeStore = function(storename){
+
+}
 LOG.insert2 = async msg => {
     return await LOG.insert({ msg: msg });
 };

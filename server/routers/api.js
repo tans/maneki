@@ -469,10 +469,10 @@ router.get('/items/export', checkLogin, async (ctx)=>{
 
 	let encode = ctx.query.encode;
 	let csv = items.map((item)=>{
-		return [addMaohao(item.name),item.price, item.catename, item.storename,  addMaohao(item.desc)].join(',')
+		return [item._id.toString(),addMaohao(item.name),item.price, item.catename, item.storename,  addMaohao(item.desc)].join(',')
 	}).join('\n');
 
-	csv = '商品名前,税抜き価格,カテゴリー,倉庫,説明\n'+csv;
+	csv = 'システムID,商品名前,税抜き価格,カテゴリー,倉庫,説明\n'+csv;
 
 	ctx.type = "text/csv; charset="+encode
 	ctx.attachment(
@@ -484,8 +484,13 @@ router.get('/items/export', checkLogin, async (ctx)=>{
 
 
 router.get('/items/import', checkLogin, async (ctx)=>{
-	let {items} = ctx.request.body
+	let {items} = ctx.request.body;
+	
 
+	for(item of items){
+		item.storename
+		// if(item._id)	
+	}
 	ctx.body = ''
 });
 module.exports = router;
