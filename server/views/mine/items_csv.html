@@ -36,6 +36,26 @@
 	</div>
 	<div class="m1 p1">
 		<div class="mt2 gray font-15 py1">インポート</div>
+		<div class="flex">
+			<div class="p1">文字エンコード</div>
+			<div class="flex gray">
+				<div
+					class="bold p1"
+					v-bind:class="{black: imrule.encode == 'UTF8' }"
+					@click="changeImEncode('UTF8')"
+				>
+					UTF8
+				</div>
+				<div
+					class="bold p1"
+					v-bind:class="{black: imrule.encode == 'Shift_JIS' }"
+					@click="changeImEncode('Shift_JIS')"
+				>
+					Shift_JIS
+				</div>
+			</div>
+		</div>
+
 		<div class="p1">
 			<input type="file" @change="parse" />
 		</div>
@@ -65,6 +85,7 @@
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.2.0/papaparse.min.js"></script>
 
 <script>
+	var gfile = null;
 	var app = new Vue({
 		el: "#app",
 		data: function () {
@@ -72,8 +93,17 @@
 				exrule: {
 					encode: "UTF8",
 				},
+				imrule: {
+					encode: "UTF8",
+				},
 				items: [],
 			};
+		},
+		watch:{
+
+			'imrule.encode': function(){
+				 this.parse();
+			}
 		},
 		methods: {
 			changeEncode: function (encode) {
@@ -81,11 +111,21 @@
 			},
 			parse: function (e) {
 				var that = this;
-				Papa.parse(e.target.files[0], {
+				if(e){
+					gfile = e.target.files[0]
+				}
+				if(!gfile){
+					return;
+				}
+				Papa.parse(gfile, {
+					encoding: this.imrule.encode,
 					complete: function (results) {
 						that.$set(that, "items", results.data);
 					},
 				});
+			},
+			changeImEncode:function (encode) {
+				this.imrule.encode = encode;
 			},
 			importItem:function(e){
 				var that = this;
@@ -95,6 +135,7 @@
 					})
 				})
 			}
+			
 		},
 	});
 </script>
