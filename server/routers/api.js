@@ -501,6 +501,7 @@ router.get("/items/export", checkLogin, async (ctx) => {
 				item.catename,
 				item.storename,
 				addMaohao(item.desc),
+				// addMaohao(item.content),
 			].join(",");
 		})
 		.join("\n");
@@ -524,6 +525,7 @@ router.post("/items/import", checkLogin, async (ctx) => {
 			catename: i[3],
 			storename: i[4],
 			desc: i[5],
+			content: i[6],
 			shopid: ctx.state.shop._id,
 			status: 1,
 		};
@@ -562,6 +564,7 @@ router.post("/items/import", checkLogin, async (ctx) => {
 						"status",
 						"storeid",
 						"desc",
+						"content",
 					]),
 				}
 			);
@@ -575,6 +578,7 @@ router.post("/items/import", checkLogin, async (ctx) => {
 					"status",
 					"storeid",
 					"desc",
+					"content",
 				])
 			);
 		}
