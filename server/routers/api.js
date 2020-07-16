@@ -497,9 +497,9 @@ router.get("/items/export", checkLogin, async (ctx) => {
 			return [
 				item._id.toString(),
 				addMaohao(item.name),
-				item.price,
-				item.catename,
-				item.storename,
+				addMaohao(item.price),
+				addMaohao(item.catename),
+				addMaohao(item.storename),
 				addMaohao(item.desc),
 				// addMaohao(item.content),
 			].join(",");
