@@ -546,7 +546,7 @@ router.post("/items/import", checkLogin, async (ctx) => {
 		item.cateid = catesObj[item.catename];
 		if (!item.cateid) {
 			let cate = await ctx.db.CATE.insert({ name: item.catename });
-			catesObe[cate.name] = cate._id;
+			catesObj[cate.name] = cate._id;
 			item.cateid = cate._id;
 		}
 
