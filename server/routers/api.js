@@ -427,11 +427,21 @@ router.get("/shop/:shopid/photos", async (ctx) => {
 	ctx.success({ photos });
 });
 
-router.post("/photo/:photoid/remove", async (ctx) => {
-	const photoid = ctx.params.photoid;
-	await ctx.db.PHOTO.findOneAndUpdate(photoid, { $set: { deleted: true } });
+router.post("/photo/batchremove", async (ctx) => {
+	let { photoids } = ctx.request.body;
+	console.log(photoids);
+	photoids = photoids.map((id) => monk.id(id));
+
+	await ctx.db.PHOTO.update(
+		{ _id: { $in: photoids } },
+		{ $set: { deleted: true } },
+		{
+			multi: true,
+		}
+	);
 	ctx.success("ok");
 });
+
 router.post("/shop/:shopid/photo/upload", async (ctx) => {
 	const photoDir = conf.photoDir.startsWith("/")
 		? conf.photoDir

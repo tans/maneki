@@ -1,10 +1,15 @@
     <div id="app" class="p1">
-        <div v-for="photo,i in photos" class="flex items-center p1 m1">
-            <div style="width: 50px;">{{i+1}}</div>
-            <img v-bind:src="photo.thumbnailUrl" style="width: 40px; height: 40px;" />
-            <div class="p1"><div class="btn btn--s btn--blue" @click="remove(photo)">削除</div></div>
+        <div class="m1 p1 items-center flex">
+            <div class="mr1">共有 {{photos.length}}枚</div>
+            <div class="btn btn--blue mr1" @click="batchremove">バッチ削除 {{count()}}</div>
+            <!-- <div class="btn btn--blue">自動クリーニング</div> -->
         </div>
-        <div class="m1 p1">empty photo, please upload first</div>
+        <div class="m1 p1 ">删除不影响商品照片的正常访问</div>
+        <div class="m1 p1">
+            <div v-for="photo,i in photos" class="inline-block" @click="toggle(photo)">
+                <img class="border" v-bind:class='{"border--silver":!photo.selected,"border--blue":photo.selected}' v-bind:src="photo.thumbnailUrl" style="width: 80px; height: 80px;" />
+            </div>
+        </div>
     </div>
 
     <script>
@@ -18,24 +23,36 @@
             created: function(){
                 this.load();
             },
+
             methods: {
+                count: function(){
+                    return this.photos.filter((i)=> i.selected).length;
+                },
                 load:function(){
                     var that = this;
                     request.get('/api/shop/<%=shop._id%>/photos').then(function(data){
+                        data.content.photos.forEach(function(p){
+                            p.selected = false;
+                        })
                         that.photos  = data.content.photos;
                     })
                 },
-                remove:function(photo){
+                batchremove:function(photo){
                     if(!confirm("削除の確認？")){
                         return;
                     };
                     var that = this;
-                    request.post('/api/photo/'+photo._id+'/remove').then(function(){
+                    request.post('/api/photo/batchremove', {
+                        photoids: this.photos.filter((i)=>i.selected).map((i)=>i._id)
+                    }).then(function(){
                         that.load();
                         toast.success({
                             message:"削除しました"
                         })
                     });
+                },
+                toggle: function(photo){
+                    photo.selected = !photo.selected
                 }
             }
         })
