@@ -32,8 +32,7 @@ router.get('/uncharged', checkLogin, async (ctx)=>{
 router.post('/submit', checkLogin, async ctx=>{
 	const form = ctx.request.body;
 	console.log(form);
-	for(id in form.selectedIds){
-		
+	for(id in form.selectedIds){ 
 		if(form.selectedIds[id]){
 			await ctx.db.ORDER.findOneAndUpdate({_id:monk.id(id) }, {$set:{charged: true}});
 		}

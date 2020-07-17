@@ -22,7 +22,7 @@ var setUUID = async (ctx, next) => {
 router.get("/shop/:shopid/data", setUUID, async (ctx) => {
 	const { qrNo } = ctx.request.query;
 	const cates = await ctx.db.CATE.find(
-		{ shopid: monk.id(ctx.params.shopid) ,status: {$gte:0} },
+		{ shopid: monk.id(ctx.params.shopid) ,status: {$gt:0} },
 		{ sort: { priority: -1 } }
 	); 
 	const items = await ctx.db.ITEM.find(
