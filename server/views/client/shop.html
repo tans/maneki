@@ -72,6 +72,7 @@
                 <div class="nowrap"><%=__('お知らせ')%> :</div>
                 <div v-html="shop.desc"></div>
             </div>
+            <div>商品数 : {{items.length}}</div>
         </div>
     </div>
 
@@ -85,12 +86,10 @@
                 </div>
         </div> -->
         <div class="flex flex-wrap">
-            <div v-for="(item, index) in filterItems" class="col-4  "  v-if="items"  @click="showItem(item)" >
+            <div v-for="(item, index) in filterItems" class="col-6"  v-if="items"  @click="showItem(item)" >
                     <!-- <div v-bind:id="'cate'+cindex" class="mt1 px1 gray font-14 bold">{{cate.name}}</div> -->
                     <!-- <div v-for="(item,index) in cate.items"  style="background: #fafafa;" class="item-div dim p1 my1"> -->
-                        <div class="center border-box  border border--silver m1 p1">
-
-                        
+                        <div class="center border-box  border border--silver m1 p1"> 
                             <div >
                                 <img style="width: 80px; height:80px;" v-lazy="thumbnail(item.photo)" /> 
                             </div>
@@ -424,9 +423,16 @@
             getItems:function(){
                 var self = this;
                 NProgress.start();
-                request.get('/client/shop/<%=shop._id%>/data?qrNo=<%=qrNo%>').then(function(res){
+                request.get('/client/shop/<%=shop._id%>/data?nextid='+this.items[this.items.length-1]._id+'&qrNo=<%=qrNo%>').then(function(res){
                     NProgress.start();
-                    self.$set(self, 'items',  res.content.items) 
+                    if(res.content.items.length >0){
+                        self.$set(self, 'items', self.items.concat(res.content.items) );
+                        setTimeout(function(){
+
+                            self.getItems();
+                        }, 500);
+                    }
+                    // self.$set(self, 'items',  res.content.items) 
 
                     // setTimeout(function(){ 
                     //     var sidebar = new StickySidebar('#menu', {
