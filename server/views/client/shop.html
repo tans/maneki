@@ -424,10 +424,11 @@
             getItems:function(){
                 var self = this;
                 
-                request.get('/client/shop/<%=shop._id%>/data?nextid='+this.items[this.items.length-1]._id+'&qrNo=<%=qrNo%>').then(function(res){
+                axios.get('/client/shop/<%=shop._id%>/data?nextid='+this.items[this.items.length-1]._id+'&qrNo=<%=qrNo%>').then(function(res){
                     NProgress.trickle()
-                    if(res.content.items.length >0){
-                        self.$set(self, 'items', self.items.concat(res.content.items) );
+                    var items = res.data.content.items
+                    if(items.length >0){
+                        self.$set(self, 'items', self.items.concat(items) );
                         setTimeout(function(){ 
                             NProgress.trickle()
                             self.getItems();
