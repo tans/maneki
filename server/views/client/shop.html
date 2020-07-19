@@ -85,8 +85,8 @@
                     
                 </div>
         </div> -->
-        <div class="flex flex-wrap">
-            <div v-for="(item, index) in filterItems" class="col-6"  v-if="items"  @click="showItem(item)" >
+        <div style="width: 100%;">
+            <div v-for="(item, index) in filterItems" class="border-box inline-block col-6"  v-if="items"  @click="showItem(item)" >
                     <!-- <div v-bind:id="'cate'+cindex" class="mt1 px1 gray font-14 bold">{{cate.name}}</div> -->
                     <!-- <div v-for="(item,index) in cate.items"  style="background: #fafafa;" class="item-div dim p1 my1"> -->
                         <div class="center border-box  border border--silver m1 p1"> 
@@ -424,7 +424,6 @@
                 var self = this;
                 NProgress.start();
                 request.get('/client/shop/<%=shop._id%>/data?nextid='+this.items[this.items.length-1]._id+'&qrNo=<%=qrNo%>').then(function(res){
-                    NProgress.start();
                     if(res.content.items.length >0){
                         self.$set(self, 'items', self.items.concat(res.content.items) );
                         setTimeout(function(){
