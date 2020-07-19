@@ -40,7 +40,7 @@ router.get("/shop/:shopid/data", setUUID, async (ctx) => {
 			}
 			// cateid: { $in: cates.map((c) => c._id) },
 		},
-		{ sort: { _id: -1 },limit:300, fields: ['_id', 'name', 'desc', 'photo', 'status'] }
+		{ sort: { _id: -1 },limit:200}
 	);
 
 	// catesObj = {};
