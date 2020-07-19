@@ -36,7 +36,7 @@ router.get("/shop/:shopid/data", setUUID, async (ctx) => {
 			deleted: { $ne: true },
 			// cateid: { $in: cates.map((c) => c._id) },
 		},
-		{ sort: { _id: -1 } }
+		{ sort: { _id: -1 }, fields: ['_id', 'name', 'desc', 'photo', 'status'] }
 	);
 
 	// catesObj = {};
@@ -47,8 +47,7 @@ router.get("/shop/:shopid/data", setUUID, async (ctx) => {
 	items.forEach((item) => {
 		if (!qrNo) {
 			delete item.price;
-		}
-
+		} 
 		// cate = catesObj[item.cateid.toString()];
 		// cate.items = cate.items || [];
 		// cate.items.push(item);
