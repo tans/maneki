@@ -348,6 +348,7 @@
                 }
             }, 2000)
             this.getOrders();
+            NProgress.start();
             this.getItems();
             this.clearCart();
         },
@@ -422,14 +423,17 @@
             },
             getItems:function(){
                 var self = this;
-                NProgress.start();
+                
                 request.get('/client/shop/<%=shop._id%>/data?nextid='+this.items[this.items.length-1]._id+'&qrNo=<%=qrNo%>').then(function(res){
+                    NProgress.trickle()
                     if(res.content.items.length >0){
                         self.$set(self, 'items', self.items.concat(res.content.items) );
-                        setTimeout(function(){
-
+                        setTimeout(function(){ 
+                            NProgress.trickle()
                             self.getItems();
                         }, 500);
+                    }else{
+                        NProgress.done();
                     }
                     // self.$set(self, 'items',  res.content.items) 
 
