@@ -63,6 +63,7 @@ router.get("/shop/:shopid", setUUID, async (ctx) => {
 	ctx.state.shop = await ctx.db.SHOP.findOne(ctx.params.shopid);
 	const { qrNo } = ctx.request.query;
 	const start = new Date();
+	const cates  = await ctx.db.CATE.find({shopid: shop._id}, {fields: ['name', '_id']});
 
 	// const cates = await ctx.db.CATE.find(
 	// 	{
@@ -74,7 +75,7 @@ router.get("/shop/:shopid", setUUID, async (ctx) => {
 	// );
 	const items = await ctx.db.ITEM.find(
 		{
-			shopid: monk.id(ctx.params.shopid),
+			shopid: shop._id,
 			status: { $gte: 0 },
 			deleted: { $ne: true },
 			// cateid: { $in: cates.map((c) => c._id) },
@@ -120,6 +121,7 @@ router.get("/shop/:shopid", setUUID, async (ctx) => {
 		]),
 		t: ctx.request.query.t ? ctx.request.query.t : 0,
 		qrcode: qrcode,
+		cates:cates,
 		items: items,
 		qrNo: qrNo,
 	});

@@ -34,17 +34,14 @@
             </form>
             <a href="javascript:void(0)" @click="cancelSearch" class="weui-search-bar__cancel-btn" id="searchCancel">キャンセル</a>
         </div>
-        <!-- <div class="p1 flex" >
-            <select class="m1" style="flex: 1;">
-                <option>1</option>
+        <div class="p1 flex items-center" >
+            <%=__('分类')%>:
+            <select class="m1" style="flex: 1;" v-model="searchCate">
+                <option value="false">全て</option>
+                <option v-for="cate in cates" v-bind:value="cate._id">{{cate.name}}</option>
             </select>
-            <select class="m1" style="flex: 1;">
-                <option>1</option>
-            </select>
-            <select class="m1" style="flex: 1;">
-                <option>1</option>
-            </select>
-        </div> -->
+             
+        </div>
         <!-- <div class="weui-cells searchbar-result" id="searchResult">
             <div class="weui-cell weui-cell_active weui-cell_access">
                 <div class="weui-cell__bd weui-cell_primary">
@@ -318,9 +315,10 @@
             return {
                 searchFlag: false,
                 searchWord: '',
+                searchCate: false,
                 modalHeight: window.innerHeight - 100,
                 shop: <%-JSON.stringify(shop)%>,
-                
+                cates: <%-JSON.stringify(cates)%>,
                 items: <%-JSON.stringify(items)%>,
                 qrcode: <%-JSON.stringify(qrcode)%>,
                 qrNo: '<%-JSON.stringify(qrNo)%>',
@@ -368,10 +366,10 @@
         },
         computed: {
             filterItems : function(){
-                var self = this;
-                console.log(this.searchWord);
-                if(this.searchWord && this.items){
-                    return this.items.filter((i)=>{
+                var self = this; 
+                var items = this.items ;
+                if(this.searchWord && items){
+                    items = items.filter((i)=>{
                         console.log(i)
                         if(i.name && (i.name.indexOf(self.searchWord)>-1)){
                             return true;
@@ -382,7 +380,13 @@
                         return false;
                     })
                 }
-                return this.items;
+                if(this.searchCate  && items){
+                    items = items.filter((i)=>{
+                        return i.cateid  == this.searchCate;
+                    })
+                }
+
+                return items;
             }
         },
         methods:  {
