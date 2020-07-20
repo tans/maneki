@@ -7,12 +7,18 @@
 <script src="/js/vuedraggable.umd.min.js"></script>
 
 <div  id="app">
+	<div class="flex p1 justify-end">
+		<a v-if="menu.length" class="bold" href="/mine/items_csv">インポート/エクスポート</a>
+	</div>
 	<div class="flex p1">
 		<div class="btn btn--blue btn--s  mr1" @click="showAddCate">
 			<%=__('添加分类')%>
 		</div>
 		<div v-if="menu.length" class="btn btn--blue btn--s mr1" @click="showAddItem"><%=__('添加商品')%></div>
-		<a v-if="menu.length" class="btn btn--blue btn--s" href="/mine/items_csv">インポート/エクスポート</a>
+	</div>
+	<div class="flex items-center justify-end">
+		<div class="p1 bold">search</div>
+		<input @input="search" v-model="searchWord"/>
 	</div>
 	<div class="md-flex" v-if="menu.length">
 		<div class="m1 p1 " style="min-width: 200px;">
@@ -33,7 +39,7 @@
 				<div class="px1 my1 font-13 bg-gray white rounded">{{cindex+1}} {{cate.name}}</div>
 
 				<draggable v-model="cate.items" handle=".handle" @change="itemMove(cate)">
-					<div @click="showEditItem(item)" :class="{vhidden: item.status == 0}" v-for="(item,index) in cate.items" class="dim flex items-center">
+					<div @click="showEditItem(item)" :class="{vhidden: item.status == 0}" v-for="(item,index) in cate.items" v-if="!item.hide" class="dim flex items-center">
 						<img src="/img/feather/list.svg" style="width: 14px;" class="p1 handle" />
 						<div class="p1" v-if="item.photo">
 							<img v-lazy="thumbnail(item.photo)" style="width:60px;height:60px" />
@@ -259,7 +265,8 @@
 				selectedItem: {},
 				stores: JTL.store,
 				selectedCate: {},
-				showCate: false
+				showCate: false,
+				searchWord: '',
 			};
         },
         created:function(){
@@ -281,6 +288,28 @@
             },
 		},
 		methods: {
+			search:function(){
+				var self = this;
+				this.menu.forEach(function(cate){
+					
+					if(cate.items){
+						cate.items.forEach(function(item){
+							if(!self.searchWord){
+								return item.hide = false
+							}
+							item.hide = true;
+							if(item.name && item.name.indexOf(self.searchWord)>=0){
+								item.hide = false
+							}
+
+							if(item.desc && item.desc.indexOf(self.searchWord)>=0){
+								item.hide = false
+							}
+
+						})
+					}
+				})
+			},
 			thumbnail:function(url){
                 url = url.replace('.', '_thumbnail.');
                 if(!url.startsWith('http')){
@@ -292,6 +321,13 @@
 				var self = this;
 				NProgress.start();
                 request.get('/api/shop/'+shopid+'/allitems').then(function(data){
+					data.content.menu.forEach(function(cate){
+						if(cate.items){
+							cate.items.forEach(function(item){
+								item.hide = false;
+							})
+						}
+					})
 					self.menu = data.content.menu;
 					NProgress.done();
                 })
