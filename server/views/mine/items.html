@@ -26,7 +26,7 @@
 
 			<draggable v-model="menu" handle=".handle" @change="cateMove()" >
 				<div  v-for="(cate,index) in menu" :class="{vhidden: cate.status == 0}" class="dim underline bold flex items-center" @click="showEditCate(cate)">
-					<img src="/img/feather/list.svg" style="width: 14px;" class="p1 handle" />{{index+1}}. {{cate.name}}
+					<img src="/img/feather/list.svg" style="width: 14px;" class="p1 handle" />{{index+1}}. {{cate.name}} [{{cate.items.length}}]
 				</div>
 			</draggable>
 		</div>
