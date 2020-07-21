@@ -20,7 +20,7 @@
 
 	<div   class="flex items-center ">
 		<div class="gray p1">全て仓库: </div>
-		<div class="p1 bold dim" @click="selectStore('')">未設定[{{storeStat['']}}]</div>
+		<div class="p1 bold dim" @click="selectStore('')">未設定[{{storeStat['-']}}]</div>
 		<div class="p1 bold dim" @click="selectStore(id)" v-for="(name, id) in stores">{{name}} [{{storeStat[id]}}]</div>
 	</div>
 	<div class="flex items-center">

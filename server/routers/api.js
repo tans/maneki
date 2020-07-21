@@ -499,11 +499,12 @@ router.get("/stores/stat", checkLogin, async (ctx) => {
 		},
 	]);
 	const store = _.clone(conf.store);
+	console.log(res)
 	res.forEach((i)=>{
 		if(store[i._id]){
 			store[i._id] = i.count
 		}else{
-			store[''] = (store['']?store['']:0) + i.count
+			store['-'] = (store['-']?store['-']:0) + i.count
 		}
 	})
 	ctx.success(store);
