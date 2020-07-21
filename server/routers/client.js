@@ -29,7 +29,7 @@ router.get("/shop/:shopid/data", setUUID, async (ctx) => {
 	// 	},
 	// 	{ sort: { priority: -1 } }
 	// );
-	const cates  = await ctx.db.CATE.find({shopid: shop._id}, {fields: ['name', '_id']});
+	const cates  = await ctx.db.CATE.find({shopid: ctx.state.shop._id}, {fields: ['name', '_id']});
 
 	console.log(nextid);
 	const items = await ctx.db.ITEM.find(
