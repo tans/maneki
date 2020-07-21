@@ -8,8 +8,8 @@
 
 <div  id="app">
 	<div class="flex p1 justify-end items-center">
-		<a href="/mine/items_recent" class="mx1">最近商品</a>
-		<a class="bold " href="/mine/items_csv">インポート/エクスポート</a>
+		<a href="/mine/items_recent" class="bold underline mx1">最近商品</a>
+		<a class="bold underline" href="/mine/items_csv">インポート/エクスポート</a>
 	</div>
 	<div class="flex p1">
 		<div class="btn btn--blue btn--s  mr1" @click="showAddCate">
@@ -17,23 +17,28 @@
 		</div>
 		<div v-if="menu.length" class="btn btn--blue btn--s mr1" @click="showAddItem"><%=__('添加商品')%></div>
 	</div>
-	<div class="flex items-center ">
-		<div style="flex:1" class="flex ">
-			<div class="p1" @click="selectStore('')">未設定[{{storeStat['']}}]</div>
-			<div class="p1" @click="selectStore(id)" v-for="(name, id) in stores">{{name}} [{{storeStat[id]}}]</div>
-		</div>
+
+	<div   class="flex items-center ">
+		<div class="gray p1">全て仓库: </div>
+		<div class="p1 bold dim" @click="selectStore('')">未設定[{{storeStat['']}}]</div>
+		<div class="p1 bold dim" @click="selectStore(id)" v-for="(name, id) in stores">{{name}} [{{storeStat[id]}}]</div>
+	</div>
+	<div class="flex items-center">
+		<div class="p1" style="flex:1">選択仓库: {{stores[storeid] || '未設定'}}</div>
 		<div class="p1 bold">search</div>
 		<input @input="search" v-model="searchWord"/>
 	</div>
 	<div class="md-flex" v-if="menu.length">
 		<div class="m1 p1 " style="min-width: 200px;">
-            <div class="bold"><%=__('分类')%></div>
 
+            <div class="bold"><%=__('分类')%></div>
+			
 			<draggable v-model="menu" handle=".handle" @change="cateMove()" >
 				<div  v-for="(cate,index) in menu" :class="{vhidden: cate.status == 0}" class="dim underline bold flex items-center" @click="showEditCate(cate)">
 					<img src="/img/feather/list.svg" style="width: 14px;" class="p1 handle" />{{index+1}}. {{cate.name}} [{{cate.items?cate.items.length:0}}]
 				</div>
 			</draggable>
+			<div class="p1 underline bold">未設定[{{nocates.length}}]</div>
 		</div>
 		<div class="m1 p1" style="flex:1">
             <div class="bold px1 flex">
@@ -57,7 +62,27 @@
 						<div class="p1">¥{{item.price}}</div>
 					</div>
 				</draggable>
-            </div>
+			</div>
+			
+			<div class="border">
+
+			
+			<div class="bold my1">未設定</div>
+
+				<div @click="showEditItem(item)" :class="{vhidden: item.status == 0}" v-for="(item,index) in nocates" class="dim flex items-center">
+					<img src="/img/feather/list.svg" style="width: 14px;" class="p1 handle" />
+					<div class="p1" v-if="item.photo">
+						<img v-lazy="thumbnail(item.photo)" style="width:60px;height:60px" />
+					</div>
+					<div class="bold p1" style="flex:1">
+						<div style="flex:1">{{index+1}}.  {{item.name}}</div>
+						<div class="font-12 gray">{{ {'1':'ON SALE', '0': 'SOLD OUT', '-1': 'HIDE'}[item.status]}}</div>
+						<div class="font-12 gray">{{item.desc}}</div>
+					</div>
+					<div class="p1">¥{{item.price}}</div>
+				</div>
+			</div>
+
 		</div>
 	</div>
 
@@ -264,6 +289,7 @@
 			return {
 				storeid: '',
 				menu: [],
+				nocates: [],
 				modalHeight: window.innerHeight-100,
 				itemModal: false,
 				cateModal: false,
@@ -340,6 +366,9 @@
 					})
 					self.menu = data.content.menu;
 					NProgress.done();
+				})
+				request.get('/api/shop/'+shopid+ '/nocates?storeid='+this.storeid).then(function(data){
+					self.nocates = data.content.items;
 				})
 				request.get('/api/stores/stat').then(function(data){
 					self.storeStat = data.content;

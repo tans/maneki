@@ -116,8 +116,7 @@ router.post("/shop/:shopid/status", async (ctx) => {
 	ctx.success({ shop: updated });
 });
 router.get("/shop/:shopid/allitems", async (ctx) => {
-	const storeid = ctx.query.storeid;
-	console.log(storeid);
+	const storeid = ctx.query.storeid; 
 	const cates = await db.CATE.find(
 		{ shopid: monk.id(ctx.params.shopid), deleted: { $ne: true } },
 		{ sort: { priority: -1 } }
@@ -149,6 +148,42 @@ router.get("/shop/:shopid/allitems", async (ctx) => {
 	});
 	return ctx.success({ menu: cates });
 });
+
+router.get("/shop/:shopid/nocates", async (ctx) => {
+	const storeid = ctx.query.storeid; 
+	const cates = await db.CATE.find(
+		{ shopid: monk.id(ctx.params.shopid), deleted: { $ne: true } },
+		{ sort: { priority: -1 } }
+	);
+	const query = {
+		shopid: monk.id(ctx.params.shopid),
+		cateid: { $nin: cates.map((cate) => cate._id) },
+		deleted: { $ne: true },
+	};
+	if (storeid) {
+		query.storeid = storeid;
+	} else {
+		query.storeid = {
+			$nin: Object.keys(conf.store),
+		};
+	}
+	const items = await db.ITEM.find(query, { sort: { priority: -1 } });
+	const catesObj = {};
+	cates.forEach((cate) => {
+		catesObj[cate._id.toString()] = cate;
+	});
+
+	items.forEach((item) => {
+		cate = catesObj[item.cateid.toString()];
+		if (cate) {
+			cate.items = cate.items || [];
+			cate.items.push(item);
+		}
+	});
+	return ctx.success({ items });
+});
+
+
 router.post("/shop/:shopid/additem", async (ctx) => {
 	const { item } = ctx.request.body;
 	item.cateid = monk.id(item.cateid);
