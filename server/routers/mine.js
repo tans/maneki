@@ -60,6 +60,12 @@ router.get("/items", checkLogin, async (ctx) => {
 	await ctx.render("mine/items", { layout: "mine_layout" });
 });
 
+
+router.get("/items_recent", checkLogin, async (ctx) => {
+	await ctx.render("mine/items_recent", { layout: "mine_layout" });
+});
+
+
 router.get("/photo/manage", checkLogin, async (ctx) => {
 	await ctx.render("mine/photo_manage", { layout: "mine_layout" });
 });

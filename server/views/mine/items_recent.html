@@ -1,0 +1,49 @@
+<div id="app">
+    <table>
+        <tr>
+            <td>time</td>
+            <td>name</td>
+            <td>category</td>
+            <td>NO</td>
+            <td>store</td>
+        </tr> 
+            <tr v-for="item in items"> 
+                <td >{{item.createTime|timestr}}</td>
+                <td >{{item.name}}</td>
+                <td >{{item.cate?item.cate.name:''}}</td>
+                <td >{{item.desc}}</td>
+                <td >{{stores[item.storeid]||''}}</td>
+            </tr>
+        </table>
+</div>
+
+<script>
+    new Vue({
+        el:'#app', 
+        data:function(){
+            return {
+                items: [],
+                stores:JTL.store,
+            }
+        },
+        created:function(){
+            this.fetch();
+        },
+        filters: {
+            timestr: function(str){
+                var d = new Date(str)
+                if(d && d.toLocaleString){
+                    return d.toLocaleString()
+                }
+            },
+        },
+        methods: {
+            fetch:function(){
+                var self = this
+                request.get('/api/recent/items').then(function(res){
+                    self.$set(self, 'items', res.content.items);
+                })
+            }
+        }
+    })
+</script>

@@ -14,6 +14,7 @@ const utils = require("../utils");
 const Printer = require("../printer");
 const router = new Router({ prefix: "/api" });
 const { translate: __ } = require("../languages");
+const { config } = require("process");
 checkLogin = async (ctx, next) => {
 	if (ctx.session.shop) {
 		ctx.state.shop = ctx.session.shop;
@@ -115,18 +116,25 @@ router.post("/shop/:shopid/status", async (ctx) => {
 	ctx.success({ shop: updated });
 });
 router.get("/shop/:shopid/allitems", async (ctx) => {
+	const storeid = ctx.query.storeid;
+	console.log(storeid);
 	const cates = await db.CATE.find(
 		{ shopid: monk.id(ctx.params.shopid), deleted: { $ne: true } },
 		{ sort: { priority: -1 } }
 	);
-	const items = await db.ITEM.find(
-		{
-			shopid: monk.id(ctx.params.shopid),
-			cateid: { $in: cates.map((cate) => cate._id) },
-			deleted: { $ne: true },
-		},
-		{ sort: { priority: -1 } }
-	);
+	const query = {
+		shopid: monk.id(ctx.params.shopid),
+		cateid: { $in: cates.map((cate) => cate._id) },
+		deleted: { $ne: true },
+	};
+	if (storeid) {
+		query.storeid = storeid;
+	} else {
+		query.storeid = {
+			$nin: Object.keys(conf.store),
+		};
+	}
+	const items = await db.ITEM.find(query, { sort: { priority: -1 } });
 	const catesObj = {};
 	cates.forEach((cate) => {
 		catesObj[cate._id.toString()] = cate;
@@ -415,6 +423,56 @@ var print = async function (order) {
 	// }
 };
 
+router.get("/recent/items", checkLogin, async (ctx) => {
+	let items = await ctx.db.ITEM.find(
+		{ shopid: ctx.state.shop._id },
+		{
+			sort: {
+				_id: -1,
+			},
+			limit: 200,
+		}
+	);
+	let cateTemp = {};
+	for (item of items) {
+		let cate = cateTemp[item.cateid.toString()];
+		if (cate) {
+			item.cate = cate;
+		} else {
+			cateTemp[item.cateid.toString()] = await ctx.db.CATE.findOne(
+				item.cateid
+			);
+		}
+
+		item.createTime = item._id.getTimestamp();
+	}
+	ctx.success({items})
+});
+
+router.get("/stores/stat", checkLogin, async (ctx) => {
+	const res = await ctx.db.ITEM.aggregate([
+		{
+			$match: {
+				shopid: ctx.state.shop._id,
+			},
+		},
+		{
+			$group: {
+				_id: "$storeid",
+				count: { $sum: 1 },
+			},
+		},
+	]);
+	const store = _.clone(conf.store);
+	res.forEach((i)=>{
+		if(store[i._id]){
+			store[i._id] = i.count
+		}else{
+			store[''] = (store['']?store['']:0) + i.count
+		}
+	})
+	ctx.success(store);
+});
 router.get("/shop/:shopid/photos", async (ctx) => {
 	const photos = await db.PHOTO.find(
 		{ shopid: monk.id(ctx.params.shopid), deleted: { $ne: true } },
@@ -537,6 +595,7 @@ router.post("/items/import", checkLogin, async (ctx) => {
 			desc: i[5],
 			content: i[6],
 			shopid: ctx.state.shop._id,
+			createTime: new Date(),
 			status: 1,
 		};
 	});
@@ -557,9 +616,10 @@ router.post("/items/import", checkLogin, async (ctx) => {
 
 		item.cateid = catesObj[item.catename];
 		if (!item.cateid) {
-			let cate = await ctx.db.CATE.insert({ name: item.catename });
-			catesObj[cate.name] = cate._id;
-			item.cateid = cate._id;
+			continue;
+			// let cate = await ctx.db.CATE.insert({ name: item.catename });
+			// catesObj[cate.name] = cate._id;
+			// item.cateid = cate._id;
 		}
 
 		if (item._id) {

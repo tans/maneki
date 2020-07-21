@@ -7,8 +7,9 @@
 <script src="/js/vuedraggable.umd.min.js"></script>
 
 <div  id="app">
-	<div class="flex p1 justify-end">
-		<a v-if="menu.length" class="bold" href="/mine/items_csv">インポート/エクスポート</a>
+	<div class="flex p1 justify-end items-center">
+		<a href="/mine/items_recent" class="mx1">最近商品</a>
+		<a class="bold " href="/mine/items_csv">インポート/エクスポート</a>
 	</div>
 	<div class="flex p1">
 		<div class="btn btn--blue btn--s  mr1" @click="showAddCate">
@@ -16,7 +17,11 @@
 		</div>
 		<div v-if="menu.length" class="btn btn--blue btn--s mr1" @click="showAddItem"><%=__('添加商品')%></div>
 	</div>
-	<div class="flex items-center justify-end">
+	<div class="flex items-center ">
+		<div style="flex:1" class="flex ">
+			<div class="p1" @click="selectStore('')">未設定[{{storeStat['']}}]</div>
+			<div class="p1" @click="selectStore(id)" v-for="(name, id) in stores">{{name}} [{{storeStat[id]}}]</div>
+		</div>
 		<div class="p1 bold">search</div>
 		<input @input="search" v-model="searchWord"/>
 	</div>
@@ -26,7 +31,7 @@
 
 			<draggable v-model="menu" handle=".handle" @change="cateMove()" >
 				<div  v-for="(cate,index) in menu" :class="{vhidden: cate.status == 0}" class="dim underline bold flex items-center" @click="showEditCate(cate)">
-					<img src="/img/feather/list.svg" style="width: 14px;" class="p1 handle" />{{index+1}}. {{cate.name}} [{{cate.items.length}}]
+					<img src="/img/feather/list.svg" style="width: 14px;" class="p1 handle" />{{index+1}}. {{cate.name}} [{{cate.items?cate.items.length:0}}]
 				</div>
 			</draggable>
 		</div>
@@ -153,15 +158,14 @@
 				</div>
 				<div class="flex items-start p1">
 					<span style="width:80px;" class="px1 right-align"
-						><%=__('説明')%>:
+						><%=__('NO')%>:
 					</span>
 					<input
 						name="desc"
 						style="flex:1"
 						v-model="selectedItem.desc"
 					/>
-				</div>
-				
+				</div> 
 				<div class="flex items-start p1">
 					<span style="width:80px;" class="px1 right-align"
 						>内容:
@@ -258,6 +262,7 @@
 		el: "#app",
 		data: function() {
 			return {
+				storeid: '',
 				menu: [],
 				modalHeight: window.innerHeight-100,
 				itemModal: false,
@@ -267,6 +272,7 @@
 				selectedCate: {},
 				showCate: false,
 				searchWord: '',
+				storeStat:{}
 			};
         },
         created:function(){
@@ -316,11 +322,15 @@
                     url = '<%=config.cdnUrl%>'+ url
                 }
                 return url;
-            },
+			},
+			selectStore: function(storeid){
+				this.storeid = storeid;
+				this.refresh();
+			},
             refresh: function(){
 				var self = this;
 				NProgress.start();
-                request.get('/api/shop/'+shopid+'/allitems').then(function(data){
+                request.get('/api/shop/'+shopid+'/allitems?storeid='+this.storeid).then(function(data){
 					data.content.menu.forEach(function(cate){
 						if(cate.items){
 							cate.items.forEach(function(item){
@@ -330,7 +340,10 @@
 					})
 					self.menu = data.content.menu;
 					NProgress.done();
-                })
+				})
+				request.get('/api/stores/stat').then(function(data){
+					self.storeStat = data.content;
+				})
             },
 			closeModal: function() {
 				this.itemModal = false;
