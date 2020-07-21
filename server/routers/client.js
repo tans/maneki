@@ -183,7 +183,7 @@ router.get("/qr/:qrNo", async (ctx) => {
 	const qrNo = parseInt(ctx.params.qrNo);
 	var qrcode = await ctx.db.QRCODE.findOne({ qrNo: qrNo });
 	if(!(qrcode && qrcode.shopid)){
-		ctx.body = 'qrNo:' + qrNo + ' 設定しない';
+		return ctx.body = 'qrNo:' + qrNo + ' 設定しない';
 	}
 	var shop = await ctx.db.SHOP.findOne(qrcode.shopid);
 	var t = "";
