@@ -432,12 +432,17 @@ var print = async function (order) {
 	tmpl += `${moment(order.createTime).format("YYYY-MM-DD HH:mm:ss")}\n`;
 	tmpl += "\n";
 	tmpl += "\n";
-	order.items.forEach(function (item) {
-		tmpl += `<L>${item.name}</L>  ¥${item.price} x ${item.cnt} \n`;
-		if (item.message) {
-			tmpl += item.message + "\n";
-		}
-	});
+	for(item of order.items){
+		let item2 = await db.ITEM.findOne(item._id);
+		tmpl += `<L>${item.name} [${item.desc}]  ¥${item.price}</L>\n`;
+	}
+	
+	// order.items.forEach(function (item) {
+	// 	tmpl += `<L>${item.name} ${item.desc}</L>  ¥${item.price}\n`;
+	// 	if (item.message) {
+	// 		tmpl += item.message + "\n";
+	// 	}
+	// });
 
 	tmpl += `<RIGHT>合计: ¥${order.total}</RIGHT>`;
 	tmpl += `${order.message} \n`;
