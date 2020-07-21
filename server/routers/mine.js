@@ -86,6 +86,13 @@ router.get("/orders", checkLogin, async (ctx) => {
 		if (order.qrNo) {
 			order.qrcode = await ctx.db.QRCODE.findOne({ qrNo: order.qrNo });
 		}
+
+		for(item of order.items){
+			let item2  = await ctx.db.ITEM.findOne(item._id, {fields: ['desc']});
+			if(item2){
+				item.desc = item2.desc;
+			}
+		}
 	}
 	const filter = {
 		shopid: ctx.state.shop._id,
