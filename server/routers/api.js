@@ -434,9 +434,9 @@ var print = async function (order) {
 	tmpl += "\n";
 	for(item of order.items){
 		let item2 = await db.ITEM.findOne(item._id);
-		tmpl += `<L>${item.name} [${item.desc}]  ¥${item.price}</L>\n`;
+		tmpl += `<L>${item.name} [${item2.desc}]  ¥${item.price}</L>\n`;
 	}
-	
+
 	// order.items.forEach(function (item) {
 	// 	tmpl += `<L>${item.name} ${item.desc}</L>  ¥${item.price}\n`;
 	// 	if (item.message) {
