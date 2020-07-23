@@ -21,16 +21,21 @@ router.get("/", checkLogin, async (ctx) => {
 		{ shopid: ctx.state.shop._id },
 		{ sort: { name: 1 } }
 	);
-	qrcodes = qrcodes.sort(function (a, b) {
-		if (a.name.replace(/\d/g, "") == b.name.replace(/\d/g, "")) {
-			return parseInt(a.name.replace(/\D/g, "")) >
-				parseInt(b.name.replace(/\D/g, ""))
-				? 1
-				: -1;
-		} else {
-			return a > b ? 1 : -1;
-		}
-	});
+	qrcodes = qrcodes
+		.map((i) => {
+			i.name = i.name.trim();
+			return i;
+		})
+		.sort(function (a, b) {
+			if (a.name.replace(/\d/g, "") == b.name.replace(/\d/g, "")) {
+				return parseInt(a.name.replace(/\D/g, "")) >
+					parseInt(b.name.replace(/\D/g, ""))
+					? 1
+					: -1;
+			} else {
+				return a > b ? 1 : -1;
+			}
+		});
 	await ctx.render("mine/mine", { printers, qrcodes, layout: "mine_layout" });
 });
 router.get("/sign", async (ctx) => {
@@ -60,11 +65,9 @@ router.get("/items", checkLogin, async (ctx) => {
 	await ctx.render("mine/items", { layout: "mine_layout" });
 });
 
-
 router.get("/items_recent", checkLogin, async (ctx) => {
 	await ctx.render("mine/items_recent", { layout: "mine_layout" });
 });
-
 
 router.get("/photo/manage", checkLogin, async (ctx) => {
 	await ctx.render("mine/photo_manage", { layout: "mine_layout" });
@@ -87,9 +90,11 @@ router.get("/orders", checkLogin, async (ctx) => {
 			order.qrcode = await ctx.db.QRCODE.findOne({ qrNo: order.qrNo });
 		}
 
-		for(item of order.items){
-			let item2  = await ctx.db.ITEM.findOne(item._id, {fields: ['desc']});
-			if(item2){
+		for (item of order.items) {
+			let item2 = await ctx.db.ITEM.findOne(item._id, {
+				fields: ["desc"],
+			});
+			if (item2) {
 				item.desc = item2.desc;
 			}
 		}
