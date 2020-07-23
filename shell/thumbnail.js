@@ -8,6 +8,7 @@ const sharp = require("sharp");
 	const photoDir = conf.photoDir;
 	for (photo of photos) {
 		const filepath = path.resolve(photoDir, photo.name);
+		const filepath720 = path.resolve(photoDir, "720" + photo.name);
 		const thumbnailpath = path.resolve(photoDir, photo.thumbnail);
 		const imgSharp = sharp(filepath);
 
@@ -18,13 +19,10 @@ const sharp = require("sharp");
 				width: 120,
 			})
 			.toFile(thumbnailpath);
-		if (photo.metadata.width > 720) {
-			console.log("resize img");
-			await imgSharp
-				.resize({
-					width: 720,
-				})
-				.toFile(filepath);
-		}
+		await imgSharp
+			.resize({
+				width: 720,
+			})
+			.toFile(filepath720);
 	}
 })();
