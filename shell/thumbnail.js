@@ -18,7 +18,7 @@ const sharp = require("sharp");
 				width: 120,
 			})
 			.toFile(thumbnailpath);
-		if (photo.meta.width > 720) {
+		if (photo.metadata.width > 720) {
 			console.log("resize img");
 			await imgSharp
 				.resize({
