@@ -1,5 +1,5 @@
 const db = require("../server/db");
-const config = require("../server/config");
+const conf = require("../server/config");
 const fs = require("fs");
 const sharp = require("sharp");
 (async function () {
