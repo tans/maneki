@@ -270,13 +270,13 @@
 
         <div v-for="order in orders" class="p1" style="width:280px;">
             <!-- <div class="font-12 bold py1">{{order.createTime | timestr}}</div> -->
-            <div v-for="item in order.items">
+            <a v-bind:href="'/client/order/'+order._id" v-for="item in order.items">
                 <div class="flex">
                     <div style="flex:1">{{item.name}}</div>
                     <div>{{item.price|currency}} x {{item.cnt}}</div>
                 </div>
                 <div v-if="item.message" class="gray">{{item.message}}</div>
-            </div>
+            </a>
             <!-- <div class="flex">
                 <div style="flex:1" class="right-align px2"><%=__('合计')%>:</div>
                 <div>{{order.total | currency}}</div>
@@ -286,9 +286,9 @@
         <div v-if="orders.length==0" class="p1" style="width:280px;">
             <%=__('没有数据')%>
         </div>
-        <div v-else class="bold p1">
+        <!-- <div v-else class="bold p1">
             <div class="right-align">税込価格: {{orders|ordersSum|currency}} </div>
-        </div>
+        </div> -->
     </div>
 </div>
 
@@ -346,7 +346,7 @@
                     })
                 }
             }, 2000)
-            // this.getOrders();
+            this.getOrders();
             NProgress.start();
             this.getItems();
             this.clearCart();
@@ -422,7 +422,7 @@
             },
             getOrders:function(){
                 var self = this;
-                request.post('/api/order/uuid/recent', {shopid: shopid,uuid: '<%=uuid%>'}).then(function(res){
+                request.post('/api/order/qr/recent', {shopid: shopid,qrNo: '<%=qrNo%>'}).then(function(res){
                     self.$set(self, 'orders',  res.content.orders)
                 })
             },

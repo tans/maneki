@@ -176,9 +176,7 @@ router.get("/shop/:shopid", setUUID, async (ctx) => {
 // 		qrcode: qrcode
 // 	});
 // });
-
-router.get("/order/:orderid", () => {});
-
+ 
 router.get("/qr/:qrNo", async (ctx) => {
 	const qrNo = parseInt(ctx.params.qrNo);
 	var qrcode = await ctx.db.QRCODE.findOne({ qrNo: qrNo });
@@ -194,6 +192,14 @@ router.get("/qr/:qrNo", async (ctx) => {
 
 	ctx.redirect("/client/shop/" + qrcode.shopid + "?qrNo=" + qrNo + t);
 });
+
+
+router.get('/order/:orderid', async (ctx)=>{
+	const order = await  ctx.db.ORDER.findOne(ctx.params.orderid);
+	await ctx.render('mine/order', {
+		order,
+	})
+})
 
 router.post("/qr/:qrNo/live", async (ctx) => {
 	const qrNo = parseInt(ctx.params.qrNo);

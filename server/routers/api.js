@@ -396,6 +396,22 @@ router.post("/order/uuid/recent", async (ctx) => {
 	return ctx.success({ orders });
 });
 
+
+router.post("/order/qr/recent", async (ctx) => {
+	const { shopid, qrNo } = ctx.request.body;
+	
+	const orders = await ctx.db.ORDER.find(
+		{
+			shopid: monk.id(shopid),  
+			qrNo: parseInt(qrNo)
+		},
+		{ sort: { _id: -1 } }
+	);
+	return ctx.success({ orders });
+});
+
+
+
 router.post("/order/:orderid/cancel", async (ctx) => {
 	const { orderid } = ctx.params;
 	const order = await ctx.db.ORDER.findOneAndUpdate(
