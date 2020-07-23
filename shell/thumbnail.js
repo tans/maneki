@@ -4,7 +4,7 @@ const fs = require("fs");
 const path = require("path");
 const sharp = require("sharp");
 (async function () {
-	const photos = await db.PHOTO.find();
+	const photos = await db.PHOTO.find({}, {sort:{_id:-1}});
 	const photoDir = conf.photoDir;
 	for (i in photos) {
 		const photo = photos[i];
