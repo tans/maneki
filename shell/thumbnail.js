@@ -6,23 +6,25 @@ const sharp = require("sharp");
 (async function () {
 	const photos = await db.PHOTO.find();
 	const photoDir = conf.photoDir;
-	for (photo of photos) {
+	for ((photo, i) of photos) {
 		const filepath = path.resolve(photoDir, photo.name);
 		const filepath720 = path.resolve(photoDir, "720" + photo.name);
 		const thumbnailpath = path.resolve(photoDir, photo.thumbnail);
 		const imgSharp = sharp(filepath);
 
-		console.log("resize thumbnail");
-
-		await imgSharp
-			.resize({
-				width: 120,
-			})
-			.toFile(thumbnailpath);
-		await imgSharp
-			.resize({
-				width: 720,
-			})
-			.toFile(filepath720);
+		console.log("resize thumbnail" + i);
+		const metadata = await sharp(thumbnailpath).metadata();
+		if (metadata.width != 720) {
+			await imgSharp
+				.resize({
+					width: 120,
+				})
+				.toFile(thumbnailpath);
+			await imgSharp
+				.resize({
+					width: 720,
+				})
+				.toFile(filepath720);
+		}
 	}
 })();
