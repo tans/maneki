@@ -1,6 +1,7 @@
 const db = require("../server/db");
 const conf = require("../server/config");
 const fs = require("fs");
+const path = require("path");
 const sharp = require("sharp");
 (async function () {
 	const photos = await db.PHOTO.find();
