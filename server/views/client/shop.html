@@ -6,7 +6,7 @@
         background: #999;
     }
     body{
-        
+
         max-width:780px;margin:0 auto;
     }
     .category-a {
@@ -17,9 +17,9 @@
     .items-div .item-div:last-child{
         border-bottom: none;
     }
-</style> 
+</style>
 <div id="app" class="pb4 pt3" v-cloak>
-    <div class="fixed top-0 bg-white z1" style="width: 100%;max-width:780px;margin:0 auto;"> 
+    <div class="fixed top-0 bg-white z1" style="width: 100%;max-width:780px;margin:0 auto;">
         <div class="weui-search-bar " v-bind:class="{'weui-search-bar_focusing':searchFlag}" id="searchBar">
             <form class="weui-search-bar__form">
                 <div class="weui-search-bar__box">
@@ -40,7 +40,7 @@
                 <option value="false">全て</option>
                 <option v-for="cate in cates" v-bind:value="cate._id">{{cate.name}}</option>
             </select>
-             
+
         </div>
         <!-- <div class="weui-cells searchbar-result" id="searchResult">
             <div class="weui-cell weui-cell_active weui-cell_access">
@@ -50,7 +50,7 @@
                 <div class="weui-cell__ft">
                     <p></p>
                 </div>
-            </div> 
+            </div>
         </div> -->
     </div>
     <div style="background: #fafafa;" class="pt2 border--silver border-bottom">
@@ -79,16 +79,16 @@
                         <a class="dim block p1 my1 text-decoration-none category-a" v-bind:href="'#cate'+cindex">{{cate.name}}</a>
                 </div>
                 <div class="pb3" id="menu-inner">
-                    
+
                 </div>
         </div> -->
         <div style="width: 100%;">
             <div v-for="(item, index) in filterItems" class="border-box inline-block col-6"  v-if="items"  @click="showItem(item)" >
                     <!-- <div v-bind:id="'cate'+cindex" class="mt1 px1 gray font-14 bold">{{cate.name}}</div> -->
                     <!-- <div v-for="(item,index) in cate.items"  style="background: #fafafa;" class="item-div dim p1 my1"> -->
-                        <div class="center border-box  border border--silver m1 p1"> 
+                        <div class="center border-box  border border--silver m1 p1">
                             <div >
-                                <img style="width: 80px; height:80px;" v-lazy="thumbnail(item.photo)" /> 
+                                <img style="width: 80px; height:80px;" v-lazy="thumbnail(item.photo)" />
                             </div>
                             <div>
                                 <div  class="relative font-13 truncate">
@@ -96,11 +96,11 @@
                                     <div v-if="countItem(item)" class="absolute font-12 bg-red white circle center" style="height:18px;width:18px;top:-10px;right:-10px;line-height: 18px;">{{item| itemcnt}}</div>
                                 </div>
                                 <div>
-                                    {{item.price |currency}} 
+                                    {{item.price |currency}}
                                     <span class="font-12 red pl1" v-if="item.status==0">Sold Out</span>
                                 </div>
                                 <!-- <div class="font-12 navy">{{item.desc}}</div> -->
-                            </div> 
+                            </div>
                         </div>
 
                     <!-- </div> -->
@@ -135,7 +135,7 @@
                     </a>
                 </div>
                 <div style="flex:1">{{selectedItem.name}}
-                    <div class="gray font-12">{{selectedItem.desc}}</div> 
+                    <div class="gray font-12">{{selectedItem.desc}}</div>
                     <div class="red font-14 bold" v-if="selectedItem.status<=0">
                         SOLD OUT
                     </div>
@@ -295,17 +295,18 @@
 
 <link rel="stylesheet" href="/lib/gallery/baguetteBox.min.css">
 <script src="/lib/gallery/baguetteBox.min.js"></script>
-<script src="/js/vue-lazyload.js"></script> 
+<script src="/js/vue-lazyload.js"></script>
 
 
 <script>
     Vue.use(VueLazyload);
-     
+
     Vue.filter('cdn', function(url){
         if(!url.startsWith('http')){
             url = '<%=config.cdnUrl%>'+ url
         }
-        return url;
+
+        return url.replace('/photo/', '/photo/720');
     })
     var shopid = '<%=shop._id%>';
     numeral.locale('ja');
@@ -323,7 +324,7 @@
                 qrcode: <%-JSON.stringify(qrcode)%>,
                 qrNo: '<%-JSON.stringify(qrNo)%>',
                 t: <%-JSON.stringify(t)%>,
-                orders:[], 
+                orders:[],
                 selected: false,
                 isShowCart: false,
                 isShowConfirm:false,
@@ -334,15 +335,15 @@
             }
         },
         created:function(){
-             
+
             if(this.shop.desc){
                 this.shop.desc  = this.shop.desc.replace(/\n/g, '<br/>')
             }
             var that = this;
-            setInterval(function(){ 
-                if(that.qrcode && that.qrcode.shopid){ 
+            setInterval(function(){
+                if(that.qrcode && that.qrcode.shopid){
                     axios.post('/client/qr/'+that.qrcode.qrNo+'/live', {shopid: shopid,t: that.t}).then(function(res){
-                    }) 
+                    })
                 }
             }, 2000)
             this.getOrders();
@@ -354,19 +355,19 @@
             "selectedItem.photos": function(){
                 setTimeout(function(){
                     baguetteBox.run('.gallery')
-                    
-                },200); 
+
+                },200);
             },
             "selectedItem.photo":function(){
                 setTimeout(function(){
                     baguetteBox.run('.main-photo')
-                    
+
                 },200);
             }
         },
         computed: {
             filterItems : function(){
-                var self = this; 
+                var self = this;
                 var items = this.items ;
                 if(this.searchWord && items){
                     items = items.filter((i)=>{
@@ -408,7 +409,7 @@
                     totalCnt:0,
                     message:''
                 }
-                this.items.forEach(function(i){ 
+                this.items.forEach(function(i){
                     i.cnt = 0;
                     i.message =''
                     if(i.skus){
@@ -422,27 +423,27 @@
             getOrders:function(){
                 var self = this;
                 request.post('/api/order/uuid/recent', {shopid: shopid,uuid: '<%=uuid%>'}).then(function(res){
-                    self.$set(self, 'orders',  res.content.orders) 
+                    self.$set(self, 'orders',  res.content.orders)
                 })
             },
             getItems:function(){
                 var self = this;
-                
+
                 axios.get('/client/shop/<%=shop._id%>/data?nextid='+this.items[this.items.length-1]._id+'&qrNo=<%=qrNo%>').then(function(res){
                     NProgress.trickle()
                     var items = res.data.content.items
                     if(items.length >0){
                         self.$set(self, 'items', self.items.concat(items) );
-                        setTimeout(function(){ 
+                        setTimeout(function(){
                             NProgress.trickle()
                             self.getItems();
                         }, 500);
                     }else{
                         NProgress.done();
                     }
-                    // self.$set(self, 'items',  res.content.items) 
+                    // self.$set(self, 'items',  res.content.items)
 
-                    // setTimeout(function(){ 
+                    // setTimeout(function(){
                     //     var sidebar = new StickySidebar('#menu', {
                     //         containerSelector: '#menu-container',
                     //         topSpacing: 20,
@@ -471,9 +472,9 @@
             hideItem: function(){
                 this.selected = false;
                 document.body.style.overflow = 'auto;'
-                this.selectedItem = {cnt:0}; 
+                this.selectedItem = {cnt:0};
             },
-            
+
             addItem: function(item){
                 this.selectedItem.cnt?this.selectedItem.cnt++:this.selectedItem.cnt=1;
 
@@ -495,7 +496,7 @@
                 this.cart.total +=item.price*1;
                 this.cart.totalCnt++;
             },
-            
+
             subItem: function(item){
                 if(this.selectedItem.cnt ==0){
                     return
@@ -619,10 +620,10 @@
                 })
                 return  sum;
             },
-            
+
         }
     });
 
-    
+
 
 </script>
