@@ -6,7 +6,8 @@ const sharp = require("sharp");
 (async function () {
 	const photos = await db.PHOTO.find();
 	const photoDir = conf.photoDir;
-	for ((photo, i) of photos) {
+	for (i in photos) {
+		const photo = photos[i];
 		const filepath = path.resolve(photoDir, photo.name);
 		const filepath720 = path.resolve(photoDir, "720" + photo.name);
 		const thumbnailpath = path.resolve(photoDir, photo.thumbnail);
