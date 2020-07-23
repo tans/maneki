@@ -116,7 +116,7 @@ router.post("/shop/:shopid/status", async (ctx) => {
 	ctx.success({ shop: updated });
 });
 router.get("/shop/:shopid/allitems", async (ctx) => {
-	const storeid = ctx.query.storeid; 
+	const storeid = ctx.query.storeid;
 	const cates = await db.CATE.find(
 		{ shopid: monk.id(ctx.params.shopid), deleted: { $ne: true } },
 		{ sort: { priority: -1 } }
@@ -150,7 +150,7 @@ router.get("/shop/:shopid/allitems", async (ctx) => {
 });
 
 router.get("/shop/:shopid/nocates", async (ctx) => {
-	const storeid = ctx.query.storeid; 
+	const storeid = ctx.query.storeid;
 	const cates = await db.CATE.find(
 		{ shopid: monk.id(ctx.params.shopid), deleted: { $ne: true } },
 		{ sort: { priority: -1 } }
@@ -182,7 +182,6 @@ router.get("/shop/:shopid/nocates", async (ctx) => {
 	});
 	return ctx.success({ items });
 });
-
 
 router.post("/shop/:shopid/additem", async (ctx) => {
 	const { item } = ctx.request.body;
@@ -432,7 +431,7 @@ var print = async function (order) {
 	tmpl += `${moment(order.createTime).format("YYYY-MM-DD HH:mm:ss")}\n`;
 	tmpl += "\n";
 	tmpl += "\n";
-	for(item of order.items){
+	for (item of order.items) {
 		let item2 = await db.ITEM.findOne(item._id);
 		tmpl += `<L>${item.name} [${item2.desc}]  ¥${item.price}</L>\n`;
 	}
@@ -486,7 +485,7 @@ router.get("/recent/items", checkLogin, async (ctx) => {
 
 		item.createTime = item._id.getTimestamp();
 	}
-	ctx.success({items})
+	ctx.success({ items });
 });
 
 router.get("/stores/stat", checkLogin, async (ctx) => {
@@ -504,14 +503,14 @@ router.get("/stores/stat", checkLogin, async (ctx) => {
 		},
 	]);
 	const store = _.clone(conf.store);
-	console.log(res)
-	res.forEach((i)=>{
-		if(store[i._id]){
-			store[i._id] = i.count
-		}else{
-			store['-'] = (store['-']?store['-']:0) + i.count
+	console.log(res);
+	res.forEach((i) => {
+		if (store[i._id]) {
+			store[i._id] = i.count;
+		} else {
+			store["-"] = (store["-"] ? store["-"] : 0) + i.count;
 		}
-	})
+	});
 	ctx.success(store);
 });
 router.get("/shop/:shopid/photos", async (ctx) => {
@@ -552,7 +551,15 @@ router.post("/shop/:shopid/photo/upload", async (ctx) => {
 	const photoThumbnailName =
 		ctx.params.shopid + "-" + now + "_thumbnail." + metadata.format;
 
-	await imgSharp.toFile(path.resolve(photoDir, photoName));
+	if (metadata.width > 720) {
+		await imgSharp
+			.resize({ width: 720 })
+			.toFile(path.resolve(photoDir, photoName));
+	} else {
+		await imgSharp
+			.resize({ width: 200 })
+			.toFile(path.resolve(photoDir, photoName));
+	}
 	await imgSharp
 		.resize({
 			width: 200,
