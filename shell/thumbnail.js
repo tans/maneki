@@ -8,7 +8,7 @@ const sharp = require("sharp");
 	const photoDir = conf.photoDir;
 	for (photo of photos) {
 		const filepath = path.resolve(photoDir, photo.name);
-		const thumbnailpath = path.resolve(photoDir, photo.photoThumbnailName);
+		const thumbnailpath = path.resolve(photoDir, photo.thumbnail);
 		const imgSharp = sharp(filepath);
 
 		console.log("resize thumbnail");
