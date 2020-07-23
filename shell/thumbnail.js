@@ -10,13 +10,15 @@ const sharp = require("sharp");
 		const thumbnailpath = path.resolve(photoDir, photo.photoThumbnailName);
 		const imgSharp = sharp(filepath);
 
+		console.log("resize thumbnail");
+
 		await imgSharp
 			.resize({
 				width: 120,
 			})
 			.toFile(thumbnailpath);
-
 		if (photo.meta.width > 720) {
+			console.log("resize img");
 			await imgSharp
 				.resize({
 					width: 720,
