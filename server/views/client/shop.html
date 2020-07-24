@@ -53,8 +53,8 @@
             </div>
         </div> -->
     </div>
-    <div style="background: #fafafa;" class="pt2 border--silver border-bottom">
-        <div class="bold font-14 p1 flex items-center">
+    <div style="background: #fafafa;" class="pt3 border--silver border-bottom">
+        <div class="bold font-14  p1 pt4 flex items-center">
             <%if(shop.logo){%>
                 <img class="mr1"  src="<%=shop.logo%>" style="width:60px;height:60px" />
             <%}%>
@@ -62,7 +62,7 @@
             <div class="font-13"><%=qrcode.name%></div>
             <div class="p1 red bold font-13">{{shop.status==-1?'休業中':''}}</div>
         </div>
-        <div class="p1 bold" >
+        <div class="px1 bold" >
             <div v-if="shop.tel" class="font-12 pt1"><%=__('联系电话')%> :<%=shop.tel%></div>
             <div v-if="shop.address" class="font-12 pt1"><%=__('店铺地址')%>: <%=shop.address%></div>
             <div v-if="shop.desc" class="font-12 pt1 flex">
@@ -417,8 +417,7 @@
                             sku.cnt = 0
                         })
                     }
-                });
-
+                }); 
             },
             getOrders:function(){
                 var self = this;
