@@ -448,7 +448,7 @@ var print = async function (order) {
 	tmpl += "\n";
 	tmpl += "\n";
 	
-	await Promise.all(order.items.map(function(){
+	await Promise.all(order.items.map(async function(item){
 		let item2 = await db.ITEM.findOne(item._id);
 		tmpl += `${item.name} [${conf.store[item2.storeid]}] [${item2.desc}] ${item2.price}\n`;
 	}));
