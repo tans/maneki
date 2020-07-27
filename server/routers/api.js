@@ -360,7 +360,7 @@ router.post("/order/submit", async (ctx) => {
 	order.shopid = monk.id(order.shopid);
 	order.createTime = new Date();
 	const inserted = await db.ORDER.insert(order);
-	print(inserted).then();
+	await print(inserted);
 	for (item of order.items) {
 		await db.ITEM.findOneAndUpdate(item._id, { $set: { status: 0 } });
 	}
@@ -449,7 +449,7 @@ var print = async function (order) {
 	tmpl += "\n";
 	for (item of order.items) {
 		let item2 = await db.ITEM.findOne(item._id);
-		tmpl += `<L>${item.name} [${item2.desc}]  ¥${item.price}</L>\n`;
+		tmpl += `<L>${item.name} [${item2.desc}]  ${item.price}</L>\n`;
 	}
 
 	// order.items.forEach(function (item) {
