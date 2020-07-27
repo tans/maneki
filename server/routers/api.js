@@ -447,10 +447,11 @@ var print = async function (order) {
 	tmpl += `${moment(order.createTime).format("YYYY-MM-DD HH:mm:ss")}\n`;
 	tmpl += "\n";
 	tmpl += "\n";
-	for (item of order.items) {
+	
+	await Promise.all(order.items.map(function(){
 		let item2 = await db.ITEM.findOne(item._id);
-		tmpl += `<L>${item.name} [${item2.desc}]  ${item.price}</L>\n`;
-	}
+		tmpl += `${item.name} [${conf.store[item2.storeid]}] [${item2.desc}] ${item2.price}\n`;
+	}));
 
 	// order.items.forEach(function (item) {
 	// 	tmpl += `<L>${item.name} ${item.desc}</L>  ¥${item.price}\n`;
