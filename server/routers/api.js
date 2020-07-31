@@ -212,6 +212,7 @@ router.post("/shop/:shopid/saveitem", async (ctx) => {
 				"photo",
 				"photos",
 				"content",
+				"kind",
 				"skus",
 				"storeid",
 			]),
@@ -510,6 +511,7 @@ router.get("/stores/stat", checkLogin, async (ctx) => {
 		{
 			$match: {
 				shopid: ctx.state.shop._id,
+				deleted: {$ne: true}
 			},
 		},
 		{
@@ -634,6 +636,7 @@ router.get("/items/export", checkLogin, async (ctx) => {
 				addMaohao(item.catename),
 				addMaohao(item.storename),
 				addMaohao(item.desc),
+				addMaohao(item.kind),
 				// addMaohao(item.content),
 			].join(",");
 		})
@@ -659,6 +662,7 @@ router.post("/items/import", checkLogin, async (ctx) => {
 			storename: i[4],
 			desc: i[5],
 			content: i[6],
+			kind: i[7],
 			shopid: ctx.state.shop._id,
 			createTime: new Date(),
 			status: 1,
@@ -699,6 +703,7 @@ router.post("/items/import", checkLogin, async (ctx) => {
 						"status",
 						"storeid",
 						"desc",
+						"kind",
 						"content",
 					]),
 				}
@@ -713,6 +718,7 @@ router.post("/items/import", checkLogin, async (ctx) => {
 					"status",
 					"storeid",
 					"desc",
+					"kind",
 					"content",
 				])
 			);

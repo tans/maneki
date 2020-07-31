@@ -150,7 +150,7 @@
 				</div>
 				<div class="flex items-start p1">
 					<span style="width:80px;" class="px1 right-align"
-						><%=__('分类')%>:
+						><%=__('分类')%> [BRAND]:
 					</span>  
                     <select v-model="selectedItem.cateid">
                         <option v-for="cate in menu" v-bind:value="cate._id">
@@ -181,6 +181,16 @@
 						v-model="selectedItem.price"
 					/>
 				</div>
+				<div class="flex items-start p1">
+					<span style="width:80px;" class="px1 right-align"
+						><%=__('種類')%>:
+					</span>
+					<input
+						name="desc"
+						style="flex:1"
+						v-model="selectedItem.kind"
+					/>
+				</div> 
 				<div class="flex items-start p1">
 					<span style="width:80px;" class="px1 right-align"
 						><%=__('NO')%>:
