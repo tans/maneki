@@ -32,7 +32,7 @@ router.get("/shop/:shopid/data", setUUID, async (ctx) => {
 	const shopid = monk.id(ctx.params.shopid)
 	const cates  = await ctx.db.CATE.find({shopid: shopid}, {fields: ['name', '_id']});
 
-	console.log(nextid);
+	// console.log(nextid);
 	const items = await ctx.db.ITEM.find(
 		{
 			shopid: shopid,
@@ -81,6 +81,7 @@ router.get("/shop/:shopid", setUUID, async (ctx) => {
 			shopid: shop._id,
 			status: { $gte: 0 },
 			deleted: { $ne: true },
+			photo:{$exists:true},
 			cateid: { $in: cates.map((c) => c._id) },
 		},
 		{ sort: { _id: -1 }, limit: 20 }

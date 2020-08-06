@@ -185,11 +185,18 @@
 					<span style="width:80px;" class="px1 right-align"
 						><%=__('種類')%>:
 					</span>
-					<input
+					<select
 						name="desc"
 						style="flex:1"
 						v-model="selectedItem.kind"
-					/>
+					>
+						<option value="clothing">clothing</option>
+						<option value="shoes">shoes</option>
+						<option value="jewelry">jewelry</option>
+						<option value="watch">watch</option>
+						<option value="handbag">handbag</option>
+						<option value="accessories">accessories</option>
+					</select>
 				</div> 
 				<div class="flex items-start p1">
 					<span style="width:80px;" class="px1 right-align"

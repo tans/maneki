@@ -340,12 +340,12 @@
                 this.shop.desc  = this.shop.desc.replace(/\n/g, '<br/>')
             }
             var that = this;
-            // setInterval(function(){
-            //     if(that.qrcode && that.qrcode.shopid){
-            //         axios.post('/client/qr/'+that.qrcode.qrNo+'/live', {shopid: shopid,t: that.t}).then(function(res){
-            //         })
-            //     }
-            // }, 2000)
+            setInterval(function(){
+                if(that.qrcode && that.qrcode.shopid){
+                    axios.post('/client/qr/'+that.qrcode.qrNo+'/live', {shopid: shopid,t: that.t}).then(function(res){
+                    })
+                }
+            }, 2000)
             this.getOrders();
             NProgress.start();
             this.getItems();
@@ -553,7 +553,7 @@
                     self.isShowConfirm = false;
                     toast.success({message:'<%=__("成功")%>'});
                     // self.getOrders()
-                    location.reload();
+                    location.href = location.href + '&'+new Date().getTime() + '=1'; 
 
                 })
             },
