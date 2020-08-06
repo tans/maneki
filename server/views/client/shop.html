@@ -316,7 +316,7 @@
             url = '<%=config.cdnUrl%>'+ url
         }
 
-        return url.replace('/photo/', '/photo/720');
+        return url.replace('/photo/', '/photo/');
     })
     var shopid = '<%=shop._id%>';
     numeral.locale('ja');
@@ -358,7 +358,7 @@
             }, 2000)
             this.getOrders();
             NProgress.start();
-            this.getItems();
+            // this.getItems();
             this.clearCart();
         },
         watch:{
@@ -410,6 +410,19 @@
                     url = '<%=config.cdnUrl%>'+ url
                 }
                 return url;
+            },
+            refresh: function(){
+                var self = this; 
+                axios.post('/client/shop/<%=shop._id%>/data', {
+                    searchBand:searchBand,
+                    searchKind:searchKind,
+                    searchWord:searchWord,
+                }).then(function(res){
+                    var items = res.data.content.items
+                    self.$set(self, 'items',  res.content.items)
+                    NProgress.done(); 
+
+                })
             },
             clearCart: function(){
                 this.cart = {
