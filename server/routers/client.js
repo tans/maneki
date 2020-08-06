@@ -19,8 +19,8 @@ var setUUID = async (ctx, next) => {
 	await next();
 };
 
-router.get("/shop/:shopid/data", setUUID, async (ctx) => {
-	const { qrNo, nextid } = ctx.request.query;
+router.post("/shop/:shopid/data", setUUID, async (ctx) => {
+	const { qrNo, searchBand, searchKind } = ctx.request.query;
 	// const cates = await ctx.db.CATE.find(
 	// 	{
 	// 		shopid: monk.id(ctx.params.shopid),
@@ -29,22 +29,30 @@ router.get("/shop/:shopid/data", setUUID, async (ctx) => {
 	// 	},
 	// 	{ sort: { priority: -1 } }
 	// );
-	const shopid = monk.id(ctx.params.shopid)
-	const cates  = await ctx.db.CATE.find({shopid: shopid}, {fields: ['name', '_id']});
+	const shopid = monk.id(ctx.params.shopid);
+
+	const searchQuery = {
+		shopid: shopid,
+		status: { $gte: 0 },
+		deleted: { $ne: true },
+	};
+
+	if (searchBand && searchBand != "false") {
+		searchQuery.cateid = monk.id(searchBand);
+	}
+	if (searchKind && searchKind != "false") {
+		searchQuery.kind = searchKind;
+	}
+
+	if (searchWord && searchWord != "false") {
+		searchQuery.desc = 'searchWord';
+	}
 
 	// console.log(nextid);
-	const items = await ctx.db.ITEM.find(
-		{
-			shopid: shopid,
-			status: { $gte: 0 },
-			deleted: { $ne: true },
-			_id:{
-				$lt:monk.id(nextid)
-			},
-			cateid: { $in: cates.map((c) => c._id) },
-		},
-		{ sort: { _id: -1 },limit:200}
-	);
+	const items = await ctx.db.ITEM.find(searchQuery, {
+		sort: { _id: -1 },
+		limit: 200,
+	});
 
 	// catesObj = {};
 
@@ -54,7 +62,7 @@ router.get("/shop/:shopid/data", setUUID, async (ctx) => {
 	items.forEach((item) => {
 		if (!qrNo) {
 			delete item.price;
-		} 
+		}
 		// cate = catesObj[item.cateid.toString()];
 		// cate.items = cate.items || [];
 		// cate.items.push(item);
@@ -66,7 +74,10 @@ router.get("/shop/:shopid", setUUID, async (ctx) => {
 	ctx.state.shop = await ctx.db.SHOP.findOne(ctx.params.shopid);
 	const { qrNo } = ctx.request.query;
 	const start = new Date();
-	const cates  = await ctx.db.CATE.find({shopid: shop._id}, {fields: ['name', '_id']});
+	const cates = await ctx.db.CATE.find(
+		{ shopid: shop._id },
+		{ fields: ["name", "_id"] }
+	);
 
 	// const cates = await ctx.db.CATE.find(
 	// 	{
@@ -81,7 +92,7 @@ router.get("/shop/:shopid", setUUID, async (ctx) => {
 			shopid: shop._id,
 			status: { $gte: 0 },
 			deleted: { $ne: true },
-			photo:{$exists:true},
+			photo: { $exists: true },
 			cateid: { $in: cates.map((c) => c._id) },
 		},
 		{ sort: { _id: -1 }, limit: 200 }
@@ -125,7 +136,7 @@ router.get("/shop/:shopid", setUUID, async (ctx) => {
 		]),
 		t: ctx.request.query.t ? ctx.request.query.t : 0,
 		qrcode: qrcode,
-		cates:cates,
+		cates: cates,
 		items: items,
 		qrNo: qrNo,
 	});
@@ -177,12 +188,12 @@ router.get("/shop/:shopid", setUUID, async (ctx) => {
 // 		qrcode: qrcode
 // 	});
 // });
- 
+
 router.get("/qr/:qrNo", async (ctx) => {
 	const qrNo = parseInt(ctx.params.qrNo);
 	var qrcode = await ctx.db.QRCODE.findOne({ qrNo: qrNo });
-	if(!(qrcode && qrcode.shopid)){
-		return ctx.body = 'qrNo:' + qrNo + ' 設定しない';
+	if (!(qrcode && qrcode.shopid)) {
+		return (ctx.body = "qrNo:" + qrNo + " 設定しない");
 	}
 	var shop = await ctx.db.SHOP.findOne(qrcode.shopid);
 	var t = "";
@@ -194,13 +205,12 @@ router.get("/qr/:qrNo", async (ctx) => {
 	ctx.redirect("/client/shop/" + qrcode.shopid + "?qrNo=" + qrNo + t);
 });
 
-
-router.get('/order/:orderid', async (ctx)=>{
-	const order = await  ctx.db.ORDER.findOne(ctx.params.orderid);
-	await ctx.render('mine/order', {
+router.get("/order/:orderid", async (ctx) => {
+	const order = await ctx.db.ORDER.findOne(ctx.params.orderid);
+	await ctx.render("mine/order", {
 		order,
-	})
-})
+	});
+});
 
 router.post("/qr/:qrNo/live", async (ctx) => {
 	const qrNo = parseInt(ctx.params.qrNo);

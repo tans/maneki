@@ -36,13 +36,13 @@
         </div>
         <div class="p1 flex items-center" >
             <%=__('BRAND')%>:
-            <select class="m1" style="flex: 1;" v-model="searchBand">
+            <select class="m1" style="flex: 1;" v-model="searchBand" @change="refresh">
                 <option value="false">全て</option>
                 <option v-for="cate in cates" v-bind:value="cate._id">{{cate.name}}</option>
             </select>
 
             <%=__('CATEGORY')%>:
-            <select class="m1" style="flex: 1;" v-model="searchKind">
+            <select class="m1" style="flex: 1;" v-model="searchKind" @change="refresh">
                 <option value="false">全て</option>
                 <option value="clothing">clothing</option>
                 <option value="shoes">shoes</option>
@@ -93,7 +93,7 @@
                 </div>
         </div> -->
         <div style="width: 100%;">
-            <div v-for="(item, index) in filterItems" class="border-box inline-block col-6"  v-if="items"  @click="showItem(item)" >
+            <div v-for="(item, index) in items" class="border-box inline-block col-6"  v-if="items"  @click="showItem(item)" >
                     <!-- <div v-bind:id="'cate'+cindex" class="mt1 px1 gray font-14 bold">{{cate.name}}</div> -->
                     <!-- <div v-for="(item,index) in cate.items"  style="background: #fafafa;" class="item-div dim p1 my1"> -->
                         <div class="center border-box  border border--silver m1 p1">
@@ -376,29 +376,29 @@
             }
         },
         computed: {
-            filterItems : function(){
-                var self = this;
-                var items = this.items ;
-                if(this.searchWord && items){
-                    items = items.filter((i)=>{
-                        console.log(i)
-                        if(i.name && (i.name.indexOf(self.searchWord)>-1)){
-                            return true;
-                        }
-                        if(i.desc && (i.desc.indexOf(self.searchWord)>-1)){
-                            return true;
-                        }
-                        return false;
-                    })
-                }
-                if(this.searchCate  && items){
-                    items = items.filter((i)=>{
-                        return i.cateid  == this.searchCate;
-                    })
-                }
+            // filterItems : function(){
+            //     var self = this;
+            //     var items = this.items ;
+            //     if(this.searchWord && items){
+            //         items = items.filter((i)=>{
+            //             console.log(i)
+            //             if(i.name && (i.name.indexOf(self.searchWord)>-1)){
+            //                 return true;
+            //             }
+            //             if(i.desc && (i.desc.indexOf(self.searchWord)>-1)){
+            //                 return true;
+            //             }
+            //             return false;
+            //         })
+            //     }
+            //     if(this.searchCate  && items){
+            //         items = items.filter((i)=>{
+            //             return i.cateid  == this.searchCate;
+            //         })
+            //     }
 
-                return items;
-            }
+            //     return items;
+            // }
         },
         methods:  {
             thumbnail:function(url){
@@ -414,9 +414,10 @@
             refresh: function(){
                 var self = this; 
                 axios.post('/client/shop/<%=shop._id%>/data', {
-                    searchBand:searchBand,
-                    searchKind:searchKind,
-                    searchWord:searchWord,
+                    searchBand:this.searchBand,
+                    searchKind:this.searchKind,
+                    searchWord:this.searchWord,
+                    qrNo: '<%-JSON.stringify(qrNo)%>',
                 }).then(function(res){
                     var items = res.data.content.items
                     self.$set(self, 'items',  res.content.items)
