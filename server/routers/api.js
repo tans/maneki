@@ -642,7 +642,7 @@ router.get("/items/export", checkLogin, async (ctx) => {
 		})
 		.join("\n");
 
-	csv = "システムID,商品名前,税抜き価格,カテゴリー,倉庫,説明\n" + csv;
+	csv = "システムID,商品名前,税抜き価格,BRAND,倉庫,NO,CATEGORY\n" + csv;
 
 	ctx.type = "text/csv; charset=" + encode;
 	ctx.attachment(`${ctx.state.shop.name}.csv`);
@@ -661,8 +661,8 @@ router.post("/items/import", checkLogin, async (ctx) => {
 			catename: i[3],
 			storename: i[4],
 			desc: i[5],
-			content: i[6],
-			kind: i[7],
+			// content: i[6],
+			kind: i[6],
 			shopid: ctx.state.shop._id,
 			createTime: new Date(),
 			status: 1,

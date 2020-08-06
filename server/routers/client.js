@@ -84,7 +84,7 @@ router.get("/shop/:shopid", setUUID, async (ctx) => {
 			photo:{$exists:true},
 			cateid: { $in: cates.map((c) => c._id) },
 		},
-		{ sort: { _id: -1 }, limit: 20 }
+		{ sort: { _id: -1 }, limit: 200 }
 	);
 
 	// catesObj = {};

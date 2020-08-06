@@ -35,12 +35,22 @@
             <span href="javascript:void(0)" @click="cancelSearch" class="weui-search-bar__cancel-btn" id="searchCancel">cancel</span>
         </div>
         <div class="p1 flex items-center" >
-            <%=__('分类')%>:
-            <select class="m1" style="flex: 1;" v-model="searchCate">
+            <%=__('BRAND')%>:
+            <select class="m1" style="flex: 1;" v-model="searchBand">
                 <option value="false">全て</option>
                 <option v-for="cate in cates" v-bind:value="cate._id">{{cate.name}}</option>
             </select>
 
+            <%=__('CATEGORY')%>:
+            <select class="m1" style="flex: 1;" v-model="searchKind">
+                <option value="false">全て</option>
+                <option value="clothing">clothing</option>
+                <option value="shoes">shoes</option>
+                <option value="jewelry">jewelry</option>
+                <option value="watch">watch</option>
+                <option value="handbag">handbag</option>
+                <option value="accessories">accessories</option>
+            </select> 
         </div>
         <!-- <div class="weui-cells searchbar-result" id="searchResult">
             <div class="weui-cell weui-cell_active weui-cell_access">
@@ -316,7 +326,8 @@
             return {
                 searchFlag: false,
                 searchWord: '',
-                searchCate: false,
+                searchBand: false,
+                searchKind: false,
                 modalHeight: window.innerHeight - 100,
                 shop: <%-JSON.stringify(shop)%>,
                 cates: <%-JSON.stringify(cates)%>,
@@ -334,8 +345,7 @@
                 cart: {},
             }
         },
-        created:function(){
-
+        created:function(){ 
             if(this.shop.desc){
                 this.shop.desc  = this.shop.desc.replace(/\n/g, '<br/>')
             }
@@ -431,15 +441,19 @@
                 axios.get('/client/shop/<%=shop._id%>/data?nextid='+this.items[this.items.length-1]._id+'&qrNo=<%=qrNo%>').then(function(res){
                     NProgress.trickle()
                     var items = res.data.content.items
-                    if(items.length >0){
-                        self.$set(self, 'items', self.items.concat(items) );
-                        setTimeout(function(){
-                            NProgress.trickle()
-                            self.getItems();
-                        }, 500);
-                    }else{
-                        NProgress.done();
-                    }
+
+                    NProgress.done();
+
+                    // if(items.length >0){
+                    //     self.$set(self, 'items', self.items.concat(items) );
+                    //     setTimeout(function(){
+                    //         NProgress.trickle()
+                    //         self.getItems();
+                    //     }, 500);
+                    // }else{
+                        
+                    // }
+
                     // self.$set(self, 'items',  res.content.items)
 
                     // setTimeout(function(){
