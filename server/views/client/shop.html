@@ -37,19 +37,16 @@
         <div class="p1 flex items-center" >
             <%=__('BRAND')%>:
             <select class="m1" style="flex: 1;" v-model="searchBand" @change="refresh">
-                <option value="false">全て</option>
+                <option value="false">ALL</option>
                 <option v-for="cate in cates" v-bind:value="cate._id">{{cate.name}}</option>
             </select>
 
             <%=__('CATEGORY')%>:
             <select class="m1" style="flex: 1;" v-model="searchKind" @change="refresh">
-                <option value="false">全て</option>
-                <option value="clothing">clothing</option>
-                <option value="shoes">shoes</option>
-                <option value="jewelry">jewelry</option>
-                <option value="watch">watch</option>
-                <option value="handbag">handbag</option>
-                <option value="accessories">accessories</option>
+                <option value="false">ALL</option>
+                <%for(kind of config.kinds){%>
+                    <option value="<%=kind%>"><%=kind%></option>
+                <%}%>
             </select> 
         </div>
         <!-- <div class="weui-cells searchbar-result" id="searchResult">

@@ -190,12 +190,7 @@
 						style="flex:1"
 						v-model="selectedItem.kind"
 					>
-						<option value="clothing">clothing</option>
-						<option value="shoes">shoes</option>
-						<option value="jewelry">jewelry</option>
-						<option value="watch">watch</option>
-						<option value="handbag">handbag</option>
-						<option value="accessories">accessories</option>
+						<option v-for="kind in kinds" v-bind:value="kind">{{kind}}</option>
 					</select>
 				</div> 
 				<div class="flex items-start p1">
@@ -312,6 +307,7 @@
 				cateModal: false,
 				selectedItem: {},
 				stores: JTL.store,
+				kinds: <%-JSON.stringify(config.kinds)%>,
 				selectedCate: {},
 				showCate: false,
 				searchWord: '',

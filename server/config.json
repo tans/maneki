@@ -12,5 +12,6 @@
         "004":"瀋陽",
         "005":"上海",
         "006":"タイ"
-    }
+    },
+    "kinds": ["ACCESSORY", "JEWELRY", "GEM", "BAG ", "SCARF", "CLOTHING", "WALLET", "SHOES", "SUNGLASSES", "WATCH", "BELT", "TABLEWARE", "ART", "FUNITURE", "LIGUOR", "OTHER"]
 }
