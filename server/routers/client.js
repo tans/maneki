@@ -30,11 +30,12 @@ router.post("/shop/:shopid/data", setUUID, async (ctx) => {
 	// 	{ sort: { priority: -1 } }
 	// );
 	const shopid = monk.id(ctx.params.shopid);
-
+	
 	const searchQuery = {
 		shopid: shopid,
 		status: { $gte: 0 },
 		deleted: { $ne: true },
+		photo: { $exists: true },
 	};
 
 	if (searchBand && searchBand != "false") {
