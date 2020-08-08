@@ -47,7 +47,7 @@
                 <%for(kind of config.kinds){%>
                     <option value="<%=kind%>"><%=kind%></option>
                 <%}%>
-            </select> 
+            </select>
         </div>
         <!-- <div class="weui-cells searchbar-result" id="searchResult">
             <div class="weui-cell weui-cell_active weui-cell_access">
@@ -342,7 +342,7 @@
                 cart: {},
             }
         },
-        created:function(){ 
+        created:function(){
             if(this.shop.desc){
                 this.shop.desc  = this.shop.desc.replace(/\n/g, '<br/>')
             }
@@ -409,7 +409,7 @@
                 return url;
             },
             refresh: function(){
-                var self = this; 
+                var self = this;
                 axios.post('/client/shop/<%=shop._id%>/data', {
                     searchBand:this.searchBand,
                     searchKind:this.searchKind,
@@ -418,7 +418,7 @@
                 }).then(function(res){
                     var items = res.data.content.items
                     self.$set(self, 'items',  items)
-                    NProgress.done(); 
+                    NProgress.done();
 
                 })
             },
@@ -438,7 +438,7 @@
                             sku.cnt = 0
                         })
                     }
-                }); 
+                });
             },
             getOrders:function(){
                 var self = this;
@@ -462,7 +462,7 @@
                     //         self.getItems();
                     //     }, 500);
                     // }else{
-                        
+
                     // }
 
                     // self.$set(self, 'items',  res.content.items)
@@ -578,7 +578,7 @@
                     self.isShowConfirm = false;
                     toast.success({message:'<%=__("成功")%>'});
                     // self.getOrders()
-                    location.href = location.href + '&'+new Date().getTime() + '=1'; 
+                    location.href = location.href + '&'+new Date().getTime() + '=1';
 
                 })
             },
@@ -618,6 +618,9 @@
                 return html.replace(/\n/g, '<br/>')
             },
             currency: function(num){
+                if(typeof(num) == 'string'){
+                    num = num.replace(',', '')
+                }
                 if(isNaN(num)){
                     return '';
                 }
