@@ -360,7 +360,7 @@ router.post("/order/submit", async (ctx) => {
 	order.uuid = ctx.session.uuid;
 	order.shopid = monk.id(order.shopid);
 	order.createTime = new Date();
-	await print(inserted);
+	
 	for (item of order.items) {
 		const i = await db.ITEM.findOne(item._id);
 		if(i.status<=0){
@@ -369,6 +369,7 @@ router.post("/order/submit", async (ctx) => {
 		await db.ITEM.findOneAndUpdate(item._id, { $set: { status: 0 } });
 	}
 	const inserted = await db.ORDER.insert(order);
+	await print(inserted);
 	return ctx.success({
 		order: inserted,
 	});
