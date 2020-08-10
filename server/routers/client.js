@@ -46,9 +46,8 @@ router.post("/shop/:shopid/data", setUUID, async (ctx) => {
 	}
 
 	if (searchWord && searchWord != "false") {
-		searchQuery.desc = searchWord;
+		searchQuery.desc = new RegExp(searchWord.trim())
 	}
-
 	if(nextid){
 		searchQuery._id =  {
 			$lt: monk.id(nextid)
