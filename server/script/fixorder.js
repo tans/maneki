@@ -1,6 +1,6 @@
 var db = require('../db');
 
-var du = async function(order){
+var du = async function(){
 
     const order = await db.ORDER.find({status: {$ne: -1}});
     for(order of orders){
