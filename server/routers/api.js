@@ -705,7 +705,6 @@ router.post("/items/import", checkLogin, async (ctx) => {
 						"name",
 						"cateid",
 						"shopid",
-						"status",
 						"storeid",
 						"desc",
 						"kind",
