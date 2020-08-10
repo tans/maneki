@@ -47,7 +47,7 @@
                 <%for(kind of config.kinds){%>
                     <option value="<%=kind%>"><%=kind%></option>
                 <%}%>
-            </select> 
+            </select>
         </div>
         <div class="p1">商品数:  1 ~ {{items.length}} <span>( total {{total}} ) </span></div>
         <!-- <div class="weui-cells searchbar-result" id="searchResult">
@@ -350,7 +350,7 @@
                 cart: {},
             }
         },
-        created:function(){ 
+        created:function(){
             if(this.shop.desc){
                 this.shop.desc  = this.shop.desc.replace(/\n/g, '<br/>')
             }
@@ -469,7 +469,7 @@
                             sku.cnt = 0
                         })
                     }
-                }); 
+                });
             },
             getOrders:function(){
                 var self = this;
@@ -493,7 +493,7 @@
                     //         self.getItems();
                     //     }, 500);
                     // }else{
-                        
+
                     // }
 
                     // self.$set(self, 'items',  res.content.items)
@@ -614,7 +614,7 @@
                     self.isShowConfirm = false;
                     toast.success({message:'<%=__("成功")%>'});
                     // self.getOrders()
-                    location.href = location.href + '&'+new Date().getTime() + '=1'; 
+                    location.href = location.href + '&'+new Date().getTime() + '=1';
 
                 })
             },
@@ -654,6 +654,9 @@
                 return html.replace(/\n/g, '<br/>')
             },
             currency: function(num){
+                if(typeof(num) == 'string'){
+                    num = num.replace(',', '')
+                }
                 if(isNaN(num)){
                     return '';
                 }
