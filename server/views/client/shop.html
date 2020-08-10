@@ -34,21 +34,22 @@
             </form>
             <span href="javascript:void(0)" @click="cancelSearch" class="weui-search-bar__cancel-btn" id="searchCancel">cancel</span>
         </div>
-        <div class="p1 flex items-center" >
+        <div class="p1 font-12 flex items-center" >
             <%=__('BRAND')%>:
-            <select class="m1" style="flex: 1;" v-model="searchBand" @change="refresh">
+            <select class="m1"  v-model="searchBand" @change="refresh">
                 <option value="false">ALL</option>
                 <option v-for="cate in cates" v-bind:value="cate._id">{{cate.name}}</option>
             </select>
 
             <%=__('CATEGORY')%>:
-            <select class="m1" style="flex: 1;" v-model="searchKind" @change="refresh">
+            <select class="m1"  v-model="searchKind" @change="refresh">
                 <option value="false">ALL</option>
                 <%for(kind of config.kinds){%>
                     <option value="<%=kind%>"><%=kind%></option>
                 <%}%>
             </select> 
         </div>
+        <div class="p1">商品数:  1 ~ {{items.length}} <span>( total {{total}} ) </span></div>
         <!-- <div class="weui-cells searchbar-result" id="searchResult">
             <div class="weui-cell weui-cell_active weui-cell_access">
                 <div class="weui-cell__bd weui-cell_primary">
@@ -76,7 +77,7 @@
                 <div class="nowrap"><%=__('お知らせ')%> :</div>
                 <div v-html="shop.desc"></div>
             </div>
-            <div>商品数 : {{items.length}}</div>
+            <!-- <div>商品数 : {{items.length}}</div> -->
         </div>
     </div>
 
@@ -114,9 +115,14 @@
                 </div>
         </div>
 
+        
 
     </div>
 
+    <div class="m2 center">
+        <div v-if="loading" class="gray font-14">loading ...</div>
+        <div v-else class="btn btn--blue" @click="loadmore(items[items.length-1]._id)">LOAD MORE</div>
+    </div>
 
     <!-- 商品 -->
 
@@ -324,11 +330,13 @@
                 searchFlag: false,
                 searchWord: '',
                 searchBand: false,
+                loading:true,
                 searchKind: false,
+                total: 0,
                 modalHeight: window.innerHeight - 100,
                 shop: <%-JSON.stringify(shop)%>,
                 cates: <%-JSON.stringify(cates)%>,
-                items: <%-JSON.stringify(items)%>,
+                items: [],
                 qrcode: <%-JSON.stringify(qrcode)%>,
                 qrNo: '<%-JSON.stringify(qrNo)%>',
                 t: <%-JSON.stringify(t)%>,
@@ -355,7 +363,7 @@
             }, 2000)
             this.getOrders();
             NProgress.start();
-            // this.getItems();
+            this.refresh();
             this.clearCart();
         },
         watch:{
@@ -410,16 +418,39 @@
             },
             refresh: function(){
                 var self = this; 
+                NProgress.start();
+                this.loading = true;
                 axios.post('/client/shop/<%=shop._id%>/data', {
                     searchBand:this.searchBand,
                     searchKind:this.searchKind,
                     searchWord:this.searchWord,
                     qrNo: '<%-JSON.stringify(qrNo)%>',
                 }).then(function(res){
+                    self.loading = false;
+                    var items = res.data.content.items;
+                    var total = res.data.content.total;
+                    self.$set(self, 'items',  items);
+                    self.total = total;
+                    NProgress.done();  
+                })
+            },
+            loadmore: function(nextid){
+                var self = this;
+                this.loading = true;
+                axios.post('/client/shop/<%=shop._id%>/data', {
+                    searchBand:this.searchBand,
+                    searchKind:this.searchKind,
+                    searchWord:this.searchWord,
+                    qrNo: '<%-JSON.stringify(qrNo)%>',
+                    nextid: nextid
+                }).then(function(res){
+                    self.loading = false;
                     var items = res.data.content.items
-                    self.$set(self, 'items',  items)
+                    var total = res.data.content.total
+                    items = self.items.concat(items);
+                    self.$set(self, 'items',  items);
+                    // self.total = total;
                     NProgress.done(); 
-
                 })
             },
             clearCart: function(){
@@ -574,6 +605,11 @@
                     this.cart.qrNo = this.qrcode.qrNo;
                 }
                 request.post('/api/order/submit', this.cart).then(function(res){
+                    if(!res.data.status){
+                        return toast.error({
+                            message: res.data.content
+                        })
+                    }
                     self.clearCart();
                     self.isShowConfirm = false;
                     toast.success({message:'<%=__("成功")%>'});
