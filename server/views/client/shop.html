@@ -315,7 +315,7 @@
     Vue.use(VueLazyload);
 
     Vue.filter('cdn', function(url){
-        url += '?w=500&q=70'
+        url += '?w=360&q=70'
         if(!url.startsWith('http')){
             url = '<%=config.cdnUrl%>'+ url
         } 
