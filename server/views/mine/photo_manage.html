@@ -7,7 +7,7 @@
         <div class="m1 p1 ">删除不影响商品照片的正常访问</div>
         <div class="m1 p1">
             <div v-for="photo,i in photos" class="inline-block" @click="toggle(photo)">
-                <img class="border" v-bind:class='{"border--silver":!photo.selected,"border--blue":photo.selected}' v-bind:src="photo.thumbnailUrl" style="width: 80px; height: 80px;" />
+                <img class="border" v-bind:class='{"border--silver":!photo.selected,"border--blue":photo.selected}' v-bind:src="photo.url|thumbnail" style="width: 80px; height: 80px;" />
             </div>
         </div>
     </div>
