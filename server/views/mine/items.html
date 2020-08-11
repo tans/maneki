@@ -319,7 +319,10 @@
 		},
 		filters: { 
 			thumbnail: function(url){
-                url = url.replace('.', '_thumbnail.');
+                if(!url){
+                    return ''
+                }
+                url = url+'?w=100&h=100&c=true&q=70';
                 if(!url.startsWith('http')){
                     url = '<%=config.cdnUrl%>'+ url
                 }
@@ -355,13 +358,16 @@
 					}
 				})
 			},
-			thumbnail:function(url){
-                url = url.replace('.', '_thumbnail.');
+			thumbnail: function(url){
+                if(!url){
+                    return ''
+                }
+                url = url+'?w=100&h=100&c=true&q=70';
                 if(!url.startsWith('http')){
                     url = '<%=config.cdnUrl%>'+ url
                 }
                 return url;
-			},
+            },
 			selectStore: function(storeid){
 				this.storeid = storeid;
 				this.refresh();
