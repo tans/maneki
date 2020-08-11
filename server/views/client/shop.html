@@ -315,10 +315,10 @@
     Vue.use(VueLazyload);
 
     Vue.filter('cdn', function(url){
+        url += '?w=500&q=70'
         if(!url.startsWith('http')){
             url = '<%=config.cdnUrl%>'+ url
-        }
-
+        } 
         return url.replace('/photo/', '/photo/');
     })
     var shopid = '<%=shop._id%>';
