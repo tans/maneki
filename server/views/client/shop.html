@@ -104,7 +104,7 @@
                                     <div v-if="countItem(item)" class="absolute font-12 bg-red white circle center" style="height:18px;width:18px;top:-10px;right:-10px;line-height: 18px;">{{item| itemcnt}}</div>
                                 </div>
                                 <div>
-                                    {{item.price |currency}}
+                                    <div>{{item.price |currency}}</div>
                                     <span class="font-12 red pl1" v-if="item.status==0">Sold Out</span>
                                 </div>
                                 <!-- <div class="font-12 navy">{{item.desc}}</div> -->
@@ -360,7 +360,7 @@
                     axios.post('/client/qr/'+that.qrcode.qrNo+'/live', {shopid: shopid,t: that.t}).then(function(res){
                     })
                 }
-            }, 2000)
+            }, 20000)
             this.getOrders();
             NProgress.start();
             this.refresh();
