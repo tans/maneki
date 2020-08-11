@@ -540,7 +540,7 @@ router.get("/stores/stat", checkLogin, async (ctx) => {
 router.get("/shop/:shopid/photos", async (ctx) => {
 	const photos = await db.PHOTO.find(
 		{ shopid: monk.id(ctx.params.shopid), deleted: { $ne: true } },
-		{ sort: { _id: -1 },limit:1000 }
+		{ sort: { _id: -1 },limit:500 }
 	);
 	photos.forEach((p) => {
 		p.url = "/photo/" + p.name;

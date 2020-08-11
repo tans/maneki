@@ -23,8 +23,20 @@
             created: function(){
                 this.load();
             },
-
+            filters: {
+                thumbnail: function(url){
+                    if(!url){
+                        return ''
+                    }
+                    url = url+'?w=100&h=100&c=true&q=70';
+                    if(!url.startsWith('http')){
+                        url = '<%=config.cdnUrl%>'+ url
+                    }
+                    return url;
+                },
+            },
             methods: {
+                
                 count: function(){
                     return this.photos.filter((i)=> i.selected).length;
                 },
