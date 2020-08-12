@@ -35,7 +35,7 @@ router.post("/shop/:shopid/data", setUUID, async (ctx) => {
 		shopid: shopid,
 		status: { $gte: 0 },
 		deleted: { $ne: true },
-		photo: { $exists: true },
+		// photo: { $exists: true },
 	};
 
 	if (searchBand && searchBand != "false") {
