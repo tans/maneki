@@ -19,7 +19,7 @@
     }
 </style>
 <div id="app" class="pb4 pt3" v-cloak>
-    <div class="fixed top-0   z1" style="width: 100%;max-width:780px;margin:0 auto;background-color: var(--weui-BG-0);">
+    <div class="fixed top-0  z1" style="width: 100%;max-width:780px;margin:0 auto;background-color: var(--weui-BG-0);">
         <div class="weui-search-bar " v-bind:class="{'weui-search-bar_focusing':searchFlag}" id="searchBar">
             <div class="weui-search-bar__form">
                 <div class="weui-search-bar__box">
@@ -61,7 +61,7 @@
             </div>
         </div> -->
     </div>
-    <div style="background: #fafafa;" class="pt3 border--silver border-bottom">
+    <div style="background: #fafafa;" class="pt4 border--silver border-bottom">
         <div class="bold font-14  p1 pt4 flex items-center">
             <%if(shop.logo){%>
                 <img class="mr1"  src="<%=shop.logo%>" style="width:60px;height:60px" />
@@ -91,21 +91,21 @@
                 </div>
         </div> -->
         <div style="width: 100%;">
-            <div v-for="(item, index) in items" class="border-box inline-block col-6"  v-if="items"  @click="showItem(item)" >
+            <div v-for="(item, index) in items" class="border-box inline-block col-4"  v-if="items"  @click="showItem(item)" >
                     <!-- <div v-bind:id="'cate'+cindex" class="mt1 px1 gray font-14 bold">{{cate.name}}</div> -->
                     <!-- <div v-for="(item,index) in cate.items"  style="background: #fafafa;" class="item-div dim p1 my1"> -->
-                        <div class="center border-box  border border--silver m1 p1">
-                            <div >
-                                <img style="width: 80px; height:80px;" v-lazy="thumbnail(item.photo)" />
+                        <div class="center border-box  m1 p1 pt2">
+                            <div style="width:100px;height:140px" class="relative mx-auto">
+                                <img class="rounded" style="width: 100px; height:100px;" v-lazy="thumbnail(item.photo)" />
+                                <div  class="font-12 absolute bottom-0 white bg-gray" style="width:100%;opacity: 0.8;" >
+                                    <div class="p1">{{item.name}}</div>
+                                </div>
                             </div>
                             <div>
-                                <div  class="relative font-13 truncate">
-                                    &nbsp;{{item.name}}&nbsp;
-                                    <div v-if="countItem(item)" class="absolute font-12 bg-red white circle center" style="height:18px;width:18px;top:-10px;right:-10px;line-height: 18px;">{{item| itemcnt}}</div>
-                                </div>
                                 <div>
                                     <div>{{item.price |currency}}</div>
                                     <span class="font-12 red pl1" v-if="item.status==0">Sold Out</span>
+                                    <span class="font-12 red pl1" v-else>&nbsp;</span>
                                 </div>
                                 <!-- <div class="font-12 navy">{{item.desc}}</div> -->
                             </div>
@@ -419,7 +419,7 @@
 
             thumbnail: function(url){
                 if(!url){
-                    return ''
+                    return '/img/not-found.png'
                 }
                 url = url+'?w=100&h=100&c=true&q=70';
                 if(!url.startsWith('http')){
