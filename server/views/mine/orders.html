@@ -84,7 +84,12 @@
 </script> -->
 <div id="app">
     <div v-if="orders.length>0" style="max-width:640px;" class="m1 p1">
-        <div class="bold py1">30日の<%=__('订单')%> :</div>
+        <div class="bold py1 flex">
+            <div style="flex:1">30日の<%=__('订单')%> :</div>
+            <div>
+				<a class="btn" href="/mine/orders/export">エクスポート</a>
+			</div>
+        </div>
         <div style="box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.06);" class="items-start my2 p1" v-for="order in orders">
             <div class="px1 flex items-center">
                 <div style="flex:1" class=" bold font-12">{{order.createTime |timestr}} <span class="blue"> {{order.qrcode?order.qrcode.name:''}}</span></div>
