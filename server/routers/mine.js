@@ -78,7 +78,7 @@ router.get("/orders", checkLogin, async (ctx) => {
 			shopid: ctx.state.shop._id,
 			_id: {
 				$gt: utils.objectIdWithTimestamp(
-					moment().add(-30, "day").toDate().getTime()
+					moment().add(-7, "day").toDate().getTime()
 				),
 			},
 		},
@@ -107,7 +107,7 @@ router.get("/orders", checkLogin, async (ctx) => {
 			),
 		},
 	};
-	const days = _.range(0, 31)
+	const days = _.range(0, 7)
 		.map((i) => moment().add(-i, "day").format("YYYY-MM-DD"))
 		.reverse();
 
