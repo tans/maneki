@@ -78,7 +78,7 @@ router.get("/orders", checkLogin, async (ctx) => {
 			shopid: ctx.state.shop._id,
 			_id: {
 				$gt: utils.objectIdWithTimestamp(
-					moment().add(-7, "day").toDate().getTime()
+					moment().add(-30, "day").toDate().getTime()
 				),
 			},
 		},
