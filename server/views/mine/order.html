@@ -13,8 +13,10 @@
                 <div style="flex: 1;" class="right-align"><%=__('价格')%></div>
             </div>
             <div v-for="item in order.items" class="px1">
-                <div class="flex">
-                    <div style="flex: 2;">{{item.name}}</div>
+                <div class="flex items-center">
+                    <div style="flex: 2;">{{item.name}}
+                        <div>{{item.desc}}</div>
+                    </div>
                     <div style="flex: 1;">{{item.cnt}}</div>
                     <div style="flex: 1;" class="right-align">
                         {{item.price|currency}}
