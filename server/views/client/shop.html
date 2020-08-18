@@ -115,7 +115,7 @@
                 </div>
         </div>
 
-        
+
 
     </div>
 
@@ -315,10 +315,10 @@
     Vue.use(VueLazyload);
 
     Vue.filter('cdn', function(url){
-        url += '?w=360&q=70'
+        url += '?w=480'
         if(!url.startsWith('http')){
             url = '<%=config.cdnUrl%>'+ url
-        } 
+        }
         return url.replace('/photo/', '/photo/');
     })
     var shopid = '<%=shop._id%>';
@@ -430,7 +430,7 @@
 
 
             refresh: function(){
-                var self = this; 
+                var self = this;
                 NProgress.start();
                 this.loading = true;
                 axios.post('/client/shop/<%=shop._id%>/data', {
@@ -444,7 +444,7 @@
                     var total = res.data.content.total;
                     self.$set(self, 'items',  items);
                     self.total = total;
-                    NProgress.done();  
+                    NProgress.done();
                 })
             },
             loadmore: function(nextid){
@@ -463,7 +463,7 @@
                     items = self.items.concat(items);
                     self.$set(self, 'items',  items);
                     // self.total = total;
-                    NProgress.done(); 
+                    NProgress.done();
                 })
             },
             clearCart: function(){
