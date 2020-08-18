@@ -93,7 +93,6 @@
         <div style="box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.06);" class="items-start my2 p1" v-for="order in orders">
             <div class="px1 flex items-center">
                 <div style="flex:1" class=" bold font-12">{{order.createTime |timestr}} <span class="blue"> {{order.qrcode?order.qrcode.name:''}}</span></div>
-                
             </div>
             <div class="px1 font-12" v-if="order.qrcode && order.qrcode.memo" v-html="'qrcode memo : <br/>' + order.qrcode.memo.replace(/\n/g, '<br\/>')"></div>
             <div class="flex">
