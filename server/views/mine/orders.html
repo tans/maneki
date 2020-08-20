@@ -12,7 +12,7 @@
             <div class=""> filter</div>
             <div>会员: <select v-model="qrNo" @change="selectQr">
                 <option value="-1" >ALL</option>
-                <option v-for="item in qrs" value="item.qrNo">{{item.name}}</option>
+                <option v-for="item in qrs" v-bind:value="item.qrNo">{{item.name}}</option>
             </select></div>
         </div>
         <div style="box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.06);" class="items-start my2 p1" v-for="order in orders">
