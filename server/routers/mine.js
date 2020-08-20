@@ -83,7 +83,7 @@ router.get("/orders", checkLogin, async (ctx) => {
 		},
 	};
 	if (qrNo) {
-		filter.qrNo = filter.qrNo;
+		filter.qrNo = qrNo;
 	}
 
 	const orders = await ctx.db.ORDER.find(filter, { sort: { _id: -1 } });
@@ -104,8 +104,15 @@ router.get("/orders", checkLogin, async (ctx) => {
 	}
 	let qrs = await ctx.db.QRCODE.find({ shopid: ctx.state.shop._id });
 
-	qrs.sort((a, b) => {
-		return a.sales < b.sales ? 1 : -1;
+	qrs.sort(function (a, b) {
+		if (a.name.replace(/\d/g, "") == b.name.replace(/\d/g, "")) {
+			return parseInt(a.name.replace(/\D/g, "")) >
+				parseInt(b.name.replace(/\D/g, ""))
+				? 1
+				: -1;
+		} else {
+			return a > b ? 1 : -1;
+		}
 	});
 
 	await ctx.render("mine/orders", {
