@@ -85,6 +85,7 @@ router.get("/orders", checkLogin, async (ctx) => {
 	if (qrNo) {
 		filter.qrNo = filter.qrNo;
 	}
+
 	const orders = await ctx.db.ORDER.find(filter, { sort: { _id: -1 } });
 
 	for (order of orders) {
@@ -101,7 +102,11 @@ router.get("/orders", checkLogin, async (ctx) => {
 			}
 		}
 	}
-	const qrs = await ctx.db.QRCODE.find({ shopid: ctx.state.shop._id });
+	let qrs = await ctx.db.QRCODE.find({ shopid: ctx.state.shop._id });
+
+	qrs.sort((a, b) => {
+		return a.sales < b.sales ? 1 : -1;
+	});
 
 	await ctx.render("mine/orders", {
 		orders,
