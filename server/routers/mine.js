@@ -3,6 +3,7 @@ const _ = require("lodash");
 const moment = require("moment");
 const monk = require("monk");
 const utils = require("../utils");
+const iconv = require("iconv-lite");
 
 const router = new Router({ prefix: "/mine" });
 checkLogin = async (ctx, next) => {
