@@ -73,7 +73,7 @@ router.get("/photo/manage", checkLogin, async (ctx) => {
 	await ctx.render("mine/photo_manage", { layout: "mine_layout" });
 });
 router.get("/orders", checkLogin, async (ctx) => {
-	const qrNo = ctx.request.query;
+	const { qrNo } = ctx.request.query;
 	const filter = {
 		shopid: ctx.state.shop._id,
 		_id: {
