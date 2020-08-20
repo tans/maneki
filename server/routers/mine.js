@@ -257,7 +257,7 @@ router.get("/order/action/export", checkLogin, async (ctx) => {
 			})
 		);
 
-		all.join("\n");
+		return all.join("\n");
 	});
 	csv = await Promise.all(csv);
 	// console.log(csv);
