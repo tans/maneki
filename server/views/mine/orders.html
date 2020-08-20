@@ -10,7 +10,7 @@
 
         <div class="bold ">
             <div class=""> filter</div>
-            <div>会员: <select v-model="qr" @change="selectQr">
+            <div>会员: <select v-model="qrNo" @change="selectQr">
                 <option value="-1" >ALL</option>
                 <option v-for="item in qrs" value="item.qrNo">{{item.name}}</option>
             </select></div>
@@ -51,7 +51,7 @@
             el: '#app',
             data: function(){
                 return {
-                    qr: <%=qrNo?qrNo:-1%>,
+                    qrNo: <%=qrNo?qrNo:-1%>,
                     orders: <%-JSON.stringify(orders)%>,
                     qrs: <%-JSON.stringify(qrs)%>,
 
