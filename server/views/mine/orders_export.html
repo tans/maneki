@@ -18,25 +18,27 @@
         </div>
     </div>
 
-    <div class="p1 m1  md-flex items-center">
-        <div style="width:120px" class="gray">データ式:</div>
-        <div class="gray">
-            <div @click="changeFormat(1)" class="pr1 inline-block" v-bind:class="{black: rule.format ==1}">データ式1</div>
-            <div @click="changeFormat(2)" class="pr1 inline-block" v-bind:class="{black: rule.format ==2}">データ式2</div>
+    <div class="p1 m1 md-flex items-center">
+        <div style="width:120px" class="gray">会员:</div>
+        <div>
+            <select v-model="rule.qrNo" @change="selectQr">
+                <option value="-1" >ALL</option>
+                <option v-for="item in qrs" v-bind:value="item.qrNo">{{item.name}}</option>
+            </select>
         </div>
     </div>
 
-    <div class="p1 m1 md-flex items-center">
+    <!-- <div class="p1 m1 md-flex items-center">
         <div style="width:120px" class="gray"></div>
         <div>
             注文数量: {{sum}}
         </div>
-    </div>
+    </div> -->
 
-    <div class="p1 m1 md-flex items-center"  v-if="sum>0">
+    <div class="p1 m1 md-flex items-center"  >
         <div style="width:120px" class="gray"></div>
         <div>
-            <a v-bind:href="'/api/order/action/export?rule='+JSON.stringify(rule)"   class="btn btn--blue" >エクスポート</a>
+            <a v-bind:href="'/mine/order/action/export?rule='+JSON.stringify(rule)"   class="btn btn--blue" >エクスポート</a>
         </div>
     </div>
 </div>
@@ -46,13 +48,14 @@
         data: {
             rule: {
                 timerule: 1,
-                format: 1,
-                time: ''
+                time: '',
+                qrNo: -1,
             },
-            sum:0
+            qrs: <%-JSON.stringify(qrs)%>,
+            // sum:0
         },
         created: function(){
-            this.changeTime(1);
+            this.changeTime();
         },
         methods: {
             changeTime:function(r){
@@ -71,13 +74,11 @@
                     this.rule.time = dayjs().add(-1, 'Month').startOf('Month').format('YYYY-MM-DD') + ' ~ '  + dayjs().add(-1, 'Month').endOf('Month').format('YYYY-MM-DD')
                 }
 
-                request.post('/api/order/action/sum' , {rule: this.rule}).then(function(res){
-                    self.sum = res.content.sum;
-                })
+                // request.post('/api/order/action/sum' , {rule: this.rule}).then(function(res){
+                //     self.sum = res.content.sum;
+                // })
             },
-            changeFormat:function(format){
-                this.rule.format = format;
-            },
+
             // exportOrder:function(){
             //     request.post('/api/order/action/export' , {rule: this.rule}).then(console.log);
 

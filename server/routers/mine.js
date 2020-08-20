@@ -85,7 +85,7 @@ router.get("/orders", checkLogin, async (ctx) => {
 	if (qrNo) {
 		filter.qrNo = parseInt(qrNo);
 	}
-	console.log(filter);
+
 	const orders = await ctx.db.ORDER.find(filter, { sort: { _id: -1 } });
 
 	for (order of orders) {
@@ -183,9 +183,82 @@ router.get("/qrcodes", checkLogin, async (ctx) => {
 });
 
 router.get("/orders/export", checkLogin, async (ctx) => {
+	let qrs = await ctx.db.QRCODE.find({ shopid: ctx.state.shop._id });
+
+	qrs.sort(function (a, b) {
+		if (a.name.replace(/\d/g, "") == b.name.replace(/\d/g, "")) {
+			return parseInt(a.name.replace(/\D/g, "")) >
+				parseInt(b.name.replace(/\D/g, ""))
+				? 1
+				: -1;
+		} else {
+			return a > b ? 1 : -1;
+		}
+	});
+
 	await ctx.render("mine/orders_export", {
 		layout: "mine_layout",
+		qrs,
 	});
+});
+
+router.get("/order/action/export", checkLogin, async (ctx) => {
+	let { rule } = ctx.query;
+	// rule = escape(rule);
+
+	rule = JSON.parse(rule);
+
+	const startDate = moment(rule.time.split("~")[0].trim())
+		.startOf("day")
+		.toDate();
+	const endDate = moment(rule.time.split("~")[1].trim())
+		.endOf("day")
+		.toDate();
+
+	const filter = {
+		shopid: ctx.state.shop._id,
+		createTime: { $gt: startDate, $lt: endDate },
+		deleted: { $ne: true },
+	};
+	if (rule.qrNo) {
+		filter.qrNo = rule.qrNo;
+	}
+	const orders = await ctx.db.ORDER.find(filter);
+	const qrcodes = {};
+
+	let csv = orders.map(async function (order) {
+		if (order.qrNo) {
+			if (qrcodes[order.qrNo]) {
+				order.qrName = qrcodes[order.qrNo];
+			} else {
+				let qr = await ctx.db.QRCODE.findOne({ qrNo: order.qrNo });
+				qrcodes[order.qrNo] = qr;
+				order.qrName = qr.name;
+			}
+		}
+
+		return order.items
+			.map((item) => {
+				return [
+					moment(order.createTime).format("YYYY-MM-DD"),
+					order.item.desc,
+					item.price,
+					order.qrName,
+					order.qrNo,
+					item.name,
+				].join(",");
+			})
+			.join("\n");
+	});
+	csv = await Promise.all(csv);
+	// console.log(csv);
+	csv = csv.join("\n");
+
+	csv = "日付,注文商品番号,商品価格,  会员, 会员QRID,  商品名前\n" + csv;
+	ctx.type = "text/csv; charset=Shift_JIS";
+	ctx.attachment(`${ctx.state.shop.name}-${rule.time}-${rule.format}.csv`);
+	console.log(csv);
+	ctx.body = iconv.encode(csv, "Shift_JIS");
 });
 
 module.exports = router;
