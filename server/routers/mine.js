@@ -241,7 +241,7 @@ router.get("/order/action/export", checkLogin, async (ctx) => {
 			.map((item) => {
 				return [
 					moment(order.createTime).format("YYYY-MM-DD"),
-					order.item.desc,
+					item.desc,
 					item.price,
 					order.qrName,
 					order.qrNo,
