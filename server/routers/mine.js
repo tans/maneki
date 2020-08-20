@@ -243,8 +243,8 @@ router.get("/order/action/export", checkLogin, async (ctx) => {
 			}
 		}
 
-		return order.items
-			.map(async (item) => {
+		return await Promise.all(
+			order.items.map(async (item) => {
 				const i = await ctx.db.ITEM.findOne(item._id);
 				return [
 					moment(order.createTime).format("YYYY-MM-DD"),
@@ -255,7 +255,7 @@ router.get("/order/action/export", checkLogin, async (ctx) => {
 					addMaohao(item.name),
 				].join(",");
 			})
-			.join("\n");
+		).join("\n");
 	});
 	csv = await Promise.all(csv);
 	// console.log(csv);
