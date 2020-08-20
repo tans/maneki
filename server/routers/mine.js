@@ -83,9 +83,9 @@ router.get("/orders", checkLogin, async (ctx) => {
 		},
 	};
 	if (qrNo) {
-		filter.qrNo = qrNo;
+		filter.qrNo = parseInt(qrNo);
 	}
-
+	console.log(filter);
 	const orders = await ctx.db.ORDER.find(filter, { sort: { _id: -1 } });
 
 	for (order of orders) {
