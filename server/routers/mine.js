@@ -206,7 +206,12 @@ router.get("/orders/export", checkLogin, async (ctx) => {
 router.get("/order/action/export", checkLogin, async (ctx) => {
 	let { rule } = ctx.query;
 	// rule = escape(rule);
-
+	let addMaohao = (name) => {
+		if (typeof name == "undefined") {
+			name = "";
+		}
+		return '"' + name + '"';
+	};
 	rule = JSON.parse(rule);
 
 	const startDate = moment(rule.time.split("~")[0].trim())
@@ -243,10 +248,10 @@ router.get("/order/action/export", checkLogin, async (ctx) => {
 				return [
 					moment(order.createTime).format("YYYY-MM-DD"),
 					item.desc,
-					item.price,
-					order.qrName,
+					addMaohao(item.price),
+					addMaohao(order.qrName),
 					order.qrNo,
-					item.name,
+					addMaohao(item.name),
 				].join(",");
 			})
 			.join("\n");
