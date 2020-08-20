@@ -73,17 +73,19 @@ router.get("/photo/manage", checkLogin, async (ctx) => {
 	await ctx.render("mine/photo_manage", { layout: "mine_layout" });
 });
 router.get("/orders", checkLogin, async (ctx) => {
-	const orders = await ctx.db.ORDER.find(
-		{
-			shopid: ctx.state.shop._id,
-			_id: {
-				$gt: utils.objectIdWithTimestamp(
-					moment().add(-30, "day").toDate().getTime()
-				),
-			},
+	const qrNo = ctx.request.query;
+	const filter = {
+		shopid: ctx.state.shop._id,
+		_id: {
+			$gt: utils.objectIdWithTimestamp(
+				moment().add(-30, "day").toDate().getTime()
+			),
 		},
-		{ sort: { _id: -1 } }
-	);
+	};
+	if (qrNo) {
+		filter.qrNo = filter.qrNo;
+	}
+	const orders = await ctx.db.ORDER.find(filter, { sort: { _id: -1 } });
 
 	for (order of orders) {
 		if (order.qrNo) {
@@ -99,71 +101,15 @@ router.get("/orders", checkLogin, async (ctx) => {
 			}
 		}
 	}
-	const filter = {
-		shopid: ctx.state.shop._id,
-		_id: {
-			$gt: utils.objectIdWithTimestamp(
-				moment().add(-30, "day").toDate().getTime()
-			),
-		},
-	};
-	const days = _.range(0, 7)
-		.map((i) => moment().add(-i, "day").format("YYYY-MM-DD"))
-		.reverse();
-
-	const todayFilter = {
-		shopid: ctx.state.shop._id,
-		_id: {
-			$gt: utils.objectIdWithTimestamp(
-				moment().startOf("D").toDate().getTime()
-			),
-		},
-	};
-
-	let group = await ctx.db.ORDER.aggregate([
-		{ $match: filter },
-		{
-			$group: {
-				_id: {
-					date: {
-						$dateToString: { format: "%Y-%m-%d", date: "$_id" },
-					},
-				},
-				cnt: {
-					$sum: 1,
-				},
-			},
-		},
-	]);
-	let series = group.map((i) => {
-		return {
-			date: i._id.date,
-			value: i.cnt,
-		};
-	});
-
-	let fullfilSeries = days.map((day) => {
-		var finded = _.find(series, function (s) {
-			return s.date == day;
-		});
-		return {
-			time: day,
-			value: finded ? finded.value : 0,
-		};
-	});
-	const count = await ctx.db.ORDER.count();
-	const todayCount = await ctx.db.ORDER.count(todayFilter);
+	const qrs = await ctx.db.QRCODE.find({ shopid: ctx.state.shop._id });
 
 	await ctx.render("mine/orders", {
 		orders,
+		qrs,
 		layout: "mine_layout",
-		series: fullfilSeries,
-		count,
-		todayCount,
+		qrNo: qrNo,
 	});
 });
-
-
 
 router.get("/settings", checkLogin, async (ctx) => {
 	const fields = [
@@ -223,4 +169,11 @@ router.get("/qrcodes", checkLogin, async (ctx) => {
 		qrcodes: qrcodes,
 	});
 });
+
+router.get("/orders/export", checkLogin, async (ctx) => {
+	await ctx.render("mine/orders_export", {
+		layout: "mine_layout",
+	});
+});
+
 module.exports = router;
