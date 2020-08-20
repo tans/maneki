@@ -245,9 +245,11 @@ router.get("/order/action/export", checkLogin, async (ctx) => {
 
 		return order.items
 			.map((item) => {
+
+				const i = await ctx.db.ITEM.findOne(item._id);
 				return [
 					moment(order.createTime).format("YYYY-MM-DD"),
-					item.desc,
+					i.desc,
 					addMaohao(item.price),
 					addMaohao(order.qrName),
 					order.qrNo,
