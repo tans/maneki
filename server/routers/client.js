@@ -7,7 +7,7 @@ const { gt } = require("lodash");
 const router = new Router({ prefix: "/client" });
 
 router.get("/", async (ctx) => {
-	await ctx.redirect("/client/shop/5eedc2ac91abdfe9c53cb3a1");
+	await ctx.redirect("/client/shop/5f4078b3f511f7533c56ab5b");
 	// await ctx.render("index");
 });
 

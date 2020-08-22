@@ -4,7 +4,7 @@
 </style>
 
 <div id="app" class="p1 bold">
-    
+
     <div class="center">店舗加入</div>
     <div
         style="max-width: 720px;"
@@ -33,7 +33,7 @@
             <div style="width:120px;" class="">店舗<%=__('名字')%>: </div>
             <input
                 name="name"
-                style="flex:1;width:100%" 
+                style="flex:1;width:100%"
                 v-model="form.name"
             />
         </div>
@@ -42,7 +42,7 @@
             <div style="width:120px;" class="">電話番号: </div>
             <input
                 name="tel"
-                style="flex:1;width:100%" 
+                style="flex:1;width:100%"
                 v-model="form.tel"
             />
         </div>
@@ -52,20 +52,21 @@
             <div style="width:120px;" class=""><%=__('店铺地址')%>: </div>
             <input
                 name="address"
-                style="flex:1;width:100%" 
+                style="flex:1;width:100%"
                 v-model="form.address"
             />
         </div>
-        
+
 
         <div class="md-flex items-end mt2 font-13">
             <div style="width:120px;" class=""><%=__('担当')%>: </div>
             <input
                 name="concat"
-                style="flex:1;width:100%" 
+                style="flex:1;width:100%"
                 v-model="form.concat"
             />
         </div>
+
 
         <div class="py2 font-13 right-align">
             <div
@@ -82,11 +83,14 @@
 <script>
     var app = new Vue({
         el: "#app",
-        data: { 
+        data: {
             form: {}
         },
         methods: {
             signup: function() {
+                // if(!this.form.name){
+                //     return toast.error({message:'<%=__('邮箱')%>'})
+                // }
                 axios.post("/api/signup", this.form).then(function(res) {
                     if (res.data.status) {
                         toast.success({
@@ -103,7 +107,7 @@
                         message: err.message
                     });
                 });
-            } 
+            }
         }
     });
 </script>

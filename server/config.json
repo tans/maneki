@@ -1,5 +1,5 @@
 {
-	"dbUrl": "jtl:jtl2020620@db.maneki.cc:27018/jtl?authSource=admin",
+	"dbUrl": "jst02:jst0220200822@db.maneki.cc:27018/jst02?authSource=jst02",
 	"language": "ja",
 	"homeUrl": "https://worldtime26.jp/",
 	"cdnUrl":"https://cdn.worldtime26.jp",
@@ -15,3 +15,5 @@
     },
     "kinds": ["BAG", "CLOTHING", "ACCESSORY", "JEWELRY", "GEM",  "SCARF",  "WALLET", "SHOES", "SUNGLASSES", "WATCH", "BELT", "TABLEWARE", "ART", "FUNITURE", "LIGUOR", "OTHER"]
 }
+
+ 
