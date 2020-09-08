@@ -464,12 +464,11 @@
                     self.loading = false;
                     var items = res.data.content.items
                     var total = res.data.content.total
-                    items = self.items.concat(items);
-                    self.$set(self, 'items',  items);
                     if(items.length ==0){
                         self.nomore = true;
-                        console.log('nomore');
                     }
+                    items = self.items.concat(items);
+                    self.$set(self, 'items',  items);
                     // self.total = total;
                     NProgress.done();
                 })
@@ -625,10 +624,10 @@
 
                     this.cart.qrNo = this.qrcode.qrNo;
                 }
-                request.post('/api/order/submit', this.cart).then(function(res){
-                    if(!res.data.status){
+                request.post('/api/order/submit', this.cart).then(function(data){
+                    if(!data.status){
                         return toast.error({
-                            message: res.data.content
+                            message: data.content
                         })
                     }
                     self.clearCart();
