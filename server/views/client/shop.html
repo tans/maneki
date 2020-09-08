@@ -122,6 +122,7 @@
     <div class="m2 center">
         <div v-if="loading" class="gray font-14">loading ...</div>
         <div v-if="!loading && !nomore" class="btn btn--blue" @click="loadmore(items[items.length-1]._id)">LOAD MORE</div>
+        <div v-if="nomore">no more</div>
     </div>
 
     <!-- 商品 -->
@@ -466,6 +467,8 @@
                     var total = res.data.content.total
                     if(items.length ==0){
                         self.nomore = true;
+                    }else{
+                        self.nomore = false;
                     }
                     items = self.items.concat(items);
                     self.$set(self, 'items',  items);
