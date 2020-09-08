@@ -105,7 +105,7 @@
 				<div class="bold py1"><%=__('商品编辑')%></div>
 				<div class="flex items-start p1">
 					<span style="width:80px;" class="px1 right-align"
-						><%=__('名称')%>:
+						><%=__('商品名')%>:
 					</span>
 					<input
 						name="name"
@@ -193,16 +193,26 @@
 						<option v-for="kind in kinds" v-bind:value="kind">{{kind}}</option>
 					</select>
 				</div> -->
-				<div class="flex items-start p1">
-					<span style="width:80px;" class="px1 right-align"
-						>在庫数:
-					</span>
-					<input
-						name="stock"
-						style="flex:1"
-						v-model="selectedItem.stock"
-					/>
-				</div>
+        <div class="flex items-start p1">
+          <span style="width:80px;" class="px1 right-align"
+            >在庫数:
+          </span>
+          <input
+            name="stock"
+            style="flex:1"
+            v-model="selectedItem.stock"
+          />
+        </div>
+  			 <div class="flex items-start p1">
+          <span style="width:80px;" class="px1 right-align"
+            ><%=__('NO')%>:
+          </span>
+          <input
+            name="desc"
+            style="flex:1"
+            v-model="selectedItem.desc"
+          />
+        </div>
 				<div class="flex items-start p1">
 					<span style="width:80px;" class="px1 right-align"
 						>内容:
