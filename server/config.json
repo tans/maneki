@@ -1,7 +1,7 @@
 {
 	"dbUrl": "jst02:jst0220200822@db.maneki.cc:27018/jst02?authSource=jst02",
 	"language": "ja",
-	"homeUrl": "https://worldtime26.jp/",
+	"homeUrl": "https://sankoujapan.maneki.cc/",
 	"cdnUrl":"https://cdn.worldtime26.jp",
 	"dev": true,
 	"photoDir": "/data/photo/",
@@ -16,4 +16,3 @@
     "kinds": ["BAG", "CLOTHING", "ACCESSORY", "JEWELRY", "GEM",  "SCARF",  "WALLET", "SHOES", "SUNGLASSES", "WATCH", "BELT", "TABLEWARE", "ART", "FUNITURE", "LIGUOR", "OTHER"]
 }
 
- 
