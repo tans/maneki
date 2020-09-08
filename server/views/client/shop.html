@@ -35,19 +35,19 @@
             <span href="javascript:void(0)" @click="cancelSearch" class="weui-search-bar__cancel-btn" id="searchCancel">cancel</span>
         </div>
         <div class="p1 font-12 flex items-center" >
-            <%=__('BRAND')%>:
+            <%=__('CATEGORY')%>:
             <select class="m1"  v-model="searchBand" @change="refresh">
                 <option value="false">ALL</option>
                 <option v-for="cate in cates" v-bind:value="cate._id">{{cate.name}}</option>
             </select>
 
-            <%=__('CATEGORY')%>:
+<!--             <%=__('CATEGORY')%>:
             <select class="m1"  v-model="searchKind" @change="refresh">
                 <option value="false">ALL</option>
                 <%for(kind of config.kinds){%>
                     <option value="<%=kind%>"><%=kind%></option>
                 <%}%>
-            </select>
+            </select> -->
         </div>
         <div class="p1">商品数:  1 ~ {{items.length}} <span>( total {{total}} ) </span></div>
         <!-- <div class="weui-cells searchbar-result" id="searchResult">
@@ -121,7 +121,7 @@
 
     <div class="m2 center">
         <div v-if="loading" class="gray font-14">loading ...</div>
-        <div v-else class="btn btn--blue" @click="loadmore(items[items.length-1]._id)">LOAD MORE</div>
+        <div v-if="!loading && !nomore" class="btn btn--blue" @click="loadmore(items[items.length-1]._id)">LOAD MORE</div>
     </div>
 
     <!-- 商品 -->
@@ -162,6 +162,9 @@
                         <img  v-bind:src="photo|thumbnail" style="width: 80px; height:80px;" class="mr1"/>
                     </a>
                 </div>
+            </div>
+            <div>
+                STOCK {{selectedItem.stock}}
             </div>
             <div v-if="selectedItem.content">
                 <div v-html="selectedItem.content.replace(/\n/g, '<br/>')"></div>
@@ -348,6 +351,7 @@
                 selectedItem: {cnt:0, ismessage:false},
                 isShowOrders: false,
                 cart: {},
+                nomore: false,
             }
         },
         created:function(){
@@ -462,6 +466,10 @@
                     var total = res.data.content.total
                     items = self.items.concat(items);
                     self.$set(self, 'items',  items);
+                    if(items.length ==0){
+                        self.nomore = true;
+                        console.log('nomore');
+                    }
                     // self.total = total;
                     NProgress.done();
                 })

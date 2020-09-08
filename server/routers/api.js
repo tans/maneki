@@ -126,13 +126,13 @@ router.get("/shop/:shopid/allitems", async (ctx) => {
 		cateid: { $in: cates.map((cate) => cate._id) },
 		deleted: { $ne: true },
 	};
-	if (storeid) {
-		query.storeid = storeid;
-	} else {
-		query.storeid = {
-			$nin: Object.keys(conf.store),
-		};
-	}
+	// if (storeid) {
+	// 	query.storeid = storeid;
+	// } else {
+	// 	query.storeid = {
+	// 		$nin: Object.keys(conf.store),
+	// 	};
+	// }
 	const items = await db.ITEM.find(query, { sort: { priority: -1 } });
 	const catesObj = {};
 	cates.forEach((cate) => {
@@ -189,6 +189,7 @@ router.post("/shop/:shopid/additem", async (ctx) => {
 	item.shopid = monk.id(ctx.params.shopid);
 	item.priority = numeral(item.priority).value();
 	item.price = numeral(item.price).value();
+	item.stock = numeral(item.stock).value();
 	inserted = await ctx.db.ITEM.insert(item);
 	ctx.success({ item: inserted });
 });
@@ -197,6 +198,7 @@ router.post("/shop/:shopid/saveitem", async (ctx) => {
 	item.cateid = monk.id(item.cateid);
 	item.priority = numeral(item.priority).value();
 	item.price = numeral(item.price).value();
+	item.stock = numeral(item.stock).value();
 	item.status = numeral(item.status).value();
 
 	const updated = await db.ITEM.findOneAndUpdate(
@@ -209,6 +211,7 @@ router.post("/shop/:shopid/saveitem", async (ctx) => {
 				"desc",
 				"status",
 				"price",
+				"stock",
 				"photo",
 				"photos",
 				"content",
@@ -360,13 +363,19 @@ router.post("/order/submit", async (ctx) => {
 	order.uuid = ctx.session.uuid;
 	order.shopid = monk.id(order.shopid);
 	order.createTime = new Date();
-	
+
 	for (item of order.items) {
 		const i = await db.ITEM.findOne(item._id);
 		if(i.status<=0){
 			return ctx.error(item.name + ' had sold out');
 		}
-		await db.ITEM.findOneAndUpdate(item._id, { $set: { status: 0 } });
+		if(item.cnt > i.stock){
+			return ctx.error(item.name + ' stock not enough');
+		}
+		await db.ITEM.findOneAndUpdate(item._id, { $inc:{stock:-item.cnt} });
+		if(item.cnt == i.stock){
+			await db.ITEM.findOneAndUpdate(item._id, { $set:{status: -1}});
+		}
 	}
 	const inserted = await db.ORDER.insert(order);
 	await print(inserted);
@@ -405,10 +414,10 @@ router.post("/order/uuid/recent", async (ctx) => {
 
 router.post("/order/qr/recent", async (ctx) => {
 	const { shopid, qrNo } = ctx.request.body;
-	
+
 	const orders = await ctx.db.ORDER.find(
 		{
-			shopid: monk.id(shopid),  
+			shopid: monk.id(shopid),
 			qrNo: parseInt(qrNo)
 		},
 		{ sort: { _id: -1 } }
@@ -453,7 +462,7 @@ var print = async function (order) {
 	tmpl += `${moment(order.createTime).format("YYYY-MM-DD HH:mm:ss")}\n`;
 	tmpl += "\n";
 	tmpl += "\n";
-	
+
 	await Promise.all(order.items.map(async function(item){
 		let item2 = await db.ITEM.findOne(item._id);
 		tmpl += `${item.name} [${conf.store[item2.storeid]}] [${item2.desc}] ${item2.price}\n`;
