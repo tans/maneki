@@ -374,7 +374,7 @@ router.post("/order/submit", async (ctx) => {
 		}
 		await db.ITEM.findOneAndUpdate(item._id, { $inc:{stock:-item.cnt} });
 		if(item.cnt == i.stock){
-			await db.ITEM.findOneAndUpdate(item._id, { $set:{status: -1}});
+			await db.ITEM.findOneAndUpdate(item._id, { $set:{status: 0}});
 		}
 	}
 	const inserted = await db.ORDER.insert(order);
