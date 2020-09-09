@@ -95,11 +95,9 @@
                     <!-- <div v-bind:id="'cate'+cindex" class="mt1 px1 gray font-14 bold">{{cate.name}}</div> -->
                     <!-- <div v-for="(item,index) in cate.items"  style="background: #fafafa;" class="item-div dim p1 my1"> -->
                         <div class="center border-box  m1 p1 pt2">
-                            <div style="width:100px;height:140px" class="relative mx-auto">
+                            <div style="width:100px;height:100px" class="relative mx-auto">
                                 <img class="rounded" style="width: 100px; height:100px;" v-lazy="thumbnail(item.photo)" />
-                                <div  class="font-12 absolute bottom-0 white bg-gray" style="width:100%;opacity: 0.8;" >
-                                    <div class="p1">{{item.name||item.desc}}</div>
-                                </div>
+
                             </div>
                             <div>
                                 <div>
@@ -107,7 +105,7 @@
                                     <span class="font-12 red pl1" v-if="item.status==0">Sold Out</span>
                                     <span class="font-12 red pl1" v-else>&nbsp;</span>
                                 </div>
-                                <!-- <div class="font-12 navy">{{item.desc}}</div> -->
+                                <div class="font-12 navy">{{item.name}}</div>
                             </div>
                         </div>
 
@@ -164,12 +162,17 @@
                     </a>
                 </div>
             </div>
-            <div>
-                在庫数 {{selectedItem.stock}}
-            </div>
-            <div v-if="selectedItem.content">
-                <div v-html="selectedItem.content.replace(/\n/g, '<br/>')"></div>
-            </div>
+            <div>商品コード {{selectedItem.code}}</div>
+            <div>在庫数 {{selectedItem.stock}}</div>
+            <div>サイズ {{selectedItem.size}}</div>
+            <div>才数 {{selectedItem.caishu}}</div>
+            <div>上代 {{selectedItem.shangdai}}</div>
+            <div>等級 {{selectedItem.level}}</div>
+            <div v-if="selectedItem.shiyou1">仕様1 {{selectedItem.shiyou1}}</div>
+            <div v-if="selectedItem.shiyou2">仕様2 {{selectedItem.shiyou2}}</div>
+            <div v-if="selectedItem.shiyou3">仕様3 {{selectedItem.shiyou3}}</div>
+            <div>原産国 {{selectedItem.makein}}</div>
+            <div>備考 {{selectedItem.beikao}}</div>
             <!-- <div v-if="!selectedItem.skus" class="flex items-center pt1 justify-center">
                 <div class="flex dim p1 border rounded items-center" @click="subItem(selectedItem)">
                     <img src="<%=config.cdnUrl%>/img/feather/minus.svg" style="width: 12px;" />

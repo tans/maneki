@@ -190,6 +190,7 @@ router.post("/shop/:shopid/additem", async (ctx) => {
 	item.priority = numeral(item.priority).value();
 	item.price = numeral(item.price).value();
 	item.stock = numeral(item.stock).value();
+	item.createTime  = new Date();
 	inserted = await ctx.db.ITEM.insert(item);
 	ctx.success({ item: inserted });
 });
@@ -200,25 +201,14 @@ router.post("/shop/:shopid/saveitem", async (ctx) => {
 	item.price = numeral(item.price).value();
 	item.stock = numeral(item.stock).value();
 	item.status = numeral(item.status).value();
-
+	const itemid = monk.id(item._id);
+	delete item.shopid;
+	delete item._id;
+	delete item.createTime;
 	const updated = await db.ITEM.findOneAndUpdate(
-		{ _id: monk.id(item._id) },
+		{ _id: itemid },
 		{
-			$set: _.pick(item, [
-				"name",
-				"cateid",
-				"priority",
-				"desc",
-				"status",
-				"price",
-				"stock",
-				"photo",
-				"photos",
-				"content",
-				"kind",
-				"skus",
-				"storeid",
-			]),
+			$set: item,
 		}
 	);
 	return ctx.success({ item: updated });

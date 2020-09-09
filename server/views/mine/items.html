@@ -105,14 +105,45 @@
 				<div class="bold py1"><%=__('商品编辑')%></div>
 				<div class="flex items-start p1">
 					<span style="width:80px;" class="px1 right-align"
-						><%=__('商品名')%>:
+						><%=__('商品コード')%>:
 					</span>
 					<input
 						name="name"
 						style="flex:1"
-						v-model="selectedItem.name"
+						v-model="selectedItem.code"
 					/>
 				</div>
+        <div class="flex items-start p1">
+          <span style="width:80px;" class="px1 right-align"
+            ><%=__('商品名')%>:
+          </span>
+          <input
+            name="name"
+            style="flex:1"
+            v-model="selectedItem.name"
+          />
+        </div>
+        <div class="flex items-start p1">
+          <span style="width:80px;" class="px1 right-align"
+            ><%=__('サイズ')%>:
+          </span>
+          <input
+            name="name"
+            style="flex:1"
+            v-model="selectedItem.size"
+          />
+        </div>
+        <div class="flex items-start p1">
+          <span style="width:80px;" class="px1 right-align"
+            ><%=__('才数')%>:
+          </span>
+          <input
+            name="name"
+            style="flex:1"
+            v-model="selectedItem.caishu"
+          />
+        </div>
+
 				<div class="flex items-center p1">
                     <span style="width:80px;" class="px1 right-align"
                         ><%=__('状態')%>:
@@ -171,9 +202,10 @@
 				<div class="flex items-start p1">
 					<span style="width: 80px;" class="px1 right-align"></span>
 				</div>
+
 				<div class="flex items-start p1">
 					<span style="width:80px;" class="px1 right-align"
-						><%=__('税抜き価格')%>:
+						><%=__('単価')%>:
 					</span>
 					<input
 						name="price"
@@ -181,6 +213,16 @@
 						v-model="selectedItem.price"
 					/>
 				</div>
+        <div class="flex items-start p1">
+          <span style="width:80px;" class="px1 right-align"
+            ><%=__('上代')%>:
+          </span>
+          <input
+            name="shangdai"
+            style="flex:1"
+            v-model="selectedItem.shangdai"
+          />
+        </div>
 				<!-- <div class="flex items-start p1">
 					<span style="width:80px;" class="px1 right-align"
 						><%=__('種類')%>:
@@ -203,7 +245,79 @@
             v-model="selectedItem.stock"
           />
         </div>
-  			 <div class="flex items-start p1">
+
+        <div class="flex items-start p1">
+          <span style="width:80px;" class="px1 right-align"
+            >等級:
+          </span>
+          <input
+            name="level"
+            style="flex:1"
+            v-model="selectedItem.level"
+          />
+        </div>
+
+
+        <div class="flex items-start p1">
+          <span style="width:80px;" class="px1 right-align"
+            >仕様1:
+          </span>
+          <input
+            name="shiyou1"
+            style="flex:1"
+            v-model="selectedItem.shiyou1"
+          />
+        </div>
+
+        <div class="flex items-start p1">
+          <span style="width:80px;" class="px1 right-align"
+            >仕様2:
+          </span>
+          <input
+            name="shiyou2"
+            style="flex:1"
+            v-model="selectedItem.shiyou2"
+          />
+        </div>
+        <div class="flex items-start p1">
+          <span style="width:80px;" class="px1 right-align"
+            >仕様3:
+          </span>
+          <input
+            name="shiyou3"
+            style="flex:1"
+            v-model="selectedItem.shiyou3"
+          />
+        </div>
+
+        <div class="flex items-start p1">
+          <span style="width:80px;" class="px1 right-align"
+            >原産国:
+          </span>
+          <input
+            name="makein"
+            style="flex:1"
+            v-model="selectedItem.makein"
+          />
+        </div>
+
+        <div class="flex items-start p1">
+          <span style="width:80px;" class="px1 right-align"
+            >備考:
+          </span>
+          <input
+            name="beikao"
+            style="flex:1"
+            v-model="selectedItem.beikao"
+          />
+        </div>
+
+
+
+
+
+
+  			 <!-- <div class="flex items-start p1">
           <span style="width:80px;" class="px1 right-align"
             ><%=__('NO')%>:
           </span>
@@ -223,7 +337,7 @@
 						v-model="selectedItem.content"
 						rows="4"
 					></textarea>
-				</div>
+				</div> -->
 			</div>
 		</div>
 
