@@ -3,52 +3,59 @@
 <div  id="app">
     <div class="p1 m1 bold h3"><%=__('基础信息')%></div>
     <div style="max-width:720px " class="bold">
-        <div class="md-flex items-end p1">
-            <span style="width:150px;" class="border-box px1"><%=__('店铺名称')%>: </span>
+        <div class="flex items-end p1">
+            <span style="width:150px;" class="border-box px1"><%=__('得意先登録')%>: </span>
             <input name="name" style="flex:1" v-model="shop.name" />
         </div>
-        <div class="md-flex items-start p1">
+        <div class="flex items-start p1">
             <span style="width:150px;" class="border-box px1"><%=__('店铺')%>LOGO: </span>
             <div class="px1"><img v-bind:src="shop.logo    || '/img/plus.png'" @click="selectLogo()" style="width:60px;height:60px" /></div>
         </div>
-        <div class="md-flex items-end p1">
+        <div class="flex items-end p1">
             <span style="width:150px;" class="border-box px1"><%=__('联系电话')%>: </span>
             <input name="tel" style="flex:1" v-model="shop.tel" />
         </div>
 
+        <div class="flex items-end p1">
+            <span style="width:150px;" class="border-box px1"><%=__('FAX')%>: </span>
+            <input name="tel" style="flex:1" v-model="shop.fax" />
+        </div>
 
-        <div class="md-flex items-end p1">
+
+
+        <div class="flex items-end p1">
             <span style="width:150px;" class="border-box px1"><%=__('店铺地址')%>: </span>
             <input name="address" style="flex:1" v-model="shop.address" />
         </div>
 
 
-        <div class="md-flex items-end p1">
+        <div class="flex items-end p1">
             <span style="width:150px;" class="border-box px1"><%=__('担当')%>: </span>
             <input
                 name="concat"
-                style="flex:1" 
+                style="flex:1"
                 v-model="shop.concat"
             />
-        </div>  
-
-        <div class="md-flex items-start p1">
-            <span style="width:150px;" class="border-box px1"><%=__('公告')%>: </span>
-            <textarea  class="border-box p1" name="desc" rows="8" style="flex:1;height:auto" v-model="shop.desc" ></textarea>
         </div>
 
-        <div class="md-flex items-start p1">
+        <div class="flex items-start p1">
+            <span style="width:150px;" class="border-box px1"><%=__('公告')%>: </span>
+            <textarea  class="border-box p1" name="desc" rows="5" style="flex:1;height:auto" v-model="shop.desc" ></textarea>
+        </div>
+
+        <!-- <div class="flex items-start p1">
             <span style="width:150px;" class="border-box px1">注文メッセージ: </span>
             <textarea placeholder="<%=__('订单补充信息')%>: <%=__('联系方式')%> ..."  class="border-box p1" name="tips" rows="8" style="flex:1;height:auto" v-model="shop.tips" >
 
             </textarea>
-        </div>
+        </div> -->
 
         <div class="md-flex items-center p1">
-            <div style="flex:1" class="flex">
+            <div style="flex:1" class="flex mb2">
                 <span style="width:150px;" class="border-box px1"></span>
                 <div class="btn btn--blue" @click="save">保存</div>
             </div>
+
             <a class="mr1 btn" href="/mine/password">パスワード変更</a>
             <a class="mr1 btn" href="/api/logout">ログアウト</a>
         </div>
