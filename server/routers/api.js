@@ -328,7 +328,12 @@ router.post("/shop/:shopid/qrcode", async (ctx) => {
 			$set: {
 				shopid: monk.id(shopid),
 				name: qrcode.name,
+				address: qrcode.address,
+				code: qrcode.code,
+				tel: qrcode.tel,
+				fax: qrcode.fax,
 				memo: qrcode.memo,
+
 			},
 		}
 	);
@@ -449,6 +454,11 @@ var print = async function (order) {
 	let tmpl = `<B>${shop.name}</B>\n`;
 	tmpl += qrcode ? `<B>${qrcode.name}</B>\n` : "";
 	tmpl += qrcode && qrcode.memo ? `${qrcode.memo}\n` : "";
+	// tmpl += qrcode && qrcode.name ? `${qrcode.name}\n` : "";
+	tmpl += qrcode && qrcode.code ? `得意先コード ${qrcode.code}\n` : "";
+	tmpl += qrcode && qrcode.address ? `得意先住所 ${qrcode.address}\n` : "";
+	tmpl += qrcode && qrcode.tel ? `得意先TEL ${qrcode.tel}\n` : "";
+	tmpl += qrcode && qrcode.fax ? `得意先FAX ${qrcode.fax}\n` : "";
 	tmpl += `${moment(order.createTime).format("YYYY-MM-DD HH:mm:ss")}\n`;
 	tmpl += "\n";
 	tmpl += "\n";

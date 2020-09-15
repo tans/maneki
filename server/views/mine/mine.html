@@ -157,6 +157,49 @@
 				</div>
 				<div class="flex items-start p1">
 					<span style="width: 80px;" class="px1 right-align"
+						><%=__('得意先コード')%> :
+					</span>
+					<input
+						name="code"
+						style="flex: 1;"
+						v-model="currentQRCode.code"
+					/>
+				</div>
+
+				<div class="flex items-start p1">
+					<span style="width: 80px;" class="px1 right-align"
+						><%=__('得意先住所')%> :
+					</span>
+					<input
+						name="address"
+						style="flex: 1;"
+						v-model="currentQRCode.address"
+					/>
+				</div>
+				<div class="flex items-start p1">
+					<span style="width: 80px;" class="px1 right-align"
+						><%=__('得意先TEL')%> :
+					</span>
+					<input
+						name="tel"
+						style="flex: 1;"
+						v-model="currentQRCode.tel"
+					/>
+				</div>
+
+				<div class="flex items-start p1">
+					<span style="width: 80px;" class="px1 right-align"
+						><%=__('得意先FAX')%> :
+					</span>
+					<input
+						name="fax"
+						style="flex: 1;"
+						v-model="currentQRCode.fax"
+					/>
+				</div>
+
+				<!-- <div class="flex items-start p1">
+					<span style="width: 80px;" class="px1 right-align"
 						>得意先<%=__('备注')%> :
 					</span>
 					<textarea
@@ -165,7 +208,7 @@
 						v-model="currentQRCode.memo"
 						rows="5"
 					></textarea>
-				</div>
+				</div> -->
 
 				<div class="flex p1">
 					<div style="flex: 1;">
