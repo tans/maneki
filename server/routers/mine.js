@@ -226,9 +226,10 @@ router.get("/order/action/export", checkLogin, async (ctx) => {
 		createTime: { $gt: startDate, $lt: endDate },
 		deleted: { $ne: true },
 	};
-	if (rule.qrNo) {
+	if (rule.qrNo && rule.qrNo>0) {
 		filter.qrNo = rule.qrNo;
 	}
+	console.log(filter)
 	const orders = await ctx.db.ORDER.find(filter);
 	const qrcodes = {};
 
