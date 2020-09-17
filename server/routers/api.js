@@ -644,23 +644,27 @@ router.get("/items/export", checkLogin, async (ctx) => {
 	let csv = items
 		.map((item) => {
 			return [
-				item._id.toString(),
-				addMaohao(item.name),
-				addMaohao(item.price),
 				addMaohao(item.catename),
-				addMaohao(item.storename),
-				addMaohao(item.desc),
-				addMaohao(item.kind),
-				// addMaohao(item.content),
+				addMaohao(item.code),
+				addMaohao(item.name),
+				addMaohao(item.size),
+				addMaohao(item.caishu),
+				addMaohao(item.price),
+				addMaohao(item.shangdai),
+				addMaohao(item.stock),
+				addMaohao(item.level),
+				addMaohao(item.shiyou1),
+				addMaohao(item.shiyou2),
+				addMaohao(item.shiyou3),
+				addMaohao(item.makein),
+				addMaohao(item.beikao),
 			].join(",");
 		})
 		.join("\n");
 
-	csv = "システムID,商品名前,税抜き価格,BRAND,倉庫,NO,CATEGORY\n" + csv;
-
+	csv = "カテゴリー, 商品コード, 商品名, サイズ, 才数,  単価, 上代, 在庫数, 等級, 仕様1, 仕様2, 仕様3, 原産国, 備考\n" + csv;
 	ctx.type = "text/csv; charset=" + encode;
 	ctx.attachment(`${ctx.state.shop.name}.csv`);
-
 	ctx.body = iconv.encode(csv, encode);
 });
 
@@ -669,14 +673,20 @@ router.post("/items/import", checkLogin, async (ctx) => {
 
 	items = items.map((i) => {
 		return {
-			_id: i[0],
-			name: i[1],
-			price: i[2],
-			catename: i[3],
-			storename: i[4],
-			desc: i[5],
-			// content: i[6],
-			kind: i[6],
+			catename: i[0],
+			code: i[1],
+			name: i[2],
+			size: i[3],
+			caishu: i[4],
+			price: i[5],
+			shangdai: i[6],
+			stock: i[7],
+			level: i[8],
+			shiyou1: i[9],
+			shiyou2: i[10],
+			shiyou3: i[11],
+			makein: i[12],
+			beikao: i[12],
 			shopid: ctx.state.shop._id,
 			createTime: new Date(),
 			status: 1,
@@ -693,47 +703,23 @@ router.post("/items/import", checkLogin, async (ctx) => {
 	});
 
 	for (item of items) {
-		if (item.storename) {
-			item.storeid = ctx.db.ITEM.getStoreid(item.storename);
-		}
-
 		item.cateid = catesObj[item.catename];
-		if (!item.cateid) {
+		console.log(item);
+		if (!( item.cateid && item.code)) {
+			console.log('continue');
 			continue;
-			// let cate = await ctx.db.CATE.insert({ name: item.catename });
-			// catesObj[cate.name] = cate._id;
-			// item.cateid = cate._id;
 		}
-
-		if (item._id) {
+		let exists = await ctx.db.ITEM.findOne({code: item.code}, {fields: ['code']});
+		if (exists) {
 			await ctx.db.ITEM.findOneAndUpdate(
 				{ _id: monk.id(item._id) },
 				{
-					$set: _.pick(item, [
-						"price",
-						"name",
-						"cateid",
-						"shopid",
-						"storeid",
-						"desc",
-						"kind",
-						"content",
-					]),
+					$set: item,
 				}
 			);
 		} else {
 			await ctx.db.ITEM.insert(
-				_.pick(item, [
-					"price",
-					"name",
-					"cateid",
-					"shopid",
-					"status",
-					"storeid",
-					"desc",
-					"kind",
-					"content",
-				])
+				 item
 			);
 		}
 	}

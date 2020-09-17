@@ -240,6 +240,7 @@ router.get("/order/action/export", checkLogin, async (ctx) => {
 				let qr = await ctx.db.QRCODE.findOne({ qrNo: order.qrNo });
 				qrcodes[order.qrNo] = qr;
 				order.qrName = qr.name;
+				order.qr = qr;
 			}
 		}
 
@@ -248,10 +249,10 @@ router.get("/order/action/export", checkLogin, async (ctx) => {
 				const i = await ctx.db.ITEM.findOne(item._id);
 				return [
 					moment(order.createTime).format("YYYY-MM-DD"),
-					i.desc,
-					addMaohao(item.price),
+					i.code,
 					addMaohao(order.qrName),
-					order.qrNo,
+					addMaohao(item.price),
+					order.qr.code,
 					addMaohao(item.name),
 				].join(",");
 			})
@@ -263,10 +264,9 @@ router.get("/order/action/export", checkLogin, async (ctx) => {
 	// console.log(csv);
 	csv = csv.join("\n");
 
-	csv = "日付,注文商品番号,商品価格,  会员, 会员QRID,  商品名前\n" + csv;
+	csv = "日付,商品コード ,得意先名,商品価格,得意先コード,商品名前\n" + csv;
 	ctx.type = "text/csv; charset=Shift_JIS";
 	ctx.attachment(`${ctx.state.shop.name}-${rule.time}-${rule.format}.csv`);
-	console.log(csv);
 	ctx.body = iconv.encode(csv, "Shift_JIS");
 });
 
