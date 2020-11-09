@@ -1,16 +1,16 @@
 <div class="p1 m1" id="app">
     <div class="flex m1 p1 bg-black white">
-        <div style="width: 80px;">id</div>
-        <div style="flex:1">name</div>
-        <div style="width: 50px;">sale</div>
-        <div style="width: 50px;">online</div>
+        <div style="width: 80px;">ID</div>
+        <div style="flex:1">会員名</div>
+        <div style="width: 50px;">販売系</div>
+        <div style="width: 50px;">オンライン</div>
     </div>
     <div style="background-color: #f9fafa;" v-for="qrcode in qrcodes" class="flex items-center m1 p1" v-bind:class="{bold: qrcode.isActive}">
         <div style="width: 80px;">{{qrcode.qrNo}}</div>
         <div style="flex:1">
             <div class="bold">{{qrcode.name}}</div>
             <div class="gray">{{qrcode.memo}}</div>
-    
+
         </div>
         <div style="width: 50px;">{{qrcode.sales}}</div>
         <div style="width: 50px;">{{qrcode.lastAccessTime}}</div>

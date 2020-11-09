@@ -24,12 +24,12 @@
             <div class="weui-search-bar__form">
                 <div class="weui-search-bar__box">
                     <i class="weui-icon-search"></i>
-                    <input @change="refresh" type="text" v-model="searchWord" class="weui-search-bar__input" id="searchInput" placeholder="Search" required/>
+                    <input @change="refresh" type="text" v-model="searchWord" class="weui-search-bar__input" id="searchInput" placeholder="検索" required/>
                     <span href="javascript:void(0)" class="weui-icon-clear" id="searchClear"></span>
                 </div>
                 <label class="weui-search-bar__label" @click="showSearch" id="searchText">
                     <i class="weui-icon-search"></i>
-                    <span>Search</span>
+                    <span>検索</span>
                 </label>
             </div>
             <span href="javascript:void(0)" @click="cancelSearch" class="weui-search-bar__cancel-btn" id="searchCancel">cancel</span>
