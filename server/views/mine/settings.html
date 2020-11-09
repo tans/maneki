@@ -8,7 +8,7 @@
             <input name="name" style="flex:1" v-model="shop.name" />
         </div>
         <div class="flex py1 items-start">
-            <span style="width:120px;" class="border-box px1"><%=__('店铺')%>LOGO: </span>
+            <span style="width:120px;" class="border-box px1">logo: </span>
             <div class="px1"><img v-bind:src="shop.logo    || '/img/plus.png'" @click="selectLogo()" style="width:60px;height:60px" /></div>
         </div>
         <div class="flex py1 items-center">
