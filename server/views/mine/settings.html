@@ -80,7 +80,7 @@
 
             },
             selectLogo: function(){
-                photoSelectorVm.show = true;
+                photoSelectorVm.show();
                 var that = this;
                 photoSelectorVm.callback = function(photo){
                     that.$set(that.shop, 'logo',  photo.url);
