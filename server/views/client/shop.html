@@ -35,9 +35,9 @@
             <span href="javascript:void(0)" @click="cancelSearch" class="weui-search-bar__cancel-btn" id="searchCancel">cancel</span>
         </div>
         <div class="p1 font-12 flex items-center" >
-            <%=__('CATEGORY')%>:
+            カテゴリ
             <select class="m1"  v-model="searchBand" @change="refresh">
-                <option value="false">ALL</option>
+                <option value="false">すべて</option>
                 <option v-for="cate in cates" v-bind:value="cate._id">{{cate.name}}</option>
             </select>
 
@@ -118,11 +118,11 @@
 
     </div>
 
-    <div class="m2 center">
+    <!-- <div class="m2 center">
         <div v-if="loading" class="gray font-14">loading ...</div>
         <div v-if="!loading && !nomore" class="btn btn--blue" @click="loadmore(items[items.length-1]._id)">LOAD MORE</div>
         <div v-if="nomore">no more</div>
-    </div>
+    </div> -->
 
     <!-- 商品 -->
 
@@ -138,7 +138,7 @@
     >
 		<div class="p1">
 		<div class="border-bottom py1 border--silver" >
-            <div @click="hideItem" class="btn">Back</div>
+            <div @click="hideItem" class="btn">戻る</div>
         </div>
         <div  class="overflow-auto mx-auto border-box"  v-bind:style="{maxHeight:modalHeight+'px',maxWidth: '720px'}" >
             <div class="bold flex items-center p1 ">
@@ -150,7 +150,7 @@
                 <div style="flex:1">{{selectedItem.name}}
                     <div class="gray font-12">{{selectedItem.desc}}</div>
                     <div class="red font-14 bold" v-if="selectedItem.status<=0">
-                        SOLD OUT
+                        売り切れ
                     </div>
                 </div>
                 <div class="normal">{{selectedItem.price | currency}}</div>
