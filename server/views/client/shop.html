@@ -195,7 +195,7 @@
 
     <!-- 底部菜单 -->
     <div  v-show="!selected && !isShowConfirm && isOrderable && qrNo" class="fixed shadow bottom-0 left-0 right-0 z3 bg-black white flex items-center"  >
-        <div @click="showOrders" class="px2 bold flex items-center " style="width: 80px;height: 50px;">My orders</div>
+        <div @click="showOrders" class="px2 bold flex items-center " style="width: 80px;height: 50px;">私の注文</div>
         <div class="flex items-center px2  bg-gray"  style="flex:1;height: 50px;" @click="showCart">
             <div class="flex items-center " style="flex:1">
                     <!-- <span class="px1 font-16"> x {{cart.totalCnt}}</span> -->
@@ -204,7 +204,7 @@
                 {{cart.total| currency}}
             </span>
         </div>
-        <div  @click="showConfirm" class="px3 dim bg-blue flex items-center center" style="height: 50px;">Confirm</div>
+        <div  @click="showConfirm" class="px3 dim bg-blue flex items-center center" style="height: 50px;">確認</div>
     </div>
 
     <div v-if="!isOrderable" class="fixed p3 center font-15 shadow bottom-0 left-0 right-0 z3 bg-black white" >
