@@ -123,7 +123,7 @@
 						v-model="currentQRCode.qrNo"
 					/>
 				</div>
-				<div class="flex items-start p1">
+				<div class="flex items-center p1">
 					<span style="width: 80px;" class="px1 right-align"
 						><%=__('得意先名')%> :
 					</span>
@@ -132,19 +132,20 @@
 						style="flex: 1;"
 						v-model="currentQRCode.name"
 					/>
+                    <span class="p1">様</span>
 				</div>
-				<div class="flex items-start p1">
+				<div class="flex items-center p1">
 					<span style="width: 80px;" class="px1 right-align"
-						><%=__('得意先コード')%> :
+						><%=__('営業担当')%> :
 					</span>
 					<input
 						name="code"
 						style="flex: 1;"
-						v-model="currentQRCode.code"
+						v-model="currentQRCode.dandang"
 					/>
 				</div>
 
-				<div class="flex items-start p1">
+				<!-- <div class="flex items-center p1">
 					<span style="width: 80px;" class="px1 right-align"
 						><%=__('住所')%> :
 					</span>
@@ -153,19 +154,19 @@
 						style="flex: 1;"
 						v-model="currentQRCode.address"
 					/>
-				</div>
-				<div class="flex items-start p1">
+				</div> -->
+				<div class="flex items-center p1">
 					<span style="width: 80px;" class="px1 right-align"
-						><%=__('TEL')%> :
+						><%=__('メール')%> :
 					</span>
 					<input
-						name="tel"
+						name="email"
 						style="flex: 1;"
-						v-model="currentQRCode.tel"
+						v-model="currentQRCode.email"
 					/>
 				</div>
 
-				<div class="flex items-start p1">
+				<!-- <div class="flex items-start p1">
 					<span style="width: 80px;" class="px1 right-align"
 						><%=__('FAX')%> :
 					</span>
@@ -174,7 +175,7 @@
 						style="flex: 1;"
 						v-model="currentQRCode.fax"
 					/>
-				</div>
+				</div> -->
 
 				<!-- <div class="flex items-start p1">
 					<span style="width: 80px;" class="px1 right-align"
