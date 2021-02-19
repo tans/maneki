@@ -17,6 +17,8 @@ checkLogin = async (ctx, next) => {
 };
 
 router.get("/", checkLogin, async (ctx) => {
+	await ctx.redirect("/mine/items");
+	return;
 	let printers = await ctx.db.PRINTER.find({ shopid: ctx.state.shop._id });
 	let qrcodes = await ctx.db.QRCODE.find(
 		{ shopid: ctx.state.shop._id },
@@ -136,8 +138,32 @@ router.get("/settings", checkLogin, async (ctx) => {
 		"tips",
 		"logo",
 	];
+
+	let printers = await ctx.db.PRINTER.find({ shopid: ctx.state.shop._id });
+	let qrcodes = await ctx.db.QRCODE.find(
+		{ shopid: ctx.state.shop._id },
+		{ sort: { name: 1 } }
+	);
+	qrcodes = qrcodes
+		.map((i) => {
+			i.name = i.name.trim();
+			return i;
+		})
+		.sort(function (a, b) {
+			if (a.name.replace(/\d/g, "") == b.name.replace(/\d/g, "")) {
+				return parseInt(a.name.replace(/\D/g, "")) >
+					parseInt(b.name.replace(/\D/g, ""))
+					? 1
+					: -1;
+			} else {
+				return a > b ? 1 : -1;
+			}
+		});
+
 	await ctx.render("mine/settings", {
 		shop: _.pick(ctx.state.shop, fields),
+		printers,
+		qrcodes,
 		layout: "mine_layout",
 	});
 });
@@ -226,10 +252,10 @@ router.get("/order/action/export", checkLogin, async (ctx) => {
 		createTime: { $gt: startDate, $lt: endDate },
 		deleted: { $ne: true },
 	};
-	if (rule.qrNo && rule.qrNo>0) {
+	if (rule.qrNo && rule.qrNo > 0) {
 		filter.qrNo = rule.qrNo;
 	}
-	console.log(filter)
+	console.log(filter);
 	const orders = await ctx.db.ORDER.find(filter);
 	const qrcodes = {};
 

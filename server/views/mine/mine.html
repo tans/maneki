@@ -1,18 +1,6 @@
 <script src="https://cdn.jsdelivr.net/npm/qrious@4.0.2/dist/qrious.min.js"></script>
 <div id="app">
-	<%if(shop.name){%>
 	<div class="p1 m1 bold">
-		<!-- <div class="p1 h3"><%=__('店铺')%></div> -->
-		<!-- <div class="flex p1">
-			<div style="width: 80px;"><%=__('名称')%> :</div>
-			<span class="gray"><%=shop.name%></span>
-		</div>
-		<div class="flex p1">
-			<div style="width: 80px;" class="nowrap"><%=__('公告')%> :</div>
-			<div style="flex: 1;max-width:480px" class="gray">
-				<%-shop.desc?shop.desc.replace(/\n/g, '<br />'):''%>
-			</div>
-		</div> -->
 		<div class="flex p1">
 			<div style="width: 80px;"><%=__('営業状态')%> :</div>
 			<select @change="changeStatus" v-model="shop.status">
@@ -33,15 +21,8 @@
 
 	</div>
 
-	<!-- <div class="bold p1 m1"><%=__('今日概括')%></div>
-        <div class="p1 m1 flex">
-            <div style="flex:1"><%=__('订单')%> 12</div>
-            <div style="flex:1"><%=__('收入')%> 5000</div>
-        </div> -->
+
 	<div class="p1 m1 bold">
-		<!-- <div class="p1 h3">
-			<%=__('菜单')%>
-		</div> -->
 		<div class="flex p1">
 			<div style="width: 80px;">ページ:</div>
 			<div style="flex: 1;">
@@ -52,12 +33,7 @@
                 >
 			</div>
 		</div>
-		<!-- <div class="p1 flex items-start">
-			<div style="width: 80px;">QRCode :</div>
-			<div style="flex: 1;">
-				<canvas height="100" width="100" id="qr"> </canvas>
-			</div>
-		</div> -->
+
 
 		<div class="p1 flex items-center">
 			<div style="width: 80px;">得意先登録:</div>
@@ -294,11 +270,6 @@
 		</div>
 	</div>
 
-	<%}else{%>
-	<div class="p4 center">
-		<a href="mine/settings" class="btn btn--blue"><%=__('完善资料')%></a>
-	</div>
-	<%}%>
 </div>
 <script>
 	var app = new Vue({
