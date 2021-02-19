@@ -190,7 +190,7 @@ router.post("/shop/:shopid/additem", async (ctx) => {
 	item.priority = numeral(item.priority).value();
 	item.price = numeral(item.price).value();
 	item.stock = numeral(item.stock).value();
-	item.createTime  = new Date();
+	item.createTime = new Date();
 	inserted = await ctx.db.ITEM.insert(item);
 	ctx.success({ item: inserted });
 });
@@ -215,10 +215,9 @@ router.post("/shop/:shopid/saveitem", async (ctx) => {
 });
 router.post("/shop/:shopid/removeitem", async (ctx) => {
 	const { item } = ctx.request.body;
-	await db.ITEM.findOneAndUpdate(
-		{ _id: monk.id(item._id) },
-		{ $set: { deleted: true } }
-	);
+	let model = await ctx.db.ITEM.findOne(item._id);
+	await ctx.db.ITEM_REMOVE.insert(model);
+	await ctx.db.ITEM.remove(item._id);
 	return ctx.success("ok");
 });
 
@@ -333,7 +332,8 @@ router.post("/shop/:shopid/qrcode", async (ctx) => {
 				tel: qrcode.tel,
 				fax: qrcode.fax,
 				memo: qrcode.memo,
-
+				dandang: qrcode.dandang,
+				email: qrcode.email,
 			},
 		}
 	);
@@ -361,15 +361,17 @@ router.post("/order/submit", async (ctx) => {
 
 	for (item of order.items) {
 		const i = await db.ITEM.findOne(item._id);
-		if(i.status<=0){
-			return ctx.error(item.name + ' had sold out');
+		if (i.status <= 0) {
+			return ctx.error(item.name + " had sold out");
 		}
-		if(item.cnt > i.stock){
-			return ctx.error(item.name + ' stock not enough');
+		if (item.cnt > i.stock) {
+			return ctx.error(item.name + " stock not enough");
 		}
-		await db.ITEM.findOneAndUpdate(item._id, { $inc:{stock:-item.cnt} });
-		if(item.cnt == i.stock){
-			await db.ITEM.findOneAndUpdate(item._id, { $set:{status: 0}});
+		await db.ITEM.findOneAndUpdate(item._id, {
+			$inc: { stock: -item.cnt },
+		});
+		if (item.cnt == i.stock) {
+			await db.ITEM.findOneAndUpdate(item._id, { $set: { status: 0 } });
 		}
 	}
 	const inserted = await db.ORDER.insert(order);
@@ -406,21 +408,18 @@ router.post("/order/uuid/recent", async (ctx) => {
 	return ctx.success({ orders });
 });
 
-
 router.post("/order/qr/recent", async (ctx) => {
 	const { shopid, qrNo } = ctx.request.body;
 
 	const orders = await ctx.db.ORDER.find(
 		{
 			shopid: monk.id(shopid),
-			qrNo: parseInt(qrNo)
+			qrNo: parseInt(qrNo),
 		},
 		{ sort: { _id: -1 } }
 	);
 	return ctx.success({ orders });
 });
-
-
 
 router.post("/order/:orderid/cancel", async (ctx) => {
 	const { orderid } = ctx.params;
@@ -463,10 +462,14 @@ var print = async function (order) {
 	tmpl += "\n";
 	tmpl += "\n";
 
-	await Promise.all(order.items.map(async function(item){
-		let item2 = await db.ITEM.findOne(item._id);
-		tmpl += `${item.name} [${conf.store[item2.storeid]}] [${item2.desc}] ${item2.price}\n`;
-	}));
+	await Promise.all(
+		order.items.map(async function (item) {
+			let item2 = await db.ITEM.findOne(item._id);
+			tmpl += `${item.name} [${conf.store[item2.storeid]}] [${
+				item2.desc
+			}] ${item2.price}\n`;
+		})
+	);
 
 	// order.items.forEach(function (item) {
 	// 	tmpl += `<L>${item.name} ${item.desc}</L>  ¥${item.price}\n`;
@@ -525,7 +528,7 @@ router.get("/stores/stat", checkLogin, async (ctx) => {
 		{
 			$match: {
 				shopid: ctx.state.shop._id,
-				deleted: {$ne: true}
+				deleted: { $ne: true },
 			},
 		},
 		{
@@ -549,7 +552,7 @@ router.get("/stores/stat", checkLogin, async (ctx) => {
 router.get("/shop/:shopid/photos", async (ctx) => {
 	const photos = await db.PHOTO.find(
 		{ shopid: monk.id(ctx.params.shopid), deleted: { $ne: true } },
-		{ sort: { _id: -1 },limit:500 }
+		{ sort: { _id: -1 }, limit: 500 }
 	);
 	photos.forEach((p) => {
 		p.url = "/photo/" + p.name;
@@ -662,7 +665,9 @@ router.get("/items/export", checkLogin, async (ctx) => {
 		})
 		.join("\n");
 
-	csv = "カテゴリー, 商品コード, 商品名, サイズ, 才数,  単価, 上代, 在庫数, 等級, 仕様1, 仕様2, 仕様3, 原産国, 備考\n" + csv;
+	csv =
+		"カテゴリー, 商品コード, 商品名, サイズ, 才数,  単価, 上代, 在庫数, 等級, 仕様1, 仕様2, 仕様3, 原産国, 備考\n" +
+		csv;
 	ctx.type = "text/csv; charset=" + encode;
 	ctx.attachment(`${ctx.state.shop.name}.csv`);
 	ctx.body = iconv.encode(csv, encode);
@@ -705,11 +710,14 @@ router.post("/items/import", checkLogin, async (ctx) => {
 	for (item of items) {
 		item.cateid = catesObj[item.catename];
 		console.log(item);
-		if (!( item.cateid && item.code)) {
-			console.log('continue');
+		if (!(item.cateid && item.code)) {
+			console.log("continue");
 			continue;
 		}
-		let exists = await ctx.db.ITEM.findOne({code: item.code}, {fields: ['code']});
+		let exists = await ctx.db.ITEM.findOne(
+			{ code: item.code },
+			{ fields: ["code"] }
+		);
 		if (exists) {
 			await ctx.db.ITEM.findOneAndUpdate(
 				{ _id: monk.id(item._id) },
@@ -718,9 +726,7 @@ router.post("/items/import", checkLogin, async (ctx) => {
 				}
 			);
 		} else {
-			await ctx.db.ITEM.insert(
-				 item
-			);
+			await ctx.db.ITEM.insert(item);
 		}
 	}
 	ctx.body = "ok";
