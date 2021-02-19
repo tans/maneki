@@ -10,9 +10,9 @@
 
         <div class="bold flex ">
             <div class="flex items-center">
-                <div>会员: </div>
+                <div>会員: </div>
                 <select class="m1" v-model="qrNo" @change="selectQr">
-                <option value="-1" >ALL</option>
+                <option value="-1" >すべて</option>
                 <option v-for="item in qrs" v-bind:value="item.qrNo">{{item.name}}</option>
             </select></div>
         </div>

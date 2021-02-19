@@ -24,18 +24,18 @@
             <div class="weui-search-bar__form">
                 <div class="weui-search-bar__box">
                     <i class="weui-icon-search"></i>
-                    <input @change="refresh" type="text" v-model="searchWord" class="weui-search-bar__input" id="searchInput" placeholder="Search" required/>
+                    <input @change="refresh" type="text" v-model="searchWord" class="weui-search-bar__input" id="searchInput" placeholder="検索" required/>
                     <span href="javascript:void(0)" class="weui-icon-clear" id="searchClear"></span>
                 </div>
                 <label class="weui-search-bar__label" @click="showSearch" id="searchText">
                     <i class="weui-icon-search"></i>
-                    <span>Search</span>
+                    <span>検索</span>
                 </label>
             </div>
             <span href="javascript:void(0)" @click="cancelSearch" class="weui-search-bar__cancel-btn" id="searchCancel">cancel</span>
         </div>
         <div class="p1 font-12 flex items-center" >
-            <%=__('CATEGORY')%>:
+            カテゴリ
             <select class="m1"  v-model="searchBand" @change="refresh">
                 <option value="false">すべて</option>
                 <option v-for="cate in cates" v-bind:value="cate._id">{{cate.name}}</option>
@@ -45,7 +45,7 @@
         <div class="p1">商品数:  1 ~ {{items.length}} <span>( total {{total}} ) </span></div>
 
     </div> -->
-    <div class="border-bottom border--silver">
+    <div style="border-bottom: dashed 2px #ddd;">
         <div class="bold font-13  p1   flex items-start">
             <%if(shop.logo){%>
                 <img class="mr1"  src="<%=shop.logo%>" style="width:60px;height:60px" />
@@ -55,7 +55,7 @@
                 <div class="font-13"><%=qrcode.name%></div>
                 <div class="p1 red bold font-13">{{shop.status==-1?'休業中':''}}</div>
             </div>
-            <div @click="showOrders" class="btn">注文履歴</div>
+            <div @click="showOrders" class="btn btn--black">注文履歴</div>
         </div>
         <div class="p1 bold" >
             <div v-if="shop.tel" class="font-12 pt1"><%=__('联系电话')%> :<%=shop.tel%></div>
@@ -69,41 +69,35 @@
         </div>
     </div>
 
-    <div class="flex" id="menu-container">
-        <!-- <div style="width: 28%;" id="menu" class="border--silver border-right">
-                <div v-for="(cate, cindex) in menu" id="menu-inner" class="font-13 bold" v-if="cate.items">
-                        <a class="dim block p1 my1 text-decoration-none category-a" v-bind:href="'#cate'+cindex">{{cate.name}}</a>
-                </div>
-                <div class="pb3" id="menu-inner">
-
-                </div>
-        </div> -->
-        <div style="width: 100%;">
-            <div v-for="(item, index) in items" class="border-box inline-block col-4"  v-if="items"  @click="showItem(item)" >
-                    <!-- <div v-bind:id="'cate'+cindex" class="mt1 px1 gray font-14 bold">{{cate.name}}</div> -->
-                    <!-- <div v-for="(item,index) in cate.items"  style="background: #fafafa;" class="item-div dim p1 my1"> -->
-                        <div class="center border-box  m1 p1 pt2">
-                            <div style="width:100px;height:100px" class="relative mx-auto">
-                                <img class="rounded" style="width: 100px; height:100px;" v-lazy="thumbnail(item.photo)" />
-
-                            </div>
-                            <div>
+    <div v-for="(cate, cindex) in cates" id="menu-inner" class="font-13 pt2 bold" v-if="cate.items">
+            <a class="dim block p1 text-decoration-none category-a" v-bind:href="'#cate'+cindex">{{cate.name}}</a>
+            <div style="width: 100%;">
+                <div v-for="(item, index) in cate.items" class="border-bottom border--silver"   @click="showItem(item)" >
+                        <!-- <div v-bind:id="'cate'+cindex" class="mt1 px1 gray font-14 bold">{{cate.name}}</div> -->
+                        <!-- <div v-for="(item,index) in cate.items"  style="background: #fafafa;" class="item-div dim p1 my1"> -->
+                            <div class="flex p1">
+                                <div style="width:60px;height:60px" class="relative mx-auto">
+                                    <img class="rounded" style="width: 60px; height:60px;" v-lazy="thumbnail(item.photo)" />
+                                </div>
+                                <div style="flex:1 " class="px1">
+                                    <div class="font-13  bold navy">{{item.name}}</div>
+                                    <div class="gray">サイズ {{item.size}}</div>
+                                    <div class="bold">在庫数 {{item.stock}}</div>
+                                </div>
                                 <div>
-                                    <div>{{item.price |currency}}</div>
-                                    <span class="font-12 red pl1" v-if="item.status==0">Sold Out</span>
+                                    <div class="gray font-14 bold">{{item.price |currency}}</div>
+                                    <span class="font-12 red pl1" v-if="item.status==0">は売り切れです</span>
                                     <span class="font-12 red pl1" v-else>&nbsp;</span>
                                 </div>
-                                <div class="font-12 navy">{{item.name}}</div>
                             </div>
-                        </div>
 
-                    <!-- </div> -->
-                </div>
-        </div>
-
+                        <!-- </div> -->
+                    </div>
+            </div>
 
 
     </div>
+
 
     <!-- <div class="m2 center">
         <div v-if="loading" class="gray font-14">loading ...</div>
@@ -128,7 +122,7 @@
             <div @click="hideItem" class="btn">戻る</div>
         </div>
         <div  class="overflow-auto mx-auto border-box"  v-bind:style="{maxHeight:modalHeight+'px',maxWidth: '720px'}" >
-            <div class="bold flex items-center p1 ">
+            <div class="bold flex items-start p1 ">
                 <div class="mr1 main-photo" v-if="selectedItem.photo">
                     <a v-bind:href="selectedItem.photo |cdn" >
                         <img v-bind:src="selectedItem.photo | thumbnail" style="width: 60px; height: 60px;"/>
@@ -137,10 +131,10 @@
                 <div style="flex:1">{{selectedItem.name}}
                     <div class="gray font-12">{{selectedItem.desc}}</div>
                     <div class="red font-14 bold" v-if="selectedItem.status<=0">
-                        SOLD OUT
+                        売り切れ
                     </div>
                 </div>
-                <div class="normal">{{selectedItem.price | currency}}</div>
+                <div class="normal gray font-14">{{selectedItem.price | currency}}</div>
             </div>
             <div class="py1" v-if="selectedItem.photos">
                 <div>商品画像:</div>
@@ -150,17 +144,17 @@
                     </a>
                 </div>
             </div>
-            <div>商品コード {{selectedItem.code}}</div>
-            <div>在庫数 {{selectedItem.stock}}</div>
-            <div>サイズ {{selectedItem.size}}</div>
-            <div>才数 {{selectedItem.caishu}}</div>
-            <div>上代 {{selectedItem.shangdai}}</div>
-            <div>等級 {{selectedItem.level}}</div>
-            <div v-if="selectedItem.shiyou1">仕様1 {{selectedItem.shiyou1}}</div>
-            <div v-if="selectedItem.shiyou2">仕様2 {{selectedItem.shiyou2}}</div>
-            <div v-if="selectedItem.shiyou3">仕様3 {{selectedItem.shiyou3}}</div>
-            <div>原産国 {{selectedItem.makein}}</div>
-            <div>備考 {{selectedItem.beikao}}</div>
+            <div class="bold"><span class="gray inline-block " style="width:90px">商品コード:</span> {{selectedItem.code}}</div>
+            <div class="bold"><span class="gray inline-block " style="width:90px">在庫数:</span> {{selectedItem.stock}}</div>
+            <div class="bold"><span class="gray inline-block " style="width:90px">サイズ:</span> {{selectedItem.size}}</div>
+            <div class="bold"><span class="gray inline-block " style="width:90px">才数:</span> {{selectedItem.caishu}}</div>
+            <div class="bold"><span class="gray inline-block " style="width:90px">上代:</span> {{selectedItem.shangdai}}</div>
+            <div class="bold"><span class="gray inline-block " style="width:90px">等級:</span> {{selectedItem.level}}</div>
+            <div class="bold" v-if="selectedItem.shiyou1"><span class="gray inline-block " style="width:90px">仕様1:</span> {{selectedItem.shiyou1}}</div>
+            <div class="bold" v-if="selectedItem.shiyou2"><span class="gray inline-block " style="width:90px">仕様2:</span> {{selectedItem.shiyou2}}</div>
+            <div class="bold" v-if="selectedItem.shiyou3"><span class="gray inline-block " style="width:90px">仕様3:</span> {{selectedItem.shiyou3}}</div>
+            <div class="bold"><span class="gray inline-block " style="width:90px">原産国:</span> {{selectedItem.makein}}</div>
+            <div class="bold"><span class="gray inline-block " style="width:90px">備考:</span> {{selectedItem.beikao}}</div>
             <!-- <div v-if="!selectedItem.skus" class="flex items-center pt1 justify-center">
                 <div class="flex dim p1 border rounded items-center" @click="subItem(selectedItem)">
                     <img src="<%=config.cdnUrl%>/img/feather/minus.svg" style="width: 12px;" />
@@ -173,8 +167,8 @@
             <!-- <textarea v-if="selectedItem.ismessage"   rows="4" class="my1 font-15 p1 border-box" style="width:100%" placeholder="<%=__('商品')%><%=__('留言')%>"  v-model="selectedItem.message" @change="changeItemMessage"></textarea> -->
             <!-- <div @click="selectedItemMessageToggle()" v-else   class="p1 btn-link blue bold font-15 dim"><%=__('商品')%><%=__('留言')%></div> -->
             <div v-if="selectedItem.status>0 && qrNo" class="mt1">
-                <div v-if="selectedItem.cnt>0" @click="cancelSelect" class="px3 white dim bg-black center" style="height: 50px;line-height: 50px;">キャンセル</div>
-                <div v-else @click="confirmSelect" class="px3 white dim bg-blue center" style="height: 50px;line-height: 50px;"><%=__('Add to cart')%></div>
+                <!-- <div v-if="selectedItem.cnt>0" @click="cancelSelect" class="px3 white dim bg-black center" style="height: 50px;line-height: 50px;">キャンセル</div> -->
+                <div  @click="confirmSelect" class="px3 white dim bg-blue center" style="height: 50px;line-height: 50px;">カートに入れる</div>
             </div>
 			</div>
         </div>
@@ -224,7 +218,7 @@
                 </div>
                 <div v-if="item.message" class="gray">{{item.message}}</div>
             </div>
-            <div class="bold p3 m1 center gray" v-if="cart.totalCnt==0">empty</div>
+            <div class="bold p3 m1 center gray" v-if="cart.totalCnt==0">カートは空です</div>
         </div>
     </div>
 
@@ -250,12 +244,12 @@
                     <div>{{cart.total | currency}}</div>
                 </div>
             </div>
-            <div class="bold p3 m1 center gray" v-if="cart.totalCnt==0"><%=__('empty')%></div>
+            <div class="bold p3 m1 center gray" v-if="cart.totalCnt==0">カートは空です</div>
 
             <div class="center">
                 <p>{{shop.tips}}</p>
-                <textarea v-model="cart.message" placeholder="message" class="border-box block" style="width:100%"  rows="5"></textarea>
-                <div  class="btn btn--blue my1 mx-auto dim" @click="submitOrder">buy now</div>
+                <textarea v-model="cart.message" placeholder="<%=__('留言')%>" class="border-box block" style="width:100%"  rows="5"></textarea>
+                <div  class="btn btn--blue my1 mx-auto dim" @click="submitOrder"><%=__('确认下单')%></div>
             </div>
         </div>
     </div>
@@ -359,7 +353,7 @@
             }, 20000)
             this.getOrders();
             NProgress.start();
-            this.refresh();
+            // this.refresh();
             this.clearCart();
         },
         watch:{
@@ -425,48 +419,48 @@
             },
 
 
-            refresh: function(){
-                var self = this;
-                NProgress.start();
-                this.loading = true;
-                axios.post('/client/shop/<%=shop._id%>/data', {
-                    searchBand:this.searchBand,
-                    searchKind:this.searchKind,
-                    searchWord:this.searchWord,
-                    qrNo: '<%-JSON.stringify(qrNo)%>',
-                }).then(function(res){
-                    self.loading = false;
-                    var items = res.data.content.items;
-                    var total = res.data.content.total;
-                    self.$set(self, 'items',  items);
-                    self.total = total;
-                    NProgress.done();
-                })
-            },
-            loadmore: function(nextid){
-                var self = this;
-                this.loading = true;
-                axios.post('/client/shop/<%=shop._id%>/data', {
-                    searchBand:this.searchBand,
-                    searchKind:this.searchKind,
-                    searchWord:this.searchWord,
-                    qrNo: '<%-JSON.stringify(qrNo)%>',
-                    nextid: nextid
-                }).then(function(res){
-                    self.loading = false;
-                    var items = res.data.content.items
-                    var total = res.data.content.total
-                    if(items.length ==0){
-                        self.nomore = true;
-                    }else{
-                        self.nomore = false;
-                    }
-                    items = self.items.concat(items);
-                    self.$set(self, 'items',  items);
-                    // self.total = total;
-                    NProgress.done();
-                })
-            },
+            // refresh: function(){
+            //     var self = this;
+            //     NProgress.start();
+            //     this.loading = true;
+            //     axios.post('/client/shop/<%=shop._id%>/data', {
+            //         searchBand:this.searchBand,
+            //         searchKind:this.searchKind,
+            //         searchWord:this.searchWord,
+            //         qrNo: '<%-JSON.stringify(qrNo)%>',
+            //     }).then(function(res){
+            //         self.loading = false;
+            //         var items = res.data.content.items;
+            //         var total = res.data.content.total;
+            //         self.$set(self, 'items',  items);
+            //         self.total = total;
+            //         NProgress.done();
+            //     })
+            // },
+            // loadmore: function(nextid){
+            //     var self = this;
+            //     this.loading = true;
+            //     axios.post('/client/shop/<%=shop._id%>/data', {
+            //         searchBand:this.searchBand,
+            //         searchKind:this.searchKind,
+            //         searchWord:this.searchWord,
+            //         qrNo: '<%-JSON.stringify(qrNo)%>',
+            //         nextid: nextid
+            //     }).then(function(res){
+            //         self.loading = false;
+            //         var items = res.data.content.items
+            //         var total = res.data.content.total
+            //         if(items.length ==0){
+            //             self.nomore = true;
+            //         }else{
+            //             self.nomore = false;
+            //         }
+            //         items = self.items.concat(items);
+            //         self.$set(self, 'items',  items);
+            //         // self.total = total;
+            //         NProgress.done();
+            //     })
+            // },
             clearCart: function(){
                 this.cart = {
                     items:[],
@@ -475,15 +469,15 @@
                     totalCnt:0,
                     message:''
                 }
-                this.items.forEach(function(i){
-                    i.cnt = 0;
-                    i.message =''
-                    if(i.skus){
-                        i.skus.forEach((sku)=>{
-                            sku.cnt = 0
-                        })
-                    }
-                });
+                // this.items.forEach(function(i){
+                //     i.cnt = 0;
+                //     i.message =''
+                //     if(i.skus){
+                //         i.skus.forEach((sku)=>{
+                //             sku.cnt = 0
+                //         })
+                //     }
+                // });
             },
             getOrders:function(){
                 var self = this;
@@ -491,39 +485,39 @@
                     self.$set(self, 'orders',  res.content.orders)
                 })
             },
-            getItems:function(){
-                var self = this;
+            // getItems:function(){
+            //     var self = this;
 
-                axios.get('/client/shop/<%=shop._id%>/data?nextid='+this.items[this.items.length-1]._id+'&qrNo=<%=qrNo%>').then(function(res){
-                    NProgress.trickle()
-                    var items = res.data.content.items
+            //     axios.get('/client/shop/<%=shop._id%>/data?nextid='+this.items[this.items.length-1]._id+'&qrNo=<%=qrNo%>').then(function(res){
+            //         NProgress.trickle()
+            //         var items = res.data.content.items
 
-                    NProgress.done();
+            //         NProgress.done();
 
-                    // if(items.length >0){
-                    //     self.$set(self, 'items', self.items.concat(items) );
-                    //     setTimeout(function(){
-                    //         NProgress.trickle()
-                    //         self.getItems();
-                    //     }, 500);
-                    // }else{
+            //         // if(items.length >0){
+            //         //     self.$set(self, 'items', self.items.concat(items) );
+            //         //     setTimeout(function(){
+            //         //         NProgress.trickle()
+            //         //         self.getItems();
+            //         //     }, 500);
+            //         // }else{
 
-                    // }
+            //         // }
 
-                    // self.$set(self, 'items',  res.content.items)
+            //         // self.$set(self, 'items',  res.content.items)
 
-                    // setTimeout(function(){
-                    //     var sidebar = new StickySidebar('#menu', {
-                    //         containerSelector: '#menu-container',
-                    //         topSpacing: 20,
-                    //         bottomSpacing: 20
-                    //     });
-                    // }, 200)
-                    // setTimeout(function(){
-                    //     NProgress.done();
-                    // }, 1000)
-                })
-            },
+            //         // setTimeout(function(){
+            //         //     var sidebar = new StickySidebar('#menu', {
+            //         //         containerSelector: '#menu-container',
+            //         //         topSpacing: 20,
+            //         //         bottomSpacing: 20
+            //         //     });
+            //         // }, 200)
+            //         // setTimeout(function(){
+            //         //     NProgress.done();
+            //         // }, 1000)
+            //     })
+            // },
             confirmSelect: function(){
                 console.log(this.selectedItem);
                 this.addItem(this.selectedItem);
