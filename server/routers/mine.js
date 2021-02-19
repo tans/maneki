@@ -161,7 +161,7 @@ router.get("/settings", checkLogin, async (ctx) => {
 		});
 
 	await ctx.render("mine/settings", {
-		shop: _.pick(ctx.state.shop, fields),
+		shop: ctx.state.shop,
 		printers,
 		qrcodes,
 		layout: "mine_layout",
