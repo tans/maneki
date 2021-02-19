@@ -18,8 +18,8 @@
         border-bottom: none;
     }
 </style>
-<div id="app" class="pb4 pt3" v-cloak>
-    <div class="fixed top-0  z1" style="width: 100%;max-width:780px;margin:0 auto;background-color: var(--weui-BG-0);">
+<div id="app" class="pb4" v-cloak>
+    <!-- <div class="fixed top-0  z1" style="width: 100%;max-width:780px;margin:0 auto;background-color: var(--weui-BG-0);">
         <div class="weui-search-bar " v-bind:class="{'weui-search-bar_focusing':searchFlag}" id="searchBar">
             <div class="weui-search-bar__form">
                 <div class="weui-search-bar__box">
@@ -37,40 +37,27 @@
         <div class="p1 font-12 flex items-center" >
             <%=__('CATEGORY')%>:
             <select class="m1"  v-model="searchBand" @change="refresh">
-                <option value="false">ALL</option>
+                <option value="false">すべて</option>
                 <option v-for="cate in cates" v-bind:value="cate._id">{{cate.name}}</option>
             </select>
 
-<!--             <%=__('CATEGORY')%>:
-            <select class="m1"  v-model="searchKind" @change="refresh">
-                <option value="false">ALL</option>
-                <%for(kind of config.kinds){%>
-                    <option value="<%=kind%>"><%=kind%></option>
-                <%}%>
-            </select> -->
         </div>
         <div class="p1">商品数:  1 ~ {{items.length}} <span>( total {{total}} ) </span></div>
-        <!-- <div class="weui-cells searchbar-result" id="searchResult">
-            <div class="weui-cell weui-cell_active weui-cell_access">
-                <div class="weui-cell__bd weui-cell_primary">
-                    <p>实时搜索文本</p>
-                </div>
-                <div class="weui-cell__ft">
-                    <p></p>
-                </div>
-            </div>
-        </div> -->
-    </div>
-    <div style="background: #fafafa;" class="pt4 border--silver border-bottom">
-        <div class="bold font-14  p1 pt4 flex items-center">
+
+    </div> -->
+    <div class="border-bottom border--silver">
+        <div class="bold font-13  p1   flex items-start">
             <%if(shop.logo){%>
                 <img class="mr1"  src="<%=shop.logo%>" style="width:60px;height:60px" />
             <%}%>
-            <div style="flex:1"><%=shop.name%></div>
-            <div class="font-13"><%=qrcode.name%></div>
-            <div class="p1 red bold font-13">{{shop.status==-1?'休業中':''}}</div>
+            <div style="flex:1">
+                <div><%=shop.name%></div>
+                <div class="font-13"><%=qrcode.name%></div>
+                <div class="p1 red bold font-13">{{shop.status==-1?'休業中':''}}</div>
+            </div>
+            <div @click="showOrders" class="btn">注文履歴</div>
         </div>
-        <div class="px1 bold" >
+        <div class="p1 bold" >
             <div v-if="shop.tel" class="font-12 pt1"><%=__('联系电话')%> :<%=shop.tel%></div>
             <div v-if="shop.fax" class="font-12 pt1"><%=__('FAX')%>: <%=shop.fax%></div>
             <div v-if="shop.address" class="font-12 pt1"><%=__('店铺地址')%>: <%=shop.address%></div>
@@ -118,11 +105,11 @@
 
     </div>
 
-    <div class="m2 center">
+    <!-- <div class="m2 center">
         <div v-if="loading" class="gray font-14">loading ...</div>
         <div v-if="!loading && !nomore" class="btn btn--blue" @click="loadmore(items[items.length-1]._id)">LOAD MORE</div>
         <div v-if="nomore">no more</div>
-    </div>
+    </div> -->
 
     <!-- 商品 -->
 
@@ -138,7 +125,7 @@
     >
 		<div class="p1">
 		<div class="border-bottom py1 border--silver" >
-            <div @click="hideItem" class="btn">Back</div>
+            <div @click="hideItem" class="btn">戻る</div>
         </div>
         <div  class="overflow-auto mx-auto border-box"  v-bind:style="{maxHeight:modalHeight+'px',maxWidth: '720px'}" >
             <div class="bold flex items-center p1 ">
@@ -186,7 +173,7 @@
             <!-- <textarea v-if="selectedItem.ismessage"   rows="4" class="my1 font-15 p1 border-box" style="width:100%" placeholder="<%=__('商品')%><%=__('留言')%>"  v-model="selectedItem.message" @change="changeItemMessage"></textarea> -->
             <!-- <div @click="selectedItemMessageToggle()" v-else   class="p1 btn-link blue bold font-15 dim"><%=__('商品')%><%=__('留言')%></div> -->
             <div v-if="selectedItem.status>0 && qrNo" class="mt1">
-                <div v-if="selectedItem.cnt>0" @click="cancelSelect" class="px3 white dim bg-black center" style="height: 50px;line-height: 50px;">Cancel</div>
+                <div v-if="selectedItem.cnt>0" @click="cancelSelect" class="px3 white dim bg-black center" style="height: 50px;line-height: 50px;">キャンセル</div>
                 <div v-else @click="confirmSelect" class="px3 white dim bg-blue center" style="height: 50px;line-height: 50px;"><%=__('Add to cart')%></div>
             </div>
 			</div>
@@ -195,7 +182,7 @@
 
     <!-- 底部菜单 -->
     <div  v-show="!selected && !isShowConfirm && isOrderable && qrNo" class="fixed shadow bottom-0 left-0 right-0 z3 bg-black white flex items-center"  >
-        <div @click="showOrders" class="px2 bold flex items-center " style="width: 80px;height: 50px;">My orders</div>
+        <!-- <div @click="showOrders" class="px2 bold flex items-center " style="width: 80px;height: 50px;">注文履歴</div> -->
         <div class="flex items-center px2  bg-gray"  style="flex:1;height: 50px;" @click="showCart">
             <div class="flex items-center " style="flex:1">
                     <!-- <span class="px1 font-16"> x {{cart.totalCnt}}</span> -->
@@ -204,7 +191,7 @@
                 {{cart.total| currency}}
             </span>
         </div>
-        <div  @click="showConfirm" class="px3 dim bg-blue flex items-center center" style="height: 50px;">Confirm</div>
+        <div  @click="showConfirm" class="px3 dim bg-blue flex items-center center" style="height: 50px;">確認</div>
     </div>
 
     <div v-if="!isOrderable" class="fixed p3 center font-15 shadow bottom-0 left-0 right-0 z3 bg-black white" >
@@ -227,7 +214,7 @@
             <div class="p1 center bold flex items-center justify-center">
                 <img src="/img/feather/shopping-cart.svg"  style="width: 16px;"/>
                 <span class="m1">
-                    shopping cart
+
                 </span>
             </div>
             <div v-for="item in cart.items" class=" bold p1">
@@ -284,7 +271,7 @@
     </div>
     <div class="p1 bg-white border border--silver rounded shadow fixed z2" style="top:100px;left: 0px; bottom:50px;overflow: auto;" v-if="isShowOrders">
         <div class="flex p1 bold font-15">
-            <div><%=__('my orders')%></div>
+            <div>注文履歴</div>
 
             <div></div>
         </div>
