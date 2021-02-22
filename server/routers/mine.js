@@ -168,6 +168,12 @@ router.get("/settings", checkLogin, async (ctx) => {
 	});
 });
 
+router.get("/items_stock", checkLogin, async (ctx) => {
+	await ctx.render("mine/items_stock", {
+		layout: "mine_layout",
+	});
+});
+
 router.get("/items_csv", checkLogin, async (ctx) => {
 	await ctx.render("mine/items_csv", {
 		layout: "mine_layout",

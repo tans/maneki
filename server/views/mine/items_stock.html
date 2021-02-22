@@ -1,0 +1,106 @@
+<style>
+    td{
+        border: 1px solid #cccccc;
+    }
+</style>
+<div id="app">
+    <div class="m1 p1">
+        <div class="gray font-15 bold py1">在庫を同期</div>
+    </div>
+
+    <div class="m1 p1">
+        <div class="p1 bg-silver">
+			説明:
+			<div>1. 第一列商品编码</div>
+			<div>2. 第二列库存扣减数 正数增加 负数扣减</div>
+		</div>
+
+        <div class="flex">
+			<div class="p1">文字エンコード</div>
+			<div class="flex gray">
+				<div
+					class="bold p1"
+					v-bind:class="{black: imrule.encode == 'UTF8' }"
+					@click="changeImEncode('UTF8')"
+				>
+					UTF8
+				</div>
+				<div
+					class="bold p1"
+					v-bind:class="{black: imrule.encode == 'Shift_JIS' }"
+					@click="changeImEncode('Shift_JIS')"
+				>
+					Shift_JIS
+				</div>
+			</div>
+		</div>
+
+        <div class="p1">
+            <input type="file" @change="parse" />
+        </div>
+        <div class="p1">
+            <table>
+                <tr >
+                    <td>商品コード</td>
+                    <td>在庫数変更</td>
+                </tr>
+                <tr v-bind:class="{'bg-silver': index==0}" v-for="item, index in items">
+                    <td>{{item[0]}}</td>
+                    <td>{{item[1]}}</td>
+                </tr>
+            </table>
+		</div>
+		<div v-if="items.length>1"  class="p1">
+			<div class="btn btn--blue" @click="importItem"><%=__('确定')%></div>
+		</div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.2.0/papaparse.min.js"></script>
+<script>
+	var gfile = null;
+	var app = new Vue({
+		el: "#app",
+		data: function () {
+			return {
+                imrule: {
+					encode: "UTF8",
+				},
+				items: [],
+			};
+		},
+		watch:{
+			'imrule.encode': function(){
+				 this.parse();
+			}
+		},
+		methods: {
+			parse: function (e) {
+				var that = this;
+				if(e){
+					gfile = e.target.files[0]
+				}
+				if(!gfile){
+					return;
+				}
+				Papa.parse(gfile, {
+					encoding: this.imrule.encode,
+					complete: function (results) {
+						that.$set(that, "items", results.data);
+					},
+				});
+			},
+			changeImEncode:function (encode) {
+				this.imrule.encode = encode;
+			},
+			importItem:function(e){
+				var that = this;
+				request.post('/api/items/import/stock', {items: this.items}).then(function(res){
+					toast.success({
+						message:'import success'
+					})
+				})
+			}
+
+		},
+	});
+</script>
