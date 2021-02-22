@@ -85,7 +85,9 @@
                                     <div class="bold">在庫数 {{item.stock}}</div>
                                 </div>
                                 <div>
-                                    <div class="gray font-14 bold">{{item.price |currency}}</div>
+                                    <div class="relative gray font-14 bold">{{item.price |currency}}
+                                        <div v-if="countItem(item)" class="absolute font-12 bg-red white circle center" style="height:18px;width:18px;top:-10px;right:-10px;line-height: 18px;">{{item| itemcnt}}</div>
+                                    </div>
                                     <span class="font-12 red pl1" v-if="item.status==0">は売り切れです</span>
                                     <span class="font-12 red pl1" v-else>&nbsp;</span>
                                 </div>
@@ -155,7 +157,7 @@
             <div class="bold" v-if="selectedItem.shiyou3"><span class="gray inline-block " style="width:90px">仕様3:</span> {{selectedItem.shiyou3}}</div>
             <div class="bold"><span class="gray inline-block " style="width:90px">原産国:</span> {{selectedItem.makein}}</div>
             <div class="bold"><span class="gray inline-block " style="width:90px">備考:</span> {{selectedItem.beikao}}</div>
-            <!-- <div v-if="!selectedItem.skus" class="flex items-center pt1 justify-center">
+            <div class="flex items-center pt1 justify-center">
                 <div class="flex dim p1 border rounded items-center" @click="subItem(selectedItem)">
                     <img src="<%=config.cdnUrl%>/img/feather/minus.svg" style="width: 12px;" />
                 </div>
@@ -163,13 +165,13 @@
                 <div class="flex dim border rounded p1 items-center" @click="addItem(selectedItem)">
                     <img src="<%=config.cdn%>/img/feather/plus.svg" style="width: 12px;" />
                 </div>
-            </div> -->
+            </div>
             <!-- <textarea v-if="selectedItem.ismessage"   rows="4" class="my1 font-15 p1 border-box" style="width:100%" placeholder="<%=__('商品')%><%=__('留言')%>"  v-model="selectedItem.message" @change="changeItemMessage"></textarea> -->
             <!-- <div @click="selectedItemMessageToggle()" v-else   class="p1 btn-link blue bold font-15 dim"><%=__('商品')%><%=__('留言')%></div> -->
-            <div v-if="selectedItem.status>0 && qrNo" class="mt1">
-                <!-- <div v-if="selectedItem.cnt>0" @click="cancelSelect" class="px3 white dim bg-black center" style="height: 50px;line-height: 50px;">キャンセル</div> -->
+            <!-- <div v-if="selectedItem.status>0 && qrNo" class="mt1">
+                <div v-if="selectedItem.cnt>0" @click="cancelSelect" class="px3 white dim bg-black center" style="height: 50px;line-height: 50px;">キャンセル</div>
                 <div  @click="confirmSelect" class="px3 white dim bg-blue center" style="height: 50px;line-height: 50px;">カートに入れる</div>
-            </div>
+            </div> -->
 			</div>
         </div>
     </div>
@@ -177,7 +179,7 @@
     <!-- 底部菜单 -->
     <div  v-show="!selected && !isShowConfirm && isOrderable && qrNo" class="fixed shadow bottom-0 left-0 right-0 z3 bg-black white flex items-center"  >
         <!-- <div @click="showOrders" class="px2 bold flex items-center " style="width: 80px;height: 50px;">注文履歴</div> -->
-        <div class="flex items-center px2  bg-gray"  style="flex:1;height: 50px;" @click="showCart">
+        <div class="flex items-center px2  bg-gray"  style="flex:1;height: 50px;" @click="showConfirm">
             <div class="flex items-center " style="flex:1">
                     <!-- <span class="px1 font-16"> x {{cart.totalCnt}}</span> -->
             </div>
@@ -195,7 +197,7 @@
 
     <!-- 购物车 -->
 
-    <div
+    <!-- <div
 		v-show="isShowCart"
 		@click="hideCart"
 		class="fixed bottom-0 top-0 right-0 left-0 z1 bg-black"
@@ -220,7 +222,7 @@
             </div>
             <div class="bold p3 m1 center gray" v-if="cart.totalCnt==0">カートは空です</div>
         </div>
-    </div>
+    </div> -->
 
     <!-- 确认弹框 -->
     <div v-show="isShowConfirm" @click="hideConfirm"
@@ -229,13 +231,20 @@
     </div>
     <div v-show="isShowConfirm" class="fixed left-0 right-0 z2 bg-white" style="bottom:0px;">
         <div class="mx-auto border-box p2" style="min-height:100%;max-width: 720px;" >
-            <div class="p1 mb1 bg-silver">
+            <div class="p1 mb1  ">
                 <p class="center bold font-14"><%=__('订单详情')%></p>
 
-                <div v-for="item in cart.items">
+                <div v-for="item, i in cart.items">
                     <div class="flex items-center">
-                        <div style="flex:1">{{item.name}}</div>
-                        <div>{{item.price | currency}} x {{item.cnt}}</div>
+                        <div class="gray" style="flex:1">{{item.name}}</div>
+                        <div class="gray">{{item.price | currency}} x </div>
+
+                        <div class="px1 flex items-center">
+                            <img @click="subCartItem(item, i)" src="/img/feather/minus-circle.svg" style="width: 20px;" class="p1"/>
+                            <div class="">{{item.cnt}}</div>
+                            <img @click="addCartItem(item, i)" src="/img/feather/plus-circle.svg" style="width: 20px;" class="p1"/>
+                        </div>
+
                     </div>
                     <div v-if="item.message" class="gray">{{item.message}}</div>
                 </div>
@@ -559,6 +568,48 @@
                 this.cart.total +=item.price*1;
                 this.cart.totalCnt++;
             },
+            addCartItem: function(item, i){
+                if(item.type!=1 && item.sku){
+                    this.cates.forEach(function(cate){
+                        cate.items && cate.items.forEach(function(i){
+                            if(i._id== item._id){
+                                i.skus && i.skus.forEach(function(sku){
+                                    if(sku.sku==item.sku){
+                                        sku.cnt++
+                                    }
+                                })
+                            }
+                        })
+                    })
+                }
+                if(item.type!=1 && !item.sku){
+                    this.cates.forEach(function(cate){
+                        cate.items && cate.items.forEach(function(i){
+                            if(i._id == item._id){
+                                i.cnt++
+                            }
+                        })
+                    })
+                }
+
+                if(item.type==1){
+                    this.cates.forEach(function(cate){
+                        cate.items && cate.items.forEach(function(i){
+                            if(i._id == item._id){
+                                i.type1Cnt++
+                            }
+                        })
+                    })
+                }
+                let cartItem = this.cart.items[i];
+                console.log(cartItem);
+                if(cartItem)    {
+                    cartItem.cnt++
+                }
+                this.cart.total +=item.price*1;
+                this.cart.totalCnt++;
+            },
+
 
             subItem: function(item){
                 if(this.selectedItem.cnt ==0){
@@ -568,6 +619,46 @@
                 let cartItem = _.find(this.cart.items, function(i){
                     return item._id == i._id && !i.sku;
                 });
+                if(cartItem){
+                    cartItem.cnt--
+                }
+                this.cart.items = this.cart.items.filter((i)=>i.cnt>0);
+                this.cart.total -=item.price
+                this.cart.totalCnt--;
+            },
+            subCartItem: function(item, i){
+                if(item.type!=1 && item.sku){
+                    this.cates.forEach(function(cate){
+                        cate.items && cate.items.forEach(function(i){
+                            if(i._id== item._id){
+                                i.skus && i.skus.forEach(function(sku){
+                                    if(sku.sku==item.sku){
+                                        sku.cnt--
+                                    }
+                                })
+                            }
+                        })
+                    })
+                }
+                if(item.type!=1 && !item.sku){
+                    this.cates.forEach(function(cate){
+                        cate.items && cate.items.forEach(function(i){
+                            if(i._id == item._id){
+                                i.cnt--
+                            }
+                        })
+                    })
+                }
+                if(item.type==1){
+                    this.cates.forEach(function(cate){
+                        cate.items && cate.items.forEach(function(i){
+                            if(i._id == item._id){
+                                i.type1Cnt--
+                            }
+                        })
+                    })
+                }
+                let cartItem = this.cart.items[i];
                 if(cartItem){
                     cartItem.cnt--
                 }
@@ -633,8 +724,10 @@
                 this.isShowOrders = false;
             },
             countItem: function(item){
+                // console.log(item);
                 var sum =item.cnt || 0;
                 if(!item.skus){
+                    console.log(sum)
                     return sum
                 }
 
