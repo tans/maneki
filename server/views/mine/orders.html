@@ -25,7 +25,7 @@
                 <div style="flex:1" class="px1 bold silver">
                     NO: {{order._id}}
                 </div>
-                <div class="px1 bold">¥{{order.total | currency}}</div>
+                <div class="px1 bold"><%=__('合计')%> ¥{{order.total | currency}}</div>
             </div>
 
             <div v-for="item in order.items" class="px1">
