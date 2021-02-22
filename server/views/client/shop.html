@@ -272,26 +272,25 @@
     class="fixed bottom-0 top-0 right-0 left-0 z1 bg-black"
     style="opacity: 0.5;"  >
     </div>
-    <div class="p1 bg-white border border--silver rounded shadow fixed z2" style="top:100px;left: 0px; bottom:50px;overflow: auto;" v-if="isShowOrders">
-        <div class="flex p1 bold font-15">
-            <div>注文履歴</div>
-
-            <div></div>
+    <div class="p1 bg-white border border--silver rounded shadow fixed z4" style="top:5px;right: 10px; bottom:10px;overflow: auto;" v-if="isShowOrders">
+        <div class="flex p1  items-center bold font-15">
+            <div style="flex:1">注文履歴</div>
+            <div @click="hideOrders" class="btn">戻る</div>
         </div>
 
-        <div v-for="order in orders" class="p1" style="width:280px;">
-            <!-- <div class="font-12 bold py1">{{order.createTime | timestr}}</div> -->
-            <a v-bind:href="'/client/order/'+order._id" v-for="item in order.items" class="underline">
+        <div v-for="order in orders" class="p1 my1 border--silver   border-bottom" style="width:280px;">
+            <div class="font-12 bold py1">{{order.createTime | timestr}}</div>
+            <a v-bind:href="'/client/order/'+order._id" v-for="item in order.items" class="gray">
                 <div class="flex">
                     <div style="flex:1">{{item.name}}</div>
                     <div>{{item.price|currency}} x {{item.cnt}}</div>
                 </div>
                 <div v-if="item.message" class="gray">{{item.message}}</div>
             </a>
-            <!-- <div class="flex">
+            <div class="flex">
                 <div style="flex:1" class="right-align px2"><%=__('合计')%>:</div>
                 <div>{{order.total | currency}}</div>
-            </div> -->
+            </div>
             <div v-if="order.message" class="gray">{{order.message}}</div>
         </div>
         <div v-if="orders.length==0" class="p1" style="width:280px;">
