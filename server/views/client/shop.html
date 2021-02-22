@@ -699,8 +699,10 @@
             submitOrder: function(){
                 var self = this;
                 if(this.qrcode){
-
                     this.cart.qrNo = this.qrcode.qrNo;
+                }
+                if(!confirm('確認して注文する')){
+                    return;
                 }
                 request.post('/api/order/submit', this.cart).then(function(data){
                     if(!data.status){
