@@ -31,7 +31,7 @@
             <div v-for="item in order.items" class="px1">
                 <div class="flex">
                     <div style="flex:1" class="bold font-13">{{item.name}} </div>
-                    <div class="px1 bold"> x {{item.desc}}</div>
+                    <div class="px1 bold"> {{item.price}} x{{item.cnt}} </div>
                 </div>
                 <div class="bold navy" v-if="item.message"><%=__('商品')%><%=__('message')%>: {{item.message}}</div>
             </div>
