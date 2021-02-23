@@ -731,4 +731,31 @@ router.post("/items/import", checkLogin, async (ctx) => {
 	}
 	ctx.body = "ok";
 });
+
+router.post("/items/import/stock", checkLogin, async (ctx) => {
+	let { items } = ctx.request.body;
+
+	items = items.map((i) => {
+		return {
+			code: i[0],
+			stock: i[1],
+		};
+	});
+	var results = [];
+	for (item of items) {
+		console.log(item);
+		try {
+			let i = await ctx.db.ITEM.findOneAndUpdate(
+				{ code: item.code },
+				{ $inc: { stock: parseInt(item.stock) } }
+			);
+			i.change = item.stock;
+			console.log(i);
+			results.push(i);
+		} catch (err) {
+			console.log(err);
+		}
+	}
+	ctx.success({ results: results });
+});
 module.exports = router;
