@@ -6,7 +6,7 @@
         background: #999;
     }
     body{
-
+        background-color: #f2f5f8;
         max-width:780px;margin:0 auto;
     }
     .category-a {
@@ -45,7 +45,7 @@
         <div class="p1">商品数:  1 ~ {{items.length}} <span>( total {{total}} ) </span></div>
 
     </div> -->
-    <div style="border-bottom: dashed 2px #ddd;">
+    <div style="" class="bg-white navy">
         <div class="bold font-13  p1   flex items-center">
             <%if(shop.logo){%>
                 <img class="mr1"  src="<%=shop.logo%>" style="width:40px;height:40px" />
@@ -100,19 +100,19 @@
     </div>
 
 
-    <div v-for="(cate, cindex) in cates" id="menu-inner" class="font-13 pt2 bold" v-if="cate.items">
+    <div v-for="(cate, cindex) in cates" id="menu-inner" class="font-13 mt1 bold" v-if="cate.items">
             <a class="dim block p1 text-decoration-none category-a" v-bind:href="'#cate'+cindex">{{cate.name}}</a>
             <div style="width: 100%;">
-                <div v-for="(item, index) in cate.items" class="border-bottom border--silver"   @click="showItem(item)" >
+                <div v-for="(item, index) in cate.items" class="bg-white m1 rounded"   @click="showItem(item)" >
                         <!-- <div v-bind:id="'cate'+cindex" class="mt1 px1 gray font-14 bold">{{cate.name}}</div> -->
                         <!-- <div v-for="(item,index) in cate.items"  style="background: #fafafa;" class="item-div dim p1 my1"> -->
                             <div class="flex p1">
                                 <div  >
-                                    <img class="rounded" style="width: 75px; height:75px;" v-lazy="thumbnail(item.photo)" />
+                                    <img class="rounded" style="width: 60px; height:60px;" v-lazy="thumbnail(item.photo)" />
                                 </div>
                                 <div style="flex:1 " class="px1">
                                     <div class="font-13  bold navy">{{item.name}}</div>
-                                    <div class="gray">サイズ {{item.size}}</div>
+                                    <div class="gray">{{item.code}}</div>
                                     <div class="bold gray">在庫数 {{item.stock}}</div>
                                 </div>
                                 <div>
