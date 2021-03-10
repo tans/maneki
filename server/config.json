@@ -2,7 +2,7 @@
 	"dbUrl": "jst02:jst0220200822@db.maneki.cc:27018/jst02?authSource=jst02",
 	"language": "ja",
 	"homeUrl": "https://sankoujapan.maneki.cc/",
-	"cdnUrl":"https://cdn.maneki.cc",
+	"cdnUrl":"https://cdn2.maneki.cc",
 	"dev": true,
 	"photoDir": "/data/photo/",
 	"store": {
