@@ -1,7 +1,7 @@
 const crypto = require("crypto");
 const monk = require("monk");
 const SALT = "daapsin";
-
+const nodemailer = require("nodemailer");
 module.exports = {
 	hash: pwd => {
 		const hmac = crypto.createHmac("sha256", SALT);
@@ -21,5 +21,39 @@ module.exports = {
 		var constructedObjectId = monk.id(hexSeconds + "0000000000000000");
 
 		return constructedObjectId;
+	},
+	sendMail:   async function (options) {
+
+		// {
+		//     from: '"noreply" <noreply@caidan2.com>', // sender address
+		//     to: "369600584@qq.com", // list of receivers
+		//     subject: "Hello ✔", // Subject line
+		//     text: "Hello world?", // plain text body
+		//     html: "<b>Hello world?</b>", // html body
+		//   }
+
+	  // Generate test SMTP service account from ethereal.email
+	  // Only needed if you don't have a real mail account for testing
+	  // let testAccount = await nodemailer.createTestAccount();
+
+	  // create reusable transporter object using the default SMTP transport
+	  let transporter = nodemailer.createTransport({
+	    host: "smtp.exmail.qq.com",
+	    port: 465,
+	    secure: true, // true for 465, false for other ports
+	    auth: {
+	      user: 'tanrunhao@caidan2.com', // generated ethereal user
+	      pass: 'Aa321321', // generated ethereal password
+	    },
+	  });
+
+	  // send mail with defined transport object
+	  let info = await transporter.sendMail(options);
+
+
+	  return nodemailer.getTestMessageUrl(info);
 	}
-};
+
+}
+
+ 
