@@ -14,6 +14,10 @@
             <button @click="close" class="btn">閉じる</button>
         </div>
         <div v-bind:style="bodyStyle" class="overflow-auto">
+            <div class="rounded border my1 border--silver flex items-center" v-if="files.length>0" >
+                <img  class="m1 dim" v-for="file in files" style="width:40px;height:40px;" v-bind:src="file" />
+                <button style="" class="mx1 btn btn--blue relative" @click="confirmUpload" ><%=__('确定')%></button>
+            </div>
             <img @click="select(photo)"  v-for="photo in photos" v-lazy="thumbnail(photo.url)" class="m1 dim"  style="width:40px;height:40px;"/>
         </div>
     </div>
@@ -34,6 +38,7 @@
         data: function(){
             var width = Math.min(600, window.innerWidth *0.8) ;
             return {
+                files: [],
                 showFlag:false,
                 photos:[],
                 callback:null,
@@ -72,12 +77,24 @@
             close:function(){
                 this.showFlag = false;
                 document.body.style.overflow='auto'
+                this.clearUpload();
             },
             show:function(){
                 this.showFlag = true;
                 document.body.style.overflow='hidden'
             },
             upload:function(){
+                var that = this;
+                that.files = Array.prototype.map.bind(document.getElementById('global-upload-input').files)(function(file){
+                    return URL.createObjectURL(file)
+                });
+            },
+            clearUpload: function() {
+                var that = this;
+                that.files = [];
+                document.getElementById('global-upload-input').value = ''
+            },
+            confirmUpload:function(){
                 var that = this;
                 Array.prototype.forEach.bind(document.getElementById('global-upload-input').files)(function(imgfile){
                     var options = {
@@ -88,12 +105,15 @@
                         var formData = new FormData();
                         formData.append('file', compressedFile);
                         // Make the axios request
-                        axios.post( '/api/shop/<%=shop._id%>/photo/upload', formData ).then(that.load)
+                        axios.post( '/api/shop/<%=shop._id%>/photo/upload', formData ).then(that.load).then(function(){
+                            that.clearUpload();
+                        })
                     });
                 })
             }
             ,select:function(photo){
                 this.close();
+                
 
                 if(this.callback){
                     this.callback(photo)
