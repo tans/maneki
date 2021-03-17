@@ -451,7 +451,7 @@ var print = async function (order) {
 		? await db.QRCODE.findOne({ qrNo: order.qrNo })
 		: null;
 	let tmpl = `<B>${shop.name}</B>\n`;
-	tmpl += qrcode ? `<B>${qrcode.name}</B>\n` : "";
+	tmpl += qrcode ? `<B>得意先名 ${qrcode.name}様</B>\n` : "";
 	tmpl += qrcode && qrcode.memo ? `${qrcode.memo}\n` : "";
 	// tmpl += qrcode && qrcode.name ? `${qrcode.name}\n` : "";
 	tmpl += qrcode && qrcode.code ? `得意先コード ${qrcode.code}\n` : "";
@@ -465,9 +465,7 @@ var print = async function (order) {
 	await Promise.all(
 		order.items.map(async function (item) {
 			let item2 = await db.ITEM.findOne(item._id);
-			tmpl += `${item.name} [${conf.store[item2.storeid]}] [${
-				item2.desc
-			}] ${item2.price}\n`;
+			tmpl += `${item.name} ${item2.price}\n`;
 		})
 	);
 
@@ -489,6 +487,16 @@ var print = async function (order) {
 	await printers.map(async (printer) => {
 		await Printer.print(printer, tmpl);
 	});
+
+	if(qrcode && qrcode.email){
+		utils.sendMail({
+		    from: '"noreply" <noreply@caidan2.com>', // sender address
+		    to: qrcode.email, // list of receivers
+		    subject: "三幸ジャパン 注文詳細 " + qrcode.name + '様', // Subject line
+		    text: tmpl.replace(/<B>/g, "\n").replace(/<\/B>/g, " ").replace(/<RIGHT>/g, "\n").replace(/<\/RIGHT>/g, ""), // plain text body
+		    html: tmpl.replace(/\n/g, "<br>").replace(/<B>/g, "<div>").replace(/<\/B>/g, "</div>").replace(/<RIGHT>/g, "<div>").replace(/<\/RIGHT>/g, "</div>"), // html body
+		  }) 
+	}
 	// if (shop.printers) {
 	// 	const data = await axios.post(shop.printers, {
 	// 		msg: tmpl,
