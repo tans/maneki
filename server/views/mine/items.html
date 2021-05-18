@@ -166,13 +166,15 @@
 					<span style="width:80px;" class="px1 right-align"
 						><%=__('他の写真')%>:
 					</span>
-					<div >
-						<img v-for="photo, i in selectedItem.photos"
-							class="mr1"
+					<div class="clearfix">
+						<div class="mr1 col relative" v-for="photo, i in selectedItem.photos">
+							<img
 							@click="addItemPhoto(photo, i)"
 							v-bind:src="photo | thumbnail"
 							style="width:60px;height:60px;"
 						/>
+							<div @click="removeItemPhoto(photo,i)" class="border circle absolute" style="top:-8px;right:-8px;padding: 0;line-height: 0;"><img src="/img/feather/x.svg" style="width:20px;height:20px;margin:0;" /></div>
+						</div>
 						<img src='/img/plus.png' @click="addItemPhoto('', -1)" style="width:60px;height:60px;"/>
 					</div>
 				</div>
@@ -562,6 +564,16 @@
                         that.$set(that.selectedItem, "photos", photos);
                     }
                 };
+
+			},
+			removeItemPhoto: function(photo, index){
+				var that = this;
+
+				var photos = that.selectedItem.photos?that.selectedItem.photos:[] ;
+                        console.log(photos)
+                        // photos[index] = photo.url;
+                        photos.splice(index,1  )
+                        that.$set(that.selectedItem, "photos", photos);
 
 			},
             cancelCate: function(){

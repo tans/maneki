@@ -19,32 +19,7 @@
     }
 </style>
 <div id="app" class="pb4" v-cloak>
-    <!-- <div class="fixed top-0  z1" style="width: 100%;max-width:780px;margin:0 auto;background-color: var(--weui-BG-0);">
-        <div class="weui-search-bar " v-bind:class="{'weui-search-bar_focusing':searchFlag}" id="searchBar">
-            <div class="weui-search-bar__form">
-                <div class="weui-search-bar__box">
-                    <i class="weui-icon-search"></i>
-                    <input @change="refresh" type="text" v-model="searchWord" class="weui-search-bar__input" id="searchInput" placeholder="検索" required/>
-                    <span href="javascript:void(0)" class="weui-icon-clear" id="searchClear"></span>
-                </div>
-                <label class="weui-search-bar__label" @click="showSearch" id="searchText">
-                    <i class="weui-icon-search"></i>
-                    <span>検索</span>
-                </label>
-            </div>
-            <span href="javascript:void(0)" @click="cancelSearch" class="weui-search-bar__cancel-btn" id="searchCancel">cancel</span>
-        </div>
-        <div class="p1 font-12 flex items-center" >
-            カテゴリ
-            <select class="m1"  v-model="searchBand" @change="refresh">
-                <option value="false">すべて</option>
-                <option v-for="cate in cates" v-bind:value="cate._id">{{cate.name}}</option>
-            </select>
 
-        </div>
-        <div class="p1">商品数:  1 ~ {{items.length}} <span>( total {{total}} ) </span></div>
-
-    </div> -->
     <div style="" class="bg-white navy">
         <div class="bold font-13  p1   flex items-center">
             <%if(shop.logo){%>
@@ -52,41 +27,27 @@
             <%}%>
             <div style="flex:1">
                 <div><%=shop.name%></div>
-                <!-- <div class="p1 red bold font-13">{{shop.status==-1?'休業中':''}}</div> -->
+                <div class="p1 red bold font-13">{{shop.status==-1?'休業中':''}}</div>
             </div>
-            <div @click="showIntro" class="p1 bold underline">会社紹介</div>
             <div v-if="qrcode.name" @click="showOrders" class="p1 bold underline">注文履歴</div>
             <div v-if="qrcode.name" @click="showQr" class="p1 bold underline"><%=qrcode.name%>様</div>
         </div>
-    </div>
 
-
-    <div v-show="isShowIntro" @click="hideIntro"
-    class="fixed bottom-0 top-0 right-0 left-0 z1 bg-black"
-    style="opacity: 0.5;">
-    </div>
-    <div v-show="isShowIntro" class="fixed left-0 right-0 p1 z2 bg-white" style="top:0px;">
-        <div class="flex items-center">
-
-
-            <%if(shop.logo){%>
-                <img class="mr1"  src="<%=shop.logo%>" style="width:40px;height:40px" />
-            <%}%>
-            <div style="flex:1">
-                <div><%=shop.name%></div>
+    <div   class="  p1 z2 bg-white" style="top:0px;">
+            <div class="p1 bold" >
+                <div v-if="shop.tel" class="font-12 pt1 bold"><%=__('联系电话')%> :<%=shop.tel%></div>
+                <div v-if="shop.fax" class="font-12 pt1 bold"><%=__('FAX')%>: <%=shop.fax%></div>
+                <div v-if="shop.address" class="font-12 pt1 bold"><%=__('店铺地址')%>: <%=shop.address%></div>
+                <div v-if="shop.desc" class="font-12 pt1 bold flex">
+                    <!-- <div class="nowrap"><%=__('お知らせ')%> :</div> -->
+                    <div v-html="shop.desc"></div>
+                </div>
             </div>
-         </div>
-        <div class="p1 bold" >
-            <div v-if="shop.tel" class="font-12 pt1 bold"><%=__('联系电话')%> :<%=shop.tel%></div>
-            <div v-if="shop.fax" class="font-12 pt1 bold"><%=__('FAX')%>: <%=shop.fax%></div>
-            <div v-if="shop.address" class="font-12 pt1 bold"><%=__('店铺地址')%>: <%=shop.address%></div>
-            <div v-if="shop.desc" class="font-12 pt1 bold flex">
-                <div class="nowrap"><%=__('お知らせ')%> :</div>
-                <div v-html="shop.desc"></div>
-            </div>
-            <!-- <div>商品数 : {{items.length}}</div> -->
         </div>
     </div>
+
+
+
 
     <div v-show="isShowQr" @click="hideQr"
     class="fixed bottom-0 top-0 right-0 left-0 z1 bg-black"
@@ -188,7 +149,7 @@
             <div class="bold" v-if="selectedItem.shiyou3"><span class="gray inline-block " style="width:90px">仕様3:</span> {{selectedItem.shiyou3}}</div>
             <div class="bold"><span class="gray inline-block " style="width:90px">原産国:</span> {{selectedItem.makein}}</div>
             <div class="bold"><span class="gray inline-block " style="width:90px">備考:</span> {{selectedItem.beikao}}</div>
-            <div class="flex items-center pt1 justify-center">
+            <div class="flex items-center pt1 justify-center" v-if="selectedItem.stock>0">
                 <div class="flex dim p1 border rounded items-center" @click="subItem(selectedItem)">
                     <img src="<%=config.cdnUrl%>/img/feather/minus.svg" style="width: 12px;" />
                 </div>

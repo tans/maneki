@@ -1,10 +1,10 @@
     <div id="app" class="p1">
         <div class="m1 p1 items-center flex">
             <div class="mr1">共有 {{photos.length}}枚</div>
-            <div class="btn btn--blue mr1" @click="batchremove">バッチ削除 {{count()}}</div>
+            <div class="btn btn--blue mr1" @click="batchremove">画像削除 {{count()}}</div>
             <!-- <div class="btn btn--blue">自動クリーニング</div> -->
         </div>
-        <div class="m1 p1 ">删除不影响商品照片的正常访问</div>
+        <div class="m1 p1 ">削除画像を選択</div>
         <div class="m1 p1">
             <div v-for="photo,i in photos" class="inline-block" @click="toggle(photo)">
                 <img class="border" v-bind:class='{"border--silver":!photo.selected,"border--blue":photo.selected}' v-bind:src="photo.url|thumbnail" style="width: 80px; height: 80px;" />
@@ -36,7 +36,7 @@
                 },
             },
             methods: {
-                
+
                 count: function(){
                     return this.photos.filter((i)=> i.selected).length;
                 },
