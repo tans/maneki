@@ -159,7 +159,10 @@
 					<span style="width:80px;" class="px1 right-align"
 						><%=__('写真')%>:
 					</span>
-					<img v-if="selectedItem.photo" @click="selectItemPhoto()" v-bind:src="selectedItem.photo|thumbnail" style="width:60px;height:60px;"  />
+					<div class="mr1 col relative"  v-if="selectedItem.photo">
+						<img @click="selectItemPhoto()" v-bind:src="selectedItem.photo|thumbnail" style="width:60px;height:60px;"  />
+						<div @click="removeItemPhoto( )" class="bg-white border circle absolute" style="top:-8px;right:-8px;padding: 0;line-height: 0;"><img src="/img/feather/x.svg" style="width:18px;height:18px;margin:0;" /></div>
+					</div>
 					<img v-else @click="selectItemPhoto()" src='/img/plus.png' style="width:60px;height:60px;" />
 				</div>
 				<div class="flex items-start p1">
@@ -173,7 +176,7 @@
 							v-bind:src="photo | thumbnail"
 							style="width:60px;height:60px;"
 						/>
-							<div @click="removeItemPhoto(photo,i)" class="border circle absolute" style="top:-8px;right:-8px;padding: 0;line-height: 0;"><img src="/img/feather/x.svg" style="width:20px;height:20px;margin:0;" /></div>
+							<div @click="removeItemPhotos(photo,i)" class="border circle absolute" style="top:-8px;right:-8px;padding: 0;line-height: 0;"><img src="/img/feather/x.svg" style="width:18px;height:18px;margin:0;" /></div>
 						</div>
 						<img src='/img/plus.png' @click="addItemPhoto('', -1)" style="width:60px;height:60px;"/>
 					</div>
@@ -548,6 +551,10 @@
 					that.$set(that.selectedItem, 'photo' , photo.url);
 				}
 			},
+			removeItemPhoto:function(){
+				var that = this;
+				that.$set(that.selectedItem, 'photo' , '');
+			},
 			addItemPhoto: function(photo, index){
                 var that = this;
                 photoSelectorVm.show();
@@ -566,7 +573,7 @@
                 };
 
 			},
-			removeItemPhoto: function(photo, index){
+			removeItemPhotos: function(photo, index){
 				var that = this;
 
 				var photos = that.selectedItem.photos?that.selectedItem.photos:[] ;
