@@ -25,17 +25,23 @@
                 <div style="flex:1" class="px1 bold silver">
                     NO: {{order._id}}
                 </div>
-                <div class="px1 bold"><%=__('合计')%> ¥{{order.total | currency}}</div>
             </div>
+
 
             <div v-for="item in order.items" class="px1">
                 <div class="flex">
                     <div style="flex:1" class="bold font-13">{{item.name}} </div>
-                    <div class="px1 bold"> {{item.price}} x{{item.cnt}} </div>
+                    <div class="px1 bold"> {{item.price |currency}} x{{item.cnt}} </div>
                 </div>
                 <div class="bold navy" v-if="item.message"><%=__('商品')%><%=__('message')%>: {{item.message}}</div>
             </div>
             <div v-if="order.message" class="p1 bold navy"><%=__('订单')%><%=__('message')%>: {{order.message}}</div>
+
+            <div class="flex">
+                <div style="flex:1" class="px1 bold silver">
+                </div>
+                <div class="px1 bold"><%=__('合计')%> ¥{{order.total | currency}}</div>
+            </div>
 
             <div class="flex items-center justify-end p1" >
                 <div v-if="order.status==-1" >キャンセルしました</div>
@@ -59,7 +65,7 @@
             },
             filters: {
                 currency: function(num){
-                    return numeral(num).format('0[.]00')
+                    return numeral(num).format('0,0[.]00')
                 },
                 timestr: function(str){
                     var d = new Date(str)

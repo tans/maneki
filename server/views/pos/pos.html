@@ -9,14 +9,14 @@
         <div @click="selectQr(qrcode.qrNo)" v-bind:class="{activeqr: qrcode.qrNo == selected}" v-for="qrcode in qrcodes" class="col-3 dim border-box p1 bold border rounded">{{qrcode.name}} <span v-bind:class="{orange:grouped[qrcode.qrNo]}">{{grouped[qrcode.qrNo]}}</span></div>
         <div @click="selectQr('undefined')" v-bind:class="{activeqr:'undefined'==selected}" class="col-3 dim border-box p1 bold border rounded">其他 <span v-bind:class="{orange:grouped[undefined]}">{{grouped['undefined']}}</span></div>
     </div>
-    <div v-if="pannels['level2']" class="p1"> 
+    <div v-if="pannels['level2']" class="p1">
         <div class="flex p1 border-top border-bottom">
             <div style="flex:2">商品</div>
             <div style="flex:1">数量</div>
             <div style="flex:1" class="right-align">价格</div>
-        </div> 
+        </div>
         <div v-if="selectedOrders.length>0" class="border-bottom" style="border-width: 2px;">
-            <div v-for="order in selectedOrders" class="border-bottom border--silver">  
+            <div v-for="order in selectedOrders" class="border-bottom border--silver">
                 <div class="gray bold pt1 px1 flex">
                     <div style="flex: 1;">
                         <label class="pr2">
@@ -25,18 +25,18 @@
                     </div>
                     <div>{{order.createTime | timestr}}</div>
                 </div>
-                <div> 
+                <div>
                     <div v-for="item in order.items" class="p1">
                         <div class="flex items-center">
                             <div style="flex:2">{{item.name}}</div>
                             <div style="flex:1" class="flex items-center">
-                                <span class="px1">{{item.cnt}}</span> 
+                                <span class="px1">{{item.cnt}}</span>
                                 <!-- <img src="/img/feather/edit-2.svg" style="width: 16px;" /> -->
                             </div>
                             <div style="flex:1" class="right-align">{{item.price|currency}}</div>
                         </div>
                         <div v-if="item.message" class="gray">{{item.message}}</div>
-                    </div> 
+                    </div>
                     <div v-if="order.message" class="gray">{{order.message}}</div>
                 </div>
             </div>
@@ -56,7 +56,7 @@
                 <input class="block right-align" type="number" v-model="diff" @input="cal"/>
             </div>
         </div>
-  
+
         <div class="flex fixed items-center bottom-0 left-0 right-0 p1 bg-black white" style="">
             <!-- <div style="flex:1">
                 <div class="btn btn--black" >追加</div>
@@ -73,7 +73,7 @@
         <div class="p1 m1">
             <div class="btn" @click="goToPanel(2)">返回</div>
             <div>追加商品</div>
-        </div> 
+        </div>
     </div>
     <div v-if="pannels['level4']">
         <div class="p1 m1">
@@ -98,7 +98,7 @@
         data: {
             qrcodes: <%-JSON.stringify(qrcodes)%>,
             orders: [],
-            selected: '', 
+            selected: '',
             diff:0,
             selectAllCheck: true,
             selectedIds:{},
@@ -110,7 +110,7 @@
                 level4: true
             },
             menu:''
-        }, 
+        },
         created: function(){
             this.fetch();
             this.loadMenu();
@@ -121,12 +121,12 @@
                 return this.orders.filter(function(order){
                     if(that.selected == 'all'){
                         return true
-                    } 
+                    }
                     if(that.selected =='undefined'){
                         return order.qrNo === undefined
-                    } 
+                    }
                     return order.qrNo == that.selected;
-                }) 
+                })
             },
         },
         filters: {
@@ -137,10 +137,10 @@
                 }
             },
             currency: function(num){
-                return '￥'+numeral(num).format('0')
+                return '￥'+numeral(num).format('0,0')
             },
         },
-        methods:{ 
+        methods:{
             goToPanel: function(level){
                 for(i of [1,2,3,4]){
                     if(i==level){
@@ -157,7 +157,7 @@
                     that.menu = res.content.menu;
                 });
             },
-            checkAll: function(){  
+            checkAll: function(){
                 var that = this;
                 var selectedIds = {}
                 if(!this.selectAllCheck){
@@ -174,7 +174,7 @@
             cal: function(){
                 var total = 0;
                 var that = this;
-                
+
                 // this.selectedOrders.forEach(function(i){
                 //     if(that.selectedIds[i._id]){
                 //         total += i.total*1
@@ -187,7 +187,7 @@
                 }
                 if(!isNaN(parseFloat(this.diff))){
                     total += parseFloat(this.diff);
-                } 
+                }
 
                 return this.total = total;
             },

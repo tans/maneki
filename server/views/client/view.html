@@ -86,20 +86,20 @@
             </div>
 
             <div v-if="!selectedItem.skus" class="flex items-center pt1 justify-center">
-                 
+
             </div>
 
             <div v-else>
 
                 <div class="flex items-center pt1">
                     <div style="flex:1">基本  {{selectedItem.price | currency}}</div>
-                     
+
                 </div>
 
 
                 <div class="flex items-center pt1" v-for="sku in selectedItem.skus">
                     <div style="flex:1">{{sku.sku}}  {{sku.price | currency}}</div>
-                     
+
                 </div>
             </div>
 
@@ -134,14 +134,14 @@
                 this.shop.desc  = this.shop.desc.replace(/\n/g, '<br/>')
             }
             var that = this;
-            setInterval(function(){ 
-                if(that.shop.mode == 1 && that.qrcode){ 
+            setInterval(function(){
+                if(that.shop.mode == 1 && that.qrcode){
                     axios.post('/client/qr/'+that.qrcode.qrNo+'/live', {shopid: shopid,t: that.t}).then(function(res){
                         if(res.data.content.t =='fail'){
                             that.isOrderable = false;
                         }
-                    })                    
-                
+                    })
+
                 }
             }, 2000)
             this.getOrders();
@@ -339,7 +339,7 @@
                 return url;
             },
             currency: function(num){
-                return numeral(num).format('$0[.]00')
+                return numeral(num).format('$0,0[.]00')
             },
             ordersSum: function(orders){
                 var sum = 0;
