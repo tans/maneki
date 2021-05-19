@@ -20,13 +20,8 @@ var setUUID = async (ctx, next) => {
 };
 
 router.post("/shop/:shopid/data", setUUID, async (ctx) => {
-	const {
-		qrNo,
-		searchBand,
-		searchKind,
-		searchWord,
-		nextid,
-	} = ctx.request.body;
+	const { qrNo, searchBand, searchKind, searchWord, nextid } =
+		ctx.request.body;
 	// const cates = await ctx.db.CATE.find(
 	// 	{
 	// 		shopid: monk.id(ctx.params.shopid),
@@ -97,7 +92,7 @@ router.get("/shop/:shopid", setUUID, async (ctx) => {
 			status: { $gt: 0 },
 			deleted: { $ne: true },
 		},
-		{ sort: { priority: -1 }, limit: 3 }
+		{ sort: { priority: -1 } }
 	);
 	const items = await ctx.db.ITEM.find(
 		{
@@ -107,7 +102,7 @@ router.get("/shop/:shopid", setUUID, async (ctx) => {
 			// photo: { $exists: true },
 			cateid: { $in: cates.map((c) => c._id) },
 		},
-		{ sort: { _id: -1 }, limit: 1000 }
+		{ sort: { _id: -1 } }
 	);
 
 	// const items = await ctx.db.ITEM.find(
