@@ -488,14 +488,23 @@ var print = async function (order) {
 		await Printer.print(printer, tmpl);
 	});
 
-	if(qrcode && qrcode.email){
+	if (qrcode && qrcode.email) {
 		utils.sendMail({
-		    from: '"noreply" <noreply@caidan2.com>', // sender address
-		    to: qrcode.email, // list of receivers
-		    subject: "三幸ジャパン 注文詳細 " + qrcode.name + '様', // Subject line
-		    text: tmpl.replace(/<B>/g, "\n").replace(/<\/B>/g, " ").replace(/<RIGHT>/g, "\n").replace(/<\/RIGHT>/g, ""), // plain text body
-		    html: tmpl.replace(/\n/g, "<br>").replace(/<B>/g, "<div>").replace(/<\/B>/g, "</div>").replace(/<RIGHT>/g, "<div>").replace(/<\/RIGHT>/g, "</div>"), // html body
-		  }) 
+			from: '"noreply" <noreply@caidan2.com>', // sender address
+			to: qrcode.email, // list of receivers
+			subject: "三幸ジャパン 注文詳細 " + qrcode.name + "様", // Subject line
+			text: tmpl
+				.replace(/<B>/g, "\n")
+				.replace(/<\/B>/g, " ")
+				.replace(/<RIGHT>/g, "\n")
+				.replace(/<\/RIGHT>/g, ""), // plain text body
+			html: tmpl
+				.replace(/\n/g, "<br>")
+				.replace(/<B>/g, "<div>")
+				.replace(/<\/B>/g, "</div>")
+				.replace(/<RIGHT>/g, "<div>")
+				.replace(/<\/RIGHT>/g, "</div>"), // html body
+		});
 	}
 	// if (shop.printers) {
 	// 	const data = await axios.post(shop.printers, {

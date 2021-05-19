@@ -149,6 +149,8 @@
             <div class="bold" v-if="selectedItem.shiyou3"><span class="gray inline-block " style="width:90px">仕様3:</span> {{selectedItem.shiyou3}}</div>
             <div class="bold"><span class="gray inline-block " style="width:90px">原産国:</span> {{selectedItem.makein}}</div>
             <div class="bold"><span class="gray inline-block " style="width:90px">備考:</span> {{selectedItem.beikao}}</div>
+
+            <div class="bold font-15 navy  pt1 center" v-if="selectedItem.stock>0">カートに入れる🛒</div>
             <div class="flex items-center pt1 justify-center" v-if="selectedItem.stock>0">
                 <div class="flex dim p1 border rounded items-center" @click="subItem(selectedItem)">
                     <img src="<%=config.cdnUrl%>/img/feather/minus.svg" style="width: 12px;" />
