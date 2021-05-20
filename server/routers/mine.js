@@ -76,20 +76,34 @@ router.get("/photo/manage", checkLogin, async (ctx) => {
 	await ctx.render("mine/photo_manage", { layout: "mine_layout" });
 });
 router.get("/orders", checkLogin, async (ctx) => {
-	const { qrNo } = ctx.request.query;
+	const { qrNo, startDate, endDate } = ctx.request.query;
 	const filter = {
 		shopid: ctx.state.shop._id,
-		_id: {
-			$gt: utils.objectIdWithTimestamp(
-				moment().add(-30, "day").toDate().getTime()
-			),
-		},
 	};
-	if (qrNo) {
+
+	let limit = 100;
+	if (qrNo && qrNo > 1) {
+		limit = 1000;
 		filter.qrNo = parseInt(qrNo);
 	}
 
-	const orders = await ctx.db.ORDER.find(filter, { sort: { _id: -1 } });
+	if (startDate && startDate > "0") {
+		limit = 1000;
+		filter.createTime = {
+			$gt: new Date(startDate),
+		};
+	}
+	if (endDate && endDate > "0") {
+		limit = 1000;
+		filter.createTime = {
+			$lt: new Date(endDate),
+		};
+	}
+
+	const orders = await ctx.db.ORDER.find(filter, {
+		sort: { _id: -1 },
+		limit: limit,
+	});
 
 	for (order of orders) {
 		if (order.qrNo) {
@@ -123,6 +137,8 @@ router.get("/orders", checkLogin, async (ctx) => {
 		qrs,
 		layout: "mine_layout",
 		qrNo: qrNo,
+		startDate: startDate,
+		endDate: endDate,
 	});
 });
 

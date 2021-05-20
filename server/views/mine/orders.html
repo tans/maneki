@@ -2,20 +2,33 @@
 <div id="app">
     <div style="max-width:640px;" class="m1 p1">
         <div class="bold py1 flex">
-            <div style="flex:1">30日の<%=__('订单')%> :</div>
+            <div style="flex:1">注文履歴:</div>
             <div>
 				<a class="btn" href="/mine/orders/export">エクスポート</a>
 			</div>
         </div>
 
-        <div class="bold flex ">
+
+        <div class="bold flex py1">
             <div class="flex items-center">
-                <div>会員: </div>
-                <select class="m1" v-model="qrNo" @change="selectQr">
-                <option value="-1" >すべて</option>
-                <option v-for="item in qrs" v-bind:value="item.qrNo">{{item.name}}</option>
-            </select></div>
+                <div class="pl1">会員: </div>
+                <select class="m1" v-model="query.qrNo" >
+                    <option value="-1" >すべて</option>
+                    <option v-for="item in qrs" v-bind:value="item.qrNo">{{item.name}}</option>
+                </select></div>
         </div>
+        <div class="bold flex pt1">
+            <div class="flex items-center">
+                <div class="pl1">期間: </div>
+                <input type="date" class="p1" v-model="query.startDate">
+                <span> - </span>
+                <input type="date" class="p1" v-model="query.endDate">
+            </div>
+
+            <div class="flex items-center p1"><button class="btn btn--black" @click="search">确定</button></div>
+        </div>
+
+        <div class="flex justify-end py1">注文数: {{orders.length}}</div>
         <div v-if="orders.length>0"  style="box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.06);" class="items-start my2 p1" v-for="order in orders">
             <div class="px1 flex items-center">
                 <div style="flex:1" class=" bold font-12">{{order.createTime |timestr}} <span class="blue"> {{order.qrcode?order.qrcode.name:''}}</span></div>
@@ -30,12 +43,13 @@
 
             <div v-for="item in order.items" class="px1">
                 <div class="flex">
-                    <div style="flex:1" class="bold font-13">{{item.name}} </div>
-                    <div class="px1 bold"> {{item.price |currency}} x{{item.cnt}} </div>
+                    <div style="flex:1" class="bold font-13">{{item.name}}</div>
+                    <div class="px1 bold">{{item.price |currency}} x{{item.cnt}}</div>
+                    <div class="pl1 bold">小計 ¥{{item.price*item.cnt |currency}}</div>
                 </div>
-                <div class="bold navy" v-if="item.message"><%=__('商品')%><%=__('message')%>: {{item.message}}</div>
+                <div class="bold navy" v-if="item.message"><%=__('商品')%><%=__('メッセージ')%>: {{item.message}}</div>
             </div>
-            <div v-if="order.message" class="p1 bold navy"><%=__('订单')%><%=__('message')%>: {{order.message}}</div>
+            <div v-if="order.message" class="p1 bold navy"><%=__('订单')%><%=__('メッセージ')%>: {{order.message}}</div>
 
             <div class="flex">
                 <div style="flex:1" class="px1 bold silver">
@@ -57,10 +71,14 @@
             el: '#app',
             data: function(){
                 return {
-                    qrNo: <%=qrNo?qrNo:-1%>,
+
                     orders: <%-JSON.stringify(orders)%>,
                     qrs: <%-JSON.stringify(qrs)%>,
-
+                    query: {
+                        qrNo: <%=qrNo?qrNo:-1%>,
+                        startDate: "<%=startDate?startDate:-1%>",
+                        endDate: "<%=endDate?endDate:-1%>",
+                    }
                 }
             },
             filters: {
@@ -76,9 +94,10 @@
 
             },
             methods: {
-                selectQr: function(){
-                    location.href = '/mine/orders?qrNo='+this.qrNo;
+                search: function(){
+                    location.href = '/mine/orders?qrNo='+this.query.qrNo+'&startDate='+this.query.startDate+'&endDate='+this.query.endDate;
                 },
+
                 printOrder: function(orderid){
                     console.log(orderid)
                     axios.post('/api/order/'+orderid+'/print').then(function(){
