@@ -7,8 +7,8 @@ const { gt } = require("lodash");
 const router = new Router({ prefix: "/client" });
 
 router.get("/", async (ctx) => {
-	await ctx.redirect("/client/shop/5f4078b3f511f7533c56ab5b");
-	// await ctx.render("index");
+	// await ctx.redirect("/client/shop/5f4078b3f511f7533c56ab5b");
+	await ctx.render("index");
 });
 
 var setUUID = async (ctx, next) => {

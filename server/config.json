@@ -1,18 +1,9 @@
 {
-	"dbUrl": "jst02:jst0220200822@db.maneki.cc:27018/jst02?authSource=jst02",
+	"dbUrl": "maneki:maneki_miaodan@db.maneki.cc:27018/maneki?authSource=admin",
 	"language": "ja",
-	"homeUrl": "https://sankoujapan.maneki.cc/",
-	"cdnUrl":"https://sankoujapan.maneki.cc",
+	"homeUrl": "https://maneki.cc/v2/",
+	"cdnUrl":"https://cdn.maneki.cc/v2",
 	"dev": true,
-	"photoDir": "/data/photo/",
-	"store": {
-        "001":"東京",
-        "002":"静岡",
-        "003":"福岡",
-        "004":"瀋陽",
-        "005":"上海",
-        "006":"タイ"
-    },
-    "kinds": ["BAG", "CLOTHING", "ACCESSORY", "JEWELRY", "GEM",  "SCARF",  "WALLET", "SHOES", "SUNGLASSES", "WATCH", "BELT", "TABLEWARE", "ART", "FUNITURE", "LIGUOR", "OTHER"]
+	"photoDir": "/data/photo/"
 }
 

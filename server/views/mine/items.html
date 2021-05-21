@@ -17,17 +17,6 @@
 		</div>
 		<div v-if="menu.length" class="btn btn--blue btn--s mr1" @click="showAddItem"><%=__('添加商品')%></div>
 	</div>
-
-	<!-- <div   class="flex items-center ">
-		<div class="gray p1">全て仓库: </div>
-		<div class="p1 bold dim" @click="selectStore('')">未設定[{{storeStat['-']}}]</div>
-		<div class="p1 bold dim" @click="selectStore(id)" v-for="(name, id) in stores">{{name}} [{{storeStat[id]}}]</div>
-	</div>
-	<div class="flex items-center">
-		<div class="p1" style="flex:1">選択仓库: {{stores[storeid] || '未設定'}}</div>
-		<div class="p1 bold">search</div>
-		<input @input="search" v-model="searchWord"/>
-	</div> -->
 	<div class="md-flex" v-if="menu.length">
 		<div class="m1 p1 " style="min-width: 200px;">
 
@@ -191,16 +180,6 @@
                         </option>
                     </select>
 				</div>
-				<!-- <div class="flex items-center p1">
-					<span style="width:80px;" class="px1 right-align"
-						><%=__('倉庫')%>:
-					</span>
-					<select v-model="selectedItem.storeid">
-                        <option v-for="(name, id) in stores" v-bind:value="id">
-                            {{name}}
-                        </option>
-                    </select>
-				</div> -->
 				<div class="flex items-start p1">
 					<span style="width: 80px;" class="px1 right-align"></span>
 				</div>
@@ -225,18 +204,6 @@
             v-model="selectedItem.shangdai"
           />
         </div>
-				<!-- <div class="flex items-start p1">
-					<span style="width:80px;" class="px1 right-align"
-						><%=__('種類')%>:
-					</span>
-					<select
-						name="desc"
-						style="flex:1"
-						v-model="selectedItem.kind"
-					>
-						<option v-for="kind in kinds" v-bind:value="kind">{{kind}}</option>
-					</select>
-				</div> -->
         <div class="flex items-start p1">
           <span style="width:80px;" class="px1 right-align"
             >在庫数:
@@ -425,19 +392,14 @@
 		el: "#app",
 		data: function() {
 			return {
-				storeid: '',
 				menu: [],
-				nocates: [],
 				modalHeight: window.innerHeight-100,
 				itemModal: false,
 				cateModal: false,
 				selectedItem: {},
-				stores: JTL.store,
-				kinds: <%-JSON.stringify(config.kinds)%>,
 				selectedCate: {},
 				showCate: false,
 				searchWord: '',
-				storeStat:{}
 			};
         },
         created:function(){
@@ -494,10 +456,7 @@
                 }
                 return url;
             },
-			selectStore: function(storeid){
-				this.storeid = storeid;
-				this.refresh();
-			},
+
       refresh: function(){
 				var self = this;
 				NProgress.start();
@@ -512,12 +471,7 @@
 					self.menu = data.content.menu;
 					NProgress.done();
 				})
-				request.get('/api/shop/'+shopid+ '/nocates?storeid='+this.storeid).then(function(data){
-					self.nocates = data.content.items;
-				})
-				request.get('/api/stores/stat').then(function(data){
-					self.storeStat = data.content;
-				})
+
             },
 			closeModal: function() {
 				this.itemModal = false;

@@ -3,17 +3,17 @@ const config = require("./config");
 
 const DB = monk(config.dbUrl);
 
-const SHOP = DB.get("shop");
-const ITEM = DB.get("item");
-const ITEM_REMOVE = DB.get("item_remove");
-const CATE = DB.get("cate");
-const ORDER = DB.get("order");
-const QRCODE = DB.get("qrcode");
-const PRINTER = DB.get("printer");
-const SYSTEM = DB.get("system");
-const PHOTO = DB.get("photo");
-const LOG = DB.get("log");
-const POS = DB.get("pos");
+const SHOP = DB.get("z03_shop");
+const ITEM = DB.get("z03_item");
+const ITEM_REMOVE = DB.get("z03_item_remove");
+const CATE = DB.get("z03_cate");
+const ORDER = DB.get("z03_order");
+const QRCODE = DB.get("z03_qrcode");
+const PRINTER = DB.get("z03_printer");
+const SYSTEM = DB.get("z03_system");
+const PHOTO = DB.get("z03_photo");
+const LOG = DB.get("z03_log");
+const POS = DB.get("z03_pos");
 
 ITEM.getStoreid = function (storename) {
 	let storeid = "";

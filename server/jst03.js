@@ -21,7 +21,7 @@ render(app, {
 	viewExt: "html",
 	map: { html: "ejs" },
 	cache: false,
-	debug: false
+	debug: false,
 });
 
 app.use(async (ctx, next) => {
@@ -33,16 +33,16 @@ app.use(async (ctx, next) => {
 	ctx.cache = cache;
 	ctx.state.__ = __;
 	ctx.state.config = config;
-	ctx.error = message => {
+	ctx.error = (message) => {
 		ctx.body = {
 			status: false,
-			content: message
+			content: message,
 		};
 	};
-	ctx.success = data => {
+	ctx.success = (data) => {
 		ctx.body = {
 			status: true,
-			content: data
+			content: data,
 		};
 	};
 	try {
@@ -52,7 +52,7 @@ app.use(async (ctx, next) => {
 		if (ctx.path.indexOf("/api") == 0) {
 			return (ctx.body = {
 				status: false,
-				content: err.message
+				content: err.message,
 			});
 		}
 		await ctx.render("500", { message: err.message });
@@ -74,19 +74,19 @@ app.use(require("./routers/pos").routes());
 
 const router = new Router();
 
-router.get("/qr/:qrNo", ctx => {
+router.get("/qr/:qrNo", (ctx) => {
 	ctx.redirect("/client" + ctx.path);
 });
 
 app.use(mount("/photo", serve(path.join(__dirname, config.photoDir))));
 app.use(router.routes());
-app.on("error", function(err) {
+app.on("error", function (err) {
 	console.log(err);
 });
 
-app.listen(20201, err => {
+app.listen(20202, (err) => {
 	if (err) {
 		console.log(err);
 	}
-	console.log("maneki server listen 20201");
+	console.log("maneki server listen 20202");
 });
