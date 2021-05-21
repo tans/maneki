@@ -216,7 +216,9 @@ router.get("/qr/:qrNo", async (ctx) => {
 		t = "&t=" + t;
 	}
 
-	ctx.redirect("/client/shop/" + qrcode.shopid + "?qrNo=" + qrNo + t);
+	ctx.redirect(
+		config.homeUrl + "client/shop/" + qrcode.shopid + "?qrNo=" + qrNo + t
+	);
 });
 
 router.get("/order/:orderid", async (ctx) => {

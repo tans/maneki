@@ -3,6 +3,7 @@ const _ = require("lodash");
 const moment = require("moment");
 const monk = require("monk");
 const utils = require("../utils");
+const config = require("../config");
 const iconv = require("iconv-lite");
 
 const router = new Router({ prefix: "/mine" });
@@ -13,11 +14,11 @@ checkLogin = async (ctx, next) => {
 			return await next();
 		}
 	}
-	return ctx.redirect("/mine/sign");
+	return ctx.redirect(config.homeUrl + "mine/sign");
 };
 
 router.get("/", checkLogin, async (ctx) => {
-	await ctx.redirect("/mine/items");
+	await ctx.redirect(config.homeUrl + "mine/items");
 	return;
 	let printers = await ctx.db.PRINTER.find({ shopid: ctx.state.shop._id });
 	let qrcodes = await ctx.db.QRCODE.find(
@@ -45,7 +46,7 @@ router.get("/sign", async (ctx) => {
 	if (ctx.session.shop) {
 		ctx.state.shop = await ctx.db.SHOP.findOne(ctx.session.shop._id);
 		if (ctx.state.shop) {
-			return ctx.redirect("/mine/");
+			return ctx.redirect(config.homeUrl + "mine/");
 		}
 	}
 	await ctx.render("mine/sign");
@@ -58,7 +59,7 @@ router.get("/signup", async (ctx) => {
 	if (ctx.session.shop) {
 		ctx.state.shop = await ctx.db.SHOP.findOne(ctx.session.shop._id);
 		if (ctx.state.shop) {
-			return ctx.redirect("/mine/");
+			return ctx.redirect(config.homeUrl + "mine/");
 		}
 	}
 	await ctx.render("mine/signup");

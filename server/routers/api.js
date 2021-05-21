@@ -21,7 +21,7 @@ checkLogin = async (ctx, next) => {
 		ctx.state.shop._id = monk.id(ctx.state.shop._id);
 		return await next();
 	}
-	return ctx.redirect("/mine/sign");
+	return ctx.redirect(config.homeUrl + "mine/sign");
 };
 
 router.post("/signin", async (ctx) => {
@@ -87,7 +87,7 @@ router.post("/signup", async (ctx) => {
 
 router.get("/logout", (ctx) => {
 	ctx.session.shop = null;
-	return ctx.redirect("/");
+	return ctx.redirect(config.homeUrl);
 });
 
 router.post("/shop/:shopid/settings", async (ctx) => {
