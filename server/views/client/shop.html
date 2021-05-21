@@ -20,7 +20,18 @@
 </style>
 <div id="app" class="pb4" v-cloak>
 
-    <div style="" class="bg-white navy">
+    <div class="fixed top bg-black white left-0 right-0 flex items-center z2 px1" >
+        <div class="flex items-center" style="flex:1">
+            <div class="pl1"><%=__('分类')%>: </div>
+            <select class="m1" v-model="selectedCate" @change="quickNav" >
+                <option v-for="(cate, cindex) in cates" v-bind:value="cate._id ">{{cate.name}}</option>
+            </select>
+        </div>
+        <div v-if="qrcode.name" @click="showOrders" class="p1 bold underline">注文履歴</div>
+        <div v-if="qrcode.name" @click="showQr" class="p1 bold underline"><%=qrcode.name%>様</div>
+    </div>
+
+    <div style="padding-top: 40px ;" class="bg-white navy">
         <div class="bold font-13  p1   flex items-center">
             <%if(shop.logo){%>
                 <img class="mr1"  src="<%=shop.logo%>" style="width:40px;height:40px" />
@@ -29,11 +40,10 @@
                 <div><%=shop.name%></div>
                 <div class="p1 red bold font-13">{{shop.status==-1?'休業中':''}}</div>
             </div>
-            <div v-if="qrcode.name" @click="showOrders" class="p1 bold underline">注文履歴</div>
-            <div v-if="qrcode.name" @click="showQr" class="p1 bold underline"><%=qrcode.name%>様</div>
+
         </div>
 
-    <div   class="  p1 z2 bg-white" style="top:0px;">
+        <div   class="  p1 z2 bg-white" style="top:0px;">
             <div class="p1 bold" >
                 <div v-if="shop.tel" class="font-12 pt1 bold"><%=__('联系电话')%> :<%=shop.tel%></div>
                 <div v-if="shop.fax" class="font-12 pt1 bold"><%=__('FAX')%>: <%=shop.fax%></div>
@@ -45,10 +55,6 @@
             </div>
         </div>
     </div>
-
-
-
-
     <div v-show="isShowQr" @click="hideQr"
     class="fixed bottom-0 top-0 right-0 left-0 z1 bg-black"
     style="opacity: 0.5;">
@@ -62,7 +68,7 @@
 
 
     <div v-for="(cate, cindex) in cates" id="menu-inner" class="font-13 mt1 bold" v-if="cate.items">
-            <a class="dim block p1 text-decoration-none category-a" v-bind:href="'#cate'+cindex">{{cate.name}}</a>
+            <div v-bind:id="'cate'+cate._id" class="dim block p1 text-decoration-none category-a"  >{{cate.name}}</div>
             <div style="width: 100%;">
                 <div v-for="(item, index) in cate.items" class="bg-white m1 rounded"   @click="showItem(item)" >
                         <!-- <div v-bind:id="'cate'+cindex" class="mt1 px1 gray font-14 bold">{{cate.name}}</div> -->
@@ -74,7 +80,7 @@
                                 <div style="flex:1 " class="px1">
                                     <div class="font-13  bold navy">{{item.name}}</div>
                                     <div class="gray">{{item.code}}</div>
-                                    <div class="bold gray">在庫数 {{item.stock}}</div>
+                                    <div class="gray">在庫数 <span v-bind:class="{blue:item.stock>0,gray: item.stock<=0}">{{item.stock}}</span></div>
                                 </div>
                                 <div>
                                     <div class="relative gray font-14 bold">{{item.price |currency}}
@@ -150,7 +156,7 @@
             <div class="bold"><span class="gray inline-block " style="width:90px">原産国:</span> {{selectedItem.makein}}</div>
             <div class="bold"><span class="gray inline-block " style="width:90px">備考:</span> {{selectedItem.beikao}}</div>
 
-            <div class="bold font-15 navy  pt1 center" v-if="selectedItem.stock>0">カートに入れる🛒</div>
+            <div class="bold font-15 navy  pt1 center"  >カートに入れる🛒</div>
             <div class="flex items-center pt1 justify-center" v-if="selectedItem.stock>0">
                 <div class="flex dim p1 border rounded items-center" @click="subItem(selectedItem)">
                     <img src="<%=config.cdnUrl%>/img/feather/minus.svg" style="width: 12px;" />
@@ -159,6 +165,9 @@
                 <div class="flex dim border rounded p1 items-center" @click="addItem(selectedItem)">
                     <img src="<%=config.cdn%>/img/feather/plus.svg" style="width: 12px;" />
                 </div>
+            </div>
+            <div v-else class="p1 center red">
+                は売り切れです
             </div>
             <!-- <textarea v-if="selectedItem.ismessage"   rows="4" class="my1 font-15 p1 border-box" style="width:100%" placeholder="<%=__('商品')%><%=__('留言')%>"  v-model="selectedItem.message" @change="changeItemMessage"></textarea> -->
             <!-- <div @click="selectedItemMessageToggle()" v-else   class="p1 btn-link blue bold font-15 dim"><%=__('商品')%><%=__('留言')%></div> -->
@@ -175,7 +184,8 @@
         <!-- <div @click="showOrders" class="px2 bold flex items-center " style="width: 80px;height: 50px;">注文履歴</div> -->
         <div class="flex items-center px2  bg-gray"  style="flex:1;height: 50px;" @click="showConfirm">
             <div class="flex items-center " style="flex:1">
-                    <!-- <span class="px1 font-16"> x {{cart.totalCnt}}</span> -->
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-shopping-cart"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+                <span class="px1 font-16"> {{cart.totalCnt}}</span>
             </div>
             <span class="px2 font-15 bold">
                 {{cart.total| currency}}
@@ -318,6 +328,7 @@
         el: "#app",
         data: function() {
             return {
+                selectedCate:false,
                 searchFlag: false,
                 searchWord: '',
                 searchBand: false,
@@ -422,7 +433,9 @@
                 return url;
             },
 
-
+            quickNav: function(){
+                location.href="#cate"+this.selectedCate;
+            },
             // refresh: function(){
             //     var self = this;
             //     NProgress.start();
