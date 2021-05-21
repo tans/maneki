@@ -80,14 +80,14 @@
                                 <div style="flex:1 " class="px1">
                                     <div class="font-13  bold navy">{{item.name}}</div>
                                     <div class="gray">{{item.code}}</div>
-                                    <div class="gray">在庫数 <span v-bind:class="{blue:item.stock>0,gray: item.stock<=0}">{{item.stock}}</span></div>
-                                </div>
-                                <div>
+
+
+                                <div class="flex items-center">
+                                    <div style="flex:1" class="gray">在庫数 <span v-bind:class="{blue:item.stock>0,gray: item.stock<=0}">{{item.stock}}</span></div>
                                     <div class="relative gray font-14 bold">{{item.price |currency}}
                                         <div v-if="countItem(item)" class="absolute font-12 bg-red white circle center" style="height:18px;width:18px;top:-10px;right:-10px;line-height: 18px;">{{item| itemcnt}}</div>
                                     </div>
-                                    <span class="font-12 red pl1" v-if="item.status==0">は売り切れです</span>
-                                    <span class="font-12 red pl1" v-else>&nbsp;</span>
+                                </div>
                                 </div>
                             </div>
 
