@@ -2,14 +2,14 @@
 <%- include('../includes/photo_selector'); -%>
 
 
-<script src="/js/Sortable.min.js"></script>
+<script src="<%=config.homeUrl%>js/Sortable.min.js"></script>
 <!-- CDNJS :: Vue.Draggable (https://cdnjs.com/) -->
-<script src="/js/vuedraggable.umd.min.js"></script>
+<script src="<%=config.homeUrl%>js/vuedraggable.umd.min.js"></script>
 
 <div  id="app">
 	<div class="flex p1 justify-end items-center">
-		<a class="bold underline mx1" href="/mine/items_stock" >在庫を同期</a>
-		<a class="bold underline" href="/mine/items_csv">インポート/エクスポート</a>
+		<a class="bold underline mx1" href="<%=config.homeUrl%>mine/items_stock" >在庫を同期</a>
+		<a class="bold underline" href="<%=config.homeUrl%>mine/items_csv">インポート/エクスポート</a>
 	</div>
 	<div class="flex p1">
 		<div class="btn btn--blue btn--s  mr1" @click="showAddCate">
@@ -24,7 +24,7 @@
 
 			<draggable v-model="menu" handle=".handle" @change="cateMove()" >
 				<div  v-for="(cate,index) in menu" :class="{vhidden: cate.status == 0}" class="dim underline bold flex items-center" @click="showEditCate(cate)">
-					<img src="/img/feather/list.svg" style="width: 14px;" class="p1 handle" />{{index+1}}. {{cate.name}} [{{cate.items?cate.items.length:0}}]
+					<img src="<%=config.homeUrl%>img/feather/list.svg" style="width: 14px;" class="p1 handle" />{{index+1}}. {{cate.name}} [{{cate.items?cate.items.length:0}}]
 				</div>
 			</draggable>
 			<!-- <div class="p1 underline bold">未設定[{{nocates.length}}]</div> -->
@@ -39,7 +39,7 @@
 
 				<draggable v-model="cate.items" handle=".handle" @change="itemMove(cate)">
 					<div @click="showEditItem(item)" :class="{vhidden: item.status == 0}" v-for="(item,index) in cate.items" v-if="!item.hide" class="dim flex items-center">
-						<img src="/img/feather/list.svg" style="width: 14px;" class="p1 handle" />
+						<img src="<%=config.homeUrl%>img/feather/list.svg" style="width: 14px;" class="p1 handle" />
 						<div class="p1" v-if="item.photo">
 							<img v-lazy="thumbnail(item.photo)" style="width:60px;height:60px" />
 						</div>
@@ -377,7 +377,7 @@
 		</div>
 	</div>
 </div>
-<script src="/js/vue-lazyload.js"></script>
+<script src="<%=config.homeUrl%>js/vue-lazyload.js"></script>
 
 <script>
 	Vue.use(VueLazyload);
@@ -460,7 +460,7 @@
       refresh: function(){
 				var self = this;
 				NProgress.start();
-                request.get('/api/shop/'+shopid+'/allitems').then(function(data){
+                request.get('<%=config.homeUrl%>api/shop/'+shopid+'/allitems').then(function(data){
 					data.content.menu.forEach(function(cate){
 						if(cate.items){
 							cate.items.forEach(function(item){
@@ -545,14 +545,14 @@
             },
             addItem: function(item){
                 var self = this;
-                request.post('/api/shop/'+shopid+'/additem', {item: item}).then(function(res){
+                request.post('<%=config.homeUrl%>api/shop/'+shopid+'/additem', {item: item}).then(function(res){
                     self.cancelItem();
                     self.refresh();
                 })
             },
             saveItem: function(item){
                 var self = this;
-                request.post('/api/shop/'+shopid+'/saveitem', {item: item}).then(function(res){
+                request.post('<%=config.homeUrl%>api/shop/'+shopid+'/saveitem', {item: item}).then(function(res){
                     self.cancelItem();
                     self.refresh();
                 })
@@ -577,7 +577,7 @@
 				if(!confirm("削除の確認？")){
 					return;
 				};
-                request.post('/api/shop/'+shopid+'/removeitem', {item: {_id:item._id}}).then(function(res){
+                request.post('<%=config.homeUrl%>api/shop/'+shopid+'/removeitem', {item: {_id:item._id}}).then(function(res){
                     self.cancelItem();
                     self.refresh();
                 })
@@ -585,7 +585,7 @@
 			copyItem: function(item){
 				var self = this;
 				request
-					.post("/api/shop/" + shopid + "/copyitem", {
+					.post("<%=config.homeUrl%>api/shop/" + shopid + "/copyitem", {
 						itemid: item._id,
 					})
 					.then(function (res) {
@@ -595,20 +595,20 @@
 			},
 			itemMove:function(cate){
 				var self = this;
-				request.post('/api/shop/'+shopid+'/sortitem', {cateid: cate._id, sorts: cate.items.map((c)=>{return c._id})}).then(function(res){
+				request.post('<%=config.homeUrl%>api/shop/'+shopid+'/sortitem', {cateid: cate._id, sorts: cate.items.map((c)=>{return c._id})}).then(function(res){
                     self.refresh();
                 })
 			},
             addCate: function(cate){
                 var self = this;
-                request.post('/api/shop/'+shopid+'/addcate', {cate: cate}).then(function(res){
+                request.post('<%=config.homeUrl%>api/shop/'+shopid+'/addcate', {cate: cate}).then(function(res){
                     self.cancelCate();
                     self.refresh();
                 })
             },
             saveCate: function(cate){
                 var self = this;
-                request.post('/api/shop/'+shopid+'/savecate', {cate: cate}).then(function(res){
+                request.post('<%=config.homeUrl%>api/shop/'+shopid+'/savecate', {cate: cate}).then(function(res){
                     self.cancelCate();
                     self.refresh();
                 })
@@ -618,14 +618,14 @@
 				if(!confirm("削除の確認？")){
 					return;
 				};
-                request.post('/api/shop/'+shopid+'/removecate', {cate: cate}).then(function(res){
+                request.post('<%=config.homeUrl%>api/shop/'+shopid+'/removecate', {cate: cate}).then(function(res){
                     self.cancelCate();
                     self.refresh();
                 })
 			},
 			cateMove:function(){
 				var self = this;
-				request.post('/api/shop/'+shopid+'/sortcate', {sorts: this.menu.map((c)=>{return c._id})}).then(function(res){
+				request.post('<%=config.homeUrl%>api/shop/'+shopid+'/sortcate', {sorts: this.menu.map((c)=>{return c._id})}).then(function(res){
                     self.refresh();
                 })
 			}

@@ -29,7 +29,7 @@
 			<a
 				class="btn btn--blue btn--s"
 				target="_blank"
-				v-bind:href="'/api/items/export?encode='+exrule.encode"
+				v-bind:href="'<%=config.homeUrl%>api/items/export?encode='+exrule.encode"
 				>エクスポート</a
 			>
 		</div>
@@ -153,7 +153,7 @@
 			},
 			importItem:function(e){
 				var that = this;
-				request.post('/api/items/import', {items: this.items.slice(1, this.items.length)}).then(function(res){
+				request.post('<%=config.homeUrl%>api/items/import', {items: this.items.slice(1, this.items.length)}).then(function(res){
 					toast.success({
 						message:'import success'
 					})

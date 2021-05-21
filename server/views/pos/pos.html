@@ -153,7 +153,7 @@
             },
             loadMenu: function(){
                 var that = this;
-                request.get('/api/shop/'+shopid+'/allitems').then(function(res){
+                request.get('<%=config.homeUrl%>api/shop/'+shopid+'/allitems').then(function(res){
                     that.menu = res.content.menu;
                 });
             },
@@ -201,7 +201,7 @@
             },
             fetch: function(){
                 var that = this;
-                request.get('/pos/uncharged').then(function(data){
+                request.get('<%=config.homeUrl%>pos/uncharged').then(function(data){
                     var orders= data.content.orders;
                     console.log(orders)
                     var grouped =  _.countBy(orders, 'qrNo')
@@ -212,7 +212,7 @@
             },
             submit: function(){
                 var that = this;
-                request.post('/pos/submit', {
+                request.post('<%=config.homeUrl%>pos/submit', {
                     selectedIds: this.selectedIds,
                     diff: this.diff,
                     total: this.total

@@ -8,7 +8,7 @@
         <div class="gray font-15 bold py1">在庫を同期</div>
     </div>
 
-    <div class="m1 p1"> 
+    <div class="m1 p1">
 
         <div class="flex">
 			<div class="p1">文字エンコード</div>
@@ -99,7 +99,7 @@
 			},
 			importItem:function(e){
 				var that = this;
-				request.post('/api/items/import/stock', {items: this.items}).then(function(res){
+				request.post('<%=config.homeUrl%>api/items/import/stock', {items: this.items}).then(function(res){
                     that.results = res.content.results;
 					toast.success({
 						message:'変更成功'

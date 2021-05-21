@@ -6,8 +6,8 @@
             <td>category</td>
             <td>NO</td>
             <td>store</td>
-        </tr> 
-            <tr v-for="item in items"> 
+        </tr>
+            <tr v-for="item in items">
                 <td >{{item.createTime|timestr}}</td>
                 <td >{{item.name}}</td>
                 <td >{{item.cate?item.cate.name:''}}</td>
@@ -19,7 +19,7 @@
 
 <script>
     new Vue({
-        el:'#app', 
+        el:'#app',
         data:function(){
             return {
                 items: [],
@@ -40,7 +40,7 @@
         methods: {
             fetch:function(){
                 var self = this
-                request.get('/api/recent/items').then(function(res){
+                request.get('<%=config.homeUrl%>api/recent/items').then(function(res){
                     self.$set(self, 'items', res.content.items);
                 })
             }

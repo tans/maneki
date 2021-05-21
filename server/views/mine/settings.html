@@ -30,7 +30,7 @@
 			<div style="flex: 1;">
                 <a
                     class="navy"
-					href="/client/shop/<%=shop._id%>"
+					href="<%=config.homeUrl%>client/shop/<%=shop._id%>"
 					>SHOP 入口</a
                 >
 			</div>
@@ -53,7 +53,7 @@
 					style="line-height: 0;"
 					@click="showQrModal"
 				>
-					<img src="/img/feather/plus.svg" style="width: 13px;" />
+					<img src="<%=config.homeUrl%>img/feather/plus.svg" style="width: 13px;" />
 				</div>
 			</div>
 		</div>
@@ -108,7 +108,7 @@
 						{{currentQRCode.qrNo}}
 
 						<a
-							v-bind:href="'/qr/'+currentQRCode.qrNo"
+							v-bind:href="'<%=config.homeUrl%>qr/'+currentQRCode.qrNo"
 							v-if="currentQRCode._id"
 							class="btn btn--blue ml1"
 							><%=__('访问')%></a
@@ -348,8 +348,8 @@
                 <div class="btn btn--blue" @click="save">保存</div>
             </div>
 
-            <a class="mr1 btn" href="/mine/password">パスワード変更</a>
-            <a class="mr1 btn" href="/api/logout">ログアウト</a>
+            <a class="mr1 btn" href="<%=config.homeUrl%>mine/password">パスワード変更</a>
+            <a class="mr1 btn" href="<%=config.homeUrl%>api/logout">ログアウト</a>
         </div>
     </div>
 </div>
@@ -371,7 +371,7 @@
         },
         methods:{
             save:function(){
-                axios.post('/api/shop/<%=shop._id%>/settings', this.shop).then(function(res){
+                axios.post('<%=config.homeUrl%>api/shop/<%=shop._id%>/settings', this.shop).then(function(res){
                     toast.success({message: '<%=__("成功")%>'});
                 });
             },
@@ -383,7 +383,7 @@
                 }
             },
             changeStatus: function (e) {
-	            request.post('/api/shop/<%=shop._id%>/status', {
+	            request.post('<%=config.homeUrl%>api/shop/<%=shop._id%>/status', {
 	                shop: {
 	                    status: this.shop.status,
 	                    mode: this.shop.mode,
@@ -400,7 +400,7 @@
 	            this.newPrinterModal = false;
 	        },
 	        savePrinter: function () {
-	            request.post('/api/shop/<%=shop._id%>/printer', {
+	            request.post('<%=config.homeUrl%>api/shop/<%=shop._id%>/printer', {
 	                printer: this.currentPrinter
 	            }).then(function () {
 	                toast.success({
@@ -419,7 +419,7 @@
 	            this.isQrModal = false;
 	        },
 	        saveQRCode: function(){
-	            request.post('/api/shop/<%=shop._id%>/qrcode', {
+	            request.post('<%=config.homeUrl%>api/shop/<%=shop._id%>/qrcode', {
 	                qrcode: this.currentQRCode
 	            }).then(function () {
 	                toast.success({
@@ -432,7 +432,7 @@
 				if(!confirm("削除の確認？")){
 					return;
 				};
-	            request.post('/api/shop/<%=shop._id%>/qrcode/remove', {
+	            request.post('<%=config.homeUrl%>api/shop/<%=shop._id%>/qrcode/remove', {
 	                qrcode: this.currentQRCode
 	            }).then(function () {
 	                toast.success({
@@ -445,7 +445,7 @@
 				if(!confirm("削除の確認？")){
 					return ;
 				}
-				request.post('/api/shop/<%=shop._id%>/printer/remove', {
+				request.post('<%=config.homeUrl%>api/shop/<%=shop._id%>/printer/remove', {
 					printerid:this.currentPrinter._id
 				}).then(function(){
 					toast.success({

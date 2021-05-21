@@ -281,7 +281,7 @@
 
         <div v-for="order in orders" class="p1 my1 border--silver   border-bottom" style="width:280px;">
             <div class="font-12 bold py1">{{order.createTime | timestr}}</div>
-            <a v-bind:href="'/client/order/'+order._id" v-for="item in order.items" class="gray">
+            <a v-bind:href="'<%=config.homeUrl%>client/order/'+order._id" v-for="item in order.items" class="gray">
                 <div class="flex">
                     <div style="flex:1">{{item.name}}</div>
                     <div>{{item.price|currency}} x {{item.cnt}}</div>
@@ -357,12 +357,6 @@
                 this.shop.desc  = this.shop.desc.replace(/\n/g, '<br/>')
             }
             var that = this;
-            setInterval(function(){
-                if(that.qrcode && that.qrcode.shopid){
-                    axios.post('/client/qr/'+that.qrcode.qrNo+'/live', {shopid: shopid,t: that.t}).then(function(res){
-                    })
-                }
-            }, 20000)
             this.getOrders();
             NProgress.start();
             // this.refresh();
@@ -495,7 +489,7 @@
             },
             getOrders:function(){
                 var self = this;
-                request.post('/api/order/qr/recent', {shopid: shopid,qrNo: '<%=qrNo%>'}).then(function(res){
+                request.post('<%=config.homeUrl%>api/order/qr/recent', {shopid: shopid,qrNo: '<%=qrNo%>'}).then(function(res){
                     self.$set(self, 'orders',  res.content.orders)
                 })
             },
@@ -710,7 +704,7 @@
                 if(!confirm('確認して注文する')){
                     return;
                 }
-                request.post('/api/order/submit', this.cart).then(function(data){
+                request.post('<%=config.homeUrl%>api/order/submit', this.cart).then(function(data){
                     if(!data.status){
                         return toast.error({
                             message: data.content

@@ -4,7 +4,7 @@
         <div class="bold py1 flex">
             <div style="flex:1">注文履歴:</div>
             <div>
-				<a class="btn" href="/mine/orders/export">エクスポート</a>
+				<a class="btn" href="<%=config.homeUrl%>mine/orders/export">エクスポート</a>
 			</div>
         </div>
 
@@ -96,18 +96,18 @@
             },
             methods: {
                 search: function(){
-                    location.href = '/mine/orders?qrNo='+this.query.qrNo+'&startDate='+this.query.startDate+'&endDate='+this.query.endDate;
+                    location.href = '<%=config.homeUrl%>mine/orders?qrNo='+this.query.qrNo+'&startDate='+this.query.startDate+'&endDate='+this.query.endDate;
                 },
 
                 printOrder: function(orderid){
                     console.log(orderid)
-                    axios.post('/api/order/'+orderid+'/print').then(function(){
+                    axios.post('<%=config.homeUrl%>api/order/'+orderid+'/print').then(function(){
                         notice.success({message:'ok'})
                     })
                 },
                 cancelOrder: function(orderid){
                     if(confirm('sure to cancel order? [商品状態復元]')){
-                        axios.post('/api/order/'+orderid+'/cancel').then(function(){
+                        axios.post('<%=config.homeUrl%>api/order/'+orderid+'/cancel').then(function(){
                             notice.success({message:'キャンセル 完了しました'})
                         })
                     }

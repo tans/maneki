@@ -8,7 +8,7 @@
                     <input multiple class="absolute top-0 bottom-0 left-0 right-0" style="opacity: 0;" id="global-upload-input" type="file"  @change="upload()"/>
                 </button>
 
-                <a target="_blank" class="ml2" href="/mine/photo/manage">画像削除</a>
+                <a target="_blank" class="ml2" href="<%=config.homeUrl%>mine/photo/manage">画像削除</a>
             </div>
 
             <button @click="close" class="btn">閉じる</button>
@@ -24,7 +24,7 @@
 </div>
 
 <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/browser-image-compression@latest/dist/browser-image-compression.js"></script>
-<script src="/js/vue-lazyload.js"></script>
+<script src="<%=config.homeUrl%>js/vue-lazyload.js"></script>
 <script>
     Vue.use(VueLazyload);
     Vue.filter('cdn', function(url){
@@ -70,7 +70,7 @@
             },
             load:function(){
                 var that = this;
-                request.get('/api/shop/<%=shop._id%>/photos').then(function(data){
+                request.get('<%=config.homeUrl%>api/shop/<%=shop._id%>/photos').then(function(data){
                     that.photos  = data.content.photos;
                 })
             },
@@ -105,7 +105,7 @@
                         var formData = new FormData();
                         formData.append('file', compressedFile);
                         // Make the axios request
-                        axios.post( '/api/shop/<%=shop._id%>/photo/upload', formData ).then(that.load).then(function(){
+                        axios.post( '<%=config.homeUrl%>api/shop/<%=shop._id%>/photo/upload', formData ).then(that.load).then(function(){
                             that.clearUpload();
                         })
                     });

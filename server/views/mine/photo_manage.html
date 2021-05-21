@@ -42,7 +42,7 @@
                 },
                 load:function(){
                     var that = this;
-                    request.get('/api/shop/<%=shop._id%>/photos').then(function(data){
+                    request.get('<%=config.homeUrl%>api/shop/<%=shop._id%>/photos').then(function(data){
                         data.content.photos.forEach(function(p){
                             p.selected = false;
                         })
@@ -54,7 +54,7 @@
                         return;
                     };
                     var that = this;
-                    request.post('/api/photo/batchremove', {
+                    request.post('<%=config.homeUrl%>api/photo/batchremove', {
                         photoids: this.photos.filter((i)=>i.selected).map((i)=>i._id)
                     }).then(function(){
                         that.load();

@@ -91,13 +91,13 @@
                 // if(!this.form.name){
                 //     return toast.error({message:'<%=__('邮箱')%>'})
                 // }
-                axios.post("/api/signup", this.form).then(function(res) {
+                axios.post("<%=config.homeUrl%>api/signup", this.form).then(function(res) {
                     if (res.data.status) {
                         toast.success({
                             title: "OK",
                             message: "<%=__('成功')%>"
                         });
-                        return (location.href = "/mine");
+                        return (location.href = "<%=config.homeUrl%>mine");
                     }
                     toast.error({
                         message: res.data.content

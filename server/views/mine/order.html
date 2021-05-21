@@ -2,9 +2,9 @@
 	<div class="my2 border-top border-bottom" style="border-width: 2px;">
 		<div class="bold p1 flex items-center">
             <div class="h5" style="flex: 1;">
-                NO: {{order._id}}  
+                NO: {{order._id}}
             </div>
-            <div>{{order.createTime |timestr}}</div> 
+            <div>{{order.createTime |timestr}}</div>
         </div>
         <div>
             <div class="flex px1 border-top border-bottom">
@@ -23,8 +23,8 @@
                     </div>
                 </div>
                 <div v-if="item.message" class="gray">{{item.message}}</div>
-            </div> 
-            
+            </div>
+
             <div class="flex items-center p1" v-if="order.total">
                 <div style="flex: 1;" class="bold">小 計:</div>
                 <div>{{order.total | currency}}</div>
@@ -61,7 +61,7 @@
 <script>
 
     new Vue({
-        el: "#app", 
+        el: "#app",
         data:function(){
             return {
                 order: <%-JSON.stringify(order)%>,
@@ -89,27 +89,20 @@
         methods: {
             cancelOrder:function(orderid){
                 if(confirm('sure to cancel order? [商品状態復元]')){
-                    axios.post('/api/order/'+this.order._id+'/cancel').then(function(){
+                    axios.post('<%=config.homeUrl%>api/order/'+this.order._id+'/cancel').then(function(){
                         notice.success({message:'キャンセル 完了しました'})
                     })
                 }
             },
             remove:function(){
-                request.post('/api/order/'+this.order._id+'/remove').then(function(){
+                request.post('<%=config.homeUrl%>api/order/'+this.order._id+'/remove').then(function(){
                     toast.success({
                         message: "<%=__('删除')%> SUCCESS"
                     })
 
-                    location.href = '/mine/orders';
+                    location.href = '<%=config.homeUrl%>mine/orders';
                 })
             },
-            // print:function(){
-            //     request.post('/api/order/'+this.order._id+'/print').then(function(){
-            //         toast.success({
-            //             message: 'プリント SUCCESS'
-            //         })
-            //     })
-            // }
         }
     })
 </script>
