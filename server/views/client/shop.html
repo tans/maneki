@@ -36,11 +36,8 @@
             <%if(shop.logo){%>
                 <img class="mr1"  src="<%=shop.logo%>" style="width:40px;height:40px" />
             <%}%>
-            <div style="flex:1">
-                <div><%=shop.name%></div>
-                <div class="p1 red bold font-13">{{shop.status==-1?'休業中':''}}</div>
-            </div>
-
+            <div><%=shop.name%></div>
+            <div class="p1 red bold font-13">{{shop.status==-1?'休業中':''}}</div>
         </div>
 
         <div   class="  p1 z2 bg-white" style="top:0px;">
