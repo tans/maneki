@@ -14,7 +14,7 @@ const utils = require("../utils");
 const Printer = require("../printer");
 const router = new Router({ prefix: "/api" });
 const { translate: __ } = require("../languages");
-const { config } = require("process");
+const config = conf;
 checkLogin = async (ctx, next) => {
 	if (ctx.session.shop) {
 		ctx.state.shop = ctx.session.shop;
@@ -325,6 +325,7 @@ router.post("/shop/:shopid/qrcode", async (ctx) => {
 		{ qrNo: qrNo },
 		{
 			$set: {
+				url: config.homeUrl +'client/shop/' + shopid + "?qrNo=" + qrNo,
 				shopid: monk.id(shopid),
 				name: qrcode.name,
 				address: qrcode.address,
