@@ -102,8 +102,8 @@ router.post("/shop/:shopid/settings", async (ctx) => {
 		"concat",
 		"logo",
 		"printers",
-	];
-	console.log(shop);
+	]; 
+	
 	const updated = await db.SHOP.findOneAndUpdate(ctx.params.shopid, {
 		$set: _.pick(shop, fields),
 	});

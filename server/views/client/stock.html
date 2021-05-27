@@ -1,0 +1,42 @@
+<div class="p1 h3"><%=shop.name%> 在庫入力</div>
+
+<div id="app">
+	
+	<div class="py1">
+	<select v-model="selectedCate">
+		<option value="" selected>選択してください</option>
+		<option v-for="cate in cates" v-bind:value="cate" >{{cate.name}}</option>
+	</select>
+
+	</div>
+	<div class="py1">
+	<select v-if="selectedCate" v-model="selectedItem">
+		<option value=""  selected="">選択してください</option>
+		<option v-for="item in selectedCate.items" v-bind:value="item" >{{item.name}}</option>
+	</select>
+	</div>
+
+	<div class="py1">
+		<button class="btn btn--black">在庫入力</button>
+	</div>
+</div>
+<script type="text/javascript">
+	
+
+	var shopid = '<%=shop._id%>'; 
+    var app = new Vue({
+        el: "#app",
+        data: function() {
+            return { 
+                cates: <%-JSON.stringify(cates)%>,  
+                selectedCate: "",
+                selectedItem: "",
+            }
+        },
+        methods: {
+        	function(){
+        		
+        	}
+        }
+    })
+</script>
