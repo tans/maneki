@@ -703,7 +703,7 @@ router.post("/items/import", checkLogin, async (ctx) => {
 			caishu: i[4],
 			price: i[5],
 			shangdai: i[6],
-			stock: i[7],
+			stock: numeral(i[7]).value(),
 			level: i[8],
 			shiyou1: i[9],
 			shiyou2: i[10],
