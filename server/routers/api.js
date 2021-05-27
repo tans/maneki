@@ -87,7 +87,7 @@ router.post("/signup", async (ctx) => {
 
 router.get("/logout", (ctx) => {
 	ctx.session.shop = null;
-	return ctx.redirect(config.homeUrl);
+	return ctx.redirect('/');
 });
 
 router.post("/shop/:shopid/settings", async (ctx) => {
