@@ -1,144 +1,144 @@
 <!DOCTYPE html>
 <html>
-	<head>
-		<title>MANEKI</title>
-		<meta
-			name="viewport"
-			content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"
-		/>
-		<link rel="stylesheet" href="<%=config.cdnUrl%>/css/colors.css" />
-		<link rel="stylesheet" href="<%=config.cdnUrl%>/css/btns.css" />
-		<link rel="stylesheet" href="<%=config.cdnUrl%>/css/font.css" />
-		<link rel="stylesheet" href="<%=config.homeUrl%>css/jtl.css" />
-		<link rel="stylesheet" href="<%=config.cdnUrl%>/css/basscss.css" />
 
-		<link rel="stylesheet" href="<%=config.cdnUrl%>/css/mine.css" />
-		<link
-			rel="stylesheet"
-			href="<%=config.cdnUrl%>/css/iziToast.min.css"
-		/>
+<head>
+	<title>MANEKI</title>
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" />
+	<link rel="stylesheet" href="<%=config.cdnUrl%>/css/colors.css" />
+	<link rel="stylesheet" href="<%=config.cdnUrl%>/css/btns.css" />
+	<link rel="stylesheet" href="<%=config.cdnUrl%>/css/font.css" />
+	<link rel="stylesheet" href="<%=config.homeUrl%>css/jtl.css" />
+	<link rel="stylesheet" href="<%=config.cdnUrl%>/css/basscss.css" />
 
-		<%if(config.dev){%>
+	<link rel="stylesheet" href="<%=config.cdnUrl%>/css/mine.css" />
+	<link rel="stylesheet" href="<%=config.cdnUrl%>/css/iziToast.min.css" />
+
+	<%if(config.dev){%>
 		<script src="<%=config.cdnUrl%>/js/vue.js"></script>
 		<%}else{%>
-		<script src="<%=config.cdnUrl%>/js/vue.min.js"></script>
-		<%}%>
+			<script src="<%=config.cdnUrl%>/js/vue.min.js"></script>
+			<%}%>
 
-		<script src="<%=config.cdnUrl%>/js/axios.min.js"></script>
-		<script src="<%=config.cdnUrl%>/js/numeral.min.js"></script>
-		<script src="<%=config.cdnUrl%>/js/clipboard.min.js"></script>
-		<script src="<%=config.cdnUrl%>/js/lodash.min.js"></script>
-        <script src="<%=config.cdnUrl%>/js/sticky-sidebar.min.js"></script>
-        <script src="<%=config.cdnUrl%>/js/iziToast.min.js"></script>
-		<script src="<%=config.cdnUrl%>/js/request.js"></script>
-		<script src="<%=config.cdnUrl%>/js/jtl.js"></script>
-		<script src="<%=config.cdnUrl%>/js/numeral.local.js"></script>
-		<script src="<%=config.cdnUrl%>/js/nprogress.js"></script>
-		<script src="<%=config.cdnUrl%>/js/dayjs.min.js"></script>
-		<!-- <script src="https://js.fundebug.cn/fundebug.2.0.0.min.js" apikey="3a92232c821ae48b67461717c6b5d54e9f6e6aabb2d4a0818fa95cc807f0adab" crossorigin="anonymous"></script> -->
-        <link rel="stylesheet" href="<%=config.cdnUrl%>/css/nprogress.css"></script>
-		<style>
-			body {
-				margin: 0;
-            }
+				<script src="<%=config.cdnUrl%>/js/axios.min.js"></script>
+				<script src="<%=config.cdnUrl%>/js/numeral.min.js"></script>
+				<script src="<%=config.cdnUrl%>/js/clipboard.min.js"></script>
+				<script src="<%=config.cdnUrl%>/js/lodash.min.js"></script>
+				<script src="<%=config.cdnUrl%>/js/sticky-sidebar.min.js"></script>
+				<script src="<%=config.cdnUrl%>/js/iziToast.min.js"></script>
+				<script src="<%=config.cdnUrl%>/js/request.js"></script>
+				<script src="<%=config.cdnUrl%>/js/jtl.js"></script>
+				<script src="<%=config.cdnUrl%>/js/numeral.local.js"></script>
+				<script src="<%=config.cdnUrl%>/js/nprogress.js"></script>
+				<script src="<%=config.cdnUrl%>/js/dayjs.min.js"></script>
+				<!-- <script src="https://js.fundebug.cn/fundebug.2.0.0.min.js" apikey="3a92232c821ae48b67461717c6b5d54e9f6e6aabb2d4a0818fa95cc807f0adab" crossorigin="anonymous"></script> -->
+				<link rel="stylesheet" href="<%=config.cdnUrl%>/css/nprogress.css">
+				</script>
+				<style>
+					body {
+						margin: 0;
+					}
 
-            #nprogress .bar {
-                background: RGB(19, 170, 82);
-                position: fixed;
-                z-index: 1031;
-                top: 0;
-                left: 0;
-                width: 100%;
-                height: 3px
-            }
+					#nprogress .bar {
+						background: RGB(19, 170, 82);
+						position: fixed;
+						z-index: 1031;
+						top: 0;
+						left: 0;
+						width: 100%;
+						height: 3px
+					}
+				</style>
+</head>
 
-		</style>
-	</head>
-	<body>
-		<div style="max-width:1280px;margin:0 auto;">
-			<div class="clearfix md-flex items-center p1 bg-white mb1">
-				<div class="sm-col" style="flex:1">
-					<div class="flex items-center bold">
-						<div style="flex:1">
-							<a href="<%=config.homeUrl%>"><%=shop.name%></a>
-						</div>
+<body>
+	<div style="max-width:1280px;margin:0 auto;">
+		<div class="clearfix md-flex items-center p1 bg-white mb1">
+			<div class="sm-col" style="flex:1">
+				<div class="flex items-center bold">
+					<div style="flex:1">
+						<a href="<%=config.homeUrl%>">
+							<%=shop.name%>
+						</a>
 					</div>
 				</div>
 			</div>
+		</div>
 
-			<div class="display-none xs-show sm-show p1">
-				<div class="flex items-center bold">
-					<a
-						href="<%=config.homeUrl%>mine/items"
-						style="flex:1"
-						class=" p1 center underline navy"
-					>
-						<%=__('菜单')%>
-					</a>
-					<a
-						href="<%=config.homeUrl%>mine/orders"
-						style="flex:1"
-						class=" p1 center underline navy"
-					>
-						<%=__('订单')%>履歴
-					</a>
-					<a
-						href="<%=config.homeUrl%>mine/qrcodes"
-						style="flex:1"
-						class=" p1 center underline navy"
-					>
-						会員
-					</a>
+		<div class="display-none xs-show sm-show p1">
+			<div class="flex items-center bold">
+				<a href="<%=config.homeUrl%>mine/items" style="flex:1" class=" p1 center underline navy">
+					<%=__('菜单')%>
+				</a>
+				<a href="<%=config.homeUrl%>mine/orders" style="flex:1" class=" p1 center underline navy">
+					<%=__('订单')%>履歴
+				</a>
 
-					<a
-						href="<%=config.homeUrl%>mine/settings"
-						style="flex:1"
-						class=" p1 center underline navy"
-					>
-						<%=__('设置')%>
-					</a>
-				</div>
+				<a href="<%=config.homeUrl%>mine/stock" style="flex:1" class=" p1 center underline navy">
+					ストック
+				</a>
+
+				<a href="<%=config.homeUrl%>mine/qrcodes" style="flex:1" class=" p1 center underline navy">
+					会員
+				</a>
+
+				<a href="<%=config.homeUrl%>mine/settings" style="flex:1" class=" p1 center underline navy">
+					<%=__('设置')%>
+				</a>
 			</div>
+		</div>
 
-			<div class="flex items-start">
-				<div class="sm-col  xs-hide sm-hide bold px2 font-14">
-					<!-- <a href="/mine" class="navy p1 ">
+		<div class="flex items-start">
+			<div class="sm-col  xs-hide sm-hide bold px2 font-14">
+				<!-- <a href="/mine" class="navy p1 ">
 						<div class="flex items-center px1 m1">
 							<img src="/img/feather/home.svg" style="width:18px" class="px1"/><%=__('首页')%>
 						</div></a
 					> -->
-					<a href="<%=config.homeUrl%>mine/items" class="navy p1 ">
-						<div class="flex items-center  px1 m1">
-							<img src="<%=config.homeUrl%>img/feather/menu.svg" style="width:18px" class="px1"/><%=__('菜单')%>
-						</div></a
-					>
-					<a href="<%=config.homeUrl%>mine/orders" class="navy p1 ">
-						<div class="flex items-center  px1 m1">
-							<img src="<%=config.homeUrl%>img/feather/shopping-cart.svg" style="width:18px" class="px1"/><%=__('订单')%>
-						</div></a
-					>
-					<a href="<%=config.homeUrl%>mine/qrcodes" class="navy p1 ">
-						<div class="flex items-center  px1 m1">
-							<img src="<%=config.homeUrl%>img/feather/users.svg" style="width:18px" class="px1"/><%=__('会員')%>
-						</div></a
-					>
-					<a href="<%=config.homeUrl%>mine/settings" class="navy p1 ">
-						<div class="flex items-center  px1 m1">
-							<img src="<%=config.homeUrl%>img/feather/settings.svg" style="width:18px" class="px1"/><%=__('设置')%>
-						</div></a
-					>
-				</div>
-				<div style="flex:1" class="mine-main p1 m1">
-					<%- body %>
-				</div>
-			</div>
+				<a href="<%=config.homeUrl%>mine/items" class="navy p1 ">
+					<div class="flex items-center  px1 m1">
+						<img src="<%=config.homeUrl%>img/feather/menu.svg" style="width:18px" class="px1" />
+						<%=__('菜单')%>
+					</div>
+				</a>
+				<a href="<%=config.homeUrl%>mine/orders" class="navy p1 ">
+					<div class="flex items-center  px1 m1">
+						<img src="<%=config.homeUrl%>img/feather/shopping-cart.svg" style="width:18px" class="px1" />
+						<%=__('订单')%>
+					</div>
+				</a>
+ 
 
-			<div class="m4 center  font-12 bold">
-				<!-- <a class="gray" href="<%=config.homeUrl%>">© MANEKI</a> -->
+				<a href="<%=config.homeUrl%>mine/stockchange" class="navy p1 ">
+					<div class="flex items-center  px1 m1">
+						<img src="<%=config.homeUrl%>img/feather/inbox.svg" style="width:18px" class="px1" />
+						<%=__('ストック')%>
+					</div>
+				</a>
+				<a href="<%=config.homeUrl%>mine/qrcodes" class="navy p1 ">
+					<div class="flex items-center  px1 m1">
+						<img src="<%=config.homeUrl%>img/feather/users.svg" style="width:18px" class="px1" />
+						<%=__('会員')%>
+					</div>
+				</a>
+				<a href="<%=config.homeUrl%>mine/settings" class="navy p1 ">
+					<div class="flex items-center  px1 m1">
+						<img src="<%=config.homeUrl%>img/feather/settings.svg" style="width:18px" class="px1" />
+						<%=__('设置')%>
+					</div>
+				</a>
+			</div>
+			<div style="flex:1" class="mine-main p1 m1">
+				<%- body %>
 			</div>
 		</div>
-		<script>
-			var toast = iziToast;
-		</script>
-	</body>
+
+		<div class="m4 center  font-12 bold">
+			<!-- <a class="gray" href="<%=config.homeUrl%>">© MANEKI</a> -->
+		</div>
+	</div>
+	<script>
+		var toast = iziToast;
+	</script>
+</body>
+
 </html>

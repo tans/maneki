@@ -1,5 +1,6 @@
 const Router = require("koa-router");
 const monk = require("monk");
+const config = require("../config");
 const moment = require("moment");
 const _ = require("lodash");
 const UUID = require("uuid/v1");
@@ -8,7 +9,7 @@ const router = new Router({ prefix: "/client" });
 
 router.get("/", async (ctx) => {
 	// await ctx.redirect("/client/shop/5f4078b3f511f7533c56ab5b");
-	await ctx.render("index");
+	await ctx.redirect(config.homeUrl + 'mine');
 });
 
 var setUUID = async (ctx, next) => {

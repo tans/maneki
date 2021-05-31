@@ -1,0 +1,52 @@
+<div id="app">
+    <div style="max-width:640px;" class="m1 p1">
+        <div class="bold py1 flex">
+            <div style="flex:1">変更ログ:</div>
+            
+        </div>
+    </div>
+
+
+    <div class="flex m1 p1 bg-black white">
+        <div style="width: 120px;">時刻</div>
+        <div style="flex:1;">カテゴリー</div>
+        <div style="flex:1;">商品</div>
+        <div style="width: 50px;">変更前</div>
+        <div style="width: 50px;">変更数量</div>
+        <div style="width: 50px;">変更後</div>
+    </div>
+    <div  style="background-color: #f9fafa;" v-for="stock in stocks" class="flex items-center m1 p1" >
+        <div style="width: 120px;">{{stock.createTime |timestr}}</div>
+        <div style="flex:1">
+            <div class="bold">{{stock.cateName}}</div> 
+        </div> 
+        <div style="flex:1">
+            <div class="bold">{{stock.itemName}}</div> 
+        </div> 
+        <div style="width: 50px;">{{stock.beforeStock}}</div>
+        <div style="width: 50px;">{{stock.number}}</div>
+        <div style="width: 50px;">{{stock.afterStock}}</div>
+    </div>
+
+</div>
+
+
+<script>
+    var app = new Vue({
+        el: '#app',
+        data: function(){
+            return {
+
+                stocks: <%-JSON.stringify(stocks)%>,  
+            }
+        }, 
+        filters:{
+            timestr: function(str){
+                    var d = new Date(str)
+                    if(d && d.toLocaleString){
+                        return d.toLocaleString()
+                    }
+                },
+        }
+    })
+</script>

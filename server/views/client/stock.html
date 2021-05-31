@@ -1,42 +1,69 @@
-<div class="p1 h3"><%=shop.name%> 在庫入力</div>
+<div class="p1 h3">
+	<%=shop.name%> 在庫入力
+</div>
 
-<div id="app">
-	
-	<div class="py1">
-	<select v-model="selectedCate">
-		<option value="" selected>選択してください</option>
-		<option v-for="cate in cates" v-bind:value="cate" >{{cate.name}}</option>
-	</select>
+<div id="app"> 
+	<div class="p1 flex items-center">
+		<div style="width:80px" class="bold gray">カテゴリー</div>
+		<select v-model="selectedCate">
+			<option value="" selected>選択してください</option>
+			<option v-for="cate in cates" v-bind:value="cate">{{cate.name}}</option>
+		</select>
 
 	</div>
-	<div class="py1">
-	<select v-if="selectedCate" v-model="selectedItem">
-		<option value=""  selected="">選択してください</option>
-		<option v-for="item in selectedCate.items" v-bind:value="item" >{{item.name}}</option>
-	</select>
+	<div class="p1 flex items-center">
+		<div style="width:80px" class="bold gray">商品</div>
+		<select v-if="selectedCate" v-model="selectedItem">
+			<option value="" selected="">選択してください</option>
+			<option v-for="item in selectedCate.items" v-bind:value="item">{{item.name}}</option>
+		</select>
 	</div>
 
-	<div class="py1">
-		<button class="btn btn--black">在庫入力</button>
+	<div class="p1 flex items-center">
+		<div style="width:80px" class="bold gray"> 数量</div>
+		<input type="number" v-model="number" />
+	</div>
+
+	<div class="p1">
+		<button class="btn btn--black" @click="stockchange">在庫入力</button>
 	</div>
 </div>
 <script type="text/javascript">
-	
 
-	var shopid = '<%=shop._id%>'; 
-    var app = new Vue({
-        el: "#app",
-        data: function() {
-            return { 
-                cates: <%-JSON.stringify(cates)%>,  
-                selectedCate: "",
-                selectedItem: "",
-            }
-        },
-        methods: {
-        	function(){
-        		
-        	}
-        }
-    })
+
+	var shopid = '<%=shop._id%>';
+	var app = new Vue({
+		el: "#app",
+		data: function () {
+			return {
+				cates: <%-JSON.stringify(cates) %>,
+				selectedCate: "",
+				selectedItem: "",
+				number: 1,
+			}
+		},
+		methods: {
+			stockchange: function() {
+				var self = this;
+				if (confirm(this.selectedItem.name + ' 在庫数量:' + this.selectedItem.stock +" , " + '在庫入力: ' + this.number + " 確認する"  )) { 
+					request.post('<%=config.homeUrl%>api/stock/change', {
+						itemid: this.selectedItem._id,
+						number: this.number
+					}).then(function (res) {
+						console.log(res);
+
+						let item = res.content.item;
+						// self.selectedCate = "";
+						// self.selectedItem = "";
+						// self.number = 1
+						toast.success({
+							message: item.name + '在庫数量' + item.stock
+						})
+
+						location.reload();
+					})
+				}
+			}
+		}
+	})
 </script>

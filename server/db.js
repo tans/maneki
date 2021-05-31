@@ -14,6 +14,7 @@ const SYSTEM = DB.get("z03_system");
 const PHOTO = DB.get("z03_photo");
 const LOG = DB.get("z03_log");
 const POS = DB.get("z03_pos");
+const STOCK = DB.get("z03_stock");
 
 ITEM.getStoreid = function (storename) {
 	let storeid = "";
@@ -40,4 +41,5 @@ module.exports = {
 	PHOTO,
 	LOG,
 	POS,
+	STOCK,
 };

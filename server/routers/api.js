@@ -102,8 +102,8 @@ router.post("/shop/:shopid/settings", async (ctx) => {
 		"concat",
 		"logo",
 		"printers",
-	]; 
-	
+	];
+
 	const updated = await db.SHOP.findOneAndUpdate(ctx.params.shopid, {
 		$set: _.pick(shop, fields),
 	});
@@ -325,7 +325,7 @@ router.post("/shop/:shopid/qrcode", async (ctx) => {
 		{ qrNo: qrNo },
 		{
 			$set: {
-				url: config.homeUrl +'client/shop/' + shopid + "?qrNo=" + qrNo,
+				url: config.homeUrl + 'client/shop/' + shopid + "?qrNo=" + qrNo,
 				shopid: monk.id(shopid),
 				name: qrcode.name,
 				address: qrcode.address,
@@ -354,6 +354,33 @@ router.post("/shop/:shopid/qrcode/remove", async (ctx) => {
 	);
 	return ctx.success(__("成功"));
 });
+
+router.post('/stock/change', async (ctx) => {
+	let { itemid, number } = ctx.request.body;
+	itemid = monk.id(itemid)
+
+	const bitem = await ctx.db.ITEM.findOne(itemid)
+
+
+	const item = await ctx.db.ITEM.findOneAndUpdate(itemid, {
+		$inc: {
+			stock: number * 1
+		}
+	})
+	const cate = await ctx.db.CATE.findOne(item.cateid);
+	await db.STOCK.insert({
+		itemName: item.name,
+		cateName: cate.name,
+		itemid: itemid,
+		shopid: item.shopid,
+		number: number * 1,
+		beforeStock: bitem.stock,
+		afterStock: item.stock,
+		createTime: new Date()
+	})
+
+	return ctx.success({ item });
+})
 router.post("/order/submit", async (ctx) => {
 	const order = ctx.request.body;
 	order.uuid = ctx.session.uuid;

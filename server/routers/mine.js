@@ -191,6 +191,16 @@ router.get("/items_stock", checkLogin, async (ctx) => {
 	});
 });
 
+
+router.get("/stockchange", checkLogin, async (ctx) => {
+
+	let stocks = await ctx.db.STOCK.find({shopid: ctx.state.shop._id}, {sort:{_id:-1}})
+	await ctx.render("mine/stockchange", {
+		layout: "mine_layout",
+		stocks
+	});
+});
+
 router.get("/items_csv", checkLogin, async (ctx) => {
 	await ctx.render("mine/items_csv", {
 		layout: "mine_layout",
