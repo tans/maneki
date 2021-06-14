@@ -94,19 +94,19 @@
 					<div class="bold py1">
 						<%=__('商品编辑')%>
 					</div>
-					<div class="flex items-start p1">
+					<!-- <div class="flex items-start p1">
 						<span style="width:80px;" class="px1 right-align">
 							<%=__('商品コード')%>:
 						</span>
 						<input name="name" style="flex:1" v-model="selectedItem.code" />
-					</div>
+					</div> -->
 					<div class="flex items-start p1">
 						<span style="width:80px;" class="px1 right-align">
 							<%=__('商品名')%>:
 						</span>
 						<input name="name" style="flex:1" v-model="selectedItem.name" />
 					</div>
-					<div class="flex items-start p1">
+					<!-- <div class="flex items-start p1">
 						<span style="width:80px;" class="px1 right-align">
 							<%=__('サイズ')%>:
 						</span>
@@ -117,7 +117,7 @@
 							<%=__('才数')%>:
 						</span>
 						<input name="name" style="flex:1" v-model="selectedItem.caishu" />
-					</div>
+					</div> -->
 
 					<div class="flex items-center p1">
 						<span style="width:80px;" class="px1 right-align">
@@ -176,7 +176,7 @@
 						</span>
 						<input name="price" style="flex:1" v-model="selectedItem.price" />
 					</div>
-					<div class="flex items-start p1">
+					<!-- <div class="flex items-start p1">
 						<span style="width:80px;" class="px1 right-align">
 							<%=__('上代')%>:
 						</span>
@@ -222,24 +222,25 @@
 						<span style="width:80px;" class="px1 right-align">備考:
 						</span>
 						<input name="beikao" style="flex:1" v-model="selectedItem.beikao" />
-					</div>
+					</div> -->
 
 
 
 
 
 
-					<!-- <div class="flex items-start p1">
+					<div class="flex items-start p1">
           <span style="width:80px;" class="px1 right-align"
-            ><%=__('NO')%>:
+            ><%=__('備考')%>:
           </span>
-          <input
+          <textarea
             name="desc"
             style="flex:1"
             v-model="selectedItem.desc"
-          />
+						rows="4"
+          /></textarea>
         </div>
-				<div class="flex items-start p1">
+				<!-- <div class="flex items-start p1">
 					<span style="width:80px;" class="px1 right-align"
 						>内容:
 					</span>
