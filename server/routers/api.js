@@ -759,11 +759,11 @@ router.post("/items/import", checkLogin, async (ctx) => {
 		}
 		let exists = await ctx.db.ITEM.findOne(
 			{ code: item.code },
-			{ fields: ["code"] }
+			{ fields: ["code", '_id'] }
 		);
 		if (exists) {
 			await ctx.db.ITEM.findOneAndUpdate(
-				{ _id: monk.id(item._id) },
+				{ _id: monk.id(exists._id) },
 				{
 					$set: item,
 				}
