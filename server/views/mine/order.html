@@ -95,6 +95,9 @@
                 }
             },
             remove:function(){
+                if(!confirm("削除の確認？")){
+					return;
+				};
                 request.post('<%=config.homeUrl%>api/order/'+this.order._id+'/remove').then(function(){
                     toast.success({
                         message: "<%=__('删除')%> SUCCESS"

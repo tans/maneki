@@ -637,9 +637,7 @@ router.post("/shop/:shopid/photo/upload", async (ctx) => {
 			.resize({ width: 720 })
 			.toFile(path.resolve(photoDir, photoName));
 	} else {
-		await imgSharp
-			.resize({ width: 200 })
-			.toFile(path.resolve(photoDir, photoName));
+		await imgSharp.toFile(path.resolve(photoDir, photoName));
 	}
 	await imgSharp
 		.resize({

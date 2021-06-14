@@ -1,59 +1,71 @@
-
 <%- include('../includes/photo_selector'); -%>
 
 
-<script src="<%=config.homeUrl%>js/Sortable.min.js"></script>
-<!-- CDNJS :: Vue.Draggable (https://cdnjs.com/) -->
-<script src="<%=config.homeUrl%>js/vuedraggable.umd.min.js"></script>
+	<script src="<%=config.homeUrl%>js/Sortable.min.js"></script>
+	<!-- CDNJS :: Vue.Draggable (https://cdnjs.com/) -->
+	<script src="<%=config.homeUrl%>js/vuedraggable.umd.min.js"></script>
 
-<div  id="app">
-	<div class="flex p1 justify-end items-center">
-		<a class="bold underline mx1" href="<%=config.homeUrl%>mine/items_stock" >在庫を同期</a>
-		<a class="bold underline" href="<%=config.homeUrl%>mine/items_csv">インポート/エクスポート</a>
-	</div>
-	<div class="flex p1">
-		<div class="btn btn--blue btn--s  mr1" @click="showAddCate">
-			<%=__('添加分类')%>
+	<div id="app">
+		<div class="flex p1 justify-end items-center">
+			<a class="bold underline mx1" href="<%=config.homeUrl%>mine/items_stock">在庫を同期</a>
+			<a class="bold underline" href="<%=config.homeUrl%>mine/items_csv">インポート/エクスポート</a>
 		</div>
-		<div v-if="menu.length" class="btn btn--blue btn--s mr1" @click="showAddItem"><%=__('添加商品')%></div>
-	</div>
-	<div class="md-flex" v-if="menu.length">
-		<div class="m1 p1 " style="min-width: 200px;">
+		<div class="flex p1">
+			<div class="btn btn--blue btn--s  mr1" @click="showAddCate">
+				<%=__('添加分类')%>
+			</div>
+			<div v-if="menu.length" class="btn btn--blue btn--s mr1" @click="showAddItem">
+				<%=__('添加商品')%>
+			</div>
+		</div>
+		<div class="md-flex" v-if="menu.length">
+			<div class="m1 p1 " style="min-width: 200px;">
 
-            <div class="bold"><%=__('分类')%></div>
-
-			<draggable v-model="menu" handle=".handle" @change="cateMove()" >
-				<div  v-for="(cate,index) in menu" :class="{vhidden: cate.status == 0}" class="dim underline bold flex items-center" @click="showEditCate(cate)">
-					<img src="<%=config.homeUrl%>img/feather/list.svg" style="width: 14px;" class="p1 handle" />{{index+1}}. {{cate.name}} [{{cate.items?cate.items.length:0}}]
+				<div class="bold">
+					<%=__('分类')%>
 				</div>
-			</draggable>
-			<!-- <div class="p1 underline bold">未設定[{{nocates.length}}]</div> -->
-		</div>
-		<div class="m1 p1" style="flex:1">
-            <div class="bold px1 flex">
-              <div style="flex:1"><%=__('商品')%><%=__('名称')%></div>
-              <div><%=__('税抜き価格')%></div>
-            </div>
-            <div v-for="(cate, cindex) in menu" >
-				<div class="px1 my1 font-13 bg-gray white rounded">{{cindex+1}} {{cate.name}}</div>
 
-				<draggable v-model="cate.items" handle=".handle" @change="itemMove(cate)">
-					<div @click="showEditItem(item)" :class="{vhidden: item.status == 0}" v-for="(item,index) in cate.items" v-if="!item.hide" class="dim flex items-center">
-						<img src="<%=config.homeUrl%>img/feather/list.svg" style="width: 14px;" class="p1 handle" />
-						<div class="p1" v-if="item.photo">
-							<img v-lazy="thumbnail(item.photo)" style="width:60px;height:60px" />
-						</div>
-						<div class="bold p1" style="flex:1">
-							<div style="flex:1">{{index+1}}.  {{item.name}}</div>
-							<div class="font-12 gray">{{ {'1':'在庫あり', '0': '在庫切れ', '-1': '表示しない'}[item.status]}}</div> <div class="font-12 gray">{{item.desc}}</div>
-						</div>
-						<div class="p1">¥{{item.price}}</div>
+				<draggable v-model="menu" handle=".handle" @change="cateMove()">
+					<div v-for="(cate,index) in menu" :class="{vhidden: cate.status == 0}"
+						class="dim underline bold flex items-center" @click="showEditCate(cate)">
+						<img src="<%=config.homeUrl%>img/feather/list.svg" style="width: 14px;" class="p1 handle" />{{index+1}}.
+						{{cate.name}} [{{cate.items?cate.items.length:0}}]
 					</div>
 				</draggable>
+				<!-- <div class="p1 underline bold">未設定[{{nocates.length}}]</div> -->
 			</div>
+			<div class="m1 p1" style="flex:1">
+				<div class="bold px1 flex">
+					<div style="flex:1">
+						<%=__('商品')%>
+							<%=__('名称')%>
+					</div>
+					<div>
+						<%=__('税抜き価格')%>
+					</div>
+				</div>
+				<div v-for="(cate, cindex) in menu">
+					<div class="px1 my1 font-13 bg-gray white rounded">{{cindex+1}} {{cate.name}}</div>
+
+					<draggable v-model="cate.items" handle=".handle" @change="itemMove(cate)">
+						<div @click="showEditItem(item)" :class="{vhidden: item.status == 0}" v-for="(item,index) in cate.items"
+							v-if="!item.hide" class="dim flex items-center">
+							<img src="<%=config.homeUrl%>img/feather/list.svg" style="width: 14px;" class="p1 handle" />
+							<div class="p1" v-if="item.photo">
+								<img v-lazy="thumbnail(item.photo)" style="width:60px;height:60px" />
+							</div>
+							<div class="bold p1" style="flex:1">
+								<div style="flex:1">{{index+1}}. {{item.name}}</div>
+								<div class="font-12 gray">{{ {'1':'在庫あり', '0': '在庫切れ', '-1': '表示しない'}[item.status]}}</div>
+								<div class="font-12 gray">{{item.desc}}</div>
+							</div>
+							<div class="p1">¥{{item.price}}</div>
+						</div>
+					</draggable>
+				</div>
 
 
-			<!-- <div class="bold my1">未設定</div>
+				<!-- <div class="bold my1">未設定</div>
 
 				<div @click="showEditItem(item)" :class="{vhidden: item.status == 0}" v-for="(item,index) in nocates" class="dim flex items-center">
 					<img src="/img/feather/list.svg" style="width: 14px;" class="p1 handle" />
@@ -69,224 +81,155 @@
 				</div>
 			</div> -->
 
+			</div>
 		</div>
-	</div>
 
-	<div
-		v-if="itemModal || cateModal"
-		@click="closeModal"
-		class="fixed bottom-0 top-0 right-0 left-0 z1 bg-black"
-		style="opacity: 0.5;"
-	></div>
+		<div v-if="itemModal || cateModal" @click="closeModal" class="fixed bottom-0 top-0 right-0 left-0 z1 bg-black"
+			style="opacity: 0.5;"></div>
 
-	<div
-		class=" fixed bottom-0 left-0 right-0 z2 bg-white"
-		v-if="itemModal"
-	>
-		<div
-			class="overflow-auto border-bottom border--black mx-auto p1"
-			v-bind:style="{maxHeight:modalHeight+'px',maxWidth: '720px'}"
-		>
-			<div class="p1 border mx-auto  border--silver rounded">
-				<div class="bold py1"><%=__('商品编辑')%></div>
-				<div class="flex items-start p1">
-					<span style="width:80px;" class="px1 right-align"
-						><%=__('商品コード')%>:
-					</span>
-					<input
-						name="name"
-						style="flex:1"
-						v-model="selectedItem.code"
-					/>
-				</div>
-        <div class="flex items-start p1">
-          <span style="width:80px;" class="px1 right-align"
-            ><%=__('商品名')%>:
-          </span>
-          <input
-            name="name"
-            style="flex:1"
-            v-model="selectedItem.name"
-          />
-        </div>
-        <div class="flex items-start p1">
-          <span style="width:80px;" class="px1 right-align"
-            ><%=__('サイズ')%>:
-          </span>
-          <input
-            name="name"
-            style="flex:1"
-            v-model="selectedItem.size"
-          />
-        </div>
-        <div class="flex items-start p1">
-          <span style="width:80px;" class="px1 right-align"
-            ><%=__('才数')%>:
-          </span>
-          <input
-            name="name"
-            style="flex:1"
-            v-model="selectedItem.caishu"
-          />
-        </div>
-
-				<div class="flex items-center p1">
-                    <span style="width:80px;" class="px1 right-align"
-                        ><%=__('状態')%>:
-                    </span>
-                    <select
-                        name="status"
-                        style="flex:1"
-                        v-model="selectedItem.status"
-                    >
-                        <option value="1">在庫あり</option>
-                        <option value="0">在庫切れ</option>
-                        <option value="-1">表示しない</option>
-                    </select>
-				</div>
-				<div class="flex items-start p1">
-					<span style="width:80px;" class="px1 right-align"
-						><%=__('写真')%>:
-					</span>
-					<div class="mr1 col relative"  v-if="selectedItem.photo">
-						<img @click="selectItemPhoto()" v-bind:src="selectedItem.photo|thumbnail" style="width:60px;height:60px;"  />
-						<div @click="removeItemPhoto( )" class="bg-white border circle absolute" style="top:-8px;right:-8px;padding: 0;line-height: 0;"><img src="/img/feather/x.svg" style="width:18px;height:18px;margin:0;" /></div>
+		<div class=" fixed bottom-0 left-0 right-0 z2 bg-white" v-if="itemModal">
+			<div class="overflow-auto border-bottom border--black mx-auto p1"
+				v-bind:style="{maxHeight:modalHeight+'px',maxWidth: '720px'}">
+				<div class="p1 border mx-auto  border--silver rounded">
+					<div class="bold py1">
+						<%=__('商品编辑')%>
 					</div>
-					<img v-else @click="selectItemPhoto()" src='/img/plus.png' style="width:60px;height:60px;" />
-				</div>
-				<div class="flex items-start p1">
-					<span style="width:80px;" class="px1 right-align"
-						><%=__('他の写真')%>:
-					</span>
-					<div class="clearfix">
-						<div class="mr1 col relative" v-for="photo, i in selectedItem.photos">
-							<img
-							@click="addItemPhoto(photo, i)"
-							v-bind:src="photo | thumbnail"
-							style="width:60px;height:60px;"
-						/>
-							<div @click="removeItemPhotos(photo,i)" class="border circle absolute" style="top:-8px;right:-8px;padding: 0;line-height: 0;"><img src="/img/feather/x.svg" style="width:18px;height:18px;margin:0;" /></div>
+					<div class="flex items-start p1">
+						<span style="width:80px;" class="px1 right-align">
+							<%=__('商品コード')%>:
+						</span>
+						<input name="name" style="flex:1" v-model="selectedItem.code" />
+					</div>
+					<div class="flex items-start p1">
+						<span style="width:80px;" class="px1 right-align">
+							<%=__('商品名')%>:
+						</span>
+						<input name="name" style="flex:1" v-model="selectedItem.name" />
+					</div>
+					<div class="flex items-start p1">
+						<span style="width:80px;" class="px1 right-align">
+							<%=__('サイズ')%>:
+						</span>
+						<input name="name" style="flex:1" v-model="selectedItem.size" />
+					</div>
+					<div class="flex items-start p1">
+						<span style="width:80px;" class="px1 right-align">
+							<%=__('才数')%>:
+						</span>
+						<input name="name" style="flex:1" v-model="selectedItem.caishu" />
+					</div>
+
+					<div class="flex items-center p1">
+						<span style="width:80px;" class="px1 right-align">
+							<%=__('状態')%>:
+						</span>
+						<select name="status" style="flex:1" v-model="selectedItem.status">
+							<option value="1">在庫あり</option>
+							<option value="0">在庫切れ</option>
+							<option value="-1">表示しない</option>
+						</select>
+					</div>
+					<div class="flex items-start p1">
+						<span style="width:80px;" class="px1 right-align">
+							<%=__('写真')%>:
+						</span>
+						<div class="mr1 col relative" v-if="selectedItem.photo">
+							<img @click="selectItemPhoto()" v-bind:src="selectedItem.photo|thumbnail"
+								style="width:60px;height:60px;" />
+							<div @click="removeItemPhoto( )" class="bg-white border circle absolute"
+								style="top:-8px;right:-8px;padding: 0;line-height: 0;"><img src="/img/feather/x.svg"
+									style="width:18px;height:18px;margin:0;" /></div>
 						</div>
-						<img src='/img/plus.png' @click="addItemPhoto('', -1)" style="width:60px;height:60px;"/>
+						<img v-else @click="selectItemPhoto()" src='/img/plus.png' style="width:60px;height:60px;" />
 					</div>
-				</div>
-				<div class="flex items-start p1">
-					<span style="width:80px;" class="px1 right-align"
-						><%=__('分类')%>:
-					</span>
-                    <select v-model="selectedItem.cateid">
-                        <option v-for="cate in menu" v-bind:value="cate._id">
-                            {{cate.name}}
-                        </option>
-                    </select>
-				</div>
-				<div class="flex items-start p1">
-					<span style="width: 80px;" class="px1 right-align"></span>
-				</div>
+					<div class="flex items-start p1">
+						<span style="width:80px;" class="px1 right-align">
+							<%=__('他の写真')%>:
+						</span>
+						<div class="clearfix">
+							<div class="mr1 col relative" v-for="photo, i in selectedItem.photos">
+								<img @click="addItemPhoto(photo, i)" v-bind:src="photo | thumbnail" style="width:60px;height:60px;" />
+								<div @click="removeItemPhotos(photo,i)" class="border circle absolute"
+									style="top:-8px;right:-8px;padding: 0;line-height: 0;"><img src="/img/feather/x.svg"
+										style="width:18px;height:18px;margin:0;" /></div>
+							</div>
+							<img src='/img/plus.png' @click="addItemPhoto('', -1)" style="width:60px;height:60px;" />
+						</div>
+					</div>
+					<div class="flex items-start p1">
+						<span style="width:80px;" class="px1 right-align">
+							<%=__('分类')%>:
+						</span>
+						<select v-model="selectedItem.cateid">
+							<option v-for="cate in menu" v-bind:value="cate._id">
+								{{cate.name}}
+							</option>
+						</select>
+					</div>
+					<div class="flex items-start p1">
+						<span style="width: 80px;" class="px1 right-align"></span>
+					</div>
 
-				<div class="flex items-start p1">
-					<span style="width:80px;" class="px1 right-align"
-						><%=__('単価')%>:
-					</span>
-					<input
-						name="price"
-						style="flex:1"
-						v-model="selectedItem.price"
-					/>
-				</div>
-        <div class="flex items-start p1">
-          <span style="width:80px;" class="px1 right-align"
-            ><%=__('上代')%>:
-          </span>
-          <input
-            name="shangdai"
-            style="flex:1"
-            v-model="selectedItem.shangdai"
-          />
-        </div>
-        <div class="flex items-start p1">
-          <span style="width:80px;" class="px1 right-align"
-            >在庫数:
-          </span>
-          <input
-            name="stock"
-            style="flex:1"
-            v-model="selectedItem.stock"
-          />
-        </div>
+					<div class="flex items-start p1">
+						<span style="width:80px;" class="px1 right-align">
+							<%=__('単価')%>:
+						</span>
+						<input name="price" style="flex:1" v-model="selectedItem.price" />
+					</div>
+					<div class="flex items-start p1">
+						<span style="width:80px;" class="px1 right-align">
+							<%=__('上代')%>:
+						</span>
+						<input name="shangdai" style="flex:1" v-model="selectedItem.shangdai" />
+					</div>
+					<div class="flex items-start p1">
+						<span style="width:80px;" class="px1 right-align">在庫数:
+						</span>
+						<input name="stock" style="flex:1" v-model="selectedItem.stock" />
+					</div>
 
-        <div class="flex items-start p1">
-          <span style="width:80px;" class="px1 right-align"
-            >等級:
-          </span>
-          <input
-            name="level"
-            style="flex:1"
-            v-model="selectedItem.level"
-          />
-        </div>
+					<div class="flex items-start p1">
+						<span style="width:80px;" class="px1 right-align">等級:
+						</span>
+						<input name="level" style="flex:1" v-model="selectedItem.level" />
+					</div>
 
 
-        <div class="flex items-start p1">
-          <span style="width:80px;" class="px1 right-align"
-            >仕様1:
-          </span>
-          <input
-            name="shiyou1"
-            style="flex:1"
-            v-model="selectedItem.shiyou1"
-          />
-        </div>
+					<div class="flex items-start p1">
+						<span style="width:80px;" class="px1 right-align">仕様1:
+						</span>
+						<input name="shiyou1" style="flex:1" v-model="selectedItem.shiyou1" />
+					</div>
 
-        <div class="flex items-start p1">
-          <span style="width:80px;" class="px1 right-align"
-            >仕様2:
-          </span>
-          <input
-            name="shiyou2"
-            style="flex:1"
-            v-model="selectedItem.shiyou2"
-          />
-        </div>
-        <div class="flex items-start p1">
-          <span style="width:80px;" class="px1 right-align"
-            >仕様3:
-          </span>
-          <input
-            name="shiyou3"
-            style="flex:1"
-            v-model="selectedItem.shiyou3"
-          />
-        </div>
+					<div class="flex items-start p1">
+						<span style="width:80px;" class="px1 right-align">仕様2:
+						</span>
+						<input name="shiyou2" style="flex:1" v-model="selectedItem.shiyou2" />
+					</div>
+					<div class="flex items-start p1">
+						<span style="width:80px;" class="px1 right-align">仕様3:
+						</span>
+						<input name="shiyou3" style="flex:1" v-model="selectedItem.shiyou3" />
+					</div>
 
-        <div class="flex items-start p1">
-          <span style="width:80px;" class="px1 right-align"
-            >原産国:
-          </span>
-          <input
-            name="makein"
-            style="flex:1"
-            v-model="selectedItem.makein"
-          />
-        </div>
+					<div class="flex items-start p1">
+						<span style="width:80px;" class="px1 right-align">原産国:
+						</span>
+						<input name="makein" style="flex:1" v-model="selectedItem.makein" />
+					</div>
 
-        <div class="flex items-start p1">
-          <span style="width:80px;" class="px1 right-align"
-            >備考:
-          </span>
-          <input
-            name="beikao"
-            style="flex:1"
-            v-model="selectedItem.beikao"
-          />
-        </div>
+					<div class="flex items-start p1">
+						<span style="width:80px;" class="px1 right-align">備考:
+						</span>
+						<input name="beikao" style="flex:1" v-model="selectedItem.beikao" />
+					</div>
 
 
 
 
 
 
-  			 <!-- <div class="flex items-start p1">
+					<!-- <div class="flex items-start p1">
           <span style="width:80px;" class="px1 right-align"
             ><%=__('NO')%>:
           </span>
@@ -307,56 +250,54 @@
 						rows="4"
 					></textarea>
 				</div> -->
+				</div>
 			</div>
+
+			<div class="flex p2 mx-auto" style="max-width: 720px;">
+				<div style="flex: 1;">
+					<div class="btn btn--black ml1" v-if="selectedItem._id" @click="removeItem(selectedItem)">
+						<%=__('删除')%>
+					</div>
+					<div class="btn  ml1" v-if="selectedItem._id" @click="copyItem(selectedItem)">
+						<%=__('复制')%>
+					</div>
+				</div>
+				<div class="btn btn--blue ml1" v-if="!selectedItem._id" @click="addItem(selectedItem)">
+					<%=__('追加')%>
+				</div>
+				<div class="btn btn--blue ml1" v-if="selectedItem._id" @click="saveItem(selectedItem)">
+					<%=__('保存')%>
+				</div>
+				<div class="btn btn--white ml1" @click="cancelItem">
+					<%=__('取消')%>
+				</div>
+			</div>
+
 		</div>
 
-		<div class="flex p2 mx-auto" style="max-width: 720px;">
-			<div style="flex: 1;">
-				<div class="btn btn--black ml1" v-if="selectedItem._id" @click="removeItem(selectedItem)"><%=__('删除')%></div>
-				<div class="btn  ml1" v-if="selectedItem._id" @click="copyItem(selectedItem)"><%=__('复制')%></div>
-			</div>
-			<div class="btn btn--blue ml1" v-if="!selectedItem._id" @click="addItem(selectedItem)"><%=__('追加')%></div>
-			<div class="btn btn--blue ml1" v-if="selectedItem._id" @click="saveItem(selectedItem)"><%=__('保存')%></div>
-			<div class="btn btn--white ml1" @click="cancelItem"><%=__('取消')%></div>
-		</div>
+		<div v-if="cateModal" class="fixed bottom-0 left-0 right-0 z2 bg-white">
+			<div class=" mx-auto border-box p1" style="min-height:100%;max-width: 720px;">
+				<div class="p1">
+					<div class="bold py1">
+						<%=__('分类编辑')%>
+					</div>
+					<div class="flex items-start p2">
+						<span style="width:80px;" class="px1 right-align">
+							<%=__('名称')%>:
+						</span>
+						<input name="name" style="flex:1" v-model="selectedCate.name" />
+					</div>
 
-	</div>
-
-	<div
-		v-if="cateModal"
-		class="fixed bottom-0 left-0 right-0 z2 bg-white"
-	>
-		<div
-			class=" mx-auto border-box p1"
-			style="min-height:100%;max-width: 720px;"
-		>
-			<div class="p1">
-				<div class="bold py1"><%=__('分类编辑')%></div>
-				<div class="flex items-start p2">
-					<span style="width:80px;" class="px1 right-align"
-						><%=__('名称')%>:
-					</span>
-					<input
-						name="name"
-						style="flex:1"
-						v-model="selectedCate.name"
-					/>
-				</div>
-
-				<div class="flex items-center p1">
-                    <span style="width:80px;" class="px1 right-align"
-                        ><%=__('状態')%>:
-                    </span>
-                    <select
-                        name="status"
-                        style="flex:1"
-                        v-model="selectedItem.status"
-                    >
-                        <option value="1">発売</option>
-                        <option value="0">販売終了</option>
-                    </select>
-				</div>
-				<!-- <div class="flex items-start p2">
+					<div class="flex items-center p1">
+						<span style="width:80px;" class="px1 right-align">
+							<%=__('状態')%>:
+						</span>
+						<select name="status" style="flex:1" v-model="selectedItem.status">
+							<option value="1">発売</option>
+							<option value="0">販売終了</option>
+						</select>
+					</div>
+					<!-- <div class="flex items-start p2">
 					<span style="width:80px;" class="px1 right-align"
 						><%=__('优先级')%>:
 					</span>
@@ -367,275 +308,309 @@
 					/>
 				</div> -->
 
-				<div class="flex justify-end p2">
-                        <div class="btn btn--black ml1" v-if="selectedCate._id" @click="removeCate(selectedCate)"><%=__('删除')%></div>
-					<div class="btn btn--blue ml1" v-if="!selectedCate._id" @click="addCate(selectedCate)"><%=__('追加')%></div>
-					<div class="btn btn--blue ml1" v-if="selectedCate._id" @click="saveCate(selectedCate)"><%=__('保存')%></div>
-					<div class="btn btn--white ml1" @click="cancelCate"><%=__('取消')%></div>
+					<div class="flex justify-end p2">
+						<div class="btn btn--black ml1" v-if="selectedCate._id" @click="removeCate(selectedCate)">
+							<%=__('删除')%>
+						</div>
+						<div class="btn btn--blue ml1" v-if="!selectedCate._id" @click="addCate(selectedCate)">
+							<%=__('追加')%>
+						</div>
+						<div class="btn btn--blue ml1" v-if="selectedCate._id" @click="saveCate(selectedCate)">
+							<%=__('保存')%>
+						</div>
+						<div class="btn btn--white ml1" @click="cancelCate">
+							<%=__('取消')%>
+						</div>
+					</div>
 				</div>
 			</div>
 		</div>
 	</div>
-</div>
-<script src="<%=config.homeUrl%>js/vue-lazyload.js"></script>
+	<script src="<%=config.homeUrl%>js/vue-lazyload.js"></script>
 
-<script>
-	Vue.use(VueLazyload);
-    Vue.filter('cdn', function(url){
-        if(!url.startsWith('http')){
-            url = '<%=config.cdnUrl%>'+ url
-        }
-        return url;
-    })
-    var shopid = '<%=shop._id%>';
-	var app = new Vue({
-		el: "#app",
-		data: function() {
-			return {
-				menu: [],
-				modalHeight: window.innerHeight-100,
-				itemModal: false,
-				cateModal: false,
-				selectedItem: {},
-				selectedCate: {},
-				showCate: false,
-				searchWord: '',
-			};
-        },
-        created:function(){
-            this.refresh()
-		},
-		filters: {
-			thumbnail: function(url){
-                if(!url){
-                    return ''
-                }
-                url = url+'?w=100&h=100&c=true&q=70';
-                if(!url.startsWith('http')){
-                    url = '<%=config.cdnUrl%>'+ url
-                }
-                return url;
-            },
-            cdn: function(url){
-                if(!url.startsWith('http')){
-                    url = '<%=config.cdnUrl%>'+ url
-                }
-                return url;
-            },
-		},
-		methods: {
-			search:function(){
-				var self = this;
-				this.menu.forEach(function(cate){
-
-					if(cate.items){
-						cate.items.forEach(function(item){
-							if(!self.searchWord){
-								return item.hide = false
-							}
-							item.hide = true;
-							if(item.name && item.name.indexOf(self.searchWord)>=0){
-								item.hide = false
-							}
-
-							if(item.desc && item.desc.indexOf(self.searchWord)>=0){
-								item.hide = false
-							}
-
-						})
-					}
-				})
+	<script>
+		Vue.use(VueLazyload);
+		Vue.filter('cdn', function (url) {
+			if (!url.startsWith('http')) {
+				url = '<%=config.cdnUrl%>' + url
+			}
+			return url;
+		})
+		var shopid = '<%=shop._id%>';
+		var app = new Vue({
+			el: "#app",
+			data: function () {
+				return {
+					menu: [],
+					modalHeight: window.innerHeight - 100,
+					itemModal: false,
+					cateModal: false,
+					selectedItem: {},
+					selectedCate: {},
+					showCate: false,
+					searchWord: '',
+				};
 			},
-			thumbnail: function(url){
-                if(!url){
-                    return ''
-                }
-                url = url+'?w=100&h=100&c=true&q=70';
-                if(!url.startsWith('http')){
-                    url = '<%=config.cdnUrl%>'+ url
-                }
-                return url;
-            },
+			created: function () {
+				this.refresh()
+			},
+			filters: {
+				thumbnail: function (url) {
+					if (!url) {
+						return ''
+					}
+					url = url + '?w=100&h=100&c=true&q=70';
+					if (!url.startsWith('http')) {
+						url = '<%=config.cdnUrl%>' + url
+					}
+					return url;
+				},
+				cdn: function (url) {
+					if (!url.startsWith('http')) {
+						url = '<%=config.cdnUrl%>' + url
+					}
+					return url;
+				},
+			},
+			methods: {
+				search: function () {
+					var self = this;
+					this.menu.forEach(function (cate) {
 
-      refresh: function(){
-				var self = this;
-				NProgress.start();
-                request.get('<%=config.homeUrl%>api/shop/'+shopid+'/allitems').then(function(data){
-					data.content.menu.forEach(function(cate){
-						if(cate.items){
-							cate.items.forEach(function(item){
-								item.hide = false;
+						if (cate.items) {
+							cate.items.forEach(function (item) {
+								if (!self.searchWord) {
+									return item.hide = false
+								}
+								item.hide = true;
+								if (item.name && item.name.indexOf(self.searchWord) >= 0) {
+									item.hide = false
+								}
+
+								if (item.desc && item.desc.indexOf(self.searchWord) >= 0) {
+									item.hide = false
+								}
+
 							})
 						}
 					})
-					self.menu = data.content.menu;
-					NProgress.done();
-				})
+				},
+				thumbnail: function (url) {
+					if (!url) {
+						return ''
+					}
+					url = url + '?w=100&h=100&c=true&q=70';
+					if (!url.startsWith('http')) {
+						url = '<%=config.cdnUrl%>' + url
+					}
+					return url;
+				},
 
-            },
-			closeModal: function() {
-				this.itemModal = false;
-				this.cateModal = false;
-				document.body.style.overflow = 'auto';
-			},
-			showAddItem: function() {
-				this.itemModal = true;
-				this.selectedItem = {status:1};
-				document.body.style.overflow = 'hidden';
-			},
-			showAddCate: function() {
-				this.cateModal = true;
-				this.selectedCate = {status:1};
-            },
-            showEditItem: function(item){
-                this.itemModal = true;
-				this.selectedItem = item;
-				document.body.style.overflow = 'hidden';
-			},
-
-            showEditCate: function(cate){
-                this.cateModal = true;
-				this.selectedCate = cate;
-				document.body.style.overflow = 'hidden';
-			},
-			selectItemPhoto:function(){
-				var that = this;
-				photoSelectorVm.show()
-				photoSelectorVm.callback = function(photo){
-					that.$set(that.selectedItem, 'photo' , photo.url);
-				}
-			},
-			removeItemPhoto:function(){
-				var that = this;
-				that.$set(that.selectedItem, 'photo' , '');
-			},
-			addItemPhoto: function(photo, index){
-                var that = this;
-                photoSelectorVm.show();
-                photoSelectorVm.callback = function(photo) {
-                    if(index>=0){
-                        var photos = that.selectedItem.photos?that.selectedItem.photos:[] ;
-                        console.log(photos)
-                        // photos[index] = photo.url;
-                        photos.splice(index,1 ,photo.url)
-                        that.$set(that.selectedItem, "photos", photos);
-                    }else{
-                        var photos = that.selectedItem.photos?that.selectedItem.photos:[] ;
-                        photos = photos.concat([photo.url]);
-                        that.$set(that.selectedItem, "photos", photos);
-                    }
-                };
-
-			},
-			removeItemPhotos: function(photo, index){
-				var that = this;
-
-				var photos = that.selectedItem.photos?that.selectedItem.photos:[] ;
-                        console.log(photos)
-                        // photos[index] = photo.url;
-                        photos.splice(index,1  )
-                        that.$set(that.selectedItem, "photos", photos);
-
-			},
-            cancelCate: function(){
-                this.closeModal()
-            },
-            cancelItem: function(){
-                this.closeModal()
-            },
-            addItem: function(item){
-                var self = this;
-                request.post('<%=config.homeUrl%>api/shop/'+shopid+'/additem', {item: item}).then(function(res){
-                    self.cancelItem();
-                    self.refresh();
-                })
-            },
-            saveItem: function(item){
-                var self = this;
-                request.post('<%=config.homeUrl%>api/shop/'+shopid+'/saveitem', {item: item}).then(function(res){
-                    self.cancelItem();
-                    self.refresh();
-                })
-			},
-			addItemSku: function(item){
-				var skus = item.skus || [];
-				skus.push({
-					sku:'',
-					price: ''
-				})
-				this.$set(item, 'skus', skus);
-			},
-			subItemSku: function(item, idx){
-				var skus = item.skus
-				console.log(idx)
-				skus.splice(idx, 1);
-				console.log(skus)
-				this.$set(item, 'skus', skus);
-			},
-            removeItem: function(item){
-                var self = this;
-				if(!confirm("削除の確認？")){
-					return;
-				};
-                request.post('<%=config.homeUrl%>api/shop/'+shopid+'/removeitem', {item: {_id:item._id}}).then(function(res){
-                    self.cancelItem();
-                    self.refresh();
-                })
-			},
-			copyItem: function(item){
-				var self = this;
-				request
-					.post("<%=config.homeUrl%>api/shop/" + shopid + "/copyitem", {
-						itemid: item._id,
+				refresh: function () {
+					var self = this;
+					NProgress.start();
+					request.get('<%=config.homeUrl%>api/shop/' + shopid + '/allitems').then(function (data) {
+						data.content.menu.forEach(function (cate) {
+							if (cate.items) {
+								cate.items.forEach(function (item) {
+									item.hide = false;
+								})
+							}
+						})
+						self.menu = data.content.menu;
+						NProgress.done();
 					})
-					.then(function (res) {
+
+				},
+				closeModal: function () {
+					this.itemModal = false;
+					this.cateModal = false;
+					document.body.style.overflow = 'auto';
+				},
+				showAddItem: function () {
+					this.itemModal = true;
+					this.selectedItem = { status: 1 };
+					document.body.style.overflow = 'hidden';
+				},
+				showAddCate: function () {
+					this.cateModal = true;
+					this.selectedCate = { status: 1 };
+				},
+				showEditItem: function (item) {
+					this.itemModal = true;
+					this.selectedItem = item;
+					document.body.style.overflow = 'hidden';
+				},
+
+				showEditCate: function (cate) {
+					this.cateModal = true;
+					this.selectedCate = cate;
+					document.body.style.overflow = 'hidden';
+				},
+				selectItemPhoto: function () {
+					var that = this;
+					photoSelectorVm.show()
+					photoSelectorVm.callback = function (photo) {
+						that.$set(that.selectedItem, 'photo', photo.url);
+					}
+				},
+				removeItemPhoto: function () {
+					var that = this;
+					that.$set(that.selectedItem, 'photo', '');
+				},
+				addItemPhoto: function (photo, index) {
+					var that = this;
+					photoSelectorVm.show();
+					photoSelectorVm.callback = function (photo) {
+						if (index >= 0) {
+							var photos = that.selectedItem.photos ? that.selectedItem.photos : [];
+							console.log(photos)
+							// photos[index] = photo.url;
+							photos.splice(index, 1, photo.url)
+							that.$set(that.selectedItem, "photos", photos);
+						} else {
+							var photos = that.selectedItem.photos ? that.selectedItem.photos : [];
+							photos = photos.concat([photo.url]);
+							that.$set(that.selectedItem, "photos", photos);
+						}
+					};
+
+				},
+				removeItemPhotos: function (photo, index) {
+					var that = this;
+
+					var photos = that.selectedItem.photos ? that.selectedItem.photos : [];
+					console.log(photos)
+					// photos[index] = photo.url;
+					photos.splice(index, 1)
+					that.$set(that.selectedItem, "photos", photos);
+
+				},
+				cancelCate: function () {
+					this.closeModal()
+				},
+				cancelItem: function () {
+					this.closeModal()
+				},
+				addItem: function (item) {
+					var self = this;
+					if (!item.cateid) {
+						return toast.error({
+							message: '商品の分类を选択して下さい'
+						})
+					}
+
+					if (!confirm('追加の確認？')) {
+						return;
+					}
+					request.post('<%=config.homeUrl%>api/shop/' + shopid + '/additem', { item: item }).then(function (res) {
 						self.cancelItem();
 						self.refresh();
-					});
-			},
-			itemMove:function(cate){
-				var self = this;
-				request.post('<%=config.homeUrl%>api/shop/'+shopid+'/sortitem', {cateid: cate._id, sorts: cate.items.map((c)=>{return c._id})}).then(function(res){
-                    self.refresh();
-                })
-			},
-            addCate: function(cate){
-                var self = this;
-                request.post('<%=config.homeUrl%>api/shop/'+shopid+'/addcate', {cate: cate}).then(function(res){
-                    self.cancelCate();
-                    self.refresh();
-                })
-            },
-            saveCate: function(cate){
-                var self = this;
-                request.post('<%=config.homeUrl%>api/shop/'+shopid+'/savecate', {cate: cate}).then(function(res){
-                    self.cancelCate();
-                    self.refresh();
-                })
-            },
-            removeCate:function(cate){
-                var self = this;
-				if(!confirm("削除の確認？")){
-					return;
-				};
-                request.post('<%=config.homeUrl%>api/shop/'+shopid+'/removecate', {cate: cate}).then(function(res){
-                    self.cancelCate();
-                    self.refresh();
-                })
-			},
-			cateMove:function(){
-				var self = this;
-				request.post('<%=config.homeUrl%>api/shop/'+shopid+'/sortcate', {sorts: this.menu.map((c)=>{return c._id})}).then(function(res){
-                    self.refresh();
-                })
+					})
+				},
+				saveItem: function (item) {
+					var self = this;
+					if (!item.cateid) {
+						return toast.error({
+							message: '商品の分类を选択して下さい'
+						})
+					}
+					if (!confirm('<%=__('保存')%>の確認？')) {
+						return;
+					}
+					request.post('<%=config.homeUrl%>api/shop/' + shopid + '/saveitem', { item: item }).then(function (res) {
+						self.cancelItem();
+						self.refresh();
+					})
+				},
+				addItemSku: function (item) {
+					var skus = item.skus || [];
+					skus.push({
+						sku: '',
+						price: ''
+					})
+					this.$set(item, 'skus', skus);
+				},
+				subItemSku: function (item, idx) {
+					var skus = item.skus
+					console.log(idx)
+					skus.splice(idx, 1);
+					console.log(skus)
+					this.$set(item, 'skus', skus);
+				},
+				removeItem: function (item) {
+					var self = this;
+					if (!confirm("削除の確認？")) {
+						return;
+					};
+					request.post('<%=config.homeUrl%>api/shop/' + shopid + '/removeitem', { item: { _id: item._id } }).then(function (res) {
+						self.cancelItem();
+						self.refresh();
+					})
+				},
+				copyItem: function (item) {
+					var self = this;
+					if (!confirm("[" + item.name + "] コピーの確認？")) {
+						return;
+					}
+					request
+						.post("<%=config.homeUrl%>api/shop/" + shopid + "/copyitem", {
+							itemid: item._id,
+						})
+						.then(function (res) {
+							self.cancelItem();
+							self.refresh();
+						});
+				},
+				itemMove: function (cate) {
+					var self = this;
+					request.post('<%=config.homeUrl%>api/shop/' + shopid + '/sortitem', { cateid: cate._id, sorts: cate.items.map((c) => { return c._id }) }).then(function (res) {
+						self.refresh();
+					})
+				},
+				addCate: function (cate) {
+					var self = this;
+					if (!confirm('追加の確認？')) {
+						return;
+					}
+					request.post('<%=config.homeUrl%>api/shop/' + shopid + '/addcate', { cate: cate }).then(function (res) {
+						self.cancelCate();
+						self.refresh();
+					})
+				},
+				saveCate: function (cate) {
+					var self = this;
+					if (!confirm('<%=__('保存')%>の確認？')) {
+						return;
+					}
+					request.post('<%=config.homeUrl%>api/shop/' + shopid + '/savecate', { cate: cate }).then(function (res) {
+						self.cancelCate();
+						self.refresh();
+					})
+				},
+				removeCate: function (cate) {
+					var self = this;
+					if (!confirm("削除の確認？")) {
+						return;
+					};
+					request.post('<%=config.homeUrl%>api/shop/' + shopid + '/removecate', { cate: cate }).then(function (res) {
+						self.cancelCate();
+						self.refresh();
+					})
+				},
+				cateMove: function () {
+					var self = this;
+					request.post('<%=config.homeUrl%>api/shop/' + shopid + '/sortcate', { sorts: this.menu.map((c) => { return c._id }) }).then(function (res) {
+						self.refresh();
+					})
+				}
 			}
-		}
-	});
-</script>
+		});
+	</script>
 
-<style>
-    .vhidden {
-        text-decoration: line-through;
-        color: gray;
-    }
-</style>
+	<style>
+		.vhidden {
+			text-decoration: line-through;
+			color: gray;
+		}
+	</style>
