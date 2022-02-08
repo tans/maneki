@@ -20,6 +20,11 @@ var setUUID = async (ctx, next) => {
 	await next();
 };
 
+
+router.get('/page/personal', async (ctx,next)=>{
+	await ctx.render("client/page/personal")
+})
+
 router.post("/shop/:shopid/data", setUUID, async (ctx) => {
 	const { qrNo, searchBand, searchKind, searchWord, nextid } =
 		ctx.request.body;
@@ -125,6 +130,7 @@ router.get("/shop/:shopid", setUUID, async (ctx) => {
 	items.forEach((item) => {
 		cate = catesObj[item.cateid.toString()];
 		cate.items = cate.items || [];
+    cate.cnt = cate.items.length
 		cate.items.push(item);
 	});
 
