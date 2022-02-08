@@ -25,11 +25,26 @@ ITEM.getStoreid = function (storename) {
 	}
 	return storeid;
 };
+
+const getOrderNo = async (shopid) => {
+    const shop = await SHOP.findOneAndUpdate(
+        {_id: shopid},
+        {
+            $inc: { orderNo: 1 },
+        },
+        { fields: { orderNo: 1 } }
+    );
+
+    return _.padStart(shop.orderNo.toString(), 10, '0');
+};
+
+
 LOG.insert2 = async (msg) => {
 	return await LOG.insert({ msg: msg });
 };
 
 module.exports = {
+	getOrderNo,
 	SHOP,
 	ITEM,
 	ITEM_REMOVE,

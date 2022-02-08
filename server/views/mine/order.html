@@ -26,36 +26,18 @@
             </div>
 
             <div class="flex items-center p1" v-if="order.total">
-                <div style="flex: 1;" class="bold">小 計:</div>
+                <div style="flex: 1;" class="bold">合計:</div>
                 <div>{{order.total | currency}}</div>
             </div>
         </div>
     </div>
     <div class="p1 flex items-center">
         <!-- <div>操作</div> -->
+        <!--<div class="btn mx1 btn--blue" @click="print">プリント</div> -->
         <!-- <div class="btn mx1 btn--blue" @click="print">プリント</div> -->
         <div v-if="order.status==-1" >キャンセルしました</div>
         <div v-else class="btn mx1 btn--danger" @click="cancelOrder">キャンセル</div>
-    </div>
-    <!-- <div class="p1">
-        <div>記録</div>
-        <div>
-            <div v-for="log in order.logs" class="flex border-bottom p1 my1 border--silver">
-                <div>
-                    {{types[log.type] || log.type}}
-                    {{log.type}}
-                    {{log.message}}
-                </div>
-                <div class="gray mx1">
-                    {{log.time | timestr}}
-                </div>
-                <div class="gray mx1">
-                    {{log.uuid}}
-                </div>
-
-            </div>
-        </div>
-    </div> -->
+    </div> 
 </div>
 
 <script>
@@ -82,7 +64,7 @@
                 if(!num){
                     return ''
                 }
-                return numeral(num).format('$0[.]00')
+                return numeral(num).format('0,0[.]00');
             },
 
         },

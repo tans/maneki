@@ -2,14 +2,14 @@
 
 <style></style>
 
-<div id="app" class="p1 bold border-bottom" style="border-width:2px">
-
+<div id="app" class="p1 mx-auto  " style="border-width:2px;max-width: 640px">
+	
 	<div class="center bold h3 my3">
-		登陆
+		ログイン
 	</div>
 	<div style="max-width: 480px;" class="p1 border-box mx-auto m1">
 		<div class="mt2 font-13">
-			<div class="p1"><%=__('邮箱')%>:</div>
+			<div class="p1">ID:</div>
 			<div class="p1">
 				<input type="text" style="width: 100%;" name="email" v-model="form.email" />
 			</div>
@@ -27,9 +27,9 @@
 			</div>
 		</div>
 
-		<div class="p2 right-align font-13">
+		<div class="p1 mt2 right-align font-13">
 			<div class="btn btn--blue btn--s mb0 inline-block" @click="signin">
-				<%=__('登陆')%>
+				<%=__('ログイン')%>
 			</div>
 		</div>
 	</div>

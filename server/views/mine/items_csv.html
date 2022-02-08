@@ -3,7 +3,7 @@
         border: 1px solid #cccccc;
     }
 </style>
-<div id="app">
+<div id="app" v-cloak>
 	<div class="m1 p1">
 		<div class="gray font-15 bold py1">エクスポート</div>
 		<div class="flex">
@@ -68,35 +68,23 @@
             <table>
 				<tr >
 					<td>カテゴリー</td>
+					<td>JAN</td>
 					<td>商品コード</td>
+					<td>キャラ</td>
 					<td>商品名</td>
 					<td>サイズ</td>
-					<td>才数</td>
-						<td>単価</td>
-					<td>上代</td>
+					<td>単価</td>
 					<td>在庫数</td>
-					<td>等級</td>
-					<td>仕様1</td>
-					<td>仕様2</td>
-					<td>仕様3</td>
-					<td>原産国</td>
-					<td>備考</td>
+					<td>説明</td>
+					<td>バッチ</td>
+					<td>バッチ</td>
+					<td>バッチ</td>
+					<td>カラー</td>
+					<td>カラー</td>
+					<td>...</td>
 				</tr>
-                <tr v-bind:class="{'bg-silver': index==0}" v-for="item, index in items">
-                    <td>{{item[0]}}</td>
-                    <td>{{item[1]}}</td>
-                    <td>{{item[2]}}</td>
-                    <td>{{item[3]}}</td>
-                    <td>{{item[4]}}</td>
-                    <td>{{item[5]}}</td>
-                    <td>{{item[6]}}</td>
-                    <td>{{item[7]}}</td>
-                    <td>{{item[8]}}</td>
-                    <td>{{item[9]}}</td>
-                    <td>{{item[10]}}</td>
-                    <td>{{item[11]}}</td>
-                    <td>{{item[12]}}</td>
-                    <td>{{item[13]}}</td>
+                <tr v-bind:class="{'bg-silver': i==0}" v-for="item, i in items">
+                    <td v-for="td, j in item">{{td}}</td>
                 </tr>
             </table>
 		</div>
@@ -153,7 +141,7 @@
 			},
 			importItem:function(e){
 				var that = this;
-				request.post('<%=config.homeUrl%>api/items/import', {items: this.items.slice(1, this.items.length)}).then(function(res){
+				request.post('<%=config.homeUrl%>api/items/import', {items: this.items}).then(function(res){
 					toast.success({
 						message:'import success'
 					})

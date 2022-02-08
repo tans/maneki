@@ -13,6 +13,7 @@
     "cacheman-file": "^0.2.1",
     "cacheman-promise": "^1.6.0",
     "iconv-lite": "^0.6.2",
+    "jimp": "^0.16.1",
     "koa": "^2.10.0",
     "koa-body": "^4.1.1",
     "koa-ejs": "^4.3.0",
@@ -21,11 +22,11 @@
     "koa-session": "^5.12.3",
     "koa-static": "^5.0.0",
     "lodash": "^4.17.15",
+    "moji": "git+https://github.com/niwaringo/moji.git",
     "moment": "^2.24.0",
     "monk": "^7.1.1",
     "nodemailer": "^6.5.0",
     "numeral": "^2.0.6",
-    "sharp": "^0.24.1",
     "uuid": "^3.3.3"
   }
 }

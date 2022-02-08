@@ -6,7 +6,8 @@
         background: #999;
     }
     body{
-        background-color: #f2f5f8;
+        background: #f5f2ef;
+        color:#666;
         max-width:780px;margin:0 auto;
     }
     .category-a {
@@ -20,18 +21,25 @@
 </style>
 <div id="app" class="pb4" v-cloak>
 
-    <div class="fixed top bg-black white left-0 right-0 flex items-center z2 px1" >
+    <div class="fixed top-0 white left-0 right-0 flex items-center z2 px1" style="background: #d9c59e">
         <div class="flex items-center" style="flex:1">
-            <div class="pl1"><%=__('分类')%>: </div>
+
+        <div v-if="qrcode.name" class="p1 bold"><%=qrcode.name%>様</div>
+        
+        <!--     <div class="pl1"><%=__('分类')%>: </div>
             <select class="m1" v-model="selectedCate" @change="quickNav" >
-                <option v-for="(cate, cindex) in cates" v-bind:value="cate._id ">{{cate.name}}</option>
-            </select>
+                <option v-bind:value="cate._id ">{{cate.name}}</option>
+            </select> -->
+        </div>
+        <div class="flex items-center">
+            <input type="text" style="width: 100px;" placeholder="品番・品名" v-model="searchWord" />
+            <button class="btn btn--s" @click="search">検索</button>
         </div>
         <div v-if="qrcode.name" @click="showOrders" class="p1 bold underline">注文履歴</div>
-        <div v-if="qrcode.name" @click="showQr" class="p1 bold underline"><%=qrcode.name%>様</div>
+        
     </div>
 
-    <div style="padding-top: 40px ;" class="bg-white navy">
+    <div style="margin-top: 45px ;" class="bg-white mx1 shadow rounded">
         <div class="bold font-13  p1   flex items-center">
             <%if(shop.logo){%>
                 <img class="mr1"  src="<%=shop.logo%>" style="width:40px;height:40px" />
@@ -64,9 +72,79 @@
     </div>
 
 
-    <div v-for="(cate, cindex) in cates" id="menu-inner" class="font-13 mt1 bold" v-if="cate.items">
-            <div v-bind:id="'cate'+cate._id" class="dim block p1 text-decoration-none category-a"  >{{cate.name}}</div>
-            <div style="width: 100%;">
+
+
+    <div class="mt1 row clearfix " v-if="!cate && !searchFlag">
+        <div class="col col-6 " v-for="c in cates" v-if="c.cnt>0">
+            <div class="m1  shadow bg-white rounded p1 flex " @click="chooseCate(c)">
+                <div style="flex:1" class="truncate">{{c.name}}</div> 
+                <div class="gray">{{c.cnt}}</div>
+            </div>
+        </div>
+    </div>
+
+
+    <div v-if="searchFlag" class="mt2 dim block p1 text-decoration-none category-a" >
+         <span @click="searchFlag=''" class="black underline">全て</span> > {{searchWord}}
+    </div>
+
+
+
+    <div id="menu-inner" class="font-13 mt1 bold" v-if="searchFlag">
+            <div  style="width: 100%;">
+                <div v-for="(item, index) in items" class="bg-white m1 rounded"   @click="showItem(item)" >
+                     <div class="flex p1">
+                                <div  >
+                                    <img class="rounded" style="width: 60px; height:60px;" v-lazy="thumbnail(item.photo)" />
+                                </div>
+                                <div style="flex:1 " class="px1">
+                                    <div class="font-13  bold">{{item.name}}</div>
+                                    <div class="gray">{{item.code}}</div>
+
+
+                                <div class="flex items-center">
+                                    <div style="flex:1" class="gray">在庫数 <span v-bind:class="{blue:item.stock>0,gray: item.stock<=0}">{{item.stock}}</span></div>
+                                    <div class="relative gray font-14 bold">{{item.price |currency}}
+                                                                             </div>
+                                </div>
+                                </div>
+                            </div> 
+                    </div>
+            </div>
+    </div>
+
+
+    <div v-if="cate" v-bind:id="'cate'+cate._id" class="mt2 dim block p1 text-decoration-none category-a"  > <span @click="cate=''" class="black underline">全て</span> > {{cate.name}}</div>
+
+
+
+    <div v-if="cate" class="flex items-center mt1 shadow bg-white rounded mx1">
+        <div style="flex: 1" class="flex items-center">
+            
+                <!-- <div class="pl1"><%=__('分类')%>: </div>
+                <select class="m1" v-model="selectedCate" @change="quickNav" >
+                    <option v-for="cate in cates" v-bind:value="cate._id ">{{cate.name}}</option>
+                </select> -->
+
+        </div>
+        <div class="p1 gray bold">レイアウト</div>
+        <div class="p1" v-bind:class="{gray: displayMode!=0}"  @click="displayMode=0">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-list"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+        </div>
+
+        <div class="p1" v-bind:class="{gray: displayMode!=1}" @click="displayMode=1">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-grid"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+        </div>
+
+        <div class="p1" v-bind:class="{gray: displayMode!=2}"  @click="displayMode=2">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-type"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="9" y1="20" x2="15" y2="20"></line><line x1="12" y1="4" x2="12" y2="20"></line></svg>
+        </div>
+    </div>
+
+
+    <div id="menu-inner" class="font-13 mt1 bold" v-if="displayMode==0 && cate &&  cate.items && cate.items.length>0">
+            <!-- <div v-bind:id="'cate'+cate._id" class="dim block p1 text-decoration-none category-a"  >{{cate.name}}</div> -->
+            <div  style="width: 100%;">
                 <div v-for="(item, index) in cate.items" class="bg-white m1 rounded"   @click="showItem(item)" >
                         <!-- <div v-bind:id="'cate'+cindex" class="mt1 px1 gray font-14 bold">{{cate.name}}</div> -->
                         <!-- <div v-for="(item,index) in cate.items"  style="background: #fafafa;" class="item-div dim p1 my1"> -->
@@ -75,14 +153,14 @@
                                     <img class="rounded" style="width: 60px; height:60px;" v-lazy="thumbnail(item.photo)" />
                                 </div>
                                 <div style="flex:1 " class="px1">
-                                    <div class="font-13  bold navy">{{item.name}}</div>
+                                    <div class="font-13  bold">{{item.name}}</div>
                                     <div class="gray">{{item.code}}</div>
 
 
                                 <div class="flex items-center">
                                     <div style="flex:1" class="gray">在庫数 <span v-bind:class="{blue:item.stock>0,gray: item.stock<=0}">{{item.stock}}</span></div>
                                     <div class="relative gray font-14 bold">{{item.price |currency}}
-                                        <div v-if="countItem(item)" class="absolute font-12 bg-red white circle center" style="height:18px;width:18px;top:-10px;right:-10px;line-height: 18px;">{{item| itemcnt}}</div>
+                                        <!-- <div v-if="countItem(item)" class="absolute font-12 bg-red white circle center" style="height:18px;width:18px;top:-10px;right:-10px;line-height: 18px;">{{item| itemcnt}}</div> -->
                                     </div>
                                 </div>
                                 </div>
@@ -91,9 +169,30 @@
                         <!-- </div> -->
                     </div>
             </div>
-
-
     </div>
+
+    <div class="clearfix"  v-if="displayMode==1 && cate && cate.items && cate.items.length>0">
+        <!-- <div v-bind:id="'cate'+cate._id" class="dim block p1 text-decoration-none category-a"  >{{cate.name}}</div> -->
+        <div  class="clearfix ">
+            <div class="col col-4" v-for="(item, index) in cate.items">
+                <div class="p1 center" @click="showItem(item)"  >
+                    <img class="rounded mx-auto shadow" v-bind:style="{'width': imageWidth, 'height':imageWidth}" v-bind:src="thumbnail(item.photo)" />
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="clearfix"  v-if="displayMode==2 && cate && cate.items && cate.items.length>0">
+        <!-- <div v-bind:id="'cate'+cate._id" class="gray dim block p1 text-decoration-none category-a"  >{{cate.name}}</div> -->
+        
+        <div v-for="(item, index) in cate.items" class="bg-white rounded mx1 shadow">
+            <div class="p1 flex items-center " @click="showItem(item)">
+                <div style="flex: 1">{{item.name}}</div>
+                <div>{{item.price | currency}}</div>
+            </div>
+        </div>
+</div>
 
 
     <!-- <div class="m2 center">
@@ -125,7 +224,7 @@
                         <img v-bind:src="selectedItem.photo | thumbnail" style="width: 60px; height: 60px;"/>
                     </a>
                 </div>
-                <div style="flex:1">{{selectedItem.name}}
+                <div style="flex:1">{{selectedItem|itemname}}
                     <div class="gray font-12">{{selectedItem.desc}}</div>
                     <div class="red font-14 bold" v-if="selectedItem.status<=0">
                         売り切れ
@@ -137,31 +236,51 @@
                 <div>商品画像:</div>
                 <div class="gallery" v-if="selectedItem.photos">
                     <a v-for="photo in selectedItem.photos" v-bind:href="photo|cdn">
-                        <img  v-bind:src="photo|thumbnail" style="width: 80px; height:80px;" class="mr1"/>
+                        <img  v-bind:src="photo|thumbnail" style="width: 50px; height:50px;" class="mr1"/>
                     </a>
                 </div>
             </div>
             <div class="bold"><span class="gray inline-block " style="width:90px">商品コード:</span> {{selectedItem.code}}</div>
             <div class="bold"><span class="gray inline-block " style="width:90px">在庫数:</span> {{selectedItem.stock}}</div>
             <div class="bold"><span class="gray inline-block " style="width:90px">サイズ:</span> {{selectedItem.size}}</div>
-            <div class="bold"><span class="gray inline-block " style="width:90px">才数:</span> {{selectedItem.caishu}}</div>
-            <div class="bold"><span class="gray inline-block " style="width:90px">上代:</span> {{selectedItem.shangdai}}</div>
-            <div class="bold"><span class="gray inline-block " style="width:90px">等級:</span> {{selectedItem.level}}</div>
-            <div class="bold" v-if="selectedItem.shiyou1"><span class="gray inline-block " style="width:90px">仕様1:</span> {{selectedItem.shiyou1}}</div>
-            <div class="bold" v-if="selectedItem.shiyou2"><span class="gray inline-block " style="width:90px">仕様2:</span> {{selectedItem.shiyou2}}</div>
-            <div class="bold" v-if="selectedItem.shiyou3"><span class="gray inline-block " style="width:90px">仕様3:</span> {{selectedItem.shiyou3}}</div>
-            <div class="bold"><span class="gray inline-block " style="width:90px">原産国:</span> {{selectedItem.makein}}</div>
-            <div class="bold"><span class="gray inline-block " style="width:90px">備考:</span> {{selectedItem.beikao}}</div>
+            <!-- <div class="bold"><span class="gray inline-block " style="width:90px">才数:</span> {{selectedItem.caishu}}</div> -->
+            <!-- <div class="bold"><span class="gray inline-block " style="width:90px">上代:</span> {{selectedItem.shangdai}}</div> -->
+            <!-- <div class="bold"><span class="gray inline-block " style="width:90px">等級:</span> {{selectedItem.level}}</div> -->
+            <!-- <div class="bold" v-if="selectedItem.shiyou1"><span class="gray inline-block " style="width:90px">仕様1:</span> {{selectedItem.shiyou1}}</div> -->
+            <!-- <div class="bold" v-if="selectedItem.shiyou2"><span class="gray inline-block " style="width:90px">仕様2:</span> {{selectedItem.shiyou2}}</div> -->
+            <!-- <div class="bold" v-if="selectedItem.shiyou3"><span class="gray inline-block " style="width:90px">仕様3:</span> {{selectedItem.shiyou3}}</div> -->
+            <!-- <div class="bold"><span class="gray inline-block " style="width:90px">原産国:</span> {{selectedItem.makein}}</div> -->
+            <div class="bold"><span class="gray inline-block " style="width:90px">商品説明:</span> {{selectedItem.desc}}</div>
+
+            <div v-if="selectedItem.colors" class="flex items-start">
+                <div class="my1" style="width: 60px">カラー</div>
+                <div class="flex  flex-wrap" style="flex:1">
+                    <div class="m1 p1 border border--silver" @click="selectColor(color, i)" v-bind:class="{'bg-blue white':color.selected}" v-for="color, i in selectedItem.colors">
+                         {{color.name}}
+                    </div>
+                </div>
+            </div>
+
+            <div v-if="selectedItem.batchs" class="flex items-start">
+                <div class="my1" style="width: 60px">バッチ</div>
+                <div class="flex  flex-wrap"  style="flex:1">
+                    <div class="m1 p1 border border--silver" @click="selectBatch(batch , i)" v-bind:class="{'bg-blue white':batch.selected}" v-for="batch, i in selectedItem.batchs">
+                         {{batch.name}}
+                    </div>
+                </div>
+            </div>
+
+
 
             <div class="bold font-15 navy  pt1 center"  >カートに入れる🛒</div>
             <div class="flex items-center pt1 justify-center" v-if="selectedItem.stock>0">
-                <div class="flex dim p1 border rounded items-center" @click="subItem(selectedItem)">
+                <!-- <div class="flex dim p1 border rounded items-center" @click="subItem(selectedItem)">
                     <img src="<%=config.cdnUrl%>/img/feather/minus.svg" style="width: 12px;" />
-                </div>
-                <span class="p1">{{selectedItem.cnt||0}}</span>
-                <div class="flex dim border rounded p1 items-center" @click="addItem(selectedItem)">
+                </div> -->
+                <input class="mx1 center rounded" style="width: 160px" type="number" class="p1" v-model.lazy.number="selectedItem.cnt" v-on:keyup.enter="confirmItem" placeholder="数量を入力">
+                <!-- <div class="flex dim border rounded p1 items-center" @click="addItem(selectedItem)">
                     <img src="<%=config.cdn%>/img/feather/plus.svg" style="width: 12px;" />
-                </div>
+                </div> -->
             </div>
             <div v-else class="p1 center red">
                 は売り切れです
@@ -177,15 +296,15 @@
     </div>
 
     <!-- 底部菜单 -->
-    <div  v-show="!selected && !isShowConfirm && isOrderable && qrNo" class="fixed shadow bottom-0 left-0 right-0 z3 bg-black white flex items-center"  >
+    <div  v-show="!selected && !isShowConfirm && isOrderable && qrNo && cart.items && cart.items.length>0" class="fixed shadow bottom-0 left-0 right-0 z3 bg-black white flex items-center"  >
         <!-- <div @click="showOrders" class="px2 bold flex items-center " style="width: 80px;height: 50px;">注文履歴</div> -->
-        <div class="flex items-center px2  bg-gray"  style="flex:1;height: 50px;" @click="showConfirm">
+        <div class="flex items-center px2 bg-white black bold"  style="flex:1;height: 50px;" @click="showConfirm">
             <div class="flex items-center " style="flex:1">
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-shopping-cart"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
                 <span class="px1 font-16"> {{cart.totalCnt}}</span>
             </div>
             <span class="px2 font-15 bold">
-                {{cart.total| currency}}
+                {{cart.total*1 + cart.shipping*1| currency}}
             </span>
         </div>
         <div  @click="showConfirm" class="px3 dim bg-blue flex items-center center" style="height: 50px;">確認</div>
@@ -236,22 +355,25 @@
                 <p class="center bold font-14"><%=__('订单详情')%></p>
 
                 <div v-for="item, i in cart.items">
-                    <div class="flex items-center">
+                    <div class="flex items-center my1">
                         <div class="gray" style="flex:1">{{item.name}}</div>
                         <div class="gray">{{item.price | currency}} x </div>
-
-                        <div class="px1 flex items-center">
-                            <img @click="subCartItem(item, i)" src="/img/feather/minus-circle.svg" style="width: 20px;" class="p1"/>
-                            <div class="">{{item.cnt}}</div>
-                            <img @click="addCartItem(item, i)" src="/img/feather/plus-circle.svg" style="width: 20px;" class="p1"/>
+                        <div class="flex items-center">
+                            <!-- <img @click="subCartItem(item, i)" src="/img/feather/minus-circle.svg" style="width: 20px;" class="p1"/> -->
+                            <input type="number" class="rounded ml1" style="width: 80px;text-align: right" v-model.number.lazy="item.cnt" @change="changeCartItem"/>
+                            <!-- <img @click="addCartItem(item, i)" src="/img/feather/plus-circle.svg" style="width: 20px;" class="p1"/> -->
                         </div>
 
                     </div>
                     <div v-if="item.message" class="gray">{{item.message}}</div>
                 </div>
-                <div class="flex items-center">
+                <div class="flex items-cneter pt1">
+                    <div class="gray" style="flex:1">送料</div>
+                    <div class="gray">{{cart.shipping | currency}}</div>
+                </div>
+                <div class="flex items-center font-14 bold">
                     <div style="flex:1" class="right-align p1"><%=__('合计')%>:</div>
-                    <div>{{cart.total | currency}}</div>
+                    <div>{{cart.total*1 + cart.shipping*1 | currency}}</div>
                 </div>
             </div>
             <div class="bold p3 m1 center gray" v-if="cart.totalCnt==0">カートは空です</div>
@@ -259,7 +381,15 @@
             <div class="center">
                 <p>{{shop.tips}}</p>
                 <textarea v-model="cart.message" placeholder="<%=__('留言')%>" class="border-box block" style="width:100%"  rows="5"></textarea>
-                <div  class="btn btn--blue my1 mx-auto dim" @click="submitOrder"><%=__('确认下单')%></div>
+
+                <div class="flex p1 items-center">
+                    <div class="" style="flex: 1">
+                        <div @click="hideConfirm" class="btn">戻る</div>
+                    </div>
+                    <div style="flex: 1">
+                    <div  class="btn btn--blue my1 mx-auto dim" @click="submitOrder"><%=__('确认下单')%></div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -288,9 +418,13 @@
                 </div>
                 <div v-if="item.message" class="gray">{{item.message}}</div>
             </a>
+            <div class="flex gray">
+                <div style="flex:1">送料</div>
+                <div>{{order.shipping | currency}}</div>
+            </div>
             <div class="flex">
                 <div style="flex:1" class="right-align px2"><%=__('合计')%>:</div>
-                <div>{{order.total | currency}}</div>
+                <div>{{order.total*1 + (order.shipping||0) | currency}}</div>
             </div>
             <div v-if="order.message" class="gray">{{order.message}}</div>
         </div>
@@ -301,6 +435,10 @@
             <div class="right-align">税込価格: {{orders|ordersSum|currency}} </div>
         </div> -->
     </div>
+    <div class="my2 p1 center font-12" style="color: #aaa">
+        <a href="/client/page/personal">個人情報の取り扱いについて</a>
+    </div>
+
 </div>
 
 
@@ -310,6 +448,20 @@
 
 
 <script>
+
+    let getItemName = function(item){
+        let name = item.name;
+        if(item.color){
+            name += " "  + item.color.name
+        }
+
+        if(item.batch){
+            name += " "  + item.batch.name
+        }
+
+        return name
+    }
+
     Vue.use(VueLazyload);
 
     Vue.filter('cdn', function(url){
@@ -325,16 +477,20 @@
         el: "#app",
         data: function() {
             return {
+
+                imageWidth: (Math.min(window.innerWidth, 780)-45)/3 + 'px',
                 selectedCate:false,
                 searchFlag: false,
                 searchWord: '',
                 searchBand: false,
                 loading:true,
                 searchKind: false,
+                displayMode: 0,
                 total: 0,
                 modalHeight: window.innerHeight - 100,
                 shop: <%-JSON.stringify(shop)%>,
                 cates: <%-JSON.stringify(cates)%>,
+                cate: "",
                 items: [],
                 qrcode: <%-JSON.stringify(qrcode)%>,
                 qrNo: '<%-JSON.stringify(qrNo)%>',
@@ -412,6 +568,28 @@
             //     }
             //     return url;
             // },
+
+            search: function(){
+                let that = this;
+                that.items = [];
+                that.cate = '';
+                that.searchFlag = true;
+                request.post('/client/shop/<%=shop._id%>/search', {
+                    qrNo: '<%=qrNo%>',
+                    searchWord: this.searchWord
+                }).then(function(res){
+                    that.items = res.content.items
+                    that.$forceUpdate()
+                })
+            },
+            chooseCate: function(cate){
+                this.cate = cate;
+                let that = this;
+                request.post('/client/shop/<%=shop._id%>/cate/'+cate._id+'/items', {qrNo: '<%=qrNo%>'}).then(function(res){
+                    that.cate.items = res.content.items
+                    that.$forceUpdate()
+                })
+            },
 
             thumbnail: function(url){
                 if(!url){
@@ -539,6 +717,43 @@
                 document.body.style.overflow = 'hidden;'
                 this.selected = true;
                 this.selectedItem = item;
+                if(this.selectedItem.colors && this.selectedItem.colors[0]){
+                    this.selectColor(this.selectedItem.colors[0], 0)
+                }
+
+                if(this.selectedItem.batchs && this.selectedItem.batchs[0]){
+                    this.selectedItem.batchs[0].selected = true
+                    this.selectedItem.batch = this.selectedItem.batchs[0]
+                    this.selectBatch(this.selectedItem.batchs[0], 0)
+                } 
+            },
+            selectColor: function(color, index){
+                this.selectedItem.color = color;
+                this.selectedItem.jan = color.jan;
+                this.selectedItem.code = color.code;
+                this.selectedItem.stock = color.stock;
+                for(let i =0; i<this.selectedItem.colors.length;i++){
+                    if(i != index){
+                        this.selectedItem.colors[i].selected = false
+                    }
+                }
+                this.$set(this.selectedItem.colors[index] , 'selected' ,true)
+                // color.selected = true;
+            },
+
+            selectBatch: function(batch,index){
+                this.selectedItem.batch = batch;
+                this.selectedItem.price = batch.price;
+                this.selectedItem.batchstock = batch.number;
+
+                for(let i =0; i<this.selectedItem.batchs.length;i++){
+                    if(i != index){
+                        this.selectedItem.batchs[i].selected = false
+                    }
+                }
+
+                this.$set(this.selectedItem.batchs[index] , 'selected' ,true)
+                batch.selected = true;
             },
             hideItem: function(){
                 this.selected = false;
@@ -546,6 +761,32 @@
                 this.selectedItem = {cnt:0};
             },
 
+            confirmItem: function (){
+                let item = this.selectedItem;
+                let cnt = this.selectedItem.cnt;
+                this.cart.items.push({
+                    _id: item._id,
+                    name: getItemName(item),
+                    cateid: item.cateid,
+                    color: item.color,
+                    priority: item.priority,
+                    price: item.price,
+                    batchstock: item.batchstock || 1,
+                    cnt:cnt
+                })
+                if(this.shop.shipping && this.cart.total < 10000){
+                    this.cart.shipping = this.shop.shipping
+                }else{
+                    this.cart.shipping = 0
+                }
+                this.cart.totalCnt = 0
+                this.cart.total = 0
+                for(let item of this.cart.items){
+                    this.cart.totalCnt +=item.cnt *1;
+                    this.cart.total += item.price * item.cnt;
+                }
+                this.hideItem();
+            },
             addItem: function(item){
                 this.selectedItem.cnt?this.selectedItem.cnt++:this.selectedItem.cnt=1;
 
@@ -557,7 +798,7 @@
                 }else{
                     this.cart.items.push({
                         _id: item._id,
-                        name:item.name,
+                        name: getItemName(item),
                         cateid: item.cateid,
                         priority: item.priority,
                         price: item.price,
@@ -565,6 +806,11 @@
                     })
                 }
                 this.cart.total +=item.price*1;
+                if(this.shop.shipping && this.cart.total < 10000){
+                    this.cart.shipping = this.shop.shipping
+                }else{
+                    this.cart.shipping = 0
+                }
                 this.cart.totalCnt++;
             },
             addCartItem: function(item, i){
@@ -601,11 +847,15 @@
                     })
                 }
                 let cartItem = this.cart.items[i];
-                console.log(cartItem);
                 if(cartItem)    {
                     cartItem.cnt++
                 }
                 this.cart.total +=item.price*1;
+                if(this.shop.shipping && this.cart.total < 10000){
+                    this.cart.shipping = this.shop.shipping
+                }else{
+                    this.cart.shipping = 0
+                }
                 this.cart.totalCnt++;
             },
 
@@ -623,7 +873,27 @@
                 }
                 this.cart.items = this.cart.items.filter((i)=>i.cnt>0);
                 this.cart.total -=item.price
+                if(this.shop.shipping && this.cart.total < 10000){
+                    this.cart.shipping = this.shop.shipping
+                }else{
+                    this.cart.shipping = 0
+                }
                 this.cart.totalCnt--;
+            },
+            changeCartItem: function() {
+                this.cart.items = this.cart.items.filter((i)=>i.cnt>0);
+                this.cart.totalCnt = 0
+                this.cart.total = 0
+                for(let item of this.cart.items){
+                    this.cart.totalCnt +=item.cnt *1;
+                    this.cart.total += item.price * item.cnt;
+                }
+
+                if(this.shop.shipping && this.cart.total < 10000){
+                    this.cart.shipping = this.shop.shipping
+                }else{
+                    this.cart.shipping = 0
+                }
             },
             subCartItem: function(item, i){
                 if(item.type!=1 && item.sku){
@@ -663,6 +933,11 @@
                 }
                 this.cart.items = this.cart.items.filter((i)=>i.cnt>0);
                 this.cart.total -=item.price
+                if(this.shop.shipping && this.cart.total < 10000){
+                    this.cart.shipping = this.shop.shipping
+                }else{
+                    this.cart.shipping = 0
+                }
                 this.cart.totalCnt--;
             },
             selectedItemMessageToggle: function(){
@@ -758,6 +1033,9 @@
             }
         },
         filters: {
+            itemname: function(item){
+                return getItemName(item)
+            },
             thumbnail: function(url){
                 if(!url){
                     return ''

@@ -1,15 +1,23 @@
 
 <%- include('../includes/photo_selector'); -%>
-<div  id="app">
-    <div class="p1 m1 bold h3 gray" style="border-top: 2px dashed #ddd;"><%=__('営業管理')%></div>
-    <div class="p1 m1 bold">
-		<div class="flex p1">
-			<div style="width: 80px;"><%=__('営業')%> :</div>
-			<select @change="changeStatus" v-model="shop.status">
-				<option value="1"><%=__('开启')%></option>
-				<option value="-1"><%=__('关闭')%></option>
-			</select>
+	<div id="app" v-cloak>
+		<div class="p1 m1 bold h3 gray" >
+			<%=__('営業管理')%>
 		</div>
+		<div class="p1 m1 bold">
+			<div class="flex p1">
+				<div style="width: 80px;">
+					<%=__('営業')%> :
+				</div>
+				<select @change="changeStatus" v-model="shop.status">
+					<option value="1">
+						<%=__('开启')%>
+					</option>
+					<option value="-1">
+						<%=__('关闭')%>
+					</option>
+				</select>
+			</div>
 
 		<div class="flex p1">
 			<div style="width: 80px;"><%=__('文字サイズ')%> :</div>
@@ -174,37 +182,41 @@
 					/>
 				</div>
 
-				<div class="flex items-center p1">
-					<span style="width: 80px;" class="px1 right-align"
-						><%=__('住所')%> :
-					</span>
-					<input
-						name="address"
-						style="flex: 1;"
-						v-model="currentQRCode.address"
-					/>
-				</div>
-				<div class="flex items-center p1">
-					<span style="width: 80px;" class="px1 right-align"
-						><%=__('TEL')%> :
-					</span>
-					<input
-						name="tel"
-						style="flex: 1;"
-						v-model="currentQRCode.tel"
-					/>
-				</div>
+					<div class="flex items-center p1">
+						<span style="width: 80px;" class="px1 right-align">
+							<%=__('住所')%> :
+						</span>
+						<input name="address" style="flex: 1;" v-model="currentQRCode.address" />
+					</div>
+					<div class="flex items-center p1">
+						<span style="width: 80px;" class="px1 right-align">
+							<%=__('TEL')%> :
+						</span>
+						<input name="tel" style="flex: 1;" v-model="currentQRCode.tel" />
+					</div>
 
-				<div class="flex items-center p1">
-					<span style="width: 80px;" class="px1 right-align"
-						><%=__('FAX')%> :
-					</span>
-					<input
-						name="fax"
-						style="flex: 1;"
-						v-model="currentQRCode.fax"
-					/>
-				</div>
+					<div class="flex items-center p1">
+						<span style="width: 80px;" class="px1 right-align">
+							<%=__('FAX')%> :
+						</span>
+						<input name="fax" style="flex: 1;" v-model="currentQRCode.fax" />
+					</div>
+
+					<div class="flex items-center p1">
+						<span style="width: 80px;" class="px1 right-align">
+							<%=__('キャラ')%> :
+						</span>
+						<input name="role" style="flex: 1;" v-model="currentQRCode.role" />
+					</div>
+
+
+					<div class="flex items-center p1">
+						<span style="width: 80px;" class="px1 right-align">
+							<%=__('割引')%> :
+						</span>
+						<input name="discount" style="flex: 1;" v-model="currentQRCode.discount" />
+						<span class="p1">%</span>
+					</div>
 
 				<!-- <div class="flex items-start p1">
 					<span style="width: 80px;" class="px1 right-align"
@@ -330,14 +342,19 @@
         </div>
 
 
-        <div class="flex py1 items-center">
-            <span style="width:120px;" class="border-box px1"><%=__('担当')%>: </span>
-            <input
-                name="concat"
-                style="flex:1"
-                v-model="shop.concat"
-            />
-        </div>
+			<div class="flex py1 items-center">
+				<span style="width:120px;" class="border-box px1">
+					<%=__('担当')%>:
+				</span>
+				<input name="concat" style="flex:1" v-model="shop.concat" />
+			</div>
+
+			<div class="flex py1 items-center">
+				<span style="width:120px;" class="border-box px1">
+					<%=__('送料')%>:
+				</span>
+				<input name="shipping" style="flex:1" v-model="shop.shipping" />
+			</div>
 
         <div class="flex py1 items-start">
             <span style="width:120px;" class="border-box px1"><%=__('公告')%>: </span>

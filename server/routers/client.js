@@ -148,7 +148,9 @@ router.get("/shop/:shopid", setUUID, async (ctx) => {
 			"tips",
 			"fontsize",
 			"logo",
+			"shipping",
 		]),
+		
 		t: ctx.request.query.t ? ctx.request.query.t : 0,
 		qrcode: qrcode,
 		cates: cates,
@@ -156,6 +158,73 @@ router.get("/shop/:shopid", setUUID, async (ctx) => {
 		qrNo: qrNo,
 	});
 });
+
+
+router.post('/shop/:shopid/search', async (ctx)=>{
+	const shop = await ctx.db.SHOP.findOne(ctx.params.shopid);
+	const { qrNo, searchWord } = ctx.request.body;
+	let qrcode = {};
+	if (qrNo) {
+		qrcode = await ctx.db.QRCODE.findOne({
+			qrNo: parseInt(qrNo),
+		});
+	}
+
+	let query = {
+		shopid: monk.id(ctx.params.shopid),
+		status: { $gte: 0 },
+		deleted: { $ne: true },
+		$or: [
+			{name: new RegExp(searchWord)},
+			{jan: new RegExp(searchWord)}
+		]
+	}
+	if(qrcode && qrcode.role){
+		query.role = qrcode.role
+	}
+
+	console.log(query)
+	let items = await ctx.db.ITEM.find( query, {sort: { priority: -1 }})
+	if(qrcode.discount){
+		for(let item of items){
+			item.price = Math.round(item.price*qrcode.discount/100)
+		}
+	}
+
+	ctx.success({items});
+	
+});
+
+
+router.post('/shop/:shopid/cate/:cateid/items', async (ctx)=>{
+
+	let {qrNo} = ctx.request.body;
+	let qrcode = {};
+	if (qrNo) {
+		qrcode = await ctx.db.QRCODE.findOne({
+			qrNo: parseInt(qrNo),
+		});
+	}
+	console.log(qrcode)
+	let query = {
+		shopid: monk.id(ctx.params.shopid),
+		status: { $gte: 0 },
+		deleted: { $ne: true },
+		cateid:monk.id(ctx.params.cateid)
+	}
+
+	if(qrcode && qrcode.role){
+		query.role = qrcode.role
+	}
+	let items = await ctx.db.ITEM.find( query, {sort: { priority: -1 }})
+	if(qrcode.discount){
+		for(let item of items){
+			item.price = Math.round(item.price*qrcode.discount/100)
+		}
+	}
+	ctx.success({items});
+})
+
 
 // router.get("/shop/:shopid/view", setUUID, async ctx => {
 // 	const shop = await ctx.db.SHOP.findOne(ctx.params.shopid);

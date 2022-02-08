@@ -43,7 +43,7 @@ module.exports = {
 	    secure: true, // true for 465, false for other ports
 	    auth: {
 	      user: 'tanrunhao@caidan2.com', // generated ethereal user
-	      pass: 'Aa321321', // generated ethereal password
+	      pass: 'Zz321321', // generated ethereal password
 	    },
 	  });
 
