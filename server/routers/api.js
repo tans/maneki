@@ -478,71 +478,13 @@ router.post("/order/:orderid/print", async (ctx) => {
 var print = async function (order) {
 	console.log("print " + order._id);
 	const shop = await db.SHOP.findOne(order.shopid);
-	let qrcode = order.qrNo
-		? await db.QRCODE.findOne({ qrNo: order.qrNo })
-		: null;
-	let tmpl = `<B>${shop.name}</B>\n`;
-	tmpl += qrcode ? `<B>得意先名 ${qrcode.name}様</B>\n` : "";
-	tmpl += qrcode && qrcode.memo ? `${qrcode.memo}\n` : "";
-	// tmpl += qrcode && qrcode.name ? `${qrcode.name}\n` : "";
-	tmpl += qrcode && qrcode.code ? `得意先コード ${qrcode.code}\n` : "";
-	tmpl += qrcode && qrcode.address ? `得意先住所 ${qrcode.address}\n` : "";
-	tmpl += qrcode && qrcode.tel ? `得意先TEL ${qrcode.tel}\n` : "";
-	tmpl += qrcode && qrcode.fax ? `得意先FAX ${qrcode.fax}\n` : "";
-	tmpl += `${moment(order.createTime).format("YYYY-MM-DD HH:mm:ss")}\n`;
-	tmpl += "\n";
-	tmpl += "\n";
-
-	await Promise.all(
-		order.items.map(async function (item) {
-			let item2 = await db.ITEM.findOne(item._id);
-			tmpl += `${item.name} ${item2.price}\n`;
-		})
-	);
-
-	// order.items.forEach(function (item) {
-	// 	tmpl += `<L>${item.name} ${item.desc}</L>  ¥${item.price}\n`;
-	// 	if (item.message) {
-	// 		tmpl += item.message + "\n";
-	// 	}
-	// });
-
-	tmpl += `<RIGHT>合计: ¥${order.total}</RIGHT>`;
-	tmpl += `${order.message} \n`;
-	tmpl += "\n";
-	tmpl += "\n";
-	tmpl += "\n";
-	tmpl += "\n";
-	console.log(tmpl);
+	 
 	const printers = await db.PRINTER.find({ shopid: shop._id });
 	await printers.map(async (printer) => {
-		await Printer.print(printer, tmpl);
+		await Printer.printOrder(printer, tmpl);
 	});
 
-	if (qrcode && qrcode.email) {
-		utils.sendMail({
-			from: '"noreply" <noreply@caidan2.com>', // sender address
-			to: qrcode.email, // list of receivers
-			subject: "三幸ジャパン 注文詳細 " + qrcode.name + "様", // Subject line
-			text: tmpl
-				.replace(/<B>/g, "\n")
-				.replace(/<\/B>/g, " ")
-				.replace(/<RIGHT>/g, "\n")
-				.replace(/<\/RIGHT>/g, ""), // plain text body
-			html: tmpl
-				.replace(/\n/g, "<br>")
-				.replace(/<B>/g, "<div>")
-				.replace(/<\/B>/g, "</div>")
-				.replace(/<RIGHT>/g, "<div>")
-				.replace(/<\/RIGHT>/g, "</div>"), // html body
-		});
-	}
-	// if (shop.printers) {
-	// 	const data = await axios.post(shop.printers, {
-	// 		msg: tmpl,
-	// 		encode: "UTF-8"
-	// 	});
-	// }
+	 
 };
 
 router.get("/recent/items", checkLogin, async (ctx) => {
@@ -906,7 +848,9 @@ router.post("/items/import", checkLogin, async (ctx) => {
 		if(!item.cateid){
 			let inserted = await ctx.db.CATE.insert({
 				name: item.catename,
-				shopid: ctx.state.shop._id
+				shopid: ctx.state.shop._id,
+				status:1
+
 			})
 
 			catesObj[item.catename] = inserted._id;

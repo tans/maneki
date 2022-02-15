@@ -100,6 +100,8 @@ router.get("/shop/:shopid", setUUID, async (ctx) => {
 		},
 		{ sort: { priority: -1 } }
 	);
+
+	console.log(cates)
 	const items = await ctx.db.ITEM.find(
 		{
 			shopid: shop._id,
@@ -108,8 +110,10 @@ router.get("/shop/:shopid", setUUID, async (ctx) => {
 			// photo: { $exists: true },
 			cateid: { $in: cates.map((c) => c._id) },
 		},
-		{ sort: { _id: -1 } }
+		{ fields: ['cateid'], sort: { _id: -1 } }
 	);
+
+
 
 	// const items = await ctx.db.ITEM.find(
 	// 	{
