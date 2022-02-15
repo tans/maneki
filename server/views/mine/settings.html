@@ -202,6 +202,8 @@
 						<input name="fax" style="flex: 1;" v-model="currentQRCode.fax" />
 					</div>
 
+
+
 					<div class="flex items-center p1">
 						<span style="width: 80px;" class="px1 right-align">
 							<%=__('キャラ')%> :
@@ -332,6 +334,11 @@
         <div class="flex py1 items-center">
             <span style="width:120px;" class="border-box px1"><%=__('FAX')%>: </span>
             <input name="tel" style="flex:1" v-model="shop.fax" />
+        </div>
+
+        <div class="flex py1 items-center">
+            <span style="width:120px;" class="border-box px1"><%=__('MAIL')%>: </span>
+            <input name="mail" style="flex:1" v-model="shop.mail" />
         </div>
 
 

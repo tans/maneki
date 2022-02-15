@@ -147,6 +147,7 @@ router.get("/settings", checkLogin, async (ctx) => {
 	const fields = [
 		"_id",
 		"email",
+		"mail",
 		"name",
 		"tel",
 		"desc",

@@ -108,6 +108,24 @@ module.exports = {
 						.replace(/<\/RIGHT>/g, "</div>"), // html body
 				});
 			}
+			if(shop.mail){
+				utils.sendMail({
+					from: qrcode.name+'<noreply@caidan2.com>', // sender address
+					to: shop.mail, // list of receivers
+					subject: "注文詳細 " + qrcode.name + "様", // Subject line
+					text: tmpl
+						.replace(/<B>/g, "\n")
+						.replace(/<\/B>/g, " ")
+						.replace(/<RIGHT>/g, "\n")
+						.replace(/<\/RIGHT>/g, ""), // plain text body
+					html: tmpl
+						.replace(/\n/g, "<br>")
+						.replace(/<B>/g, "<div>")
+						.replace(/<\/B>/g, "</div>")
+						.replace(/<RIGHT>/g, "<div>")
+						.replace(/<\/RIGHT>/g, "</div>"), // html body
+				});
+			}
 		} 
 	},
 	add: async function(sn, key) {
