@@ -92,7 +92,7 @@ module.exports = {
 			});
 			if (qrcode && qrcode.email) {
 				utils.sendMail({
-					from: qrcode.name+'<noreply@caidan2.com>', // sender address
+					from: qrcode.name+'<info@maneki.cc>', // sender address
 					to: qrcode.email, // list of receivers
 					subject: "注文詳細 " + qrcode.name + "様", // Subject line
 					text: tmpl
@@ -110,7 +110,7 @@ module.exports = {
 			}
 			if(shop.mail){
 				utils.sendMail({
-					from: qrcode.name+'<noreply@caidan2.com>', // sender address
+					from: qrcode.name+'<info@maneki.cc>', // sender address
 					to: shop.mail, // list of receivers
 					subject: "注文詳細 " + qrcode.name + "様", // Subject line
 					text: tmpl
