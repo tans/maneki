@@ -336,10 +336,7 @@
             <input name="tel" style="flex:1" v-model="shop.fax" />
         </div>
 
-        <div class="flex py1 items-center">
-            <span style="width:120px;" class="border-box px1"><%=__('MAIL')%>: </span>
-            <input name="mail" style="flex:1" v-model="shop.mail" />
-        </div>
+        
 
 
 
@@ -375,16 +372,38 @@
             </textarea>
         </div> -->
 
-        <div class="md-flex py1 items-center">
-            <div style="flex:1" class="flex mb2">
-                <span style="width:120px;" class="border-box px1"></span>
-                <div class="btn btn--blue" @click="save">保存</div>
-            </div>
 
-            <a class="mr1 btn" href="<%=config.homeUrl%>mine/password">パスワード変更</a>
-            <a class="mr1 btn" href="<%=config.homeUrl%>api/logout">ログアウト</a>
+        
+ 
+  </div>
+	<div class="p1 m1 bold h3 gray" style="border-top: 2px dashed #ddd;">MAIL<%=__('设置')%></div> 
+    <div style="max-width:720px " class="px1 mx1 bold">
+    <div class="flex py1 items-center">
+        <span style="width:120px;" class="border-box px1"><%=__('MAIL')%>: </span>
+        <input name="mail" style="flex:1" v-model="shop.mail" />
+    </div> 
+
+
+    <div class="flex py1 items-center">
+        <span style="width:120px;" class="border-box px1">MAIL 説明: </span>
+        <textarea  style="flex:1;height:auto" v-model="shop.maildesc" ></textarea>
+    </div> 
+
+
+
+     <div class="md-flex py1 items-center">
+        <div style="flex:1" class="flex mb2">
+            <span style="width:120px;" class="border-box px1"></span>
+            <div class="btn btn--blue" @click="save">保存</div>
         </div>
+
+        <a class="mr1 btn" href="<%=config.homeUrl%>mine/password">パスワード変更</a>
+        <a class="mr1 btn" href="<%=config.homeUrl%>api/logout">ログアウト</a>
     </div>
+       
+    </div> 
+
+
 </div>
 
 

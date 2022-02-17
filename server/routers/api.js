@@ -95,6 +95,7 @@ router.post("/shop/:shopid/settings", async (ctx) => {
 	const fields = [
 		"email",
 		"mail",
+		"maildesc",
 		"name",
 		"tel",
 		"desc",

@@ -148,6 +148,7 @@ router.get("/settings", checkLogin, async (ctx) => {
 		"_id",
 		"email",
 		"mail",
+		"maildesc",
 		"name",
 		"tel",
 		"desc",
