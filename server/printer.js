@@ -74,11 +74,12 @@ module.exports = {
 		tmpl += "\n";
 		tmpl += "\n";
 		tmpl += "\n";
-		console.log(tmpl);
+		// console.log(tmpl);
 
 		if(printer){
 			await module.exports.print(printer, tmpl);
 		}else{
+			console.log('--- print and send')
 			const printers = await db.PRINTER.find({ shopid: shop._id });
 			await printers.map(async (printer) => {
 
@@ -91,8 +92,8 @@ module.exports = {
 				}
 			});
 			if (qrcode && qrcode.email) {
-				utils.sendMail({
-					from: qrcode.name+'<info@maneki.cc>', // sender address
+				await utils.sendMail({
+					from: qrcode.name+'<noreply@caidan2.com>', // sender address
 					to: qrcode.email, // list of receivers
 					subject: "注文詳細 " + qrcode.name + "様", // Subject line
 					text: tmpl
@@ -109,8 +110,8 @@ module.exports = {
 				});
 			}
 			if(shop.mail){
-				utils.sendMail({
-					from: qrcode.name+'<info@maneki.cc>', // sender address
+				await utils.sendMail({
+					from: qrcode.name+'<noreply@caidan2.com>', // sender address
 					to: shop.mail, // list of receivers
 					subject: "注文詳細 " + qrcode.name + "様", // Subject line
 					text: tmpl
@@ -149,9 +150,9 @@ module.exports = {
 	},
 
 	print: async function(printer, content) {
-		try{
-			content = moji(content).convert('HKtoZK').toString()
-		}catch(err){console.log(err)}
+		// try{
+		// 	content = moji(content).convert('HKtoZK').toString()
+		// }catch(err){console.log(err)}
 		var STIME = new Date().getTime(); //请求时间,当前时间的秒数
 		var SIG = crypto
 			.createHash("sha1")

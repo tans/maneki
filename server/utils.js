@@ -38,11 +38,11 @@ module.exports = {
 
 	  // create reusable transporter object using the default SMTP transport
 	  let transporter = nodemailer.createTransport({
-	    host: "smtp.gmail.com",
+	    host: "smtp.exmail.qq.com",
 	    port: 465,
 	    secure: true, // true for 465, false for other ports
 	    auth: {
-	      user: 'info@maneki.cc', // generated ethereal user
+	      user: 'tanrunhao@caidan2.com', // generated ethereal user
 	      pass: 'Aa321321', // generated ethereal password
 	    },
 	  });

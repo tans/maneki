@@ -406,7 +406,7 @@ router.post("/order/submit", async (ctx) => {
 		}
 	}
 	const inserted = await db.ORDER.insert(order);
-	await print(inserted);
+	await Printer.printOrder(inserted);
 	return ctx.success({
 		order: inserted,
 	});
@@ -472,18 +472,18 @@ router.post("/order/:orderid/print", async (ctx) => {
 	const { orderid } = ctx.params;
 
 	const order = await ctx.db.ORDER.findOne(monk.id(orderid));
-	await print(order);
+	await Printer.printOrder(order);
 	return ctx.success("success");
 });
-var print = async function (order) {
-	console.log("print " + order._id);
-	const shop = await db.SHOP.findOne(order.shopid);
+// var print = async function (order) {
+// 	console.log("print " + order._id);
+// 	const shop = await db.SHOP.findOne(order.shopid);
 	 
-	const printers = await db.PRINTER.find({ shopid: shop._id });
-	await printers.map(async (printer) => {
-		await Printer.printOrder(order, printer);
-	}); 
-};
+// 	const printers = await db.PRINTER.find({ shopid: shop._id });
+// 	await printers.map(async (printer) => {
+// 		await Printer.printOrder(order, printer);
+// 	}); 
+// };
 
 router.get("/recent/items", checkLogin, async (ctx) => {
 	let items = await ctx.db.ITEM.find(
