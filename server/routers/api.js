@@ -481,10 +481,8 @@ var print = async function (order) {
 	 
 	const printers = await db.PRINTER.find({ shopid: shop._id });
 	await printers.map(async (printer) => {
-		await Printer.printOrder(printer, tmpl);
-	});
-
-	 
+		await Printer.printOrder(printer, order);
+	}); 
 };
 
 router.get("/recent/items", checkLogin, async (ctx) => {
