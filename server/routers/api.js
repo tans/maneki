@@ -481,7 +481,7 @@ var print = async function (order) {
 	 
 	const printers = await db.PRINTER.find({ shopid: shop._id });
 	await printers.map(async (printer) => {
-		await Printer.printOrder(printer, order);
+		await Printer.printOrder(order, printer);
 	}); 
 };
 
