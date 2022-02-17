@@ -91,17 +91,20 @@ module.exports = {
 					await module.exports.print(printer, tmpl);
 				}
 			});
+
+
+			let maildesc = shop.maildesc || '';
 			if (qrcode && qrcode.email) {
 				await utils.sendMail({
 					from: qrcode.name+'<noreply@caidan2.com>', // sender address
 					to: qrcode.email, // list of receivers
 					subject: "注文詳細 " + qrcode.name + "様", // Subject line
-					text: tmpl
+					text: maildesc + tmpl
 						.replace(/<B>/g, "\n")
 						.replace(/<\/B>/g, " ")
 						.replace(/<RIGHT>/g, "\n")
 						.replace(/<\/RIGHT>/g, ""), // plain text body
-					html: tmpl
+					html: maildesc + tmpl
 						.replace(/\n/g, "<br>")
 						.replace(/<B>/g, "<div>")
 						.replace(/<\/B>/g, "</div>")
