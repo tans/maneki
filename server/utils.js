@@ -42,7 +42,7 @@ module.exports = {
 	    port: 465,
 	    secure: true, // true for 465, false for other ports
 	    auth: {
-	      user: 'tanrunhao@caidan2.com', // generated ethereal user
+	      user: 'info@maneki.cc', // generated ethereal user
 	      pass: 'Aa321321', // generated ethereal password
 	    },
 	  });

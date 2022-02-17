@@ -574,7 +574,7 @@
                 that.items = [];
                 that.cate = '';
                 that.searchFlag = true;
-                request.post('/client/shop/<%=shop._id%>/search', {
+                request.post('<%=config.homeUrl%>client/shop/<%=shop._id%>/search', {
                     qrNo: '<%=qrNo%>',
                     searchWord: this.searchWord
                 }).then(function(res){
@@ -585,7 +585,7 @@
             chooseCate: function(cate){
                 this.cate = cate;
                 let that = this;
-                request.post('/client/shop/<%=shop._id%>/cate/'+cate._id+'/items', {qrNo: '<%=qrNo%>'}).then(function(res){
+                request.post('<%=config.homeUrl%>client/shop/<%=shop._id%>/cate/'+cate._id+'/items', {qrNo: '<%=qrNo%>'}).then(function(res){
                     that.cate.items = res.content.items
                     that.$forceUpdate()
                 })
