@@ -273,14 +273,17 @@
 
 
             <div class="bold font-15 navy  pt1 center"  >カートに入れる🛒</div>
-            <div class="flex items-center pt1 justify-center" v-if="selectedItem.stock>0">
+            <div class="pt1 center mx-auto" v-if="selectedItem.stock>0">
                 <!-- <div class="flex dim p1 border rounded items-center" @click="subItem(selectedItem)">
                     <img src="<%=config.cdnUrl%>/img/feather/minus.svg" style="width: 12px;" />
                 </div> -->
-                <input class="mx1 center rounded" style="width: 160px" type="number" class="p1" v-model.lazy.number="selectedItem.cnt" v-on:keyup.enter="confirmItem" placeholder="数量を入力">
-                <!-- <div class="flex dim border rounded p1 items-center" @click="addItem(selectedItem)">
-                    <img src="<%=config.cdn%>/img/feather/plus.svg" style="width: 12px;" />
-                </div> -->
+                <div>
+                    
+                    <input class="mx1 center rounded" style="width: 160px" type="number" class="p1" v-model.lazy.number="selectedItem.cnt" v-on:keyup.enter="confirmItem" placeholder="数量を入力">
+                </div>
+                <div class="my1 btn btn--blue" @click="confirmItem()">
+                    確認
+                </div>
             </div>
             <div v-else class="p1 center red">
                 は売り切れです
