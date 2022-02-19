@@ -20,6 +20,21 @@
 			</div>
 
 			<div class="flex p1">
+				<div style="width: 80px;">
+					<%=__('在庫')%> :
+				</div>
+				<select @change="changeStatus" v-model="shop.stock_status">
+					<option value="1">
+						<%=__('开启')%>
+					</option>
+					<option value="-1">
+						<%=__('关闭')%>
+					</option>
+				</select>
+			</div>
+
+
+			<div class="flex p1">
 				<div style="width: 80px;"><%=__('文字サイズ')%> :</div>
 				<select @change="changeStatus" v-model="shop.fontsize">
 					<option value="13"><%=__('小')%></option>
@@ -43,7 +58,7 @@
 					>SHOP 入口</a
                 >
 			</div>
-			<div class="mr2">
+			<div class="mr2" v-if="shop.stock_status">
                 <a
                 	target="_black"
                     class="navy"
