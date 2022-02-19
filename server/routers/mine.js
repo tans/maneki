@@ -9,7 +9,9 @@ const iconv = require("iconv-lite");
 const router = new Router({ prefix: "/mine" });
 checkLogin = async (ctx, next) => {
 	if (ctx.session.shop) {
-		ctx.state.shop = await ctx.db.SHOP.findOne(ctx.session.shop._id);
+		let shop = await ctx.db.SHOP.findOne(ctx.session.shop._id);
+		delete shop.password
+		ctx.state.shop = shop;
 		if (ctx.state.shop) {
 			return await next();
 		}
@@ -152,7 +154,7 @@ router.get("/settings", checkLogin, async (ctx) => {
 		"name",
 		"tel",
 		"status",
-		"stock_status",
+		"stockStatus",
 		"desc",
 		"address",
 		"concat",

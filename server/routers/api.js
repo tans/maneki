@@ -96,6 +96,7 @@ router.post("/shop/:shopid/settings", async (ctx) => {
 		"email",
 		"mail",
 		"maildesc",
+		"stockStatus",
 		"name",
 		"tel",
 		"desc",
@@ -113,7 +114,7 @@ router.post("/shop/:shopid/settings", async (ctx) => {
 });
 router.post("/shop/:shopid/status", async (ctx) => {
 	const updated = await db.SHOP.findOneAndUpdate(ctx.params.shopid, {
-		$set: _.pick(ctx.request.body.shop, ["status", "mode", "fontsize"]),
+		$set: _.pick(ctx.request.body.shop, ["status", "stockStatus" , "mode", "fontsize"]),
 	});
 	ctx.success({ shop: updated });
 });
@@ -390,18 +391,21 @@ router.post("/order/submit", async (ctx) => {
 	order.uuid = ctx.session.uuid;
 	order.shopid = monk.id(order.shopid);
 	order.createTime = new Date();
-
+	let shop  = db.SHOP.findOne(order.shopid);
 	for (item of order.items) {
 		const i = await db.ITEM.findOne(item._id);
 		if (i.status <= 0) {
 			return ctx.error(item.name + " had sold out");
 		}
-		if (item.cnt > i.stock) {
-			return ctx.error(item.name + " stock not enough");
+
+		if(shop.stockStatus){
+			if (item.cnt > i.stock) {
+				return ctx.error(item.name + " stock not enough");
+			}
+			await db.ITEM.findOneAndUpdate(item._id, {
+				$inc: { stock: -item.cnt },
+			});
 		}
-		await db.ITEM.findOneAndUpdate(item._id, {
-			$inc: { stock: -item.cnt },
-		});
 		if (item.cnt == i.stock) {
 			await db.ITEM.findOneAndUpdate(item._id, { $set: { status: 0 } });
 		}

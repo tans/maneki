@@ -7,7 +7,7 @@
 
 	<div id="app" v-cloak>
 		<div class="flex p1 justify-end items-center">
-			<a class="bold underline mx1" href="<%=config.homeUrl%>mine/items_stock">在庫を同期</a>
+			<a v-if="shop.stockStatus==1" class="bold underline mx1" href="<%=config.homeUrl%>mine/items_stock">在庫を同期</a>
 			<a class="bold underline" href="<%=config.homeUrl%>mine/items_csv">インポート/エクスポート</a>
 		</div>
 		<div class="flex p1">
@@ -195,7 +195,7 @@
 						<option v-for="kind in kinds" v-bind:value="kind">{{kind}}</option>
 					</select>
 				</div> -->
-					<div class="flex items-start p1">
+					<div class="flex items-start p1" v-if="shop.stockStatus==1">
 						<span style="width:80px;" class="px1 right-align">在庫数:
 						</span>
 						<input name="stock" style="flex:1" v-model="selectedItem.stock" />
@@ -255,6 +255,7 @@
 									placeholder="商品コード"
 								/>
 								<input
+									v-if="shop.stockStatus==1"
 									type="text"
 									name="desc"
 									class="ml1"
@@ -471,6 +472,7 @@
 			data: function () {
 				return {
 					menu: [],
+					shop: <%-JSON.stringify(shop)%>,
 					modalHeight: window.innerHeight - 100,
 					itemModal: false,
 					cateModal: false,

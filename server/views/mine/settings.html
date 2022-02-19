@@ -23,7 +23,7 @@
 				<div style="width: 80px;">
 					<%=__('在庫')%> :
 				</div>
-				<select @change="changeStatus" v-model="shop.stock_status">
+				<select @change="changeStatus" v-model="shop.stockStatus">
 					<option value="1">
 						<%=__('开启')%>
 					</option>
@@ -58,7 +58,7 @@
 					>SHOP 入口</a
                 >
 			</div>
-			<div class="mr2" v-if="shop.stock_status">
+			<div class="mr2" v-if="shop.stockStatus==1">
                 <a
                 	target="_black"
                     class="navy"
@@ -454,6 +454,7 @@
 	                shop: {
 	                    status: this.shop.status,
 	                    mode: this.shop.mode,
+	                    stockStatus: this.shop.stockStatus,
 	                    fontsize: this.shop.fontsize
 	                }
 	            }).then(function (res) {
