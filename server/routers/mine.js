@@ -281,12 +281,13 @@ router.get('/qrcode/action/export', checkLogin, async (ctx)=> {
 			qrcode.address,
 			qrcode.tel,
 			qrcode.fax,
+			qrcode.post,
 			qrcode.role,
 			qrcode.discount,
 		].join(',')
 	}).join('\n')
 
-	csv = "番号, 得意先名, 営業担当, メール, 得意先コード, 住所, TEL, FAX,キャラ,割引   \n" + csv
+	csv = "番号, 得意先名, 営業担当, メール, 得意先コード, 住所, TEL, FAX, 郵便番号, キャラ,割引   \n" + csv
 	ctx.type = "text/csv; charset=Shift_JIS";
 	ctx.attachment(`qrcodes.csv`);
 	ctx.body = iconv.encode(csv, "Shift_JIS");

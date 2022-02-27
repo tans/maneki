@@ -152,6 +152,8 @@ router.get("/shop/:shopid", setUUID, async (ctx) => {
 			"name",
 			"desc",
 			"tel",
+			"postcode",
+			"concat",
 			"address",
 			"status",
 			"mode",
