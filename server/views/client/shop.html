@@ -370,7 +370,7 @@
                     </div>
                     <div v-if="item.message" class="gray">{{item.message}}</div>
                 </div>
-                <div class="flex items-cneter pt1">
+                <div class="flex items-cneter pt1" v-if="cart.shipping">
                     <div class="gray" style="flex:1">送料</div>
                     <div class="gray">{{cart.shipping | currency}}</div>
                 </div>
@@ -381,9 +381,47 @@
             </div>
             <div class="bold p3 m1 center gray" v-if="cart.totalCnt==0">カートは空です</div>
 
+            <div class="pt1">お届け先</div>
+            <div class="flex items-center">
+                <div style="width:50px;padding-bottom:2px;">TEL</div>
+                <div><input type="text" class="rounded" style="padding:2px;" v-model="cart.to.tel"/></div>
+            </div>
+            
+            <div class="flex items-center">
+                <div style="width:50px;padding-bottom:2px;">〒</div>
+                <div><input type="text" class="rounded" style="padding:2px;" v-model="cart.to.postcode"/></div>
+            </div>
+            <div class="flex items-center">
+                <div style="width:50px;padding-bottom:2px;">住所</div>
+                <div style="flex:1"><input type="text" class="rounded col-12" style="padding:2px;" v-model="cart.to.address"/></div>
+            </div>
+            <div class="flex items-center">
+                <div style="width:50px;padding-bottom:2px;">名前</div>
+                <div><input type="text" class="rounded" style="padding:2px;" v-model="cart.to.name"/></div>
+            </div>
+
+            <div class="pt1">送り主</div>
+            <div class="flex items-center">
+                <div style="width:50px;padding-bottom:2px;">TEL</div>
+                <div><input type="text" class="rounded" style="padding:2px;" v-model="cart.from.tel"/></div>
+            </div>
+            
+            <div class="flex items-center">
+                <div style="width:50px;padding-bottom:2px;">〒</div>
+                <div><input type="text" class="rounded" style="padding:2px;" v-model="cart.from.postcode"/></div>
+            </div>
+            <div class="flex items-center">
+                <div style="width:50px;padding-bottom:2px;">住所</div>
+                <div style="flex:1"><input type="text" class="rounded col-12" style="padding:2px;" v-model="cart.from.address"/></div>
+            </div>
+            <div class="flex items-center">
+                <div style="width:50px;padding-bottom:2px;">名前</div>
+                <div><input type="text" class="rounded" style="padding:2px;" v-model="cart.from.name"/></div>
+            </div>
+
             <div class="center">
                 <p>{{shop.tips}}</p>
-                <textarea v-model="cart.message" placeholder="<%=__('留言')%>" class="border-box block" style="width:100%"  rows="5"></textarea>
+                <textarea v-model="cart.message" placeholder="<%=__('留言')%>" class="border-box block" style="width:100%"  rows="2"></textarea>
 
                 <div class="flex p1 items-center">
                     <div class="" style="flex: 1">
@@ -507,7 +545,7 @@
                 isShowOrders: false,
                 isShowQr: false,
                 isShowIntro: false,
-                cart: {},
+                cart: {from: {}, to:{}},
                 nomore: false,
             }
         },
@@ -650,13 +688,27 @@
             //         NProgress.done();
             //     })
             // },
-            clearCart: function(){
+            clearCart: function(){ 
+                let that = this; 
                 this.cart = {
                     items:[],
                     shopid: '<%=shop._id%>',
                     total: 0,
                     totalCnt:0,
-                    message:''
+                    message:'',
+                    from: {
+                        tel: that.shop.tel,
+                        postcode: that.shop.postcode,
+                        address: that.shop.address,
+                        name: that.shop.concat,
+
+                    },
+                    to: {
+                        tel: that.qrcode.tel,
+                        postcode: that.qrcode.postcode,
+                        address: that.qrcode.address,
+                        name: that.qrcode.concat,
+                    }
                 }
                 // this.items.forEach(function(i){
                 //     i.cnt = 0;

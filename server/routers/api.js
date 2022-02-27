@@ -104,6 +104,7 @@ router.post("/shop/:shopid/settings", async (ctx) => {
 		"tips",
 		"concat",
 		"logo",
+		"postcode",
 		"printers",
 	];
 
