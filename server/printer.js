@@ -50,11 +50,11 @@ module.exports = {
 		
 
 		tmpl += 'お届け先\n'
-		tmpl += order.to.postcode + order.to.address + order.to.name + order.to.tel + '\n'
+		tmpl += `${order.to.postcode} ${order.to.address} ${order.to.name} ${order.to.dandang} ${order.to.tel} \n`
 
 
 		tmpl += '送り主\n'
-		tmpl += order.from.postcode + order.from.address + order.from.name + order.from.tel + '\n'
+		tmpl += `${order.from.postcode} ${order.from.address} ${order.from.name} ${order.from.dandang} ${order.from.tel} \n`
 
 		tmpl += `${moment(order.createTime).format("YYYY-MM-DD HH:mm:ss")}`;
 		tmpl += "<BR>";
