@@ -241,7 +241,7 @@
                 </div>
             </div>
             <div class="bold"><span class="gray inline-block " style="width:90px">商品コード:</span> {{selectedItem.code}}</div>
-            <div class="bold"><span class="gray inline-block " style="width:90px">在庫数:</span> {{selectedItem.stock}}</div>
+            <div class="bold" v-if="shop.stockStatus==1"><span class="gray inline-block " style="width:90px">在庫数:</span> {{selectedItem.stock}}</div>
             <div class="bold"><span class="gray inline-block " style="width:90px">サイズ:</span> {{selectedItem.size}}</div>
             <!-- <div class="bold"><span class="gray inline-block " style="width:90px">才数:</span> {{selectedItem.caishu}}</div> -->
             <!-- <div class="bold"><span class="gray inline-block " style="width:90px">上代:</span> {{selectedItem.shangdai}}</div> -->
@@ -388,35 +388,43 @@
             </div>
             
             <div class="flex items-center">
-                <div style="width:50px;padding-bottom:2px;">〒</div>
+                <div style="width:60px;padding-bottom:2px;">〒</div>
                 <div><input type="text" class="rounded" style="padding:2px;" v-model="cart.to.postcode"/></div>
             </div>
             <div class="flex items-center">
-                <div style="width:50px;padding-bottom:2px;">住所</div>
+                <div style="width:60px;padding-bottom:2px;">住所</div>
                 <div style="flex:1"><input type="text" class="rounded col-12" style="padding:2px;" v-model="cart.to.address"/></div>
             </div>
             <div class="flex items-center">
-                <div style="width:50px;padding-bottom:2px;">名前</div>
-                <div><input type="text" class="rounded" style="padding:2px;" v-model="cart.to.name"/></div>
+                <div style="width:60px;padding-bottom:2px;">会社名</div>
+                <div style="flex:1"><input type="text" class="rounded col-12" style="padding:2px;" v-model="cart.to.name"/></div>
+            </div>
+            <div class="flex items-center">
+                <div style="width:60px;padding-bottom:2px;">担当</div>
+                <div><input type="text" class="rounded" style="padding:2px;" v-model="cart.to.dandang"/></div>
             </div>
 
             <div class="pt1">送り主</div>
             <div class="flex items-center">
-                <div style="width:50px;padding-bottom:2px;">TEL</div>
+                <div style="width:60px;padding-bottom:2px;">TEL</div>
                 <div><input type="text" class="rounded" style="padding:2px;" v-model="cart.from.tel"/></div>
             </div>
             
             <div class="flex items-center">
-                <div style="width:50px;padding-bottom:2px;">〒</div>
+                <div style="width:60px;padding-bottom:2px;">〒</div>
                 <div><input type="text" class="rounded" style="padding:2px;" v-model="cart.from.postcode"/></div>
             </div>
             <div class="flex items-center">
-                <div style="width:50px;padding-bottom:2px;">住所</div>
+                <div style="width:60px;padding-bottom:2px;">住所</div>
                 <div style="flex:1"><input type="text" class="rounded col-12" style="padding:2px;" v-model="cart.from.address"/></div>
             </div>
             <div class="flex items-center">
-                <div style="width:50px;padding-bottom:2px;">名前</div>
-                <div><input type="text" class="rounded" style="padding:2px;" v-model="cart.from.name"/></div>
+                <div style="width:60px;padding-bottom:2px;">会社名</div>
+                <div style="flex:1"><input type="text" class="rounded col-12" style="padding:2px;" v-model="cart.from.name"/></div>
+            </div>
+            <div class="flex items-center">
+                <div style="width:60px;padding-bottom:2px;">担当</div>
+                <div><input type="text" class="rounded" style="padding:2px;" v-model="cart.from.dandang"/></div>
             </div>
 
             <div class="center">
@@ -700,14 +708,16 @@
                         tel: that.shop.tel,
                         postcode: that.shop.postcode,
                         address: that.shop.address,
-                        name: that.shop.concat,
+                        name: that.shop.name,
+                        dandang: that.shop.dandang,
 
                     },
                     to: {
                         tel: that.qrcode.tel,
                         postcode: that.qrcode.postcode,
                         address: that.qrcode.address,
-                        name: that.qrcode.dandang,
+                        name: that.qrcode.name,
+                        dandang: that.qrcode.dandang,
                     }
                 }
                 // this.items.forEach(function(i){

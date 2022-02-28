@@ -153,7 +153,7 @@ router.get("/shop/:shopid", setUUID, async (ctx) => {
 			"desc",
 			"tel",
 			"postcode",
-			"concat",
+			"dandang",
 			"address",
 			"status",
 			"mode",
@@ -161,6 +161,7 @@ router.get("/shop/:shopid", setUUID, async (ctx) => {
 			"fontsize",
 			"logo",
 			"shipping",
+			"stockStatus",
 		]),
 		
 		t: ctx.request.query.t ? ctx.request.query.t : 0,

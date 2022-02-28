@@ -102,7 +102,7 @@ router.post("/shop/:shopid/settings", async (ctx) => {
 		"desc",
 		"address",
 		"tips",
-		"concat",
+		"dandang",
 		"logo",
 		"postcode",
 		"printers",

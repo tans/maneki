@@ -157,7 +157,7 @@ router.get("/settings", checkLogin, async (ctx) => {
 		"stockStatus",
 		"desc",
 		"address",
-		"concat",
+		"dandang",
 		"tips",
 		"logo",
 		"postcode",
