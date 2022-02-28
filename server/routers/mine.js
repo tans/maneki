@@ -10,9 +10,9 @@ const router = new Router({ prefix: "/mine" });
 checkLogin = async (ctx, next) => {
 	if (ctx.session.shop) {
 		let shop = await ctx.db.SHOP.findOne(ctx.session.shop._id);
-		delete shop.password
-		ctx.state.shop = shop;
-		if (ctx.state.shop) {
+		if (shop) {
+			ctx.state.shop = shop;
+			delete shop.password
 			return await next();
 		}
 	}
