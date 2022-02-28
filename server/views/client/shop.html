@@ -370,10 +370,10 @@
                     </div>
                     <div v-if="item.message" class="gray">{{item.message}}</div>
                 </div>
-                <div class="flex items-cneter pt1" v-if="cart.shipping">
+                <!-- <div class="flex items-cneter pt1" v-if="cart.shipping">
                     <div class="gray" style="flex:1">送料</div>
                     <div class="gray">{{cart.shipping | currency}}</div>
-                </div>
+                </div> -->
                 <div class="flex items-center font-14 bold">
                     <div style="flex:1" class="right-align p1"><%=__('合计')%>:</div>
                     <div>{{cart.total*1 + cart.shipping*1 | currency}}</div>

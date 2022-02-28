@@ -47,13 +47,15 @@ module.exports = {
 			? await db.QRCODE.findOne({ qrNo: order.qrNo })
 			: null;
 		let tmpl = `<L>${shop.name}</L>\n`;
-		tmpl += qrcode ? `<L>${qrcode.name}様</L>\n` : "";
-		tmpl += qrcode && qrcode.memo ? `${qrcode.memo}\n` : "";
-		// tmpl += qrcode && qrcode.name ? `${qrcode.name}\n` : "";
-		tmpl += qrcode && qrcode.code ? `得意先コード ${qrcode.code}\n` : "";
-		tmpl += qrcode && qrcode.address ? `得意先住所 ${qrcode.address}\n` : "";
-		tmpl += qrcode && qrcode.tel ? `得意先TEL ${qrcode.tel}\n` : "";
-		tmpl += qrcode && qrcode.fax ? `得意先FAX ${qrcode.fax}\n` : "";
+		
+
+		tmpl += 'お届け先\n'
+		tmpl += order.to.postcode + order.to.address + order.to.name + order.to.tel + '\n'
+
+
+		tmpl += '送り主\n'
+		tmpl += order.from.postcode + order.from.address + order.from.name + order.from.tel + '\n'
+
 		tmpl += `${moment(order.createTime).format("YYYY-MM-DD HH:mm:ss")}`;
 		tmpl += "<BR>";
 
@@ -75,6 +77,38 @@ module.exports = {
 		tmpl += "\n";
 		tmpl += "\n";
 		// console.log(tmpl);
+
+
+
+
+		let tmpl2 = `\n`;
+		
+
+		tmpl2 += 'お届け先\n'
+		tmpl2 += order.to.postcode + order.to.address + order.to.name + order.to.tel + '\n'
+
+
+		tmpl2 += '送り主\n'
+		tmpl2 += order.from.postcode + order.from.address + order.from.name + order.from.tel + '\n'
+
+		tmpl2 += `${moment(order.createTime).format("YYYY-MM-DD HH:mm:ss")}`;
+		tmpl2 += "<BR>";
+
+		tmpl2 += "<div style='font-size:12px'>--------------------------------<BR>";
+		await Promise.all(
+			order.items.map(async function (item) {
+				let item2 = await db.ITEM.findOne(item._id);
+
+				let end = `${item.price}円 x ${item.cnt}`;
+				let start = `${item.color?item.color.code:item2.code} ${item.name}`;
+				tmpl2 +=  fixLength(start,  62 - getLength(end)) + end + '<BR>';
+			})
+		); 
+		tmpl2 += `<bold>合 計: ${order.total}円</bold>`;
+		tmpl2 += "--------------------------------</div><BR>";
+
+		tmpl2 += `${order.message} \n`;
+
 
 		if(printer){
 			await module.exports.print(printer, tmpl);
@@ -99,12 +133,12 @@ module.exports = {
 					from: qrcode.name+'<noreply@caidan2.com>', // sender address
 					to: qrcode.email, // list of receivers
 					subject: "注文詳細 " + qrcode.name + "様", // Subject line
-					text: maildesc + tmpl
+					text: maildesc + tmpl2
 						.replace(/<B>/g, "\n")
 						.replace(/<\/B>/g, " ")
 						.replace(/<RIGHT>/g, "\n")
 						.replace(/<\/RIGHT>/g, ""), // plain text body
-					html: maildesc + tmpl
+					html: maildesc + tmpl2
 						.replace(/\n/g, "<br>")
 						.replace(/<B>/g, "<div>")
 						.replace(/<\/B>/g, "</div>")
@@ -117,12 +151,12 @@ module.exports = {
 					from: qrcode.name+'<noreply@caidan2.com>', // sender address
 					to: shop.mail, // list of receivers
 					subject: "注文詳細 " + qrcode.name + "様", // Subject line
-					text: tmpl
+					text: maildesc + tmpl2
 						.replace(/<B>/g, "\n")
 						.replace(/<\/B>/g, " ")
 						.replace(/<RIGHT>/g, "\n")
 						.replace(/<\/RIGHT>/g, ""), // plain text body
-					html: tmpl
+					html: maildesc + tmpl2
 						.replace(/\n/g, "<br>")
 						.replace(/<B>/g, "<div>")
 						.replace(/<\/B>/g, "</div>")
