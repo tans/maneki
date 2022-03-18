@@ -75,7 +75,7 @@
 
 
     <div class="mt1 row clearfix " v-if="!cate && !searchFlag">
-        <div class="col col-6 " v-for="c in cates" v-if="c.cnt>0">
+        <div class="col col-6 " v-for="c in cates">
             <div class="m1  shadow bg-white rounded p1 flex " @click="chooseCate(c)">
                 <div style="flex:1" class="truncate">{{c.name}}</div> 
                 <div class="gray">{{c.cnt}}</div>
