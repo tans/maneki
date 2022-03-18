@@ -194,6 +194,7 @@ router.post("/shop/:shopid/additem", async (ctx) => {
 	item.priority = numeral(item.priority).value();
 	item.price = numeral(item.price).value();
 	item.stock = numeral(item.stock).value();
+	item.status = numeral(item.status || 1).value();
 	item.createTime = new Date();
 	inserted = await ctx.db.ITEM.insert(item);
 	ctx.success({ item: inserted });

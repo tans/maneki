@@ -95,7 +95,7 @@ router.get("/shop/:shopid", setUUID, async (ctx) => {
 	const cates = await ctx.db.CATE.find(
 		{
 			shopid: monk.id(ctx.params.shopid),
-			status: { $gt: 0 },
+			status: { $gte: 0 },
 			deleted: { $ne: true },
 		},
 		{ sort: { priority: -1 } }
