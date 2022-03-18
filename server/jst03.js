@@ -1,3 +1,4 @@
+process.env.TZ = 'Asia/Tokyo';
 const koa = require("koa");
 const path = require("path");
 const config = require("./config");
