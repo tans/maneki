@@ -134,8 +134,8 @@ router.get("/shop/:shopid", setUUID, async (ctx) => {
 	items.forEach((item) => {
 		cate = catesObj[item.cateid.toString()];
 		cate.items = cate.items || [];
-    cate.cnt = cate.items.length
 		cate.items.push(item);
+    	cate.cnt = cate.items.length
 	});
 
 	let qrcode = {};
