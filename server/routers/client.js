@@ -229,6 +229,8 @@ router.post('/shop/:shopid/cate/:cateid/items', async (ctx)=>{
 	if(qrcode && qrcode.role){
 		query.role = qrcode.role
 	}
+
+	console.log(query);
 	let items = await ctx.db.ITEM.find( query, {sort: { priority: -1 }})
 	if(qrcode.discount){
 		for(let item of items){
