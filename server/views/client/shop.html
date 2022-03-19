@@ -25,7 +25,7 @@
         <div class="flex items-center" style="flex:1">
 
         <div v-if="qrcode.name" class="p1 bold"><%=qrcode.name%>様</div>
-        
+
         <!--     <div class="pl1"><%=__('分类')%>: </div>
             <select class="m1" v-model="selectedCate" @change="quickNav" >
                 <option v-bind:value="cate._id ">{{cate.name}}</option>
@@ -36,7 +36,7 @@
             <button class="btn btn--s" @click="search">検索</button>
         </div>
         <div v-if="qrcode.name" @click="showOrders" class="p1 bold underline">注文履歴</div>
-        
+
     </div>
 
     <div style="margin-top: 45px ;" class="bg-white mx1 shadow rounded">
@@ -75,9 +75,9 @@
 
 
     <div class="mt1 row clearfix " v-if="!cate && !searchFlag">
-        <div class="col col-6 " v-for="c in cates">
+        <div class="col col-6 " v-for="c in cates" v-if="c.cnt>0">
             <div class="m1  shadow bg-white rounded p1 flex " @click="chooseCate(c)">
-                <div style="flex:1" class="truncate">{{c.name}}</div> 
+                <div style="flex:1" class="truncate">{{c.name}}</div>
                 <div class="gray">{{c.cnt}}</div>
             </div>
         </div>
@@ -108,7 +108,7 @@
                                                                              </div>
                                 </div>
                                 </div>
-                            </div> 
+                            </div>
                     </div>
             </div>
     </div>
@@ -120,7 +120,7 @@
 
     <div v-if="cate" class="flex items-center mt1 shadow bg-white rounded mx1">
         <div style="flex: 1" class="flex items-center">
-            
+
                 <!-- <div class="pl1"><%=__('分类')%>: </div>
                 <select class="m1" v-model="selectedCate" @change="quickNav" >
                     <option v-for="cate in cates" v-bind:value="cate._id ">{{cate.name}}</option>
@@ -185,7 +185,7 @@
 
     <div class="clearfix"  v-if="displayMode==2 && cate && cate.items && cate.items.length>0">
         <!-- <div v-bind:id="'cate'+cate._id" class="gray dim block p1 text-decoration-none category-a"  >{{cate.name}}</div> -->
-        
+
         <div v-for="(item, index) in cate.items" class="bg-white rounded mx1 shadow">
             <div class="p1 flex items-center " @click="showItem(item)">
                 <div style="flex: 1">{{item.name}}</div>
@@ -278,7 +278,7 @@
                     <img src="<%=config.cdnUrl%>/img/feather/minus.svg" style="width: 12px;" />
                 </div> -->
                 <div>
-                    
+
                     <input class="mx1 center rounded" style="width: 160px" type="number" class="p1" v-model.lazy.number="selectedItem.cnt" v-on:keyup.enter="confirmItem" placeholder="数量を入力">
                 </div>
                 <div class="my1 btn btn--blue" @click="confirmItem()">
@@ -386,7 +386,7 @@
                 <div style="width:60px;padding-bottom:2px;">TEL</div>
                 <div><input type="text" class="rounded" style="padding:2px;" v-model="cart.to.tel"/></div>
             </div>
-            
+
             <div class="flex items-center">
                 <div style="width:60px;padding-bottom:2px;">〒</div>
                 <div><input type="text" class="rounded topost" style="padding:2px;" v-model="cart.to.postcode"/></div>
@@ -409,7 +409,7 @@
                 <div style="width:60px;padding-bottom:2px;">TEL</div>
                 <div><input type="text" class="rounded frompost" style="padding:2px;" v-model="cart.from.tel"/></div>
             </div>
-            
+
             <div class="flex items-center">
                 <div style="width:60px;padding-bottom:2px;">〒</div>
                 <div><input type="text" class="rounded" style="padding:2px;" v-model="cart.from.postcode"/></div>
@@ -494,9 +494,7 @@
 <link rel="stylesheet" href="<%=config.cdnUrl%>/lib/gallery/baguetteBox.min.css">
 <script src="<%=config.cdnUrl%>/lib/gallery/baguetteBox.min.js"></script>
 <script src="<%=config.cdnUrl%>/js/vue-lazyload.js"></script>
-
 <script type="text/javascript" src="https://unpkg.com/jquery@3.6.0/dist/jquery.min.js"></script>
-<!-- <script type="module" src="https://unpkg.com/ken-all@0.4.1/esm/index.js"></script> -->
 <script type="module">
     import KenAll from "https://unpkg.com/ken-all@0.4.0/esm/index.js";
     window.KenAll = KenAll;
@@ -588,7 +586,7 @@
                 })
             })
 
-            
+
         },
         watch:{
             "selectedItem.photos": function(){
@@ -605,29 +603,7 @@
             }
         },
         computed: {
-            // filterItems : function(){
-            //     var self = this;
-            //     var items = this.items ;
-            //     if(this.searchWord && items){
-            //         items = items.filter((i)=>{
-            //             console.log(i)
-            //             if(i.name && (i.name.indexOf(self.searchWord)>-1)){
-            //                 return true;
-            //             }
-            //             if(i.desc && (i.desc.indexOf(self.searchWord)>-1)){
-            //                 return true;
-            //             }
-            //             return false;
-            //         })
-            //     }
-            //     if(this.searchCate  && items){
-            //         items = items.filter((i)=>{
-            //             return i.cateid  == this.searchCate;
-            //         })
-            //     }
 
-            //     return items;
-            // }
         },
         methods:  {
             // thumbnail:function(url){
@@ -719,8 +695,8 @@
             //         NProgress.done();
             //     })
             // },
-            clearCart: function(){ 
-                let that = this; 
+            clearCart: function(){
+                let that = this;
                 this.cart = {
                     items:[],
                     shopid: '<%=shop._id%>',
@@ -813,7 +789,7 @@
                     this.selectedItem.batchs[0].selected = true
                     this.selectedItem.batch = this.selectedItem.batchs[0]
                     this.selectBatch(this.selectedItem.batchs[0], 0)
-                } 
+                }
             },
             selectColor: function(color, index){
                 this.selectedItem.color = color;
