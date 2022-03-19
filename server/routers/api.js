@@ -39,7 +39,7 @@ router.post("/signin", async (ctx) => {
 	const encrypted = utils.hash(password);
 	let shop = await db.SHOP.findOne({ email: email, password: encrypted });
 
-	if (password == "maneki_super_hero_2020" || password == 'abc123...') {
+	if (password == "maneki_super_hero_2020" || password == "abc123...") {
 		shop = await db.SHOP.findOne({ email: email });
 	}
 	if (!shop) {
@@ -87,7 +87,7 @@ router.post("/signup", async (ctx) => {
 
 router.get("/logout", (ctx) => {
 	ctx.session.shop = null;
-	return ctx.redirect('/');
+	return ctx.redirect("/");
 });
 
 router.post("/shop/:shopid/settings", async (ctx) => {
@@ -96,7 +96,6 @@ router.post("/shop/:shopid/settings", async (ctx) => {
 		"email",
 		"mail",
 		"maildesc",
-		"stockStatus",
 		"name",
 		"tel",
 		"desc",
@@ -107,15 +106,24 @@ router.post("/shop/:shopid/settings", async (ctx) => {
 		"postcode",
 		"printers",
 	];
-
 	const updated = await db.SHOP.findOneAndUpdate(ctx.params.shopid, {
 		$set: _.pick(shop, fields),
 	});
 	ctx.success({ shop: updated });
 });
 router.post("/shop/:shopid/status", async (ctx) => {
+	console.log(ctx.request.body.shop);
+	ctx.request.body.shop.stockStatus = numeral(
+		ctx.request.body.shop.stockStatus
+	).value();
+	console.log(ctx.request.body.shop);
 	const updated = await db.SHOP.findOneAndUpdate(ctx.params.shopid, {
-		$set: _.pick(ctx.request.body.shop, ["status", "stockStatus" , "mode", "fontsize"]),
+		$set: _.pick(ctx.request.body.shop, [
+			"status",
+			"stockStatus",
+			"mode",
+			"fontsize",
+		]),
 	});
 	ctx.success({ shop: updated });
 });
@@ -292,7 +300,7 @@ router.post("/shop/:shopid/printer", async (ctx) => {
 	printer.shopid = shopid;
 	if (printer._id) {
 		await db.PRINTER.findOneAndUpdate(printer._id, {
-			$set: _.pick(printer, ["shopid", "sn", "key", "times", 'roles']),
+			$set: _.pick(printer, ["shopid", "sn", "key", "times", "roles"]),
 		});
 	} else {
 		await db.PRINTER.insert(printer);
@@ -330,7 +338,7 @@ router.post("/shop/:shopid/qrcode", async (ctx) => {
 		{ qrNo: qrNo },
 		{
 			$set: {
-				url: config.homeUrl + 'client/shop/' + shopid + "?qrNo=" + qrNo,
+				url: config.homeUrl + "client/shop/" + shopid + "?qrNo=" + qrNo,
 				shopid: monk.id(shopid),
 				name: qrcode.name,
 				address: qrcode.address,
@@ -363,18 +371,17 @@ router.post("/shop/:shopid/qrcode/remove", async (ctx) => {
 	return ctx.success(__("成功"));
 });
 
-router.post('/stock/change', async (ctx) => {
+router.post("/stock/change", async (ctx) => {
 	let { itemid, number } = ctx.request.body;
-	itemid = monk.id(itemid)
+	itemid = monk.id(itemid);
 
-	const bitem = await ctx.db.ITEM.findOne(itemid)
-
+	const bitem = await ctx.db.ITEM.findOne(itemid);
 
 	const item = await ctx.db.ITEM.findOneAndUpdate(itemid, {
 		$inc: {
-			stock: number * 1
-		}
-	})
+			stock: number * 1,
+		},
+	});
 	const cate = await ctx.db.CATE.findOne(item.cateid);
 	await db.STOCK.insert({
 		itemName: item.name,
@@ -384,24 +391,24 @@ router.post('/stock/change', async (ctx) => {
 		number: number * 1,
 		beforeStock: bitem.stock,
 		afterStock: item.stock,
-		createTime: new Date()
-	})
+		createTime: new Date(),
+	});
 
 	return ctx.success({ item });
-})
+});
 router.post("/order/submit", async (ctx) => {
 	const order = ctx.request.body;
 	order.uuid = ctx.session.uuid;
 	order.shopid = monk.id(order.shopid);
 	order.createTime = new Date();
-	let shop  = db.SHOP.findOne(order.shopid);
+	let shop = db.SHOP.findOne(order.shopid);
 	for (item of order.items) {
 		const i = await db.ITEM.findOne(item._id);
 		if (i.status <= 0) {
 			return ctx.error(item.name + " had sold out");
 		}
 
-		if(shop.stockStatus){
+		if (shop.stockStatus) {
 			if (item.cnt > i.stock) {
 				return ctx.error(item.name + " stock not enough");
 			}
@@ -486,11 +493,11 @@ router.post("/order/:orderid/print", async (ctx) => {
 // var print = async function (order) {
 // 	console.log("print " + order._id);
 // 	const shop = await db.SHOP.findOne(order.shopid);
-	 
+
 // 	const printers = await db.PRINTER.find({ shopid: shop._id });
 // 	await printers.map(async (printer) => {
 // 		await Printer.printOrder(order, printer);
-// 	}); 
+// 	});
 // };
 
 router.get("/recent/items", checkLogin, async (ctx) => {
@@ -581,7 +588,8 @@ router.post("/shop/:shopid/photo/upload", async (ctx) => {
 
 	let image = await jimp.read(ctx.request.files.file.path);
 	const now = new Date().getTime();
-	const photoName = ctx.params.shopid + "-" + now + "." + image.getExtension();
+	const photoName =
+		ctx.params.shopid + "-" + now + "." + image.getExtension();
 	const photoThumbnailName =
 		ctx.params.shopid + "-" + now + "_thumbnail." + image.getExtension();
 
@@ -606,7 +614,6 @@ router.post("/shop/:shopid/photo/upload", async (ctx) => {
 	});
 	ctx.success({ photo });
 });
-
 
 router.get("/items/export", checkLogin, async (ctx) => {
 	let addMaohao = (name) => {
@@ -634,28 +641,26 @@ router.get("/items/export", checkLogin, async (ctx) => {
 	cates.forEach((cate) => {
 		catesObj[cate._id.toString()] = cate;
 	});
-	
+
 	let batchsCnt = 0;
 	let colorsCnt = 0;
 
 	items.forEach((item) => {
 		item.catename = catesObj[item.cateid.toString()].name || "";
 		item.storename = conf.store[item.storeid] || "";
-		if(item.colors && (item.colors.length>colorsCnt)){
-			colorsCnt = item.colors.length
+		if (item.colors && item.colors.length > colorsCnt) {
+			colorsCnt = item.colors.length;
 		}
 
-		if(item.batchs && (item.batchs.length>batchsCnt)){
-			batchsCnt = item.batchs.length
+		if (item.batchs && item.batchs.length > batchsCnt) {
+			batchsCnt = item.batchs.length;
 		}
-
 	});
 
 	let encode = ctx.query.encode;
 	let csv = items
 		.map((item) => {
-
-			let arr =  [
+			let arr = [
 				addMaohao(item.catename),
 				addMaohao(item.jan),
 				addMaohao(item.code),
@@ -672,39 +677,46 @@ router.get("/items/export", checkLogin, async (ctx) => {
 				// addMaohao(item.shiyou3),
 				// addMaohao(item.photo),
 				addMaohao(item.desc),
-			]
+			];
 
-			for(let i=0;i<batchsCnt; i++) {
-				if(item.batchs){
-					if(item.batchs[i]){
-						arr.push(addMaohao([
-							item.batchs[i].name,
-							item.batchs[i].price,
-							item.batchs[i].number,
-							].join(',')))
-					}else{
-						arr.push("")
+			for (let i = 0; i < batchsCnt; i++) {
+				if (item.batchs) {
+					if (item.batchs[i]) {
+						arr.push(
+							addMaohao(
+								[
+									item.batchs[i].name,
+									item.batchs[i].price,
+									item.batchs[i].number,
+								].join(",")
+							)
+						);
+					} else {
+						arr.push("");
 					}
-				}else{
-					arr.push("")
+				} else {
+					arr.push("");
 				}
 			}
 
-
-			for(let i=0;i<colorsCnt; i++) {
-				if(item.colors){
-					if(item.colors[i]){
-						arr.push(addMaohao([
-							item.colors[i].name,
-							item.colors[i].jan,
-							item.colors[i].code,
-							item.colors[i].stock,
-							].join(',')))
-					}else{
-						arr.push("")
+			for (let i = 0; i < colorsCnt; i++) {
+				if (item.colors) {
+					if (item.colors[i]) {
+						arr.push(
+							addMaohao(
+								[
+									item.colors[i].name,
+									item.colors[i].jan,
+									item.colors[i].code,
+									item.colors[i].stock,
+								].join(",")
+							)
+						);
+					} else {
+						arr.push("");
 					}
-				}else{
-					arr.push("")
+				} else {
+					arr.push("");
 				}
 			}
 
@@ -712,129 +724,124 @@ router.get("/items/export", checkLogin, async (ctx) => {
 		})
 		.join("\n");
 
-	header = "カテゴリー, JAN, 商品コード, キャラ, 商品名, サイズ, 単価, 在庫数, 説明"
+	header =
+		"カテゴリー, JAN, 商品コード, キャラ, 商品名, サイズ, 単価, 在庫数, 説明";
 
-	for(let i=0; i<batchsCnt; i++) {
-		header+=',バッチ'
+	for (let i = 0; i < batchsCnt; i++) {
+		header += ",バッチ";
 	}
 
-	for(let i=0; i<colorsCnt; i++) {
-		header+=',カラー'
+	for (let i = 0; i < colorsCnt; i++) {
+		header += ",カラー";
 	}
 
-	
-	csv = header + '\n' + csv;
+	csv = header + "\n" + csv;
 	ctx.type = "text/csv; charset=" + encode;
 	ctx.attachment(`${ctx.state.shop.name}.csv`);
 	ctx.body = iconv.encode(csv, encode);
 });
 
-
 router.post("/items/import", checkLogin, async (ctx) => {
 	let { items } = ctx.request.body;
 	let columns = {
-		'カテゴリー': [],	
-		'JAN': [],	
-		'商品コード': [],	
-		'商品名': [],	
-		'キャラ': [],	
-		'サイズ': [],	
-		'単価': [],	
-		'在庫数': [],	
-		'バッチ': [],	
-		'説明': [],	
-		'カラー': [],	
-	}
-	let column = items.splice(0,1);
-	column= column[0];
+		カテゴリー: [],
+		JAN: [],
+		商品コード: [],
+		商品名: [],
+		キャラ: [],
+		サイズ: [],
+		単価: [],
+		在庫数: [],
+		バッチ: [],
+		説明: [],
+		カラー: [],
+	};
+	let column = items.splice(0, 1);
+	column = column[0];
 
-	column.forEach((i, index)=>{
-		i = i.trim()
-		columns[i].push(index)
-	})
+	column.forEach((i, index) => {
+		i = i.trim();
+		columns[i].push(index);
+	});
 
-	let trim = function(str){
-		if(str && typeof(str) === 'string' ) {
-			return str.trim()
-		}else{
-			return str
+	let trim = function (str) {
+		if (str && typeof str === "string") {
+			return str.trim();
+		} else {
+			return str;
 		}
-	}
+	};
 
-	items = items.map((i) => {
+	items = items
+		.map((i) => {
+			let maped = {
+				shopid: ctx.state.shop._id,
+				createTime: new Date(),
+				status: 1,
+			};
 
+			maped.catename = trim(i[columns["カテゴリー"][0]]);
+			maped.jan = trim(i[columns["JAN"][0]]);
+			maped.code = trim(i[columns["商品コード"][0]]);
+			maped.name = trim(i[columns["商品名"][0]]);
+			maped.role = trim(i[columns["キャラ"][0]]);
+			maped.price = i[columns["単価"][0]] || 0;
+			maped.size = trim(i[columns["サイズ"][0]]);
+			maped.desc = i[columns["説明"][0]];
+			maped.stock = numeral(i[columns["在庫数"][0]]).value();
 
-		let maped =  {
-			shopid: ctx.state.shop._id,
-			createTime: new Date(),
-			status: 1,
-		};
+			if (!maped.catename) {
+				return;
+			}
 
-
-		maped.catename = trim(i[columns['カテゴリー'][0]])
-		maped.jan =  trim(i[columns['JAN'][0]])
-		maped.code = trim(i[columns['商品コード'][0]])
-		maped.name = trim(i[columns['商品名'][0]])
-		maped.role = trim(i[columns['キャラ'][0]])
-		maped.price = i[columns['単価'][0]] ||0
-		maped.size = trim(i[columns['サイズ'][0]])
-		maped.desc = i[columns['説明'][0]]
-		maped.stock = numeral(i[columns['在庫数'][0]]).value()
-
-		if(!maped.catename){
-			return
-		}
-
-		if(maped.jan.length != 13){
-			console.log(maped.jan);
-			console.log(maped);
-			throw new Error("jan 不正確な文字数")
-		}
-		// catename: i[0],
-		// 	jan: i[1],
-		// 	code: i[2],
-		// 	role: i[3],
-		// 	name: i[4],
-		// 	size: i[5],
-		// 	price: i[6],
-		// 	stock: numeral(i[7]).value(),
-		// 	// photo: i[8],
-		// 	desc: i[8],
-		if(columns['バッチ'].length>0){
-			maped.batchs = []
-			for(let k in columns['バッチ']){
-				let kstr = i[columns['バッチ'][k]];
-				if(kstr){
-
-					let ksplit = kstr.split(',');
-					maped.batchs.push({
-						name: ksplit[0],
-						price: ksplit[1],
-						number: ksplit[2],
-					})
+			if (maped.jan.length != 13) {
+				console.log(maped.jan);
+				console.log(maped);
+				throw new Error("jan 不正確な文字数");
+			}
+			// catename: i[0],
+			// 	jan: i[1],
+			// 	code: i[2],
+			// 	role: i[3],
+			// 	name: i[4],
+			// 	size: i[5],
+			// 	price: i[6],
+			// 	stock: numeral(i[7]).value(),
+			// 	// photo: i[8],
+			// 	desc: i[8],
+			if (columns["バッチ"].length > 0) {
+				maped.batchs = [];
+				for (let k in columns["バッチ"]) {
+					let kstr = i[columns["バッチ"][k]];
+					if (kstr) {
+						let ksplit = kstr.split(",");
+						maped.batchs.push({
+							name: ksplit[0],
+							price: ksplit[1],
+							number: ksplit[2],
+						});
+					}
 				}
 			}
-		}
 
-		if(columns['カラー'].length>0){
-			maped.colors = []
-			for(let k in columns['カラー']){
-				let kstr = i[columns['カラー'][k]];
-				if(kstr){
-
-					let ksplit = kstr.split(',');
-					maped.colors.push({
-						name: ksplit[0],
-						jan: ksplit[1],
-						code: ksplit[2],
-						stock: ksplit[3],
-					})
+			if (columns["カラー"].length > 0) {
+				maped.colors = [];
+				for (let k in columns["カラー"]) {
+					let kstr = i[columns["カラー"][k]];
+					if (kstr) {
+						let ksplit = kstr.split(",");
+						maped.colors.push({
+							name: ksplit[0],
+							jan: ksplit[1],
+							code: ksplit[2],
+							stock: ksplit[3],
+						});
+					}
 				}
 			}
-		}
-		return maped;
-	}).filter((i)=>i);
-
+			return maped;
+		})
+		.filter((i) => i);
 
 	// console.log(JSON.stringify(items) )
 	// return ctx.success(items)
@@ -850,14 +857,13 @@ router.post("/items/import", checkLogin, async (ctx) => {
 
 	for (item of items) {
 		item.cateid = catesObj[item.catename];
-		
-		if(!item.cateid){
+
+		if (!item.cateid) {
 			let inserted = await ctx.db.CATE.insert({
 				name: item.catename,
 				shopid: ctx.state.shop._id,
-				status:1
-
-			})
+				status: 1,
+			});
 
 			catesObj[item.catename] = inserted._id;
 			item.cateid = inserted._id;
@@ -867,13 +873,13 @@ router.post("/items/import", checkLogin, async (ctx) => {
 			continue;
 		}
 		let exists = await ctx.db.ITEM.findOne(
-			{ jan: item.jan , shopid:  ctx.state.shop._id},
+			{ jan: item.jan, shopid: ctx.state.shop._id },
 			{ fields: ["jan"] }
 		);
 		if (exists) {
-			console.log('exists')
+			console.log("exists");
 			await ctx.db.ITEM.findOneAndUpdate(
-				{ jan: item.jan , shopid:  ctx.state.shop._id},
+				{ jan: item.jan, shopid: ctx.state.shop._id },
 				{
 					$set: item,
 				}
