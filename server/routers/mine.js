@@ -12,7 +12,7 @@ checkLogin = async (ctx, next) => {
 		let shop = await ctx.db.SHOP.findOne(ctx.session.shop._id);
 		if (shop) {
 			ctx.state.shop = shop;
-			delete shop.password
+			delete shop.password;
 			return await next();
 		}
 	}
@@ -20,7 +20,7 @@ checkLogin = async (ctx, next) => {
 };
 
 router.get("/", checkLogin, async (ctx) => {
-	await ctx.redirect(config.homeUrl + "mine/items");
+	await ctx.redirect(config.homeUrl + "mine/settings");
 	return;
 	let printers = await ctx.db.PRINTER.find({ shopid: ctx.state.shop._id });
 	let qrcodes = await ctx.db.QRCODE.find(
@@ -198,13 +198,14 @@ router.get("/items_stock", checkLogin, async (ctx) => {
 	});
 });
 
-
 router.get("/stockchange", checkLogin, async (ctx) => {
-
-	let stocks = await ctx.db.STOCK.find({shopid: ctx.state.shop._id}, {sort:{_id:-1}})
+	let stocks = await ctx.db.STOCK.find(
+		{ shopid: ctx.state.shop._id },
+		{ sort: { _id: -1 } }
+	);
 	await ctx.render("mine/stockchange", {
 		layout: "mine_layout",
-		stocks
+		stocks,
 	});
 });
 
@@ -269,41 +270,42 @@ router.get("/orders/export", checkLogin, async (ctx) => {
 	});
 });
 
-router.get('/qrcode/action/export', checkLogin, async (ctx)=> {
-	let qrcodes = await ctx.db.QRCODE.find({shopid: ctx.state.shop._id});
-	let csv = qrcodes.map(function(qrcode){
-		return [
-			qrcode.qrNo,
-			qrcode.name,
-			qrcode.dandang,
-			qrcode.email,
-			qrcode.code,
-			qrcode.address,
-			qrcode.tel,
-			qrcode.fax,
-			qrcode.post,
-			qrcode.role,
-			qrcode.discount,
-		].join(',')
-	}).join('\n')
+router.get("/qrcode/action/export", checkLogin, async (ctx) => {
+	let qrcodes = await ctx.db.QRCODE.find({ shopid: ctx.state.shop._id });
+	let csv = qrcodes
+		.map(function (qrcode) {
+			return [
+				qrcode.qrNo,
+				qrcode.name,
+				qrcode.dandang,
+				qrcode.email,
+				qrcode.code,
+				qrcode.address,
+				qrcode.tel,
+				qrcode.fax,
+				qrcode.post,
+				qrcode.role,
+				qrcode.discount,
+			].join(",");
+		})
+		.join("\n");
 
-	csv = "番号, 得意先名, 営業担当, メール, 得意先コード, 住所, TEL, FAX, 郵便番号, キャラ,割引   \n" + csv
+	csv =
+		"番号, 得意先名, 営業担当, メール, 得意先コード, 住所, TEL, FAX, 郵便番号, キャラ,割引   \n" +
+		csv;
 	ctx.type = "text/csv; charset=Shift_JIS";
 	ctx.attachment(`qrcodes.csv`);
 	ctx.body = iconv.encode(csv, "Shift_JIS");
-
-})
-
-
-router.get("/order/:orderid", checkLogin, async (ctx) => {
-    let order = await ctx.db.ORDER.findOne(ctx.params.orderid);
-     console.log(order)
-    await ctx.render("mine/orderedit", {
-        order,
-        layout: "mine_layout",
-    });
 });
 
+router.get("/order/:orderid", checkLogin, async (ctx) => {
+	let order = await ctx.db.ORDER.findOne(ctx.params.orderid);
+	console.log(order);
+	await ctx.render("mine/orderedit", {
+		order,
+		layout: "mine_layout",
+	});
+});
 
 router.get("/order/action/export", checkLogin, async (ctx) => {
 	let { rule } = ctx.query;
@@ -368,7 +370,8 @@ router.get("/order/action/export", checkLogin, async (ctx) => {
 	// console.log(csv);
 	csv = csv.join("\n");
 
-	csv = "日付,商品コード ,得意先名,商品価格,得意先コード,商品名前,数量\n" + csv;
+	csv =
+		"日付,商品コード ,得意先名,商品価格,得意先コード,商品名前,数量\n" + csv;
 	ctx.type = "text/csv; charset=Shift_JIS";
 	ctx.attachment(`${ctx.state.shop.name}-${rule.time}-${rule.format}.csv`);
 	ctx.body = iconv.encode(csv, "Shift_JIS");

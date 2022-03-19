@@ -66,8 +66,12 @@
 
 		<div class="display-none xs-show sm-show p1">
 			<div class="flex items-center bold">
+
+				<a href="<%=config.homeUrl%>mine/settings" style="flex:1" class=" p1 center underline navy">
+					<%=__('设置')%>
+				</a>
 				<a href="<%=config.homeUrl%>mine/items" style="flex:1" class=" p1 center underline navy">
-					<%=__('菜单')%>
+					商品管理
 				</a>
 				<a href="<%=config.homeUrl%>mine/orders" style="flex:1" class=" p1 center underline navy">
 					<%=__('订单')%>履歴
@@ -81,9 +85,7 @@
 					得意先
 				</a>
 
-				<a href="<%=config.homeUrl%>mine/settings" style="flex:1" class=" p1 center underline navy">
-					<%=__('设置')%>
-				</a>
+
 			</div>
 		</div>
 
@@ -94,10 +96,17 @@
 							<img src="/img/feather/home.svg" style="width:18px" class="px1"/><%=__('首页')%>
 						</div></a
 					> -->
+
+				<a href="<%=config.homeUrl%>mine/settings" class="navy p1 ">
+					<div class="flex items-center  px1 m1">
+						<img src="<%=config.homeUrl%>img/feather/settings.svg" style="width:18px" class="px1" />
+						<%=__('设置')%>
+					</div>
+				</a>
 				<a href="<%=config.homeUrl%>mine/items" class="navy p1 ">
 					<div class="flex items-center  px1 m1">
 						<img src="<%=config.homeUrl%>img/feather/menu.svg" style="width:18px" class="px1" />
-						<%=__('菜单')%>
+						商品管理
 					</div>
 				</a>
 				<a href="<%=config.homeUrl%>mine/orders" class="navy p1 ">
@@ -106,7 +115,7 @@
 						<%=__('订单')%>
 					</div>
 				</a>
- 
+
 
 				<%if(shop.stockStatus==1){%>
 				<a  href="<%=config.homeUrl%>mine/stockchange" class="navy p1 ">
@@ -122,12 +131,7 @@
 						<%=__('会員')%>
 					</div>
 				</a>
-				<a href="<%=config.homeUrl%>mine/settings" class="navy p1 ">
-					<div class="flex items-center  px1 m1">
-						<img src="<%=config.homeUrl%>img/feather/settings.svg" style="width:18px" class="px1" />
-						<%=__('设置')%>
-					</div>
-				</a>
+
 			</div>
 			<div style="flex:1" class="mine-main p1 m1">
 				<%- body %>
