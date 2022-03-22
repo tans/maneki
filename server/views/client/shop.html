@@ -273,7 +273,7 @@
 
 
             <div class="bold font-15 navy  pt1 center"  >カートに入れる🛒</div>
-            <div class="pt1 center mx-auto" v-if="selectedItem.stock>0">
+            <div class="pt1 center mx-auto" v-if="shop.stockStatus<0 || selectedItem.stock>0">
                 <!-- <div class="flex dim p1 border rounded items-center" @click="subItem(selectedItem)">
                     <img src="<%=config.cdnUrl%>/img/feather/minus.svg" style="width: 12px;" />
                 </div> -->
