@@ -95,7 +95,7 @@
                 <div v-for="(item, index) in items" class="bg-white m1 rounded"   @click="showItem(item)" >
                      <div class="flex p1">
                                 <div  >
-                                    <img class="rounded" style="width: 60px; height:60px;" v-lazy="thumbnail(item.photo)" />
+                                    <img class="rounded" style="width: 100px; height:100px;" v-lazy="thumbnail(item.photo)" />
                                 </div>
                                 <div style="flex:1 " class="px1">
                                     <div class="font-13  bold">{{item.name}}</div>
@@ -150,7 +150,7 @@
                         <!-- <div v-for="(item,index) in cate.items"  style="background: #fafafa;" class="item-div dim p1 my1"> -->
                             <div class="flex p1">
                                 <div  >
-                                    <img class="rounded" style="width: 60px; height:60px;" v-lazy="thumbnail(item.photo)" />
+                                    <img class="rounded" style="width: 100px; height:100px;" v-lazy="thumbnail(item.photo)" />
                                 </div>
                                 <div style="flex:1 " class="px1">
                                     <div class="font-13  bold">{{item.name}}</div>
@@ -221,7 +221,7 @@
             <div class="bold flex items-start p1 ">
                 <div class="mr1 main-photo" v-if="selectedItem.photo">
                     <a v-bind:href="selectedItem.photo |cdn" >
-                        <img v-bind:src="selectedItem.photo | thumbnail" style="width: 60px; height: 60px;"/>
+                        <img v-bind:src="selectedItem.photo | thumbnail" style="width: 100px; height: 100px;"/>
                     </a>
                 </div>
                 <div style="flex:1">{{selectedItem|itemname}}
@@ -236,7 +236,7 @@
                 <div>商品画像:</div>
                 <div class="gallery" v-if="selectedItem.photos">
                     <a v-for="photo in selectedItem.photos" v-bind:href="photo|cdn">
-                        <img  v-bind:src="photo|thumbnail" style="width: 50px; height:50px;" class="mr1"/>
+                        <img  v-bind:src="photo|thumbnail" style="width: 60px; height:60px;" class="mr1"/>
                     </a>
                 </div>
             </div>
@@ -273,7 +273,7 @@
 
 
             <div class="bold font-15 navy  pt1 center"  >カートに入れる🛒</div>
-            <div class="pt1 center mx-auto" v-if="selectedItem.stock>0">
+            <div class="pt1 center mx-auto" v-if="shop.stockStatus<0 || selectedItem.stock>0">
                 <!-- <div class="flex dim p1 border rounded items-center" @click="subItem(selectedItem)">
                     <img src="<%=config.cdnUrl%>/img/feather/minus.svg" style="width: 12px;" />
                 </div> -->
