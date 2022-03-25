@@ -148,6 +148,7 @@ router.get("/shop/:shopid", setUUID, async (ctx) => {
 	});
 
 	console.log(new Date() - start);
+	console.log(shop);
 	await ctx.render("client/shop", {
 		shop: _.pick(shop, [
 			"_id",
@@ -161,6 +162,7 @@ router.get("/shop/:shopid", setUUID, async (ctx) => {
 			"mode",
 			"tips",
 			"fontsize",
+			"color",
 			"logo",
 			"shipping",
 			"stockStatus",

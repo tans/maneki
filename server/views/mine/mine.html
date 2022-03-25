@@ -18,6 +18,14 @@
 				<option value="18"><%=__('特大')%></option>
 			</select>
 		</div>
+
+		<div class="md-flex p1 items-center">
+			<div style="width: 120px;" class="mx1 gray"><%=__('カテゴリーカラー')%> :</div>
+			<div class="mx1">
+				<input type="color" v-model="shop.color" @change="changeStatus" />
+			</div>
+		</div>
+
 	</div>
 
 

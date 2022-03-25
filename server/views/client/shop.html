@@ -6,10 +6,22 @@
         background: #999;
     }
     body{
-        background: #f5f2ef;
-        color:#666;
+        background: #F9FAFB;
+        color:#333;
         max-width:780px;margin:0 auto;
     }
+
+    .color {
+        color: <%=shop.color%>;
+    }
+    .bg-color {
+        background-color: <%=shop.color || '#777'%> ;
+    }
+    .border-color {
+        border-color:  <%=shop.color%>;
+    }
+
+
     .category-a {
         color: #333  !important;
         font-weight: bold !important;
@@ -21,7 +33,7 @@
 </style>
 <div id="app" class="pb4" v-cloak>
 
-    <div class="fixed top-0 white left-0 right-0 flex items-center z2 px1" style="background: #d9c59e">
+    <div class="fixed top-0 white left-0 right-0 flex items-center z2 px1 bg-color" >
         <div class="flex items-center" style="flex:1">
 
         <div v-if="qrcode.name" class="p1 bold"><%=qrcode.name%>様</div>
@@ -485,7 +497,7 @@
         </div> -->
     </div>
     <div class="my2 p1 center font-12" style="color: #aaa">
-        <a href="/client/page/personal">個人情報の取り扱いについて</a>
+        <a href="<%=config.cdnUrl%>/client/page/personal">個人情報の取り扱いについて</a>
     </div>
 
 </div>
