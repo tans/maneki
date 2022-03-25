@@ -762,7 +762,10 @@ router.post("/items/import", checkLogin, async (ctx) => {
 
 	column.forEach((i, index) => {
 		i = i.trim();
-		columns[i].push(index);
+		console.log(i);
+		if (columns[i]) {
+			columns[i].push(index);
+		}
 	});
 
 	let trim = function (str) {
@@ -851,7 +854,7 @@ router.post("/items/import", checkLogin, async (ctx) => {
 			catesObj[item.catename] = inserted._id;
 			item.cateid = inserted._id;
 		}
-		if (!(item.cateid && item.code)) {
+		if (!(item.cateid && item.jan)) {
 			console.log("continue");
 			continue;
 		}

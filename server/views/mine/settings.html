@@ -6,7 +6,7 @@
 		</div>
 		<div class="p1 m1 bold">
 			<div class="flex p1">
-				<div style="width: 80px;">
+				<div style="width: 120px;">
 					<%=__('営業')%> :
 				</div>
 				<select @change="changeStatus" v-model="shop.status">
@@ -20,7 +20,7 @@
 			</div>
 
 			<div class="flex p1">
-				<div style="width: 80px;">
+				<div style="width: 120px;">
 					<%=__('在庫')%> :
 				</div>
 				<select @change="changeStatus" v-model="shop.stockStatus">
@@ -35,7 +35,7 @@
 
 
 			<div class="flex p1">
-				<div style="width: 80px;"><%=__('文字サイズ')%> :</div>
+				<div style="width: 120px;"><%=__('文字サイズ')%> :</div>
 				<select @change="changeStatus" v-model="shop.fontsize">
 					<option value="13"><%=__('小')%></option>
 					<option value="14"><%=__('中')%></option>
@@ -45,7 +45,7 @@
 			</div>
 
 			<div class="flex p1">
-				<div style="width: 80px;"><%=__('カテゴリーカラー')%> :</div>
+				<div style="width: 120px;"><%=__('カテゴリーカラー')%> :</div>
 				<div>
 					<input type="color" v-model="shop.color" @change="changeStatus" />
 				</div>
@@ -57,7 +57,7 @@
 
 	<div class="p1 m1 bold">
 		<div class="flex p1">
-			<div style="width: 80px;">ページ:</div>
+			<div style="width: 120px;">ページ:</div>
 			<div class="mr2">
                 <a
                 	target="_black"
@@ -101,7 +101,7 @@
 
 	<div class="p1 m1">
 		<div class="flex p1">
-			<div class="bold" style="width: 80px;">
+			<div class="bold" style="width: 120px;">
 				<%=__('打印机')%>:
 			</div>
 			<div class="mb1 flex items-center">
