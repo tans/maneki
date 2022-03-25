@@ -496,6 +496,11 @@
             <div class="right-align">税込価格: {{orders|ordersSum|currency}} </div>
         </div> -->
     </div>
+
+
+    <div v-if="cate" v-bind:id="'cate'+cate._id" class="my2 dim block p1 text-decoration-none category-a"  > <span @click="cate=''" class="black underline">全て</span> > {{cate.name}}</div>
+
+
     <div class="my2 p1 center font-12" style="color: #aaa">
         <a href="<%=config.cdnUrl%>/client/page/personal">個人情報の取り扱いについて</a>
     </div>
