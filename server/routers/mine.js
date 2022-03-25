@@ -92,17 +92,18 @@ router.get("/orders", checkLogin, async (ctx) => {
 
 	if (startDate && startDate > "0") {
 		limit = 1000;
-		filter.createTime = {
-			$gt: new Date(startDate),
-		};
+		filter.createTime = Object.assign(filter.createTime || {}, {
+			$gt: moment(new Date(startDate)).startOf("day").toDate(),
+		});
 	}
 	if (endDate && endDate > "0") {
 		limit = 1000;
-		filter.createTime = {
-			$lt: new Date(endDate),
-		};
+		filter.createTime = Object.assign(filter.createTime || {}, {
+			$lt: moment(new Date(endDate)).endOf("day").toDate(),
+		});
 	}
 
+	console.log(filter);
 	const orders = await ctx.db.ORDER.find(filter, {
 		sort: { _id: -1 },
 		limit: limit,
