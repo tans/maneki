@@ -44,7 +44,7 @@
             </select> -->
         </div>
         <div class="flex items-center">
-            <input type="text" style="width: 100px;" placeholder="品番・品名" v-model="searchWord" />
+            <input type="text" class="mr1" style="border-color:#979899 ; padding: 6px;width: 100px;" placeholder="品番・品名" v-model="searchWord" />
             <button class="btn btn--s" @click="search">検索</button>
         </div>
         <div v-if="qrcode.name" @click="showOrders" class="p1 bold underline">注文履歴</div>
@@ -284,7 +284,7 @@
 
 
 
-            <div class="bold font-15 navy  pt1 center"  >カートに入れる🛒</div>
+            <div class="bold font-12 navy  pt1 center"  >カートに入れる🛒</div>
             <div class="pt1 center mx-auto" v-if="shop.stockStatus<0 || selectedItem.stock>0">
                 <!-- <div class="flex dim p1 border rounded items-center" @click="subItem(selectedItem)">
                     <img src="<%=config.cdnUrl%>/img/feather/minus.svg" style="width: 12px;" />
