@@ -154,6 +154,7 @@ router.get("/settings", checkLogin, async (ctx) => {
 		"name",
 		"tel",
 		"status",
+		"color",
 		"stockStatus",
 		"desc",
 		"address",
