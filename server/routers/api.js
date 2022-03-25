@@ -794,21 +794,6 @@ router.post("/items/import", checkLogin, async (ctx) => {
 				return;
 			}
 
-			if (maped.jan.length != 13) {
-				console.log(maped.jan);
-				console.log(maped);
-				throw new Error("jan 不正確な文字数");
-			}
-			// catename: i[0],
-			// 	jan: i[1],
-			// 	code: i[2],
-			// 	role: i[3],
-			// 	name: i[4],
-			// 	size: i[5],
-			// 	price: i[6],
-			// 	stock: numeral(i[7]).value(),
-			// 	// photo: i[8],
-			// 	desc: i[8],
 			if (columns["バッチ"].length > 0) {
 				maped.batchs = [];
 				for (let k in columns["バッチ"]) {
@@ -842,9 +827,6 @@ router.post("/items/import", checkLogin, async (ctx) => {
 			return maped;
 		})
 		.filter((i) => i);
-
-	// console.log(JSON.stringify(items) )
-	// return ctx.success(items)
 
 	let cates = await ctx.db.CATE.find({
 		shopid: ctx.state.shop._id,
