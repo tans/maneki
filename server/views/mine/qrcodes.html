@@ -18,7 +18,7 @@
         <div style="width: 150px;">得意先コード</div>
         <div style="width: 50px;">販売系</div>
     </div>
-    <div @click="showQrModal(qrcode)" style="background-color: #f9fafa;" v-for="qrcode in qrcodes" class="flex items-center m1 p1" v-bind:class="{bold: qrcode.isActive}" v-if="!searchstring ||(searchstring && (qrcode.qrNo.toString().indexOf(searchstring)>=0 || qrcode.name.indexOf(searchstring)>=0 || qrcode.code.indexOf(searchstring)>=0  || searchstring==qrcode.role))">
+    <div @click="showQrModal(qrcode)" style="background-color: #f9fafa;" v-for="qrcode in qrcodes" class="flex items-center m1 p1" v-bind:class="{bold: qrcode.isActive}" v-if="!searchstring ||(searchstring && (qrcode.name.indexOf(searchstring)>=0  ))">
         <div style="width: 80px;">{{qrcode.qrNo}}</div>
         <div style="flex:1">
             <div class="bold">{{qrcode.name}}様</div>
@@ -172,7 +172,7 @@
 						<input name="discount" style="flex: 1;" v-model="currentQRCode.discount" />
 						<span class="p1">%</span>
 					</div>
-					
+
 				<div class="flex p1">
 					<div style="flex: 1;">
 						<div
