@@ -1,15 +1,18 @@
 <div class="p1 m1" id="app" v-cloak>
 
-	<div class="flex p1">
+	<div class="md-flex p1">
 		<div  style="flex:1">
-		<div   class="btn btn--blue btn--s mr1" @click="showQrModal">
-			得意先を追加
+			<div   class="btn btn--blue btn--s mr1" @click="showQrModal">
+				得意先を追加
+			</div>
+			<a   class="btn btn--blue btn--s mr1" href="/mine/qrcode/action/export">
+				エクスポート
+			</a>
 		</div>
-		<a   class="btn btn--blue btn--s mr1" href="/mine/qrcode/action/export">
-			エクスポート
-		</a>
+		<div class="my1 right-align">
+
+			<input type="text" class="input" v-model="searchstring" name="" placeholder="検索">
 		</div>
-		<input type="text" class="input" v-model="searchstring" name="" placeholder="検索">
 	</div>
 
     <div class="flex m1 p1 bg-silver bold">
