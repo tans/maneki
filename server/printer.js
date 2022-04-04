@@ -3,22 +3,19 @@ var qs = require("querystring");
 var crypto = require("crypto");
 var USER = "hi@tianshe.org"; //必填，飞鹅云 www.feieyun.cn后台注册的账号名
 var UKEY = "ZJLbxzDJk93pa2kT"; //必填，飞鹅云后台注册账号后生成的UKEY
-var moji = require('moji');
+var moji = require("moji");
 var apiUrl = "http://api.feieyun.cn/Api/Open/";
-
 
 const utils = require("./utils");
 const db = require("./db");
-const monk = require('monk');
-const moment = require('moment');
-const _ = require('lodash');
+const monk = require("monk");
+const moment = require("moment");
+const _ = require("lodash");
 
-
-
-const fixed = function(num) {
+const fixed = function (num) {
 	return Math.round(num * 100) / 100;
 };
-const getLength = function(str) {
+const getLength = function (str) {
 	var realLength = 0;
 	str = str.toString();
 	for (var i = 0; i < str.length; i++) {
@@ -29,7 +26,7 @@ const getLength = function(str) {
 	return realLength;
 };
 
-const fixLength = function(str, length, before) {
+const fixLength = function (str, length, before) {
 	var len = getLength(str);
 	for (i = 0; i < length - len; i++) {
 		str = before ? " " + str : str + " ";
@@ -37,9 +34,7 @@ const fixLength = function(str, length, before) {
 	return str;
 };
 
-
 module.exports = {
-
 	printOrder: async function (order, printer) {
 		console.log("print " + order._id);
 		const shop = await db.SHOP.findOne(order.shopid);
@@ -47,14 +42,14 @@ module.exports = {
 			? await db.QRCODE.findOne({ qrNo: order.qrNo })
 			: null;
 		let tmpl = `<L>${shop.name}</L>\n`;
-		
 
-		tmpl += 'お届け先\n'
-		tmpl += `${order.to.postcode} ${order.to.address} ${order.to.name} ${order.to.dandang} ${order.to.tel} \n`
+		tmpl += "お届け先\n";
+		tmpl += `${order.to.postcode || ""} ${order.to.address || ""} ${
+			order.to.name || ""
+		} ${order.to.dandang || ""} ${order.to.tel} \n`;
 
-
-		tmpl += '送り主\n'
-		tmpl += `${order.from.postcode} ${order.from.address} ${order.from.name} ${order.from.dandang} ${order.from.tel} \n`
+		tmpl += "送り主\n";
+		tmpl += `${order.from.postcode} ${order.from.address} ${order.from.name} ${order.from.dandang} ${order.from.tel} \n`;
 
 		tmpl += `${moment(order.createTime).format("YYYY-MM-DD HH:mm:ss")}`;
 		tmpl += "<BR>";
@@ -65,11 +60,13 @@ module.exports = {
 				let item2 = await db.ITEM.findOne(item._id);
 
 				let end = `${item.price}円 x ${item.cnt}`;
-				let start = `${item.color?item.color.code:item2.code} ${item.name}`;
-				tmpl +=  fixLength(start,  62 - getLength(end)) + end + '<BR>';
+				let start = `${item.color ? item.color.code : item2.code} ${
+					item.name
+				}`;
+				tmpl += fixLength(start, 62 - getLength(end)) + end + "<BR>";
 				tmpl += "--------------------------------<BR>";
 			})
-		); 
+		);
 		tmpl += `<RIGHT>合 計: ${order.total}円</RIGHT>`;
 		tmpl += `${order.message} \n`;
 		tmpl += "\n";
@@ -78,95 +75,108 @@ module.exports = {
 		tmpl += "\n";
 		// console.log(tmpl);
 
-
-
-
 		let tmpl2 = `\n`;
-		
 
-		tmpl2 += 'お届け先\n'
-		tmpl2 += order.to.postcode + order.to.address + order.to.name + order.to.tel + '\n'
+		tmpl2 += "お届け先\n";
+		tmpl2 +=
+			order.to.postcode +
+			order.to.address +
+			order.to.name +
+			order.to.tel +
+			"\n";
 
-
-		tmpl2 += '送り主\n'
-		tmpl2 += order.from.postcode + order.from.address + order.from.name + order.from.tel + '\n'
+		tmpl2 += "送り主\n";
+		tmpl2 +=
+			order.from.postcode +
+			order.from.address +
+			order.from.name +
+			order.from.tel +
+			"\n";
 
 		tmpl2 += `${moment(order.createTime).format("YYYY-MM-DD HH:mm:ss")}`;
 		tmpl2 += "<BR>";
 
-		tmpl2 += "<div style='font-size:12px'>--------------------------------<BR>";
+		tmpl2 +=
+			"<div style='font-size:12px'>--------------------------------<BR>";
 		await Promise.all(
 			order.items.map(async function (item) {
 				let item2 = await db.ITEM.findOne(item._id);
 
 				let end = `${item.price}円 x ${item.cnt}`;
-				let start = `${item.color?item.color.code:item2.code} ${item.name}`;
-				tmpl2 +=  fixLength(start,  62 - getLength(end)) + end + '<BR>';
+				let start = `${item.color ? item.color.code : item2.code} ${
+					item.name
+				}`;
+				tmpl2 += fixLength(start, 62 - getLength(end)) + end + "<BR>";
 			})
-		); 
+		);
 		tmpl2 += `<bold>合 計: ${order.total}円</bold>`;
 		tmpl2 += "--------------------------------</div><BR>";
 
 		tmpl2 += `${order.message} \n`;
 
-
-		if(printer){
+		if (printer) {
 			await module.exports.print(printer, tmpl);
-		}else{
-			console.log('--- print and send')
+		} else {
+			console.log("--- print and send");
 			const printers = await db.PRINTER.find({ shopid: shop._id });
 			await printers.map(async (printer) => {
-
-				if(printer.roles ){
-					if(printer.roles== qrcode.role){
+				if (printer.roles) {
+					if (printer.roles == qrcode.role) {
 						await module.exports.print(printer, tmpl);
 					}
-				}else{
+				} else {
 					await module.exports.print(printer, tmpl);
 				}
 			});
 
-
-			let maildesc = shop.maildesc || '';
+			let maildesc = shop.maildesc || "";
 			if (qrcode && qrcode.email) {
 				await utils.sendMail({
-					from: qrcode.name+'<noreply@caidan2.com>', // sender address
+					from: qrcode.name + "<noreply@caidan2.com>", // sender address
 					to: qrcode.email, // list of receivers
 					subject: "注文詳細 " + qrcode.name + "様", // Subject line
-					text: maildesc + tmpl2
-						.replace(/<B>/g, "\n")
-						.replace(/<\/B>/g, " ")
-						.replace(/<RIGHT>/g, "\n")
-						.replace(/<\/RIGHT>/g, ""), // plain text body
-					html: maildesc + tmpl2
-						.replace(/\n/g, "<br>")
-						.replace(/<B>/g, "<div>")
-						.replace(/<\/B>/g, "</div>")
-						.replace(/<RIGHT>/g, "<div>")
-						.replace(/<\/RIGHT>/g, "</div>"), // html body
+					text:
+						maildesc +
+						tmpl2
+							.replace(/<B>/g, "\n")
+							.replace(/<\/B>/g, " ")
+							.replace(/<RIGHT>/g, "\n")
+							.replace(/<\/RIGHT>/g, ""), // plain text body
+					html:
+						maildesc +
+						tmpl2
+							.replace(/\n/g, "<br>")
+							.replace(/<B>/g, "<div>")
+							.replace(/<\/B>/g, "</div>")
+							.replace(/<RIGHT>/g, "<div>")
+							.replace(/<\/RIGHT>/g, "</div>"), // html body
 				});
 			}
-			if(shop.mail){
+			if (shop.mail) {
 				await utils.sendMail({
-					from: qrcode.name+'<noreply@caidan2.com>', // sender address
+					from: qrcode.name + "<noreply@caidan2.com>", // sender address
 					to: shop.mail, // list of receivers
 					subject: "注文詳細 " + qrcode.name + "様", // Subject line
-					text: maildesc + tmpl2
-						.replace(/<B>/g, "\n")
-						.replace(/<\/B>/g, " ")
-						.replace(/<RIGHT>/g, "\n")
-						.replace(/<\/RIGHT>/g, ""), // plain text body
-					html: maildesc + tmpl2
-						.replace(/\n/g, "<br>")
-						.replace(/<B>/g, "<div>")
-						.replace(/<\/B>/g, "</div>")
-						.replace(/<RIGHT>/g, "<div>")
-						.replace(/<\/RIGHT>/g, "</div>"), // html body
+					text:
+						maildesc +
+						tmpl2
+							.replace(/<B>/g, "\n")
+							.replace(/<\/B>/g, " ")
+							.replace(/<RIGHT>/g, "\n")
+							.replace(/<\/RIGHT>/g, ""), // plain text body
+					html:
+						maildesc +
+						tmpl2
+							.replace(/\n/g, "<br>")
+							.replace(/<B>/g, "<div>")
+							.replace(/<\/B>/g, "</div>")
+							.replace(/<RIGHT>/g, "<div>")
+							.replace(/<\/RIGHT>/g, "</div>"), // html body
 				});
 			}
-		} 
+		}
 	},
-	add: async function(sn, key) {
+	add: async function (sn, key) {
 		var STIME = new Date().getTime(); //请求时间,当前时间的秒数
 		var SIG = crypto
 			.createHash("sha1")
@@ -180,23 +190,25 @@ module.exports = {
 				stime: STIME, //当前时间的秒数，请求时间
 				sig: SIG, //签名
 				apiname: "Open_printerAddlist", //不需要修改
-				printerContent: `${sn}#${key}`
+				printerContent: `${sn}#${key}`,
 			})
 		);
 		return res.data;
 	},
 
-	print: async function(printer, content) {
-		// try{
-		// 	content = moji(content).convert('HKtoZK').toString()
-		// }catch(err){console.log(err)}
+	print: async function (printer, content) {
+		try {
+			content = moji(content).convert("HKtoZK").toString();
+		} catch (err) {
+			console.log(err);
+		}
 		var STIME = new Date().getTime(); //请求时间,当前时间的秒数
 		var SIG = crypto
 			.createHash("sha1")
 			.update(USER + UKEY + STIME)
 			.digest("hex"); //获取签名
 
-		for (var i = 0; i < Math.min((printer.times || 1), 10 ) ; i++) {
+		for (var i = 0; i < Math.min(printer.times || 1, 10); i++) {
 			await axios.post(
 				apiUrl,
 				qs.stringify({
@@ -206,10 +218,10 @@ module.exports = {
 					apiname: "Open_printMsg", //不需要修改
 					sn: printer.sn, //打印机编号
 					content: content,
-					times: "1"
+					times: "1",
 				})
 			);
 		}
 		return "ok";
-	}
+	},
 };
