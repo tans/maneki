@@ -107,6 +107,10 @@ router.get("/shop/:shopid", setUUID, async (ctx) => {
 		qrcode = await ctx.db.QRCODE.findOne({
 			qrNo: parseInt(ctx.query.qrNo),
 		});
+
+		if(qrcode && qrcode.url) {
+			return ctx.redirect(qrcode.url)
+		}
 	}
 
 	let itemQuery = {
