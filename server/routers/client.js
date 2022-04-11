@@ -108,9 +108,9 @@ router.get("/shop/:shopid", setUUID, async (ctx) => {
 			qrNo: parseInt(ctx.query.qrNo),
 		});
 
-		if(qrcode && qrcode.url) {
-			return ctx.redirect(qrcode.url)
-		}
+		// if(qrcode && qrcode.url) {
+		// 	return ctx.redirect(qrcode.url)
+		// }
 	}
 
 	let itemQuery = {
