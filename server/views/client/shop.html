@@ -59,9 +59,9 @@
             <div style="flex:1"><%=shop.name%></div>
             <div class="p1 red bold font-13">{{shop.status==-1?'休業中':''}}</div>
             <div class="flex   item-center justify-end ">
-                <a v-if="shop.facebook"  v-bind:href="shop.facebook" class="p1"> <img src="/img/socail/facebook.png" style="width:20px"/> </a>
-                <a v-if="shop.instagram"  v-bind:href="shop.instagram" class="p1"> <img src="/img/socail/instagram.webp" style="width:20px"/> </a>
-                <a v-if="shop.twitter"  v-bind:href="shop.twitter" class="p1"> <img src="/img/socail/twitter.png" style="width:20px"/> </a>
+                <a v-if="shop.facebook"  v-bind:href="shop.facebook" class="p1"> <img src="<%=config.cdnUrl%>/img/socail/facebook.png" style="width:20px"/> </a>
+                <a v-if="shop.instagram"  v-bind:href="shop.instagram" class="p1"> <img src="<%=config.cdnUrl%>/img/socail/instagram.webp" style="width:20px"/> </a>
+                <a v-if="shop.twitter"  v-bind:href="shop.twitter" class="p1"> <img src="<%=config.cdnUrl%>/img/socail/twitter.png" style="width:20px"/> </a>
             </div>
         </div>
 
