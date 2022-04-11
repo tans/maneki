@@ -56,8 +56,13 @@
             <%if(shop.logo){%>
                 <img class="mr1"  src="<%=shop.logo%>" style="width:40px;height:40px" />
             <%}%>
-            <div><%=shop.name%></div>
+            <div style="flex:1"><%=shop.name%></div>
             <div class="p1 red bold font-13">{{shop.status==-1?'休業中':''}}</div>
+            <div class="flex   item-center justify-end ">
+                <a v-if="shop.facebook"  v-bind:href="shop.facebook" class="p1"> <img src="/img/socail/facebook.png" style="width:20px"/> </a>
+                <a v-if="shop.instagram"  v-bind:href="shop.instagram" class="p1"> <img src="/img/socail/instagram.webp" style="width:20px"/> </a>
+                <a v-if="shop.twitter"  v-bind:href="shop.twitter" class="p1"> <img src="/img/socail/twitter.png" style="width:20px"/> </a>
+            </div>
         </div>
 
         <div   class="  p1 z2 bg-white" style="top:0px;">
@@ -499,6 +504,7 @@
 
 
     <div v-if="cate" v-bind:id="'cate'+cate._id" class="my2 dim block p1 text-decoration-none category-a"  > <span @click="cate=''" class="black underline">全て</span> > {{cate.name}}</div>
+
 
 
     <div class="my2 p1 center font-12" style="color: #aaa">

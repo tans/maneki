@@ -105,6 +105,9 @@ router.post("/shop/:shopid/settings", async (ctx) => {
 		"logo",
 		"postcode",
 		"printers",
+		"facebook",
+		"twitter",
+		"instagram",
 	];
 	const updated = await db.SHOP.findOneAndUpdate(ctx.params.shopid, {
 		$set: _.pick(shop, fields),
@@ -331,9 +334,9 @@ router.post("/shop/:shopid/qrcode", async (ctx) => {
 	if (!existQr) {
 		return ctx.error(__("没有数据"));
 	}
-	if (existQr.shopid && existQr.shopid.toString() !== ctx.params.shopid) {
-		return ctx.error("既に使用されています");
-	}
+	// if (existQr.shopid && existQr.shopid.toString() !== ctx.params.shopid) {
+	// 	return ctx.error("既に使用されています");
+	// }
 
 	await db.QRCODE.findOneAndUpdate(
 		{ qrNo: qrNo },
