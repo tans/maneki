@@ -105,6 +105,9 @@ router.post("/shop/:shopid/settings", async (ctx) => {
 		"logo",
 		"postcode",
 		"printers",
+		"facebook",
+		"twitter",
+		"instagram",
 	];
 	const updated = await db.SHOP.findOneAndUpdate(ctx.params.shopid, {
 		$set: _.pick(shop, fields),

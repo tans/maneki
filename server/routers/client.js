@@ -170,6 +170,9 @@ router.get("/shop/:shopid", setUUID, async (ctx) => {
 			"logo",
 			"shipping",
 			"stockStatus",
+			"facebook",
+			"twitter",
+			"instagram",
 		]),
 
 		t: ctx.request.query.t ? ctx.request.query.t : 0,

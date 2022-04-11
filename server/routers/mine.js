@@ -163,6 +163,9 @@ router.get("/settings", checkLogin, async (ctx) => {
 		"tips",
 		"logo",
 		"postcode",
+		"facebook",
+		"twitter",
+		"instagram",
 	];
 
 	let printers = await ctx.db.PRINTER.find({ shopid: ctx.state.shop._id });
