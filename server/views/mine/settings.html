@@ -411,6 +411,14 @@
 			<input name="twitter" style="flex:1" v-model="shop.twitter" />
 		</div>
 
+		<div class="flex py1 items-center">
+			<span style="width:120px;" class="border-box px1">
+				<%=__('Site')%>:
+			</span>
+			<input name="site" style="flex:1" v-model="shop.site" />
+		</div>
+
+
         <!-- <div class="flex py1 items-start p1">
             <span style="width:120px;" class="border-box px1">注文メッセージ: </span>
             <textarea placeholder="<%=__('订单补充信息')%>: <%=__('联系方式')%> ..."  class="border-box p1" name="tips" rows="8" style="flex:1;height:auto" v-model="shop.tips" >

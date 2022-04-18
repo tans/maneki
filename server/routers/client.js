@@ -172,6 +172,7 @@ router.get("/shop/:shopid", setUUID, async (ctx) => {
 			"stockStatus",
 			"facebook",
 			"twitter",
+			"site",
 			"instagram",
 		]),
 
