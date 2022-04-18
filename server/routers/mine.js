@@ -165,6 +165,7 @@ router.get("/settings", checkLogin, async (ctx) => {
 		"postcode",
 		"facebook",
 		"twitter",
+		"site",
 		"instagram",
 	];
 
