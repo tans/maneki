@@ -307,7 +307,7 @@ router.get("/qrcode/action/export", checkLogin, async (ctx) => {
 router.get("/order/:orderid", checkLogin, async (ctx) => {
 	let order = await ctx.db.ORDER.findOne(ctx.params.orderid);
 	console.log(order);
-	await ctx.render("mine/orderedit", {
+	await ctx.render("mine/order", {
 		order,
 		layout: "mine_layout",
 	});
