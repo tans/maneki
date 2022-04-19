@@ -587,6 +587,10 @@
         <a href="<%=config.cdnUrl%>/client/page/personal">個人情報の取り扱いについて</a>
     </div>
 
+
+    <div class="my2 p1 center font-12" style="color: #aaa">
+        MANEKIシステムは株式会社ジャスト(JST)の開発システムです
+    </div>
 </div>
 
 
@@ -638,13 +642,13 @@
                 displayMode: 0,
                 total: 0,
                 modalHeight: window.innerHeight - 100,
-                shop: <%-JSON.stringify(shop) %>,
-                cates: <%-JSON.stringify(cates) %>,
+                shop: <% -JSON.stringify(shop) %> ,
+                cates: <% -JSON.stringify(cates) %>,
                 cate: "",
                 items: [],
-                qrcode: <%-JSON.stringify(qrcode) %>,
+                qrcode: <% -JSON.stringify(qrcode) %>,
                 qrNo: '<%-JSON.stringify(qrNo)%>',
-                t: <%-JSON.stringify(t) %>,
+                t: <% -JSON.stringify(t) %>,
                 orders: [],
                 selected: false,
                 isShowCart: false,
