@@ -1,16 +1,20 @@
 <div id="app">
-	<div class="my2 border-top border-bottom" style="border-width: 2px;">
-		<div class="bold p1 flex items-center">
+    <div class="my2 border-top border-bottom" style="border-width: 2px;">
+        <div class="bold p1 flex items-center">
             <div class="h5" style="flex: 1;">
-                NO: {{order.no}}  
+                NO: {{order.no}}
             </div>
-            <div>{{order.createTime |timestr}}</div> 
+            <div>{{order.createTime |timestr}}</div>
         </div>
         <div>
             <div class="flex px1 border-top border-bottom">
-                <div style="flex: 2;"><%=__('商品')%></div>
+                <div style="flex: 2;">
+                    <%=__('商品')%>
+                </div>
                 <div style="flex: 1;">数量</div>
-                <div style="flex: 1;" class="right-align"><%=__('价格')%></div>
+                <div style="flex: 1;" class="right-align">
+                    <%=__('价格')%>
+                </div>
             </div>
             <div v-for="item in order.items" class="px1">
                 <div class="flex items-center">
@@ -23,8 +27,11 @@
                     </div>
                 </div>
                 <div v-if="item.message" class="gray">{{item.message}}</div>
-            </div> 
-            
+            </div>
+            <div v-if="order.message" class="p1 bold navy">
+                <%=__('订单')%>
+                    <%=__('メッセージ')%>: {{order.message}}
+            </div>
             <div class="flex items-center p1" v-if="order.total">
                 <div style="flex: 1;" class="bold">合計:</div>
                 <div>{{order.total | currency}}</div>
@@ -34,7 +41,7 @@
     <div class="p1 flex items-center">
         <!-- <div>操作</div> -->
         <!-- <div class="btn mx1 btn--blue" @click="print">プリント</div> -->
-        <div v-if="order.status==-1" >キャンセルしました</div>
+        <div v-if="order.status==-1">キャンセルしました</div>
         <div v-else class="btn mx1 btn--danger" @click="cancelOrder">キャンセル</div>
     </div>
     <!-- <div class="p1">
@@ -61,25 +68,25 @@
 <script>
 
     new Vue({
-        el: "#app", 
-        data:function(){
+        el: "#app",
+        data: function () {
             return {
-                order: <%-JSON.stringify(order)%>,
-                types:{
+                order: <%& JSON.stringify(order) %>,
+                types: {
                     'charged': 'チェックアウト',
                     'submit': ''
                 }
             }
         },
-        filters:{
-            timestr: function(str){
+        filters: {
+            timestr: function (str) {
                 var d = new Date(str)
-                if(d && d.toLocaleString){
+                if (d && d.toLocaleString) {
                     return d.toLocaleString()
                 }
             },
-            currency: function(num){
-                if(!num){
+            currency: function (num) {
+                if (!num) {
                     return ''
                 }
                 return numeral(num).format('0,0[.]00');
@@ -87,18 +94,18 @@
 
         },
         methods: {
-            cancelOrder:function(orderid){
-                if(confirm('sure to cancel order? [商品状態復元]')){
-                    axios.post('/api/order/'+this.order._id+'/cancel').then(function(){
-                        notice.success({message:'キャンセル 完了しました'})
+            cancelOrder: function (orderid) {
+                if (confirm('sure to cancel order? [商品状態復元]')) {
+                    axios.post('/api/order/' + this.order._id + '/cancel').then(function () {
+                        notice.success({ message: 'キャンセル 完了しました' })
                     })
                 }
             },
-            remove:function(){
-                if(!confirm("削除の確認？")){
-					return;
-				};
-                request.post('/api/order/'+this.order._id+'/remove').then(function(){
+            remove: function () {
+                if (!confirm("削除の確認？")) {
+                    return;
+                };
+                request.post('/api/order/' + this.order._id + '/remove').then(function () {
                     toast.success({
                         message: "<%=__('删除')%> SUCCESS"
                     })
