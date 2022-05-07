@@ -4,7 +4,7 @@ var crypto = require("crypto");
 var USER = "hi@tianshe.org"; //必填，飞鹅云 www.feieyun.cn后台注册的账号名
 var UKEY = "ZJLbxzDJk93pa2kT"; //必填，飞鹅云后台注册账号后生成的UKEY
 var moji = require("moji");
-var apiUrl = "http://api.feieyun.cn/Api/Open/";
+var apiUrl = "https://feiebridge.deno.dev/";
 
 const utils = require("./utils");
 const db = require("./db");
@@ -39,7 +39,7 @@ module.exports = {
 		console.log("print " + order._id);
 		const shop = await db.SHOP.findOne(order.shopid);
 		let qrcode = order.qrNo
-			? await db.QRCODE.findOne({ qrNo: order.qrNo })
+			? await db.QRCODE.findOne({qrNo: order.qrNo})
 			: null;
 		let tmpl = `<L>${shop.name}</L>\n`;
 
@@ -118,7 +118,7 @@ module.exports = {
 			await module.exports.print(printer, tmpl);
 		} else {
 			console.log("--- print and send");
-			const printers = await db.PRINTER.find({ shopid: shop._id });
+			const printers = await db.PRINTER.find({shopid: shop._id});
 			await printers.map(async (printer) => {
 				if (printer.roles) {
 					if (printer.roles == qrcode.role) {
@@ -209,9 +209,15 @@ module.exports = {
 			.digest("hex"); //获取签名
 
 		for (var i = 0; i < Math.min(printer.times || 1, 10); i++) {
-			await axios.post(
-				apiUrl,
-				qs.stringify({
+			await axios({
+				url: apiUrl,
+				method: "POST",
+				proxy: {
+					protocol: "http",
+					host: "43.129.244.57",
+					port: 3128,
+				},
+				data: qs.stringify({
 					user: USER, //账号
 					stime: STIME, //当前时间的秒数，请求时间
 					sig: SIG, //签名
@@ -219,8 +225,8 @@ module.exports = {
 					sn: printer.sn, //打印机编号
 					content: content,
 					times: "1",
-				})
-			);
+				}),
+			});
 		}
 		return "ok";
 	},
