@@ -209,7 +209,7 @@ module.exports = {
 			.digest("hex"); //获取签名
 
 		for (var i = 0; i < Math.min(printer.times || 1, 10); i++) {
-			await axios({
+			let res = await axios({
 				url: apiUrl,
 				method: "POST",
 				data: qs.stringify({
@@ -222,6 +222,7 @@ module.exports = {
 					times: "1",
 				}),
 			});
+			console.log(res.data);
 		}
 		return "ok";
 	},
