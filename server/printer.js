@@ -212,11 +212,6 @@ module.exports = {
 			await axios({
 				url: apiUrl,
 				method: "POST",
-				proxy: {
-					protocol: "http",
-					host: "43.129.244.57",
-					port: 3128,
-				},
 				data: qs.stringify({
 					user: USER, //账号
 					stime: STIME, //当前时间的秒数，请求时间
