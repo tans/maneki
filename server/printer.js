@@ -35,7 +35,7 @@ const fixLength = function (str, length, before) {
 };
 
 module.exports = {
-	printOrder: async function (order, printer) {
+	printOrder: async function (order, sendMail = true) {
 		console.log("print " + order._id);
 		const shop = await db.SHOP.findOne(order.shopid);
 		let qrcode = order.qrNo
@@ -114,66 +114,66 @@ module.exports = {
 
 		tmpl2 += `${order.message} \n`;
 
-		if (printer) {
-			await module.exports.print(printer, tmpl);
-		} else {
-			console.log("--- print and send");
-			const printers = await db.PRINTER.find({shopid: shop._id});
-			await printers.map(async (printer) => {
-				if (printer.roles) {
-					if (printer.roles == qrcode.role) {
-						await module.exports.print(printer, tmpl);
-					}
-				} else {
+		console.log("--- print and send");
+		const printers = await db.PRINTER.find({shopid: shop._id});
+		await printers.map(async (printer) => {
+			if (printer.roles) {
+				if (printer.roles == qrcode.role) {
 					await module.exports.print(printer, tmpl);
 				}
-			});
+			} else {
+				await module.exports.print(printer, tmpl);
+			}
+		});
 
-			let maildesc = shop.maildesc || "";
-			if (qrcode && qrcode.email) {
-				await utils.sendMail({
-					from: qrcode.name + "<noreply@caidan2.com>", // sender address
-					to: qrcode.email, // list of receivers
-					subject: "注文詳細 " + qrcode.name + "様", // Subject line
-					text:
-						maildesc +
-						tmpl2
-							.replace(/<B>/g, "\n")
-							.replace(/<\/B>/g, " ")
-							.replace(/<RIGHT>/g, "\n")
-							.replace(/<\/RIGHT>/g, ""), // plain text body
-					html:
-						maildesc +
-						tmpl2
-							.replace(/\n/g, "<br>")
-							.replace(/<B>/g, "<div>")
-							.replace(/<\/B>/g, "</div>")
-							.replace(/<RIGHT>/g, "<div>")
-							.replace(/<\/RIGHT>/g, "</div>"), // html body
-				});
-			}
-			if (shop.mail) {
-				await utils.sendMail({
-					from: qrcode.name + "<noreply@caidan2.com>", // sender address
-					to: shop.mail, // list of receivers
-					subject: "注文詳細 " + qrcode.name + "様", // Subject line
-					text:
-						maildesc +
-						tmpl2
-							.replace(/<B>/g, "\n")
-							.replace(/<\/B>/g, " ")
-							.replace(/<RIGHT>/g, "\n")
-							.replace(/<\/RIGHT>/g, ""), // plain text body
-					html:
-						maildesc +
-						tmpl2
-							.replace(/\n/g, "<br>")
-							.replace(/<B>/g, "<div>")
-							.replace(/<\/B>/g, "</div>")
-							.replace(/<RIGHT>/g, "<div>")
-							.replace(/<\/RIGHT>/g, "</div>"), // html body
-				});
-			}
+		if (!sendMail) {
+			return;
+		}
+
+		let maildesc = shop.maildesc || "";
+		if (qrcode && qrcode.email) {
+			await utils.sendMail({
+				from: qrcode.name + "<noreply@caidan2.com>", // sender address
+				to: qrcode.email, // list of receivers
+				subject: "注文詳細 " + qrcode.name + "様", // Subject line
+				text:
+					maildesc +
+					tmpl2
+						.replace(/<B>/g, "\n")
+						.replace(/<\/B>/g, " ")
+						.replace(/<RIGHT>/g, "\n")
+						.replace(/<\/RIGHT>/g, ""), // plain text body
+				html:
+					maildesc +
+					tmpl2
+						.replace(/\n/g, "<br>")
+						.replace(/<B>/g, "<div>")
+						.replace(/<\/B>/g, "</div>")
+						.replace(/<RIGHT>/g, "<div>")
+						.replace(/<\/RIGHT>/g, "</div>"), // html body
+			});
+		}
+		if (shop.mail) {
+			await utils.sendMail({
+				from: qrcode.name + "<noreply@caidan2.com>", // sender address
+				to: shop.mail, // list of receivers
+				subject: "注文詳細 " + qrcode.name + "様", // Subject line
+				text:
+					maildesc +
+					tmpl2
+						.replace(/<B>/g, "\n")
+						.replace(/<\/B>/g, " ")
+						.replace(/<RIGHT>/g, "\n")
+						.replace(/<\/RIGHT>/g, ""), // plain text body
+				html:
+					maildesc +
+					tmpl2
+						.replace(/\n/g, "<br>")
+						.replace(/<B>/g, "<div>")
+						.replace(/<\/B>/g, "</div>")
+						.replace(/<RIGHT>/g, "<div>")
+						.replace(/<\/RIGHT>/g, "</div>"), // html body
+			});
 		}
 	},
 	add: async function (sn, key) {
