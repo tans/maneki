@@ -652,7 +652,7 @@ router.get("/items/export", checkLogin, async (ctx) => {
 
 	items.forEach((item) => {
 		item.catename = catesObj[item.cateid.toString()].name || "";
-		item.storename = conf.store[item.storeid] || "";
+		// item.storename = conf.store[item.storeid] || "";
 		if (item.colors && item.colors.length > colorsCnt) {
 			colorsCnt = item.colors.length;
 		}
