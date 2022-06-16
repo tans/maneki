@@ -1,7 +1,6 @@
-
 <%- include('../includes/photo_selector'); -%>
 	<div id="app" v-cloak>
-		<div class="p1 m1 bold h3 gray" >
+		<div class="p1 m1 bold h3 gray">
 			<%=__('営業管理')%>
 		</div>
 		<div class="p1 m1 bold">
@@ -35,49 +34,65 @@
 
 
 			<div class="flex p1">
-				<div style="width: 120px;"><%=__('文字サイズ')%> :</div>
+				<div style="width: 120px;">
+					<%=__('文字サイズ')%> :
+				</div>
 				<select @change="changeStatus" v-model="shop.fontsize">
-					<option value="13"><%=__('小')%></option>
-					<option value="14"><%=__('中')%></option>
-					<option value="16"><%=__('大')%></option>
-					<option value="18"><%=__('特大')%></option>
+					<option value="13">
+						<%=__('小')%>
+					</option>
+					<option value="14">
+						<%=__('中')%>
+					</option>
+					<option value="16">
+						<%=__('大')%>
+					</option>
+					<option value="18">
+						<%=__('特大')%>
+					</option>
 				</select>
 			</div>
 
 			<div class="flex p1">
-				<div style="width: 120px;"><%=__('カテゴリーカラー')%> :</div>
+				<div style="width: 120px;">
+					<%=__('カテゴリーカラー')%> :
+				</div>
 				<div>
 					<input style="padding: 0;" type="color" v-model="shop.color" @change="changeStatus" />
 				</div>
 			</div>
 
 
-		</div>
-
-
-	<div class="p1 m1 bold">
-		<div class="flex p1">
-			<div style="width: 120px;">ページ:</div>
-			<div class="mr2">
-                <a
-                	target="_black"
-                    class="navy"
-					href="<%=config.homeUrl%>client/shop/<%=shop._id%>"
-					>SHOP 入口</a
-                >
-			</div>
-			<div class="mr2" v-if="shop.stockStatus==1">
-                <a
-                	target="_black"
-                    class="navy"
-					href="<%=config.homeUrl%>client/shop/<%=shop._id%>/stock/input"
-					>在庫入力</a
-                >
+			<div class="flex p1">
+				<div style="width: 120px;">
+					<%=__('基本情報')%> :
+				</div>
+				<select @change="changeStatus" v-model="shop.showInfo">
+					<option value="1">
+						<%=__('表示')%>
+					</option>
+					<option value="-1">
+						<%=__('非表示')%>
+					</option>
+				</select>
 			</div>
 		</div>
 
 
-		<!-- <div class="p1 flex items-center">
+		<div class="p1 m1 bold">
+			<div class="flex p1">
+				<div style="width: 120px;">ページ:</div>
+				<div class="mr2">
+					<a target="_black" class="navy" href="<%=config.homeUrl%>client/shop/<%=shop._id%>">SHOP 入口</a>
+				</div>
+				<div class="mr2" v-if="shop.stockStatus==1">
+					<a target="_black" class="navy"
+						href="<%=config.homeUrl%>client/shop/<%=shop._id%>/stock/input">在庫入力</a>
+				</div>
+			</div>
+
+
+			<!-- <div class="p1 flex items-center">
 			<div style="width: 80px;">得意先登録:</div>
 			<div>
 				<div
@@ -97,113 +112,74 @@
 				</div>
 			</div>
 		</div> -->
-	</div>
+		</div>
 
-	<div class="p1 m1">
-		<div class="flex p1">
-			<div class="bold" style="width: 120px;">
-				<%=__('打印机')%>:
-			</div>
-			<div class="mb1 flex items-center">
-				<!-- <a target="_blank" :href="shop.printers">设置</a></div> -->
-
-				<div
-					v-for="printer in printers"
-					style="line-height: 13px;"
-					class="btn btn--s mr1"
-					@click="showNewPrinterModal(printer)"
-				>
-					{{printer.sn}}
+		<div class="p1 m1">
+			<div class="flex p1">
+				<div class="bold" style="width: 120px;">
+					<%=__('打印机')%>:
 				</div>
-				<div
-					class="btn btn--s"
-					style="line-height: 0;"
-					@click="showNewPrinterModal()"
-				>
-					<img src="/img/feather/plus.svg" style="width: 13px;" />
+				<div class="mb1 flex items-center">
+					<!-- <a target="_blank" :href="shop.printers">设置</a></div> -->
+
+					<div v-for="printer in printers" style="line-height: 13px;" class="btn btn--s mr1"
+						@click="showNewPrinterModal(printer)">
+						{{printer.sn}}
+					</div>
+					<div class="btn btn--s" style="line-height: 0;" @click="showNewPrinterModal()">
+						<img src="/img/feather/plus.svg" style="width: 13px;" />
+					</div>
 				</div>
 			</div>
 		</div>
-	</div>
 
-	<div
-		v-if="isQrModal || newPrinterModal"
-		@click="closeModal"
-		class="fixed bottom-0 top-0 right-0 left-0 z1 bg-black"
-		style="opacity: 0.5;"
-	></div>
-	<div v-if="isQrModal" class="fixed bottom-0 left-0 right-0 z2 bg-white">
-		<div
-			class="mx-auto border-box p1"
-			style="min-height: 100%; max-width: 720px;"
-		>
-			<div class="p1">
-				<div class="bold py1">得意先情報</div>
-				<div class="p2"></div>
-				<div class="flex items-center p1">
-					<span style="width: 80px;" class="px1 right-align"
-						>番号 :
-					</span>
-					<div v-if="currentQRCode._id">
-						{{currentQRCode.qrNo}}
+		<div v-if="isQrModal || newPrinterModal" @click="closeModal"
+			class="fixed bottom-0 top-0 right-0 left-0 z1 bg-black" style="opacity: 0.5;"></div>
+		<div v-if="isQrModal" class="fixed bottom-0 left-0 right-0 z2 bg-white">
+			<div class="mx-auto border-box p1" style="min-height: 100%; max-width: 720px;">
+				<div class="p1">
+					<div class="bold py1">得意先情報</div>
+					<div class="p2"></div>
+					<div class="flex items-center p1">
+						<span style="width: 80px;" class="px1 right-align">番号 :
+						</span>
+						<div v-if="currentQRCode._id">
+							{{currentQRCode.qrNo}}
 
-						<a
-							v-bind:href="'<%=config.homeUrl%>qr/'+currentQRCode.qrNo"
-							v-if="currentQRCode._id"
-							class="btn btn--blue ml1"
-							><%=__('访问')%></a
-						>
+							<a v-bind:href="'<%=config.homeUrl%>qr/'+currentQRCode.qrNo" v-if="currentQRCode._id"
+								class="btn btn--blue ml1">
+								<%=__('访问')%>
+							</a>
 
+						</div>
+
+						<input v-else name="qrNo" style="flex: 1;" v-model="currentQRCode.qrNo" />
 					</div>
-
-					<input
-						v-else
-						name="qrNo"
-						style="flex: 1;"
-						v-model="currentQRCode.qrNo"
-					/>
-				</div>
-				<div class="flex items-center p1">
-					<span style="width: 80px;" class="px1 right-align"
-						><%=__('得意先名')%> :
-					</span>
-					<input
-						name="name"
-						style="flex: 1;"
-						v-model="currentQRCode.name"
-					/>
-                    <span class="p1">様</span>
-				</div>
-                <div class="flex items-center p1">
-					<span style="width: 80px;" class="px1 right-align"
-						><%=__('営業担当')%> :
-					</span>
-					<input
-						name="dandang"
-						style="flex: 1;"
-						v-model="currentQRCode.dandang"
-					/>
-				</div>
-                <div class="flex items-center p1">
-					<span style="width: 80px;" class="px1 right-align"
-						><%=__('メール')%> :
-					</span>
-					<input
-						name="email"
-						style="flex: 1;"
-						v-model="currentQRCode.email"
-					/>
-				</div>
-				<div class="flex items-center p1">
-					<span style="width: 80px;" class="px1 right-align"
-						><%=__('得意先コード')%> :
-					</span>
-					<input
-						name="code"
-						style="flex: 1;"
-						v-model="currentQRCode.code"
-					/>
-				</div>
+					<div class="flex items-center p1">
+						<span style="width: 80px;" class="px1 right-align">
+							<%=__('得意先名')%> :
+						</span>
+						<input name="name" style="flex: 1;" v-model="currentQRCode.name" />
+						<span class="p1">様</span>
+					</div>
+					<div class="flex items-center p1">
+						<span style="width: 80px;" class="px1 right-align">
+							<%=__('営業担当')%> :
+						</span>
+						<input name="dandang" style="flex: 1;" v-model="currentQRCode.dandang" />
+					</div>
+					<div class="flex items-center p1">
+						<span style="width: 80px;" class="px1 right-align">
+							<%=__('メール')%> :
+						</span>
+						<input name="email" style="flex: 1;" v-model="currentQRCode.email" />
+					</div>
+					<div class="flex items-center p1">
+						<span style="width: 80px;" class="px1 right-align">
+							<%=__('得意先コード')%> :
+						</span>
+						<input name="code" style="flex: 1;" v-model="currentQRCode.code" />
+					</div>
 
 					<div class="flex items-center p1">
 						<span style="width: 80px;" class="px1 right-align">
@@ -243,7 +219,7 @@
 						<span class="p1">%</span>
 					</div>
 
-				<!-- <div class="flex items-start p1">
+					<!-- <div class="flex items-start p1">
 					<span style="width: 80px;" class="px1 right-align"
 						>得意先<%=__('备注')%> :
 					</span>
@@ -255,129 +231,134 @@
 					></textarea>
 				</div> -->
 
-				<div class="flex p1">
-					<div style="flex: 1;">
-						<div
-							v-if="currentQRCode._id"
-							class="btn btn--black ml1"
-							@click="deleteQRCode"
-						>
-							<%=__('删除')%>
-						</div>
+					<div class="flex p1">
+						<div style="flex: 1;">
+							<div v-if="currentQRCode._id" class="btn btn--black ml1" @click="deleteQRCode">
+								<%=__('删除')%>
+							</div>
 
-					</div>
-					<div class="btn btn--blue ml1" @click="saveQRCode">
-						<%=__('保存')%>
-					</div>
-					<div class="btn btn--white ml1" @click="closeModal">
-						<%=__('取消')%>
+						</div>
+						<div class="btn btn--blue ml1" @click="saveQRCode">
+							<%=__('保存')%>
+						</div>
+						<div class="btn btn--white ml1" @click="closeModal">
+							<%=__('取消')%>
+						</div>
 					</div>
 				</div>
 			</div>
 		</div>
-	</div>
 
-	<div
-		v-if="newPrinterModal"
-		class="fixed bottom-0 left-0 right-0 z2 bg-white"
-	>
-		<div
-			class="mx-auto border-box p1"
-			style="min-height: 100%; max-width: 720px;"
-		>
-			<div class="p1">
-				<div class="bold py1"><%=__('打印机')%></div>
-				<div class="flex items-start p1">
+		<div v-if="newPrinterModal" class="fixed bottom-0 left-0 right-0 z2 bg-white">
+			<div class="mx-auto border-box p1" style="min-height: 100%; max-width: 720px;">
+				<div class="p1">
+					<div class="bold py1">
+						<%=__('打印机')%>
+					</div>
+					<div class="flex items-start p1">
 
-					<span style="width: 100px;" class="px1 right-align"
-						><%=__('打印机')%> SN:
-					</span>
-					<input
-						name="sn"
-						style="flex: 1;"
-						v-model="currentPrinter.sn"
-					/>
-				</div>
-				<div class="flex items-start p1">
-					<span style="width: 100px;" class="px1 right-align"
-						><%=__('打印机')%> KEY:
-					</span>
-					<input
-						name="key"
-						style="flex: 1;"
-						v-model="currentPrinter.key"
-					/>
-				</div>
-				<div class="flex items-start p1">
-					<span style="width: 100px;" class="px1 right-align"
-						><%=__('プリント枚数')%> :
-					</span>
-					<input
-						name="times"
-						style="flex: 1;"
-						v-model="currentPrinter.times"
-					/>
-				</div>
-				<div class="flex justify-end p2">
-					<div style="flex:1" v-if="currentPrinter._id">
-						<div
-							v-if="currentPrinter._id"
-							class="btn btn--black ml1"
-							@click="deletePrinter"
-						>
-							<%=__('删除')%>
+						<span style="width: 100px;" class="px1 right-align">
+							<%=__('打印机')%> SN:
+						</span>
+						<input name="sn" style="flex: 1;" v-model="currentPrinter.sn" />
+					</div>
+					<div class="flex items-start p1">
+						<span style="width: 100px;" class="px1 right-align">
+							<%=__('打印机')%> KEY:
+						</span>
+						<input name="key" style="flex: 1;" v-model="currentPrinter.key" />
+					</div>
+					<div class="flex items-start p1">
+						<span style="width: 100px;" class="px1 right-align">
+							<%=__('プリント枚数')%> :
+						</span>
+						<input name="times" style="flex: 1;" v-model="currentPrinter.times" />
+					</div>
+					<div class="flex justify-end p2">
+						<div style="flex:1" v-if="currentPrinter._id">
+							<div v-if="currentPrinter._id" class="btn btn--black ml1" @click="deletePrinter">
+								<%=__('删除')%>
+							</div>
 						</div>
-					</div>
-					<div class="btn btn--blue ml1" @click="savePrinter">
-						<%=__('保存')%>
-					</div>
-					<div class="btn btn--white ml1" @click="closeModal">
-						<%=__('取消')%>
+						<div class="btn btn--blue ml1" @click="savePrinter">
+							<%=__('保存')%>
+						</div>
+						<div class="btn btn--white ml1" @click="closeModal">
+							<%=__('取消')%>
+						</div>
 					</div>
 				</div>
 			</div>
 		</div>
-	</div>
 
-    <div class="p1 m1 bold h3 gray" style="border-top: 2px dashed #ddd;"><%=__('基础信息')%></div>
-    <div style="max-width:720px " class="px1 mx1 bold">
-        <div class="flex py1 items-center">
-            <span style="width:120px;" class="border-box px1"><%=__('得意先登録')%>: </span>
-            <input name="name" style="flex:1" v-model="shop.name" />
-        </div>
-        <div class="flex py1 items-start">
-            <span style="width:120px;" class="border-box px1">logo: </span>
-            <div class="px1"><img v-bind:src="shop.logo    || '/img/plus.png'" @click="selectLogo()" style="width:60px;height:60px" /></div>
-        </div>
-        <div class="flex py1 items-center">
-            <span style="width:120px;" class="border-box px1"><%=__('联系电话')%>: </span>
-            <input name="tel" style="flex:1" v-model="shop.tel" />
-        </div>
-        <div class="flex py1 items-center">
-            <span style="width:120px;" class="border-box px1">郵便番号: </span>
-            <input name="tel" style="flex:1" v-model="shop.postcode" />
-        </div>
-        <div class="flex py1 items-center">
-            <span style="width:120px;" class="border-box px1"><%=__('FAX')%>: </span>
-            <input name="tel" style="flex:1" v-model="shop.fax" />
-        </div>
-
-
-
-
-
-        <div class="flex py1 items-center">
-            <span style="width:120px;" class="border-box px1"><%=__('店铺地址')%>: </span>
-            <input name="address" style="flex:1" v-model="shop.address" />
-        </div>
-
-
-		<div class="flex py1 items-center">
-			<span style="width:120px;" class="border-box px1">
-				<%=__('担当')%>:
-			</span>
-			<input name="dandang" style="flex:1" v-model="shop.dandang" />
+		<div class="p1 m1 bold h3 gray" style="border-top: 2px dashed #ddd;">
+			<%=__('基础信息')%>
 		</div>
+		<div style="max-width:720px " class="px1 mx1 bold">
+			<div class="flex py1 items-center">
+				<span style="width:120px;" class="border-box px1">
+					<%=__('得意先登録')%>:
+				</span>
+				<input type="text" name="name" style="flex:1" v-model="shop.name" />
+			</div>
+			<div class="flex py1 items-start">
+				<span style="width:120px;" class="border-box px1">LOGO: </span>
+				<div class=" "><img v-bind:src="shop.logo    || '/img/plus.png'" @click="selectLogo()"
+						style="width:60px;height:60px" /></div>
+			</div>
+
+			<div class="flex items-start py1">
+				<span style="width:120px;" class="border-box px1">
+					Banner&Ad:
+				</span>
+				<div class="py1">
+					<div v-for="banner, i in shop.banners" v-if="shop.banners"
+						class="border p1 mb1 rounded border--silver">
+						<div class="relative">
+							<img @click="addBanner(banner, i)" v-bind:src="banner.photo | thumbnail"
+								style="width:60px;height:60px;" />
+							<div @click="removeBanner(banner,i)" class="border circle absolute"
+								style="top:-8px;right:-8px;padding: 0;line-height: 0;"><img src="/img/feather/x.svg"
+									style="width:18px;height:18px;margin:0;" /></div>
+						</div>
+						<input placehoder="url" v-model="banner.href" />
+					</div>
+					<img src='/img/plus.png' @click="addBanner('', -1)" style="width:60px;height:60px;" />
+				</div>
+			</div>
+
+
+			<div class="flex py1 items-center">
+				<span style="width:120px;" class="border-box px1">
+					<%=__('联系电话')%>:
+				</span>
+				<input type="text" name="tel" style="flex:1" v-model="shop.tel" />
+			</div>
+			<div class="flex py1 items-center">
+				<span style="width:120px;" class="border-box px1">郵便番号: </span>
+				<input type="text" name="post" style="flex:1" v-model="shop.postcode" />
+			</div>
+			<div class="flex py1 items-center">
+				<span style="width:120px;" class="border-box px1">
+					<%=__('FAX')%>:
+				</span>
+				<input type="text" name="fax" style="flex:1" v-model="shop.fax" />
+			</div>
+
+			<div class="flex py1 items-center">
+				<span style="width:120px;" class="border-box px1">
+					<%=__('店铺地址')%>:
+				</span>
+				<input type="text" name="address" style="flex:1" v-model="shop.address" />
+			</div>
+
+
+			<div class="flex py1 items-center">
+				<span style="width:120px;" class="border-box px1">
+					<%=__('担当')%>:
+				</span>
+				<input type="text" name="dandang" style="flex:1" v-model="shop.dandang" />
+			</div>
 			<!-- <div class="flex py1 items-center">
 				<span style="width:120px;" class="border-box px1">
 					<%=__('送料')%>:
@@ -385,41 +366,44 @@
 				<input name="shipping" style="flex:1" v-model="shop.shipping" />
 			</div> -->
 
-        <div class="flex py1 items-start">
-            <span style="width:120px;" class="border-box px1"><%=__('公告')%>: </span>
-            <textarea  class="border-box p1" name="desc" rows="5" style="flex:1;height:auto" v-model="shop.desc" ></textarea>
-        </div>
+			<div class="flex py1 items-start">
+				<span style="width:120px;" class="border-box px1">
+					<%=__('公告')%>:
+				</span>
+				<textarea class="border-box p1" name="desc" rows="5" style="flex:1;height:auto"
+					v-model="shop.desc"></textarea>
+			</div>
 
-		<div class="flex py1 items-center">
-			<span style="width:120px;" class="border-box px1">
-				<%=__('FACEBOOK')%>:
-			</span>
-			<input name="facebook" style="flex:1" v-model="shop.facebook" />
-		</div>
+			<div class="flex py1 items-center">
+				<span style="width:120px;" class="border-box px1">
+					<%=__('FACEBOOK')%>:
+				</span>
+				<input type="text" name="facebook" style="flex:1" v-model="shop.facebook" />
+			</div>
 
-		<div class="flex py1 items-center">
-			<span style="width:120px;" class="border-box px1">
-				<%=__('Instagram')%>:
-			</span>
-			<input name="instagram" style="flex:1" v-model="shop.instagram" />
-		</div>
+			<div class="flex py1 items-center">
+				<span style="width:120px;" class="border-box px1">
+					<%=__('Instagram')%>:
+				</span>
+				<input type="text" name="instagram" style="flex:1" v-model="shop.instagram" />
+			</div>
 
-		<div class="flex py1 items-center">
-			<span style="width:120px;" class="border-box px1">
-				<%=__('Twitter')%>:
-			</span>
-			<input name="twitter" style="flex:1" v-model="shop.twitter" />
-		</div>
+			<div class="flex py1 items-center">
+				<span style="width:120px;" class="border-box px1">
+					<%=__('Twitter')%>:
+				</span>
+				<input type="text" name="twitter" style="flex:1" v-model="shop.twitter" />
+			</div>
 
-		<div class="flex py1 items-center">
-			<span style="width:120px;" class="border-box px1">
-				<%=__('Site')%>:
-			</span>
-			<input name="site" style="flex:1" v-model="shop.site" />
-		</div>
+			<div class="flex py1 items-center">
+				<span style="width:120px;" class="border-box px1">
+					<%=__('Site')%>:
+				</span>
+				<input type="text" name="site" style="flex:1" v-model="shop.site" />
+			</div>
 
 
-        <!-- <div class="flex py1 items-start p1">
+			<!-- <div class="flex py1 items-start p1">
             <span style="width:120px;" class="border-box px1">注文メッセージ: </span>
             <textarea placeholder="<%=__('订单补充信息')%>: <%=__('联系方式')%> ..."  class="border-box p1" name="tips" rows="8" style="flex:1;height:auto" v-model="shop.tips" >
 
@@ -429,146 +413,171 @@
 
 
 
-  </div>
-	<div class="p1 m1 bold h3 gray" style="border-top: 2px dashed #ddd;">メールアドレス設定</div>
-    <div style="max-width:720px " class="px1 mx1 bold">
-    <div class="flex py1 items-center">
-        <span style="width:120px;" class="border-box px1">受注受信メール: </span>
-        <input name="mail" style="flex:1" v-model="shop.mail" />
-    </div>
+		</div>
+		<div class="p1 m1 bold h3 gray" style="border-top: 2px dashed #ddd;">メールアドレス設定</div>
+		<div style="max-width:720px " class="px1 mx1 bold">
+			<div class="flex py1 items-center">
+				<span style="width:120px;" class="border-box px1">受注受信メール: </span>
+				<input type="text" name="mail" style="flex:1" v-model="shop.mail" />
+			</div>
 
 
-    <div class="flex py1 items-center">
-        <span style="width:120px;" class="border-box px1">お客様受信内容: </span>
-        <textarea  style="flex:1;height:auto" v-model="shop.maildesc" ></textarea>
-    </div>
+			<div class="flex py1 items-center">
+				<span style="width:120px;" class="border-box px1">お客様受信内容: </span>
+				<textarea style="flex:1;height:auto" v-model="shop.maildesc"></textarea>
+			</div>
 
 
 
-     <div class="md-flex py1 items-center">
-        <div style="flex:1" class="flex mb2">
-            <span style="width:120px;" class="border-box px1"></span>
-            <div class="btn btn--blue" @click="save">保存</div>
-        </div>
+			<div class="md-flex py1 items-center">
+				<div style="flex:1" class="flex mb2">
+					<span style="width:120px;" class="border-box px1"></span>
+					<div class="btn btn--blue" @click="save">保存</div>
+				</div>
 
-        <a class="mr1 btn" href="<%=config.homeUrl%>mine/password">パスワード変更</a>
-        <a class="mr1 btn" href="<%=config.homeUrl%>api/logout">ログアウト</a>
-    </div>
-    </div>
-
-
-</div>
+				<a class="mr1 btn" href="<%=config.homeUrl%>mine/password">パスワード変更</a>
+				<a class="mr1 btn" href="<%=config.homeUrl%>api/logout">ログアウト</a>
+			</div>
+		</div>
 
 
-<script>
-    var app = new Vue({
-        el: '#app',
-        data: function(){
-            return {
-	            shop: <%- JSON.stringify(shop) %> ,
-	            currentPrinter: {},
-	            currentQRCode: {},
-	            printers: <%- JSON.stringify(printers) %> ,
-	            qrcodes: <%- JSON.stringify(qrcodes) %> ,
-	            newPrinterModal: false,
-	            isQrModal: false
-	        }
-        },
-        methods:{
-            save:function(){
-                axios.post('<%=config.homeUrl%>api/shop/<%=shop._id%>/settings', this.shop).then(function(res){
-                    toast.success({message: '<%=__("成功")%>'});
-                });
-            },
-            selectLogo: function(){
-                photoSelectorVm.show();
-                var that = this;
-                photoSelectorVm.callback = function(photo){
-                    that.$set(that.shop, 'logo',  photo.url);
-                }
-            },
-            changeStatus: function (e) {
-	            request.post('<%=config.homeUrl%>api/shop/<%=shop._id%>/status', {
-	                shop: {
-	                    status: this.shop.status,
-	                    mode: this.shop.mode,
-	                    stockStatus: this.shop.stockStatus,
-	                    fontsize: this.shop.fontsize,
-	                    color: this.shop.color
-	                }
-	            }).then(function (res) {
-	                toast.success({
-	                message: "成功"
-	                });
-	                location.reload();
-	            })
-	        },
-	        closeModal: function () {
-	            this.isQrModal = false;
-	            this.newPrinterModal = false;
-	        },
-	        savePrinter: function () {
-	            request.post('<%=config.homeUrl%>api/shop/<%=shop._id%>/printer', {
-	                printer: this.currentPrinter
-	            }).then(function () {
-	                toast.success({
-	                    message: "<%=__('成功')%>"
+	</div>
 
-	                })
-	                location.reload();
-	            });
-	        },
-	        showQrModal: function (qrcode) {
-	            this.currentQRCode = qrcode || {};
-	            this.isQrModal = true;
 
-	        },
-	        hideQrModal: function () {
-	            this.isQrModal = false;
-	        },
-	        saveQRCode: function(){
-	            request.post('<%=config.homeUrl%>api/shop/<%=shop._id%>/qrcode', {
-	                qrcode: this.currentQRCode
-	            }).then(function () {
-	                toast.success({
-	                    message: "<%=__('成功')%>"
-	                });
-	                location.reload();
-	            });
-	        },
-	        deleteQRCode: function(){
-				if(!confirm("削除の確認？")){
-					return;
-				};
-	            request.post('<%=config.homeUrl%>api/shop/<%=shop._id%>/qrcode/remove', {
-	                qrcode: this.currentQRCode
-	            }).then(function () {
-	                toast.success({
-	                    message: "<%=__('成功')%>"
-	                });
-	                location.reload();
-	            });
-			},
-			deletePrinter:function(){
-				if(!confirm("削除の確認？")){
-					return ;
+	<script>
+		var app = new Vue({
+			el: '#app',
+			data: function () {
+				return {
+					shop: <%& JSON.stringify(shop) %> ,
+					currentPrinter: {},
+					currentQRCode: {},
+					printers: <%& JSON.stringify(printers) %> ,
+					qrcodes: <%& JSON.stringify(qrcodes) %> ,
+					newPrinterModal: false,
+					isQrModal: false
 				}
-				request.post('<%=config.homeUrl%>api/shop/<%=shop._id%>/printer/remove', {
-					printerid:this.currentPrinter._id
-				}).then(function(){
-					toast.success({
-	                    message: "<%=__('成功')%>"
-	                });
-	                location.reload();
-				})
 			},
-	        showNewPrinterModal: function (printer) {
-	            this.currentPrinter = printer || {}
-	            this.newPrinterModal = true;
-	        },
-	        hideNewPrinterModal: function () {
-	            this.newPrinterModal = false;
-	        }
-        }
-    });
-</script>
+			methods: {
+				save: function () {
+					axios.post('<%=config.homeUrl%>api/shop/<%=shop._id%>/settings', this.shop).then(function (res) {
+						toast.success({ message: '<%=__("成功")%>' });
+					});
+				},
+				selectLogo: function () {
+					photoSelectorVm.show();
+					var that = this;
+					photoSelectorVm.callback = function (photo) {
+						that.$set(that.shop, 'logo', photo.url);
+					}
+				},
+				changeStatus: function (e) {
+					request.post('<%=config.homeUrl%>api/shop/<%=shop._id%>/status', {
+						shop: {
+							status: this.shop.status,
+							showInfo: this.shop.showInfo,
+							mode: this.shop.mode,
+							stockStatus: this.shop.stockStatus,
+							fontsize: this.shop.fontsize,
+							color: this.shop.color
+						}
+					}).then(function (res) {
+						toast.success({
+							message: "成功"
+						});
+						location.reload();
+					})
+				},
+				closeModal: function () {
+					this.isQrModal = false;
+					this.newPrinterModal = false;
+				},
+				savePrinter: function () {
+					request.post('<%=config.homeUrl%>api/shop/<%=shop._id%>/printer', {
+						printer: this.currentPrinter
+					}).then(function () {
+						toast.success({
+							message: "<%=__('成功')%>"
+
+						})
+						location.reload();
+					});
+				},
+				showQrModal: function (qrcode) {
+					this.currentQRCode = qrcode || {};
+					this.isQrModal = true;
+
+				},
+				hideQrModal: function () {
+					this.isQrModal = false;
+				},
+				saveQRCode: function () {
+					request.post('<%=config.homeUrl%>api/shop/<%=shop._id%>/qrcode', {
+						qrcode: this.currentQRCode
+					}).then(function () {
+						toast.success({
+							message: "<%=__('成功')%>"
+						});
+						location.reload();
+					});
+				},
+				deleteQRCode: function () {
+					if (!confirm("削除の確認？")) {
+						return;
+					};
+					request.post('<%=config.homeUrl%>api/shop/<%=shop._id%>/qrcode/remove', {
+						qrcode: this.currentQRCode
+					}).then(function () {
+						toast.success({
+							message: "<%=__('成功')%>"
+						});
+						location.reload();
+					});
+				},
+				deletePrinter: function () {
+					if (!confirm("削除の確認？")) {
+						return;
+					}
+					request.post('<%=config.homeUrl%>api/shop/<%=shop._id%>/printer/remove', {
+						printerid: this.currentPrinter._id
+					}).then(function () {
+						toast.success({
+							message: "<%=__('成功')%>"
+						});
+						location.reload();
+					})
+				},
+				showNewPrinterModal: function (printer) {
+					this.currentPrinter = printer || {}
+					this.newPrinterModal = true;
+				},
+				hideNewPrinterModal: function () {
+					this.newPrinterModal = false;
+				},
+
+				addBanner: function (photo, index) {
+					var that = this;
+					photoSelectorVm.show();
+					photoSelectorVm.callback = function (photo) {
+						if (index >= 0) {
+							var banners = that.shop.banners ? that.shop.banners : []
+							banners.splice(index, 1, { photo: photo.url, href: '' })
+							that.$set(that.shop, "banners", banners);
+						} else {
+							var banners = that.shop.banners ? that.shop.banners : [];
+							banners = banners.concat([{ photo: photo.url, href: '' }]);
+							that.$set(that.shop, "banners", banners);
+						}
+					};
+
+				},
+				removeBanner: function (photo, index) {
+					var that = this;
+					var banners = that.shop.banners ? that.shop.banners : [];
+					banners.splice(index, 1)
+					that.$set(that.shop, "banners", banners);
+
+				},
+			}
+		});
+	</script>
