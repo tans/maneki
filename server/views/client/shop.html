@@ -99,7 +99,7 @@
     </div>
 
 
-    <a v-bind:href="banner.url||'#'" class="p1 block" v-for="banner in shop.banners" v-if="shop.banners">
+    <a v-bind:href="banner.href||'#'" class="p1 block" v-for="banner in shop.banners" v-if="shop.banners">
         <img v-bind:src="banner.photo" style="width: 100%;" />
     </a>
 
