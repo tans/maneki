@@ -316,12 +316,22 @@
 						class="border p1 mb1 rounded border--silver">
 						<div class="relative">
 							<img @click="addBanner(banner, i)" v-bind:src="banner.photo | thumbnail"
-								style="width:60px;height:60px;" />
+								style=" height:60px;" />
 							<div @click="removeBanner(banner,i)" class="border circle absolute"
 								style="top:-8px;right:-8px;padding: 0;line-height: 0;"><img src="/img/feather/x.svg"
 									style="width:18px;height:18px;margin:0;" /></div>
 						</div>
-						<input placehoder="url" v-model="banner.href" />
+						<div class="flex items-center my1">
+							<div style="width: 60px;">url:</div>
+							<input placehoder="url" v-model="banner.href" />
+						</div>
+						<div class="flex items-center">
+							<div style="width: 60px;">位置:</div>
+							<select v-model="banner.position">
+								<option value="1">上</option>
+								<option value="2">下</option>
+							</select>
+						</div>
 					</div>
 					<img src='/img/plus.png' @click="addBanner('', -1)" style="width:60px;height:60px;" />
 				</div>
