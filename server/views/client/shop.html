@@ -19,7 +19,7 @@
     }
 
     .bg-color {
-        background-color: <%=shop.color || '#777'%>;
+        background-color: <%=shop.color || '#777' %>;
     }
 
     .border-color {
@@ -40,11 +40,9 @@
 
     <div class="fixed top-0 white left-0 right-0 flex items-center z2 px1 bg-color">
         <div class="flex items-center" style="flex:1">
-
             <div v-if="qrcode.name" class="p1 bold">
                 <%=qrcode.name%>様
             </div>
-
             <!--     <div class="pl1"><%=__('分类')%>: </div>
             <select class="m1" v-model="selectedCate" @change="quickNav" >
                 <option v-bind:value="cate._id ">{{cate.name}}</option>
@@ -59,7 +57,8 @@
 
     </div>
 
-    <div style="margin-top: 45px ;" class="bg-white mx1 shadow rounded">
+    <div v-if="-1==shop.showInfo" style="margin-top: 40px;"></div>
+    <div style="margin-top: 45px ;" v-else class="bg-white mx1 shadow rounded">
         <div class="bold font-13  p1   flex items-center">
             <%if(shop.logo){%>
                 <img class="mr1" src="<%=shop.logo%>" style="width:40px;height:40px" />
@@ -98,6 +97,12 @@
             </div>
         </div>
     </div>
+
+
+    <a v-bind:href="banner.url||'#'" class="p1 block" v-for="banner in shop.banners" v-if="shop.banners">
+        <img v-bind:src="banner.photo" style="width: 100%;" />
+    </a>
+
     <div v-show="isShowQr" @click="hideQr" class="fixed bottom-0 top-0 right-0 left-0 z1 bg-black"
         style="opacity: 0.5;">
     </div>
@@ -149,7 +154,8 @@
 
                         <div class="flex items-center">
                             <div style="flex:1" class="gray">在庫数 <span
-                                    v-bind:class="{blue:item.stock>0,gray: item.stock<=0}">{{item.stock}}</span></div>
+                                    v-bind:class="{blue:item.stock>0,gray: item.stock<=0}">{{item.stock}}</span>
+                            </div>
                             <div class="relative gray font-14 bold">{{item.price |currency}}
                             </div>
                         </div>
@@ -228,7 +234,8 @@
 
                         <div class="flex items-center">
                             <div v-if="shop.stockStatus==1" style="flex:1" class="gray">在庫数 <span
-                                    v-bind:class="{blue:item.stock>0,gray: item.stock<=0}">{{item.stock}}</span></div>
+                                    v-bind:class="{blue:item.stock>0,gray: item.stock<=0}">{{item.stock}}</span>
+                            </div>
                             <div class="relative gray font-14 bold">{{item.price |currency}}
                                 <!-- <div v-if="countItem(item)" class="absolute font-12 bg-red white circle center" style="height:18px;width:18px;top:-10px;right:-10px;line-height: 18px;">{{item| itemcnt}}</div> -->
                             </div>
@@ -309,7 +316,8 @@
                     {{selectedItem.code}}</div>
                 <div class="bold" v-if="shop.stockStatus==1"><span class="gray inline-block "
                         style="width:90px">在庫数:</span> {{selectedItem.stock}}</div>
-                <div class="bold"><span class="gray inline-block " style="width:90px">サイズ:</span> {{selectedItem.size}}
+                <div class="bold"><span class="gray inline-block " style="width:90px">サイズ:</span>
+                    {{selectedItem.size}}
                 </div>
                 <!-- <div class="bold"><span class="gray inline-block " style="width:90px">才数:</span> {{selectedItem.caishu}}</div> -->
                 <!-- <div class="bold"><span class="gray inline-block " style="width:90px">上代:</span> {{selectedItem.shangdai}}</div> -->
@@ -318,7 +326,8 @@
                 <!-- <div class="bold" v-if="selectedItem.shiyou2"><span class="gray inline-block " style="width:90px">仕様2:</span> {{selectedItem.shiyou2}}</div> -->
                 <!-- <div class="bold" v-if="selectedItem.shiyou3"><span class="gray inline-block " style="width:90px">仕様3:</span> {{selectedItem.shiyou3}}</div> -->
                 <!-- <div class="bold"><span class="gray inline-block " style="width:90px">原産国:</span> {{selectedItem.makein}}</div> -->
-                <div class="bold"><span class="gray inline-block " style="width:90px">商品説明:</span> {{selectedItem.desc}}
+                <div class="bold"><span class="gray inline-block " style="width:90px">商品説明:</span>
+                    {{selectedItem.desc}}
                 </div>
 
                 <div v-if="selectedItem.colors" class="flex items-start">
@@ -472,7 +481,8 @@
 
             <div class="flex items-center">
                 <div style="width:60px;padding-bottom:2px;">〒</div>
-                <div><input type="text" class="rounded topost" style="padding:2px;" v-model="cart.to.postcode" /></div>
+                <div><input type="text" class="rounded topost" style="padding:2px;" v-model="cart.to.postcode" />
+                </div>
             </div>
             <div class="flex items-center">
                 <div style="width:60px;padding-bottom:2px;">住所</div>
@@ -492,7 +502,8 @@
             <div class="pt1">送り主</div>
             <div class="flex items-center">
                 <div style="width:60px;padding-bottom:2px;">TEL</div>
-                <div><input type="text" class="rounded frompost" style="padding:2px;" v-model="cart.from.tel" /></div>
+                <div><input type="text" class="rounded frompost" style="padding:2px;" v-model="cart.from.tel" />
+                </div>
             </div>
 
             <div class="flex items-center">

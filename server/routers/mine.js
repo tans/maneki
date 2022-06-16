@@ -6,7 +6,7 @@ const utils = require("../utils");
 const config = require("../config");
 const iconv = require("iconv-lite");
 
-const router = new Router({ prefix: "/mine" });
+const router = new Router({prefix: "/mine"});
 checkLogin = async (ctx, next) => {
 	if (ctx.session.shop) {
 		let shop = await ctx.db.SHOP.findOne(ctx.session.shop._id);
@@ -22,10 +22,10 @@ checkLogin = async (ctx, next) => {
 router.get("/", checkLogin, async (ctx) => {
 	await ctx.redirect(config.homeUrl + "mine/settings");
 	return;
-	let printers = await ctx.db.PRINTER.find({ shopid: ctx.state.shop._id });
+	let printers = await ctx.db.PRINTER.find({shopid: ctx.state.shop._id});
 	let qrcodes = await ctx.db.QRCODE.find(
-		{ shopid: ctx.state.shop._id },
-		{ sort: { name: 1 } }
+		{shopid: ctx.state.shop._id},
+		{sort: {name: 1}}
 	);
 	qrcodes = qrcodes
 		.map((i) => {
@@ -42,7 +42,7 @@ router.get("/", checkLogin, async (ctx) => {
 				return a > b ? 1 : -1;
 			}
 		});
-	await ctx.render("mine/mine", { printers, qrcodes, layout: "mine_layout" });
+	await ctx.render("mine/mine", {printers, qrcodes, layout: "mine_layout"});
 });
 router.get("/sign", async (ctx) => {
 	if (ctx.session.shop) {
@@ -55,7 +55,7 @@ router.get("/sign", async (ctx) => {
 });
 
 router.get("/password", checkLogin, async (ctx) => {
-	await ctx.render("mine/password", { layout: "mine_layout" });
+	await ctx.render("mine/password", {layout: "mine_layout"});
 });
 router.get("/signup", async (ctx) => {
 	if (ctx.session.shop) {
@@ -68,18 +68,18 @@ router.get("/signup", async (ctx) => {
 });
 
 router.get("/items", checkLogin, async (ctx) => {
-	await ctx.render("mine/items", { layout: "mine_layout" });
+	await ctx.render("mine/items", {layout: "mine_layout"});
 });
 
 router.get("/items_recent", checkLogin, async (ctx) => {
-	await ctx.render("mine/items_recent", { layout: "mine_layout" });
+	await ctx.render("mine/items_recent", {layout: "mine_layout"});
 });
 
 router.get("/photo/manage", checkLogin, async (ctx) => {
-	await ctx.render("mine/photo_manage", { layout: "mine_layout" });
+	await ctx.render("mine/photo_manage", {layout: "mine_layout"});
 });
 router.get("/orders", checkLogin, async (ctx) => {
-	const { qrNo, startDate, endDate } = ctx.request.query;
+	const {qrNo, startDate, endDate} = ctx.request.query;
 	const filter = {
 		shopid: ctx.state.shop._id,
 	};
@@ -105,13 +105,13 @@ router.get("/orders", checkLogin, async (ctx) => {
 
 	console.log(filter);
 	const orders = await ctx.db.ORDER.find(filter, {
-		sort: { _id: -1 },
+		sort: {_id: -1},
 		limit: limit,
 	});
 
 	for (order of orders) {
 		if (order.qrNo) {
-			order.qrcode = await ctx.db.QRCODE.findOne({ qrNo: order.qrNo });
+			order.qrcode = await ctx.db.QRCODE.findOne({qrNo: order.qrNo});
 		}
 
 		for (item of order.items) {
@@ -123,7 +123,7 @@ router.get("/orders", checkLogin, async (ctx) => {
 			}
 		}
 	}
-	let qrs = await ctx.db.QRCODE.find({ shopid: ctx.state.shop._id });
+	let qrs = await ctx.db.QRCODE.find({shopid: ctx.state.shop._id});
 
 	qrs.sort(function (a, b) {
 		if (a.name.replace(/\d/g, "") == b.name.replace(/\d/g, "")) {
@@ -157,11 +157,13 @@ router.get("/settings", checkLogin, async (ctx) => {
 		"status",
 		"color",
 		"stockStatus",
+		"showInfo",
 		"desc",
 		"address",
 		"dandang",
 		"tips",
 		"logo",
+		"banners",
 		"postcode",
 		"facebook",
 		"twitter",
@@ -169,10 +171,10 @@ router.get("/settings", checkLogin, async (ctx) => {
 		"instagram",
 	];
 
-	let printers = await ctx.db.PRINTER.find({ shopid: ctx.state.shop._id });
+	let printers = await ctx.db.PRINTER.find({shopid: ctx.state.shop._id});
 	let qrcodes = await ctx.db.QRCODE.find(
-		{ shopid: ctx.state.shop._id },
-		{ sort: { name: 1 } }
+		{shopid: ctx.state.shop._id},
+		{sort: {name: 1}}
 	);
 	qrcodes = qrcodes
 		.map((i) => {
@@ -206,8 +208,8 @@ router.get("/items_stock", checkLogin, async (ctx) => {
 
 router.get("/stockchange", checkLogin, async (ctx) => {
 	let stocks = await ctx.db.STOCK.find(
-		{ shopid: ctx.state.shop._id },
-		{ sort: { _id: -1 } }
+		{shopid: ctx.state.shop._id},
+		{sort: {_id: -1}}
 	);
 	await ctx.render("mine/stockchange", {
 		layout: "mine_layout",
@@ -221,12 +223,12 @@ router.get("/items_csv", checkLogin, async (ctx) => {
 	});
 });
 router.get("/qrcodes", checkLogin, async (ctx) => {
-	let qrcodes = await ctx.db.QRCODE.find({ shopid: ctx.state.shop._id });
+	let qrcodes = await ctx.db.QRCODE.find({shopid: ctx.state.shop._id});
 	const group = await ctx.db.ORDER.aggregate([
 		{
 			$group: {
 				_id: "$qrNo",
-				sales: { $sum: 1 },
+				sales: {$sum: 1},
 			},
 		},
 	]);
@@ -257,7 +259,7 @@ router.get("/qrcodes", checkLogin, async (ctx) => {
 });
 
 router.get("/orders/export", checkLogin, async (ctx) => {
-	let qrs = await ctx.db.QRCODE.find({ shopid: ctx.state.shop._id });
+	let qrs = await ctx.db.QRCODE.find({shopid: ctx.state.shop._id});
 
 	qrs.sort(function (a, b) {
 		if (a.name.replace(/\d/g, "") == b.name.replace(/\d/g, "")) {
@@ -277,7 +279,7 @@ router.get("/orders/export", checkLogin, async (ctx) => {
 });
 
 router.get("/qrcode/action/export", checkLogin, async (ctx) => {
-	let qrcodes = await ctx.db.QRCODE.find({ shopid: ctx.state.shop._id });
+	let qrcodes = await ctx.db.QRCODE.find({shopid: ctx.state.shop._id});
 	let csv = qrcodes
 		.map(function (qrcode) {
 			return [
@@ -314,7 +316,7 @@ router.get("/order/:orderid", checkLogin, async (ctx) => {
 });
 
 router.get("/order/action/export", checkLogin, async (ctx) => {
-	let { rule } = ctx.query;
+	let {rule} = ctx.query;
 	// rule = escape(rule);
 	let addMaohao = (name) => {
 		if (typeof name == "undefined") {
@@ -333,8 +335,8 @@ router.get("/order/action/export", checkLogin, async (ctx) => {
 
 	const filter = {
 		shopid: ctx.state.shop._id,
-		createTime: { $gt: startDate, $lt: endDate },
-		deleted: { $ne: true },
+		createTime: {$gt: startDate, $lt: endDate},
+		deleted: {$ne: true},
 	};
 	if (rule.qrNo && rule.qrNo > 0) {
 		filter.qrNo = rule.qrNo;
@@ -348,7 +350,7 @@ router.get("/order/action/export", checkLogin, async (ctx) => {
 			if (qrcodes[order.qrNo]) {
 				order.qrName = qrcodes[order.qrNo];
 			} else {
-				let qr = await ctx.db.QRCODE.findOne({ qrNo: order.qrNo });
+				let qr = await ctx.db.QRCODE.findOne({qrNo: order.qrNo});
 				qrcodes[order.qrNo] = qr;
 				order.qrName = qr.name;
 				order.qr = qr;

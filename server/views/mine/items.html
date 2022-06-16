@@ -7,7 +7,8 @@
 
 	<div id="app" v-cloak>
 		<div class="flex p1 justify-end items-center">
-			<a v-if="shop.stockStatus==1" class="bold underline mx1" href="<%=config.homeUrl%>mine/items_stock">在庫を同期</a>
+			<a v-if="shop.stockStatus==1" class="bold underline mx1"
+				href="<%=config.homeUrl%>mine/items_stock">在庫を同期</a>
 			<a class="bold underline" href="<%=config.homeUrl%>mine/items_csv">インポート/エクスポート</a>
 		</div>
 		<div class="flex p1">
@@ -30,35 +31,39 @@
 				<draggable v-model="menu" handle=".handle" @change="cateMove()">
 					<div v-for="(cate,index) in menu" :class="{vhidden: cate.status == 0}"
 						class="dim underline bold flex items-center" @click="showEditCate(cate)">
-						<img src="<%=config.homeUrl%>img/feather/list.svg" style="width: 14px;" class="p1 handle" />{{index+1}}.
+						<img src="<%=config.homeUrl%>img/feather/list.svg" style="width: 14px;"
+							class="p1 handle" />{{index+1}}.
 						{{cate.name}} [{{cate.items?cate.items.length:0}}]
 					</div>
 				</draggable>
 				<!-- <div class="p1 underline bold">未設定[{{nocates.length}}]</div> -->
 			</div>
 			<div class="m1 p1" style="flex:1">
-				
-				<div v-for="(cate, cindex) in menu" >
+
+				<div v-for="(cate, cindex) in menu">
 					<div class="px1 my1 bold font-13 gray">{{cate.name}}</div>
 
 					<div class="bold px1 flex items-center">
 						<div style="flex:1">
-							<%=__('商品')%><%=__('名称')%>
+							<%=__('商品')%>
+								<%=__('名称')%>
 						</div>
 						<div>
 							<%=__('税抜き価格')%>
 						</div>
 					</div>
 					<draggable v-model="cate.items" handle=".handle" @change="itemMove(cate)">
-						<div @click="showEditItem(item)" :class="{vhidden: item.status == 0}" v-for="(item,index) in cate.items"
-							v-if="!item.hide" class="dim flex items-center">
+						<div @click="showEditItem(item)" :class="{vhidden: item.status == 0}"
+							v-for="(item,index) in cate.items" v-if="!item.hide" class="dim flex items-center">
 							<img src="<%=config.homeUrl%>img/feather/list.svg" style="width: 14px;" class="p1 handle" />
 							<div class="p1" v-if="item.photo">
 								<img v-lazy="thumbnail(item.photo)" style="width:60px;height:60px" />
 							</div>
 							<div class="bold p1" style="flex:1">
 								<div style="flex:1">{{index+1}}. {{item.name}}</div>
-								<div class="font-12 gray">{{ {'1':'在庫あり', '0': '在庫切れ', '-1': '表示しない'}[item.status]}} <span class="green">{{item.role?"キャラ "+item.role: ''}}</span></div>
+								<div class="font-12 gray">{{ {'1':'在庫あり', '0': '在庫切れ', '-1': '表示しない'}[item.status]}}
+									<span class="green">{{item.role?"キャラ "+item.role: ''}}</span>
+								</div>
 								<div class="font-12 gray">{{item.desc}}</div>
 							</div>
 							<div class="p1">¥{{item.price}}</div>
@@ -155,7 +160,8 @@
 						</span>
 						<div class="clearfix">
 							<div class="mr1 col relative" v-for="photo, i in selectedItem.photos">
-								<img @click="addItemPhoto(photo, i)" v-bind:src="photo | thumbnail" style="width:60px;height:60px;" />
+								<img @click="addItemPhoto(photo, i)" v-bind:src="photo | thumbnail"
+									style="width:60px;height:60px;" />
 								<div @click="removeItemPhotos(photo,i)" class="border circle absolute"
 									style="top:-8px;right:-8px;padding: 0;line-height: 0;"><img src="/img/feather/x.svg"
 										style="width:18px;height:18px;margin:0;" /></div>
@@ -211,145 +217,64 @@
 						<span style="width:80px;" class="px1 right-align">カラー:
 						</span>
 						<div>
-						<draggable v-model="selectedItem.colors" handle=".handle">
-							<div
-								class="flex items-start p1"
-								v-for="color, idx in selectedItem.colors"
-								v-if="selectedItem.colors"
-							>
-								<div
-									style="width: 80px;"
-									class="px1 right-align"
-								>
-									<img
-										src="/img/feather/list.svg"
-										style="width: 14px;"
-										class="p1 handle"
-									/>
+							<draggable v-model="selectedItem.colors" handle=".handle">
+								<div class="flex items-start p1" v-for="color, idx in selectedItem.colors"
+									v-if="selectedItem.colors">
+									<div style="width: 80px;" class="px1 right-align">
+										<img src="/img/feather/list.svg" style="width: 14px;" class="p1 handle" />
+									</div>
+
+
+
+									<input type="text" name="desc" style="width: 80px;" v-model="color.name"
+										placeholder="カラー" class="mr1" />
+									<input type="text" name="desc" class="ml1" style="width: 80px;" v-model="color.jan"
+										placeholder="商品JAN" />
+									<input type="text" name="desc" class="ml1" style="width: 80px;" v-model="color.code"
+										placeholder="商品コード" />
+									<input v-if="shop.stockStatus==1" type="text" name="desc" class="ml1"
+										style="width: 80px;" v-model="color.stock" placeholder="在庫数" />
+									<img src="/img/feather/x.svg" class="dim p1 border border--silver rounded ml1"
+										style="width: 16px;" @click="subItemColor(selectedItem , idx)" />
 								</div>
-
-
-
-								<input
-									type="text"
-									name="desc"
-									style="width: 80px;"
-									v-model="color.name"
-									placeholder="カラー"
-									class="mr1"
-								/>
-								<input
-									type="text"
-									name="desc"
-									class="ml1"
-									style="width: 80px;"
-									v-model="color.jan"
-									placeholder="商品JAN"
-								/>
-								<input
-									type="text"
-									name="desc"
-									class="ml1"
-									style="width: 80px;"
-									v-model="color.code"
-									placeholder="商品コード"
-								/>
-								<input
-									v-if="shop.stockStatus==1"
-									type="text"
-									name="desc"
-									class="ml1"
-									style="width: 80px;"
-									v-model="color.stock"
-									placeholder="在庫数"
-								/>
-								<img
-									src="/img/feather/x.svg"
-									class="dim p1 border border--silver rounded ml1"
-									style="width: 16px;"
-									@click="subItemColor(selectedItem , idx)"
-								/>
+							</draggable>
+							<div class="flex blue bold items-start p1" @click="addItemColor(selectedItem)">
+								<span style="width: 80px;" class="px1 right-align"></span>
+								追加カラー
 							</div>
-						</draggable>
-					<div
-							class="flex blue bold items-start p1"
-							@click="addItemColor(selectedItem)"
-						>
-							<span
-								style="width: 80px;"
-								class="px1 right-align"
-							></span>
-							追加カラー
+							<div class="gray px1 font-12">（パソコンから設定してください)</div>
 						</div>
-					<div class="gray px1 font-12">（パソコンから設定してください)</div>
-						</div>
-					</div> <!--type == 0-->
+					</div>
+					<!--type == 0-->
 					<div class="flex items-start p1">
 						<span style="width:80px;" class="px1 right-align">バッチ:
 						</span>
 						<div>
-						<draggable v-model="selectedItem.batchs" handle=".handle">
-							<div
-								class="flex items-start p1"
-								v-for="batch, idx in selectedItem.batchs"
-								v-if="selectedItem.batchs"
-							>
-								<div
-									style="width: 80px;"
-									class="px1 right-align"
-								>
-									<img
-										src="/img/feather/list.svg"
-										style="width: 14px;"
-										class="p1 handle"
-									/>
+							<draggable v-model="selectedItem.batchs" handle=".handle">
+								<div class="flex items-start p1" v-for="batch, idx in selectedItem.batchs"
+									v-if="selectedItem.batchs">
+									<div style="width: 80px;" class="px1 right-align">
+										<img src="/img/feather/list.svg" style="width: 14px;" class="p1 handle" />
+									</div>
+
+									<input type="text" name="desc" style="width: 80px;" v-model="batch.name"
+										placeholder="バッチ<%=__('名称')%>" class="mr1" />
+									<input type="text" name="desc" class="ml1" style="width: 80px;"
+										v-model="batch.number" placeholder="バッチ<%=__('数量')%>" />
+									<input type="text" name="desc" class="ml1" style="width: 80px;"
+										v-model="batch.price" placeholder="バッチ<%=__('価格')%>" />
+									<img src="/img/feather/x.svg" class="dim p1 border border--silver rounded ml1"
+										style="width: 16px;" @click="subItemBatch(selectedItem , idx)" />
 								</div>
+							</draggable>
 
-								<input
-									type="text"
-									name="desc"
-									style="width: 80px;"
-									v-model="batch.name"
-									placeholder="バッチ<%=__('名称')%>"
-									class="mr1"
-								/>
-								<input
-									type="text"
-									name="desc"
-									class="ml1"
-									style="width: 80px;"
-									v-model="batch.number"
-									placeholder="バッチ<%=__('数量')%>"
-								/>
-								<input
-									type="text"
-									name="desc"
-									class="ml1"
-									style="width: 80px;"
-									v-model="batch.price"
-									placeholder="バッチ<%=__('価格')%>"
-								/>
-								<img
-									src="/img/feather/x.svg"
-									class="dim p1 border border--silver rounded ml1"
-									style="width: 16px;"
-									@click="subItemBatch(selectedItem , idx)"
-								/>
+							<div class="flex blue bold items-start p1" @click="addItemBatch(selectedItem)">
+								<span style="width: 80px;" class="px1 right-align"></span>
+								追加バッチ
 							</div>
-						</draggable>
-
-						<div
-							class="flex blue bold items-start p1"
-							@click="addItemBatch(selectedItem)"
-						>
-							<span
-								style="width: 80px;"
-								class="px1 right-align"
-							></span>
-							追加バッチ
 						</div>
-						</div>
-					</div> <!--type == 0-->
+					</div>
+					<!--type == 0-->
 
 
 
@@ -377,9 +302,9 @@
 				</div> -->
 
 
-				<div v-if="selectedItem.type==1">
-					<button class="btn" @click="detailSetting">詳細設定</button>
-				</div>
+					<div v-if="selectedItem.type==1">
+						<button class="btn" @click="detailSetting">詳細設定</button>
+					</div>
 				</div>
 			</div>
 
@@ -472,7 +397,7 @@
 			data: function () {
 				return {
 					menu: [],
-					shop: <%-JSON.stringify(shop)%>,
+					shop: <%& JSON.stringify(shop) %>,
 					modalHeight: window.innerHeight - 100,
 					itemModal: false,
 					cateModal: false,
