@@ -103,9 +103,9 @@ module.exports = {
 				let item2 = await db.ITEM.findOne(item._id);
 
 				let end = `${item.price}円 x ${item.cnt}`;
-				let start = `${item.color ? item.color.code : item2.code} ${
-					item.name
-				}`;
+				let start = `${
+					item.color && item.color.code ? item.color.code : item2.code
+				} ${item.name}`;
 				tmpl2 += fixLength(start, 62 - getLength(end)) + end + "<BR>";
 			})
 		);
