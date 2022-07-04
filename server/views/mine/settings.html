@@ -1,4 +1,7 @@
 <%- include('../includes/photo_selector'); -%>
+	<script src="<%=config.homeUrl%>js/Sortable.min.js"></script>
+	<!-- CDNJS :: Vue.Draggable (https://cdnjs.com/) -->
+	<script src="<%=config.homeUrl%>js/vuedraggable.umd.min.js"></script>
 	<div id="app" v-cloak>
 		<div class="p1 m1 bold h3 gray">
 			<%=__('営業管理')%>
@@ -166,13 +169,13 @@
 						<span style="width: 80px;" class="px1 right-align">
 							<%=__('営業担当')%> :
 						</span>
-						<input name="dandang" style="flex: 1;" v-model="currentQRCode.dandang" />
+						<input type="text" name="dandang" style="flex: 1;" v-model="currentQRCode.dandang" />
 					</div>
 					<div class="flex items-center p1">
 						<span style="width: 80px;" class="px1 right-align">
 							<%=__('メール')%> :
 						</span>
-						<input name="email" style="flex: 1;" v-model="currentQRCode.email" />
+						<input type="text" name="email" style="flex: 1;" v-model="currentQRCode.email" />
 					</div>
 					<div class="flex items-center p1">
 						<span style="width: 80px;" class="px1 right-align">
@@ -260,13 +263,13 @@
 						<span style="width: 100px;" class="px1 right-align">
 							<%=__('打印机')%> SN:
 						</span>
-						<input name="sn" style="flex: 1;" v-model="currentPrinter.sn" />
+						<input type="text" name="sn" style="flex: 1;" v-model="currentPrinter.sn" />
 					</div>
 					<div class="flex items-start p1">
 						<span style="width: 100px;" class="px1 right-align">
 							<%=__('打印机')%> KEY:
 						</span>
-						<input name="key" style="flex: 1;" v-model="currentPrinter.key" />
+						<input type="text" name="key" style="flex: 1;" v-model="currentPrinter.key" />
 					</div>
 					<div class="flex items-start p1">
 						<span style="width: 100px;" class="px1 right-align">
@@ -312,27 +315,33 @@
 					Banner&Ad:
 				</span>
 				<div class="py1">
-					<div v-for="banner, i in shop.banners" v-if="shop.banners"
-						class="border p1 mb1 rounded border--silver">
-						<div class="relative">
-							<img @click="addBanner(banner, i)" v-bind:src="banner.photo | thumbnail"
-								style=" height:60px;" />
-							<div @click="removeBanner(banner,i)" class="border circle absolute"
-								style="top:-8px;right:-8px;padding: 0;line-height: 0;"><img src="/img/feather/x.svg"
-									style="width:18px;height:18px;margin:0;" /></div>
+
+					<draggable v-if="shop.banners" v-model="shop.banners" handle=".handle" @change="bannerMove()">
+
+						<div v-for="banner, i in shop.banners" class="border p1 mb1 rounded border--silver">
+							<div class="relative">
+								<img style="top:-16px;left:-16px;padding: 0;line-height: 0; width: 18px;"
+									src="<%=config.homeUrl%>img/feather/move.svg"
+									class="border circle  absolute p1 handle" />
+								<img @click="addBanner(banner, i)" v-bind:src="banner.photo | thumbnail"
+									style=" height:60px;margin-left: 60px;" />
+								<div @click="removeBanner(banner,i)" class="border circle absolute"
+									style="top:-16px;right:-16px;padding: 0;line-height: 0;"><img
+										src="/img/feather/x.svg" style="width:18px;height:18px;margin:0;" /></div>
+							</div>
+							<div class="flex items-center my1">
+								<div style="width: 60px;">url:</div>
+								<input placehoder="url" v-model="banner.href" />
+							</div>
+							<div class="flex items-center">
+								<div style="width: 60px;">位置:</div>
+								<select v-model="banner.position">
+									<option value="1">上</option>
+									<option value="2">下</option>
+								</select>
+							</div>
 						</div>
-						<div class="flex items-center my1">
-							<div style="width: 60px;">url:</div>
-							<input placehoder="url" v-model="banner.href" />
-						</div>
-						<div class="flex items-center">
-							<div style="width: 60px;">位置:</div>
-							<select v-model="banner.position">
-								<option value="1">上</option>
-								<option value="2">下</option>
-							</select>
-						</div>
-					</div>
+					</draggable>
 					<img src='/img/plus.png' @click="addBanner('', -1)" style="width:60px;height:60px;" />
 				</div>
 			</div>
