@@ -945,6 +945,10 @@
             confirmItem: function () {
                 let item = this.selectedItem;
                 let cnt = this.selectedItem.cnt;
+
+                if (!cnt) {
+                    return
+                }
                 this.cart.items.push({
                     _id: item._id,
                     name: getItemName(item),
