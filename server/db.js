@@ -16,31 +16,60 @@ const LOG = DB.get("z03_log");
 const POS = DB.get("z03_pos");
 const STOCK = DB.get("z03_stock");
 
-ITEM.getStoreid = function (storename) {
-	let storeid = "";
-	for (let s in config.store) {
-		if (config.store[s] == storename) {
-			storeid = s;
+// ITEM.getStoreid = function (storename) {
+// 	let storeid = "";
+// 	for (let s in config.store) {
+// 		if (config.store[s] == storename) {
+// 			storeid = s;
+// 		}
+// 	}
+// 	return storeid;
+// };
+
+CATE.statItemCnt = async function (options) {
+	if (options.cateid) {
+		let cateid = monk.id(options.cateid);
+		let cnt = await ITEM.count({cateid: cateid});
+		await CATE.findOneAndUpdate(
+			{_id: cateid},
+			{
+				$set: {
+					cnt: cnt,
+				},
+			}
+		);
+	}
+
+	if (options.shopid) {
+		let shopid = monk.id(options.shopid);
+		let cates = await CATE.find(shopid);
+		for (let cate of cates) {
+			let cnt = ITEM.count({cateid: cate._id});
+			CATE.findOneAndUpdate(
+				{_id: cate._id},
+				{
+					$set: {
+						cnt: cnt,
+					},
+				}
+			);
 		}
 	}
-	return storeid;
 };
-
 const getOrderNo = async (shopid) => {
-    const shop = await SHOP.findOneAndUpdate(
-        {_id: shopid},
-        {
-            $inc: { orderNo: 1 },
-        },
-        { fields: { orderNo: 1 } }
-    );
+	const shop = await SHOP.findOneAndUpdate(
+		{_id: shopid},
+		{
+			$inc: {orderNo: 1},
+		},
+		{fields: {orderNo: 1}}
+	);
 
-    return _.padStart(shop.orderNo.toString(), 10, '0');
+	return _.padStart(shop.orderNo.toString(), 10, "0");
 };
-
 
 LOG.insert2 = async (msg) => {
-	return await LOG.insert({ msg: msg });
+	return await LOG.insert({msg: msg});
 };
 
 module.exports = {

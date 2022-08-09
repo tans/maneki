@@ -1,130 +1,102 @@
 <%- include('../includes/photo_selector'); -%>
 
-<script src="<%=config.homeUrl%>js/Sortable.min.js"></script>
-<!-- CDNJS :: Vue.Draggable (https://cdnjs.com/) -->
-<script src="<%=config.homeUrl%>js/vuedraggable.umd.min.js"></script>
+	<script src="<%=config.homeUrl%>js/Sortable.min.js"></script>
+	<!-- CDNJS :: Vue.Draggable (https://cdnjs.com/) -->
+	<script src="<%=config.homeUrl%>js/vuedraggable.umd.min.js"></script>
 
-<div id="app" v-cloak>
-	<div class="m1 p1 font-16 bold">カテゴリ</div>
+	<div id="app" v-cloak>
+		<div class="m1 p1 font-16 bold">カテゴリ</div>
 
-	<div class="m1 p1 font-16 bold">
-		<div
-			v-if="cates.length"
-			class="btn btn--blue btn--s mr1"
-			@click="showAddCate">
-			カテゴリを追加
-		</div>
-	</div>
-
-	<div class="m1 p1">
-		<draggable v-model="cates" handle=".handle" @change="cateMove()">
-			<div
-				v-for="(cate,index) in cates"
-				:class="{vhidden: cate.status == 0}"
-				class="dim bold flex items-center"
-				@click="showEditCate(cate)">
-				<img
-					src="<%=config.homeUrl%>img/feather/list.svg"
-					style="width: 14px"
-					class="p1 handle" />{{index+1}}. {{cate.name}}
-			</div>
-		</draggable>
-		<!-- <div class="p1 underline bold">未設定[{{nocates.length}}]</div> -->
-	</div>
-
-	<div class="weui-mask" v-if="cateModal" @click="closeModal"></div>
-	<div
-		v-if="cateModal"
-		class="weui-half-screen-dialog weui-half-screen-dialog_bottom-fixed">
-		<div class="weui-half-screen-dialog__hd">
-			<div class="weui-half-screen-dialog__hd__side">
-				<button
-					@click="closeModal"
-					class="js_close weui-btn_icon weui-wa-hotarea"
-					wah-hotarea="click">
-					close<i class="weui-icon-slide-down"></i>
-				</button>
-			</div>
-
-			<div class="weui-half-screen-dialog__hd__main">
-				<%=__('分类编辑')%>
+		<div class="m1 p1 font-16 bold">
+			<div v-if="cates.length" class="btn btn--blue btn--s mr1" @click="showAddCate">
+				カテゴリを追加
 			</div>
 		</div>
+		<div class="m1 p1">
+			<draggable v-model="cates" handle=".handle" @change="cateMove()">
+				<div v-for="(cate,index) in cates" :class="{vhidden: cate.status == 0}"
+					class="dim bold flex items-center" @click="showEditCate(cate)">
+					<img src="<%=config.homeUrl%>img/feather/list.svg" style="width: 14px"
+						class="p1 handle" />{{index+1}}. {{cate.name}}
+				</div>
+			</draggable>
+			<!-- <div class="p1 underline bold">未設定[{{nocates.length}}]</div> -->
+		</div>
 
-		<div class="weui-half-screen-dialog__bd">
-			<div class="p1 mx-auto full" style="max-width: 640px">
-				<div class="full">
-					<div class="flex items-center full p1">
-						<span style="width: 80px" class="px1 right-align">
-							<%=__('名称')%>:
-						</span>
-						<input
-							name="name"
-							type="text"
-							style="flex: 1"
-							class="full"
-							v-model="selectedCate.name" />
-					</div>
+		<div class="weui-mask" v-if="cateModal" @click="closeModal"></div>
+		<div v-if="cateModal" class="weui-half-screen-dialog weui-half-screen-dialog_bottom-fixed">
+			<div class="weui-half-screen-dialog__hd">
+				<div class="weui-half-screen-dialog__hd__side">
+					<button @click="closeModal" class="js_close weui-btn_icon weui-wa-hotarea" wah-hotarea="click">
+						close<i class="weui-icon-slide-down"></i>
+					</button>
+				</div>
+
+				<div class="weui-half-screen-dialog__hd__main">
+					<%=__('分类编辑')%>
+				</div>
+			</div>
+
+			<div class="weui-half-screen-dialog__bd">
+				<div class="p1 mx-auto full" style="max-width: 640px">
+					<div class="full">
+						<div class="flex items-center full p1">
+							<span style="width: 80px" class="px1 right-align">
+								<%=__('名称')%>:
+							</span>
+							<input name="name" type="text" style="flex: 1" class="full" v-model="selectedCate.name" />
+						</div>
 
 
-					<div class="flex items-start p1">
-						<span style="width:80px;" class="px1 right-align">
-							<%=__('写真')%>:
-						</span>
-						<div class="mr1 col relative" v-if="selectedCate.photo">
-							<img @click="selectCatePhoto()" v-bind:src="selectedCate.photo|thumbnail"
+						<div class="flex items-start p1">
+							<span style="width:80px;" class="px1 right-align">
+								<%=__('写真')%>:
+							</span>
+							<div class="mr1 col relative" v-if="selectedCate.photo">
+								<img @click="selectCatePhoto()" v-bind:src="selectedCate.photo|thumbnail"
+									style="width:60px;height:60px;" />
+								<div @click="removeItemPhoto( )" class="bg-white border circle absolute"
+									style="top:-8px;right:-8px;padding: 0;line-height: 0;"><img src="/img/feather/x.svg"
+										style="width:18px;height:18px;margin:0;" /></div>
+							</div>
+							<img v-else @click="selectCatePhoto()" src='/img/plus.png'
 								style="width:60px;height:60px;" />
-							<div @click="removeItemPhoto( )" class="bg-white border circle absolute"
-								style="top:-8px;right:-8px;padding: 0;line-height: 0;"><img src="/img/feather/x.svg"
-									style="width:18px;height:18px;margin:0;" /></div>
-						</div>
-						<img v-else @click="selectCatePhoto()" src='/img/plus.png' style="width:60px;height:60px;" />
-					</div>
-
-					<div class="flex items-center full p1">
-						<span style="width: 80px" class="px1 right-align">
-							<%=__('状態')%>:
-						</span>
-						<select
-							class="full"
-							name="status"
-							style="flex: 1"
-							v-model="selectedCate.status">
-							<option value="1">発売</option>
-							<option value="0">販売終了</option>
-						</select>
-					</div>
-					<div class="flex justify-end p1">
-						<div
-							class="btn btn--black ml1"
-							v-if="selectedCate._id"
-							@click="removeCate(selectedCate)">
-							<%=__('删除')%>
 						</div>
 
-						<div
-							class="btn btn--blue ml1"
-							v-if="!selectedCate._id"
-							@click="addCate(selectedCate)">
-							<%=__('追加')%>
+						<div class="flex items-center full p1">
+							<span style="width: 80px" class="px1 right-align">
+								<%=__('状態')%>:
+							</span>
+							<select class="full" name="status" style="flex: 1" v-model="selectedCate.status">
+								<option value="1">発売</option>
+								<option value="0">販売終了</option>
+							</select>
 						</div>
+						<div class="flex justify-end p1">
+							<div style="flex:1">
+								<div class="btn btn--black ml1" v-if="selectedCate._id"
+									@click="removeCate(selectedCate)">
+									<%=__('删除')%>
+								</div>
+							</div>
 
-						<div
-							class="btn btn--blue ml1"
-							v-if="selectedCate._id"
-							@click="saveCate(selectedCate)">
-							<%=__('保存')%>
+							<div class="btn btn--blue ml1" v-if="!selectedCate._id" @click="addCate(selectedCate)">
+								<%=__('追加')%>
+							</div>
+
+							<div class="btn btn--blue ml1" v-if="selectedCate._id" @click="saveCate(selectedCate)">
+								<%=__('保存')%>
+							</div>
 						</div>
 					</div>
 				</div>
 			</div>
 		</div>
 	</div>
-</div>
 
-<script type="text/javascript">
+	<script type="text/javascript">
 
-	Vue.filter('cdn', function (url) {
+		Vue.filter('cdn', function (url) {
 			if (!url.startsWith('http')) {
 				url = '<%=config.cdnUrl%>' + url
 			}
@@ -135,7 +107,7 @@
 			el: "#app",
 			data: function () {
 				return {
-					cates:[],
+					cates: [],
 					shop: <%& JSON.stringify(shop) %>,
 					modalHeight: window.innerHeight - 100,
 					cateModal: false,
@@ -254,11 +226,11 @@
 				},
 			}
 		})
-</script>
+	</script>
 
-<style>
-	.vhidden {
-		text-decoration: line-through;
-		color: gray;
-	}
-</style>
+	<style>
+		.vhidden {
+			text-decoration: line-through;
+			color: gray;
+		}
+	</style>
