@@ -42,10 +42,12 @@ CATE.statItemCnt = async function (options) {
 
 	if (options.shopid) {
 		let shopid = monk.id(options.shopid);
-		let cates = await CATE.find(shopid);
+		console.log(shopid);
+		let cates = await CATE.find({shopid: shopid});
 		for (let cate of cates) {
-			let cnt = ITEM.count({cateid: cate._id});
-			CATE.findOneAndUpdate(
+			let cnt = await ITEM.count({cateid: cate._id});
+			console.log(cnt);
+			await CATE.findOneAndUpdate(
 				{_id: cate._id},
 				{
 					$set: {

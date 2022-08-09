@@ -12,7 +12,7 @@
 			<a class="bold underline" href="<%=config.homeUrl%>mine/items_csv">インポート/エクスポート</a>
 		</div>
 		<div class="flex p1">
-			<div style="flex:1"> 
+			<div style="flex:1">
 				<a class="btn btn--blue btn--s mr1" href="cates">
 					カテゴリー
 				</a>
@@ -26,11 +26,12 @@
 				<div class="bold">
 					<%=__('分类')%>
 				</div>
-					<div v-for="(cate,index) in cates" :class="{vhidden: cate.status == 0, underline: cate._id==selectedCate._id, bold: cate._id==selectedCate._id}"
+				<div v-for="(cate,index) in cates"
+					:class="{vhidden: cate.status == 0, underline: cate._id==selectedCate._id, bold: cate._id==selectedCate._id}"
 					class="dim flex items-center" @click="refresh(cate)">
 					{{index+1}}.
-					{{cate.name}}
-				</div> 
+					{{cate.name}} [{{cate.cnt}}]
+				</div>
 				<!-- <div class="p1 underline bold">未設定[{{nocates.length}}]</div> -->
 			</div>
 			<div class="m1 p1" style="flex:1">
@@ -157,7 +158,7 @@
 									style="width:60px;height:60px;" />
 								<div @click="removeItemPhotos(photo,i)" class="border circle absolute"
 									style="top:-8px;right:-8px;padding: 0;line-height: 0;"><img src="/img/feather/x.svg"
-										style="width:18px;height:18px;margin:0;"/></div>
+										style="width:18px;height:18px;margin:0;" /></div>
 							</div>
 							<img src='/img/plus.png' @click="addItemPhoto('', -1)" style="width:60px;height:60px;" />
 						</div>
@@ -374,7 +375,7 @@
 			methods: {
 				search: function () {
 					var self = this;
-					this.cates.forEach(function (cate) { 
+					this.cates.forEach(function (cate) {
 						if (cate.items) {
 							cate.items.forEach(function (item) {
 								if (!self.searchWord) {
@@ -408,23 +409,23 @@
 					var self = this;
 					NProgress.start();
 
-					if(cate){
+					if (cate) {
 						self.selectedCate = cate;
-						request.post('<%=config.homeUrl%>api/shop/' + shopid + '/items', {cateid: self.selectedCate._id}).then(function (data) {
-									self.items = data.content.items;
-									NProgress.done();
-							})
+						request.post('<%=config.homeUrl%>api/shop/' + shopid + '/items', { cateid: self.selectedCate._id }).then(function (data) {
+							self.items = data.content.items;
+							NProgress.done();
+						})
 
-					}else{
+					} else {
 						request.get('<%=config.homeUrl%>api/shop/' + shopid + '/cates').then(function (data) {
 							self.cates = data.content.cates;
-							if(!self.selectedCate._id ){
+							if (!self.selectedCate._id) {
 								self.selectedCate = self.cates[0]
 							}
-						}).then(function(){
-							request.post('<%=config.homeUrl%>api/shop/' + shopid + '/items', {cateid: self.selectedCate._id}).then(function (data) {
-									self.items = data.content.items;
-									NProgress.done();
+						}).then(function () {
+							request.post('<%=config.homeUrl%>api/shop/' + shopid + '/items', { cateid: self.selectedCate._id }).then(function (data) {
+								self.items = data.content.items;
+								NProgress.done();
 							})
 						})
 					}
@@ -492,7 +493,7 @@
 					that.$set(that.selectedItem, "photos", photos);
 
 				},
-				
+
 				cancelItem: function () {
 					this.closeModal()
 				},
@@ -590,7 +591,7 @@
 					request.post('<%=config.homeUrl%>api/shop/' + shopid + '/sortitem', { cateid: cate._id, sorts: cate.items.map((c) => { return c._id }) }).then(function (res) {
 						self.refresh();
 					})
-				}, 
+				},
 			}
 		});
 	</script>
