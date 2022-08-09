@@ -9,36 +9,36 @@
         <div style="max-width: 720px;" class="p1  border-box  mx-auto m1">
             <div class="md-flex items-end mt2 font-13">
 
-                <div style="width:120px;" class="">ID: </div>
+                <div style="width:140px;" class="">ID: </div>
                 <input type="text" name="email" style="flex:1;width:100%" v-model="form.email"
                     placeholder="<%=__('邮箱')%>" />
             </div>
             <div class="md-flex items-end mt2 font-13">
-                <div style="width:120px;" class="">
+                <div style="width:140px;" class="">
                     <%=__('密码')%>:
                 </div>
                 <input name="password" style="flex:1;width:100%" type="password" v-model="form.password" />
             </div>
             <div class="md-flex items-end mt2 font-13">
-                <div style="width:120px;" class="">
+                <div style="width:140px;" class="">
                     <%=__('确认密码')%>:
                 </div>
                 <input name="password2" style="flex:1;width:100%" type="password" v-model="form.password2" />
             </div>
 
             <div class="md-flex items-end mt2 font-13">
-                <div style="width:120px;" class="">会社名: </div>
+                <div style="width:140px;" class="">会社名: </div>
                 <input type="text" name="name" style="flex:1;width:100%" v-model="form.name" placeholder="会社名または店舗名" />
             </div>
 
             <div class="md-flex items-end mt2 font-13">
-                <div style="width:120px;" class="">電話番号: </div>
+                <div style="width:140px;" class="">電話番号: </div>
                 <input type="text" name="tel" style="flex:1;width:100%" v-model="form.tel" />
             </div>
 
 
             <div class="md-flex items-end mt2 font-13">
-                <div style="width:120px;" class="">
+                <div style="width:140px;" class="">
                     <%=__('住所')%>:
                 </div>
                 <input type="text" name="address" style="flex:1;width:100%" v-model="form.address" />
@@ -46,14 +46,14 @@
 
 
             <div class="md-flex items-end mt2 font-13">
-                <div style="width:120px;" class="">
+                <div style="width:140px;" class="">
                     <%=__('担当')%>:
                 </div>
                 <input type="text" name="concat" style="flex:1;width:100%" v-model="form.concat" />
             </div>
 
             <div class="md-flex items-end mt2 font-13">
-                <div style="width:120px;" class=""></div>
+                <div style="width:140px;" class=""></div>
                 <div class="flex">
                     <label>
                         <input type="checkbox" v-model="agree" />
@@ -128,6 +128,7 @@
                     }
                     axios.post("<%=config.homeUrl%>api/signup", this.form).then(function (res) {
                         if (res.data.status) {
+                            store.set('sell-email', that.form.email);
                             toast.success({
                                 title: "OK",
                                 message: "<%=__('成功')%>"

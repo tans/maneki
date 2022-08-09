@@ -1,77 +1,78 @@
 <%- include('../includes/empty_navs'); -%>
 
-<style></style>
+	<style></style>
 
-<div id="app" class="p1 mx-auto  " style="border-width:2px;max-width: 640px">
-	
-	<div class="center bold h3 my3">
-		ログイン
-	</div>
-	<div style="max-width: 480px;" class="p1 border-box mx-auto m1">
-		<div class="mt2 font-13">
-			<div class="p1">ID:</div>
-			<div class="p1">
-				<input type="text" style="width: 100%;" name="email" v-model="form.email" />
+	<div id="app" class="p1 mx-auto  " style="border-width:2px;max-width: 640px">
+		<div class="center bold h3 my2 p2">
+			ログイン
+		</div>
+		<div style="max-width: 480px;" class="p1 border-box mx-auto m1 bg-white border border--silver rounded">
+			<div class="mt2 font-13">
+				<div class="p1">ID:</div>
+				<div class="px1">
+					<input type="text" style="width: 100%;" name="email" v-model="form.email" />
+				</div>
+			</div>
+			<div class="mt2 font-13">
+				<div class="p1">
+					<%=__('密码')%>:
+				</div>
+				<div class="px1">
+					<input name="password" style="width: 100%;" type="password" v-model="form.password"
+						@keypress="enterToSign" />
+				</div>
+			</div>
+
+			<div class="p1 mt2 right-align font-13">
+				<div class="btn btn--blue btn--s mb0 inline-block" @click="signin">
+					<%=__('ログイン')%>
+				</div>
 			</div>
 		</div>
-		<div class="mt2 font-13">
-			<div class="p1"><%=__('密码')%>:</div>
-			<div class="p1">
-				<input
-					name="password"
-					style="width: 100%;"
-					type="password"
-					v-model="form.password"
-					@keypress="enterToSign"
-				/>
-			</div>
-		</div>
-
-		<div class="p1 mt2 right-align font-13">
-			<div class="btn btn--blue btn--s mb0 inline-block" @click="signin">
-				<%=__('ログイン')%>
-			</div>
+		<div class="center m4">
+			<a class="btn btn--black btn--s" href="<%=config.homeUrl%>mine/signup">新規加入</a>
 		</div>
 	</div>
 
-	<div class="center m4">
-		<a class="btn btn--black btn--s" href="<%=config.homeUrl%>mine/signup">新規加入</a>
-	</div>
-</div>
-
-<script>
-	var app = new Vue({
-		el: "#app",
-		data: {
-			form: {},
-		},
-		methods: {
-			signin: function () {
-				axios
-					.post("<%=config.homeUrl%>api/signin", this.form)
-					.then(function (res) {
-						if (res.data.status) {
-							toast.success({
-								title: "OK",
-								message: "<%=__('成功')%>",
-							});
-							return (location.href = "<%=config.homeUrl%>mine");
-						}
-						toast.error({
-							message: res.data.content,
-						});
-					})
-					.catch(function (err) {
-						toast.error({
-							message: err.message,
-						});
-					});
+	<script src="<%=config.cdnUrl%>/js/store.modern.min.js"></script>
+	<script>
+		var app = new Vue({
+			el: "#app",
+			data: {
+				form: {
+					email: store.get('sell-email')
+				},
 			},
-			enterToSign: function(e){
-				if(e.key =='Enter'){
-					this.signin()
+			methods: {
+				signin: function () {
+					let that = this;
+					axios
+						.post("<%=config.homeUrl%>api/signin", this.form)
+						.then(function (res) {
+							if (res.data.status) {
+
+								store.set('sell-email', that.form.email);
+								toast.success({
+									title: "OK",
+									message: "<%=__('成功')%>",
+								});
+								return (location.href = "<%=config.homeUrl%>mine");
+							}
+							toast.error({
+								message: res.data.content,
+							});
+						})
+						.catch(function (err) {
+							toast.error({
+								message: err.message,
+							});
+						});
+				},
+				enterToSign: function (e) {
+					if (e.key == 'Enter') {
+						this.signin()
+					}
 				}
-			}
-		},
-	});
-</script>
+			},
+		});
+	</script>

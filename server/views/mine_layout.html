@@ -9,7 +9,6 @@
 	<link rel="stylesheet" href="<%=config.cdnUrl%>/css/font.css" />
 	<link rel="stylesheet" href="<%=config.homeUrl%>css/jtl.css" />
 	<link rel="stylesheet" href="<%=config.cdnUrl%>/css/basscss.css?v=1" />
-	<link rel="stylesheet" href="<%=config.cdnUrl%>/css/mine.css" />
 	<link rel="stylesheet" href="<%=config.cdnUrl%>/css/weui.min.css" />
 	<link rel="stylesheet" href="<%=config.cdnUrl%>/css/iziToast.min.css" />
 
@@ -38,6 +37,7 @@
 					body {
 						margin: 0;
 					}
+
 					#nprogress .bar {
 						background: RGB(19, 170, 82);
 						position: fixed;
@@ -46,6 +46,15 @@
 						left: 0;
 						width: 100%;
 						height: 3px
+					}
+
+					html {
+						background: #fbf7ed;
+					}
+
+					.mine-main {
+						box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.06);
+						background: #fff;
 					}
 				</style>
 </head>
@@ -77,13 +86,13 @@
 					<%=__('订单')%>履歴
 				</a>
 				<%if(shop.stockStatus==1){%>
-				<a href="<%=config.homeUrl%>mine/stockchange" style="flex:1" class=" p1 center underline navy">
-					ストック
-				</a>
-				<%}%>
-				<a href="<%=config.homeUrl%>mine/qrcodes" style="flex:1" class=" p1 center underline navy">
-					得意先
-				</a>
+					<a href="<%=config.homeUrl%>mine/stockchange" style="flex:1" class=" p1 center underline navy">
+						ストック
+					</a>
+					<%}%>
+						<a href="<%=config.homeUrl%>mine/qrcodes" style="flex:1" class=" p1 center underline navy">
+							得意先
+						</a>
 
 
 			</div>
@@ -118,19 +127,19 @@
 
 
 				<%if(shop.stockStatus==1){%>
-				<a  href="<%=config.homeUrl%>mine/stockchange" class="navy p1 ">
-					<div class="flex items-center  px1 m1">
-						<img src="<%=config.homeUrl%>img/feather/inbox.svg" style="width:18px" class="px1" />
-						<%=__('ストック')%>
-					</div>
-				</a>
-				<%}%>
-				<a href="<%=config.homeUrl%>mine/qrcodes" class="navy p1 ">
-					<div class="flex items-center  px1 m1">
-						<img src="<%=config.homeUrl%>img/feather/users.svg" style="width:18px" class="px1" />
-						<%=__('会員')%>
-					</div>
-				</a>
+					<a href="<%=config.homeUrl%>mine/stockchange" class="navy p1 ">
+						<div class="flex items-center  px1 m1">
+							<img src="<%=config.homeUrl%>img/feather/inbox.svg" style="width:18px" class="px1" />
+							<%=__('ストック')%>
+						</div>
+					</a>
+					<%}%>
+						<a href="<%=config.homeUrl%>mine/qrcodes" class="navy p1 ">
+							<div class="flex items-center  px1 m1">
+								<img src="<%=config.homeUrl%>img/feather/users.svg" style="width:18px" class="px1" />
+								<%=__('会員')%>
+							</div>
+						</a>
 
 			</div>
 			<div style="flex:1" class="mine-main p1 m1">
