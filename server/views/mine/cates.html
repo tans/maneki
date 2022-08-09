@@ -17,7 +17,7 @@
 				<div v-for="(cate,index) in cates" :class="{vhidden: cate.status == 0}"
 					class="dim bold flex items-center" @click="showEditCate(cate)">
 					<img src="<%=config.homeUrl%>img/feather/list.svg" style="width: 14px"
-						class="p1 handle" />{{index+1}}. {{cate.name}}
+						class="p1 handle" />{{index+1}}. {{cate.name}} <span v-if="cate.cnt">[{{cate.cnt}}]</span>
 				</div>
 			</draggable>
 			<!-- <div class="p1 underline bold">未設定[{{nocates.length}}]</div> -->
@@ -73,9 +73,9 @@
 							</select>
 						</div>
 						<div class="flex justify-end p1">
+							<span style="width: 80px" class="px1"></span>
 							<div style="flex:1">
-								<div class="btn btn--black ml1" v-if="selectedCate._id"
-									@click="removeCate(selectedCate)">
+								<div class="btn btn--black" v-if="selectedCate._id" @click="removeCate(selectedCate)">
 									<%=__('删除')%>
 								</div>
 							</div>
