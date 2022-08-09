@@ -134,17 +134,34 @@ router.post("/shop/:shopid/status", async (ctx) => {
 	});
 	ctx.success({shop: updated});
 });
-router.get("/shop/:shopid/allitems", async (ctx) => {
-	const storeid = ctx.query.storeid;
+
+router.get('/shop/:shopid/cates', async (ctx)=>{
 	const cates = await db.CATE.find(
 		{shopid: monk.id(ctx.params.shopid), deleted: {$ne: true}},
 		{sort: {priority: -1}}
 	);
+	return ctx.success({cates: cates})
+})
+router.post("/shop/:shopid/items", async (ctx) => {
+	let {cateid} = ctx.request.body
+
+	const cates = await db.CATE.find(
+		{shopid: monk.id(ctx.params.shopid), deleted: {$ne: true}},
+		{sort: {priority: -1}}
+	);
+
+	if(!cateid){
+		cateid = cates[0]._id
+	}else{
+		cateid = monk.id(cateid)
+	}
 	const query = {
 		shopid: monk.id(ctx.params.shopid),
-		cateid: {$in: cates.map((cate) => cate._id)},
+		cateid: cateid,
 		deleted: {$ne: true},
 	};
+
+	let items = await db.ITEM.find(query, {sort: {priority: -1}});
 	// if (storeid) {
 	// 	query.storeid = storeid;
 	// } else {
@@ -152,20 +169,14 @@ router.get("/shop/:shopid/allitems", async (ctx) => {
 	// 		$nin: Object.keys(conf.store),
 	// 	};
 	// }
-	const items = await db.ITEM.find(query, {sort: {priority: -1}});
-	const catesObj = {};
-	cates.forEach((cate) => {
-		catesObj[cate._id.toString()] = cate;
-	});
-
-	items.forEach((item) => {
-		cate = catesObj[item.cateid.toString()];
-		if (cate) {
-			cate.items = cate.items || [];
-			cate.items.push(item);
-		}
-	});
-	return ctx.success({menu: cates});
+	// items.forEach((item) => {
+	// 	cate = catesObj[item.cateid.toString()];
+	// 	if (cate) {
+	// 		cate.items = cate.items || [];
+	// 		cate.items.push(item);
+	// 	}
+	// });
+	return ctx.success({items:items});
 });
 
 router.get("/shop/:shopid/nocates", async (ctx) => {
@@ -275,7 +286,7 @@ router.post("/shop/:shopid/savecate", async (ctx) => {
 	const {cate} = ctx.request.body;
 	cate.priority = numeral(cate.priority).value();
 	const updated = await db.CATE.findOneAndUpdate(cate._id, {
-		$set: _.pick(cate, ["name", "priority", "status"]),
+		$set: _.pick(cate, ["name", "priority", "status", 'photo']),
 	});
 
 	return ctx.success({cate: updated});

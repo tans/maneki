@@ -71,6 +71,12 @@ router.get("/items", checkLogin, async (ctx) => {
 	await ctx.render("mine/items", {layout: "mine_layout"});
 });
 
+
+router.get("/cates", checkLogin, async (ctx) => {
+	await ctx.render("mine/cates", {layout: "mine_layout"});
+});
+
+
 router.get("/items_recent", checkLogin, async (ctx) => {
 	await ctx.render("mine/items_recent", {layout: "mine_layout"});
 });

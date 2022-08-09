@@ -544,6 +544,5 @@
   .lg-show{ display:block !important }
 }
 
-
-
+.full {width: 100%}
 .shadow {box-shadow: 0 2px 3px 0 rgba(0,0,0,.2);}

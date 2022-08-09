@@ -1,6 +1,6 @@
 <div id="photo-selector" v-if="showFlag" v-cloak>
-    <div @click="close" class="fixed top-0 bottom-0 left-0 right-0 z3" style="background: #000; opacity: 0.9;"> </div>
-    <div class="z4 bg-white p1 border-box fixed" style="left: 50%;"  v-bind:style="pickerStyle">
+    <div @click="close" class="fixed top-0 bottom-0 left-0 right-0" style="z-index: 9999;background: #000; opacity: 0.9;"> </div>
+    <div class="bg-white p1 border-box fixed" style="z-index: 9999;left: 50%;"  v-bind:style="pickerStyle">
         <div class="flex py1 items-center items-center border-bottom border--silver relative">
             <div style="flex:1">
                 <button class="btn btn--blue relative overflow-hidden">
