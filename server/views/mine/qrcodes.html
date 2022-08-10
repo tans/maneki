@@ -28,7 +28,6 @@
 		<div style="width: 120px" class="right-align">操作</div>
 	</div>
 	<div
-		
 		style="background-color: #f9fafa"
 		v-for="qrcode in qrcodes"
 		class="flex items-center m1 p1"
@@ -68,15 +67,19 @@
 		<div style="width: 50px">{{qrcode.discount}}</div>
 		<div style="width: 50px">{{qrcode.sales}}</div>
 		<div class="flex justify-end" style="width: 120px">
-
 			<a
 				v-bind:href="'<%=config.homeUrl%>qr/'+qrcode.qrNo"
 				v-if="qrcode._id"
 				class="weui-link mr1"
-				><%=__('访问')%></a>
-			
-			<div class="weui-link mr1" @click="showQrModal(qrcode)" >編集</div>
-			<a target="_blank" class="weui-link" v-bind:href="'orders?qrNo='+qrcode.qrNo+'&startDate=-1&endDate=-1'">	注文
+				><%=__('访问')%></a
+			>
+
+			<div class="weui-link mr1" @click="showQrModal(qrcode)">編集</div>
+			<a
+				target="_blank"
+				class="weui-link"
+				v-bind:href="'orders?qrNo='+qrcode.qrNo+'&startDate=-1&endDate=-1'">
+				注文
 			</a>
 		</div>
 	</div>
@@ -97,9 +100,7 @@
 					<span style="width: 80px" class="px1 right-align"
 						>番号 :
 					</span>
-					<div v-if="currentQRCode._id">
-						{{currentQRCode.qrNo}}
-					</div>
+					<div v-if="currentQRCode._id">{{currentQRCode.qrNo}}</div>
 
 					<input
 						v-else
@@ -206,14 +207,19 @@
 				<div class="flex items-center full p1">
 					<span style="width: 80px" class="px1 right-align">
 						上位:
-					</span> 
+					</span>
 					<select v-model="currentQRCode.parentid">
-						<option v-for="qrcode in qrcodes" v-bind:value="qrcode._id">
+						<option
+							v-bind:value="">
+							空
+						</option>
+						<option
+							v-for="qrcode in qrcodes"
+							v-bind:value="qrcode._id">
 							{{qrcode.name}}
 						</option>
 					</select>
-				</div> 
-
+				</div>
 
 				<div class="flex items-center p1">
 					<span style="width: 80px" class="px1 right-align">
