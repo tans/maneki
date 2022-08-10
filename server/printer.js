@@ -133,7 +133,7 @@ module.exports = {
 		let maildesc = shop.maildesc || "";
 		if (qrcode && qrcode.email) {
 			await utils.sendMail({
-				from: qrcode.name + "<noreply@caidan2.com>", // sender address
+				from: qrcode.name + "<support@maneki.cc>", // sender address
 				to: qrcode.email, // list of receivers
 				subject: "注文詳細 " + qrcode.name + "様", // Subject line
 				text:
@@ -155,7 +155,7 @@ module.exports = {
 		}
 		if (shop.mail) {
 			await utils.sendMail({
-				from: qrcode.name + "<noreply@caidan2.com>", // sender address
+				from: qrcode.name + "<support@maneki.cc>", // sender address
 				to: shop.mail, // list of receivers
 				subject: "注文詳細 " + qrcode.name + "様", // Subject line
 				text:

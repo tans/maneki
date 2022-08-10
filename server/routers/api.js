@@ -180,6 +180,7 @@ router.post("/shop/:shopid/items", async (ctx) => {
 });
 router.get("/shop/:shopid/synccates", async (ctx) => {
 	await db.CATE.statItemCnt({shopid: ctx.params.shopid});
+	await db.CATE.syncPhoto({shopid: ctx.params.shopid});
 	ctx.body = "ok";
 });
 router.get("/shop/:shopid/nocates", async (ctx) => {
@@ -287,7 +288,7 @@ router.post("/shop/:shopid/addcate", async (ctx) => {
 	if (!cate.name) {
 		return ctx.error(__("名称") + __("不正确"));
 	}
-	inserted = await db.CATE.insert(cate);
+	let inserted = await db.CATE.insert(cate);
 	return ctx.success({cate: inserted});
 });
 router.post("/shop/:shopid/savecate", async (ctx) => {
