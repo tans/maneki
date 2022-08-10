@@ -81,7 +81,7 @@ CATE.syncPhoto = async (options) => {
 
 		let cates = await CATE.find({shopid: shopid});
 		for (let cate of cates) {
-			let item = await ITEM.find({
+			let item = await ITEM.findOne({
 				cateid: cate._id,
 				photo: {$exists: true},
 			});

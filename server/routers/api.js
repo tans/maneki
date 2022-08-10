@@ -447,6 +447,8 @@ router.post("/order/submit", async (ctx) => {
 			await db.ITEM.findOneAndUpdate(item._id, {$set: {status: 0}});
 		}
 	}
+
+	order.no = await db.getOrderNo(shop._id)
 	const inserted = await db.ORDER.insert(order);
 	await Printer.printOrder(inserted);
 	return ctx.success({
