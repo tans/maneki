@@ -121,11 +121,15 @@
         </div>
     </div>
 
+ 
 
+    <div v-if="searchFlag" class="mt2 dim block p1 text-decoration-none category-a">
+        <span @click="searchFlag=''" class="black underline">全て</span> > {{searchWord}}
+    </div>
 
 
     <div class="mt1 row clearfix " v-if="!cate && !searchFlag">
-        <div class="sm-col sm-col-6" v-for="c in cates" v-if="c.cnt>0">
+        <div class="sm-col sm-col-6" v-for="c in cates" v-if="c.cnt>0 && !c.parentid">
             <div class="m1  shadow bg-white rounded p1 flex " @click="chooseCate(c)">
                 <div><img class="rounded" style="width: 50px; height:50px" v-lazy="thumbnail(c.photo)" /></div>
                 <div style="flex:1" class="ml1 truncate">
@@ -136,9 +140,16 @@
         </div>
     </div>
 
-
-    <div v-if="searchFlag" class="mt2 dim block p1 text-decoration-none category-a">
-        <span @click="searchFlag=''" class="black underline">全て</span> > {{searchWord}}
+    <div class="mt1 row clearfix " v-if="childrens && childrens.length>0">
+        <div class="sm-col sm-col-6" v-for="c in childrens" v-if="c.cnt>0">
+            <div class="m1  shadow bg-white rounded p1 flex " @click="chooseCate(c)">
+                <div><img class="rounded" style="width: 50px; height:50px" v-lazy="thumbnail(c.photo)" /></div>
+                <div style="flex:1" class="ml1 truncate">
+                    <div class="bold font-13 truncate">{{c.name}}</div>
+                    <div class="gray font-12">{{c.cnt}}</div>
+                </div>
+            </div>
+        </div>
     </div>
 
 
@@ -171,8 +182,6 @@
 
     <div v-if="cate" v-bind:id="'cate'+cate._id" class="mt2 dim block p1 text-decoration-none category-a"> <span
             @click="cate=''" class="black underline">全て</span> > {{cate.name}}</div>
-
-
 
     <div v-if="cate" class="flex items-center mt1 shadow bg-white rounded mx1">
         <div style="flex: 1" class="flex items-center">
@@ -645,7 +654,7 @@
         el: "#app",
         data: function () {
             return {
-
+                childrens: false,
                 imageWidth: (Math.min(window.innerWidth, 780) - 45) / 3 + 'px',
                 selectedCate: false,
                 searchFlag: false,
@@ -750,6 +759,14 @@
             chooseCate: function (cate) {
                 this.cate = cate;
                 let that = this;
+                let childrens = [];
+                for(let c of this.cates){
+                    if(c.parentid == cate._id){
+                        childrens.push(c);
+                    }
+                }
+
+                this.childrens = childrens;
                 request.post('<%=config.homeUrl%>client/shop/<%=shop._id%>/cate/' + cate._id + '/items', { qrNo: '<%=qrNo%>' }).then(function (res) {
                     that.cate.items = res.content.items
                     that.$forceUpdate()
