@@ -20,6 +20,7 @@
 						class="p1 handle" />
 						<div><img class="rounded" style="width: 50px; height:50px" v-lazy="thumbnail(cate.photo)" /></div>
 						<div>
+							<div class="gray" v-if="cate.parentid">上位:{{cate.parentid|catename}} </div>
 							{{index+1}}. {{cate.name}} <span v-if="cate.cnt">[{{cate.cnt}}]</span>
 						</div>
 				</div>
@@ -51,16 +52,13 @@
 						</div>
 						<div class="flex items-center full p1">
 							<span style="width: 80px" class="px1 right-align">
-								上位カテゴリー:
-							</span>
-
+								上位:
+							</span> 
 							<select v-model="selectedCate.parentid">
 								<option v-for="cate in cates" v-bind:value="cate._id">
 									{{cate.name}}
 								</option>
 							</select>
-
-							<input name="name" type="text" style="flex: 1" class="full" v-model="selectedCate.name" />
 						</div> 
 
 						<div class="flex items-start p1">
@@ -117,6 +115,8 @@
 			}
 			return url;
 		})
+
+		window.cates = [];
 		var shopid = '<%=shop._id%>';
 		var app = new Vue({
 			el: "#app",
@@ -135,6 +135,15 @@
 				this.refresh()
 			},
 			filters: {
+				catename: function(cateid){
+					let name = cateid;
+					for(let cate of window.cates){
+						if(cate._id == cateid){
+							name = cate.name
+						}
+					}
+					return name;
+				},
 				thumbnail: function (url) {
 					if (!url) {
 						return ''
@@ -168,6 +177,7 @@
 					NProgress.start();
 					request.get('<%=config.homeUrl%>api/shop/' + shopid + '/cates').then(function (data) {
 						self.cates = data.content.cates;
+						window.cates = data.content.cates;
 						NProgress.done();
 					})
 

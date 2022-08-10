@@ -295,7 +295,7 @@ router.post("/shop/:shopid/savecate", async (ctx) => {
 	const {cate} = ctx.request.body;
 	cate.priority = numeral(cate.priority).value();
 	const updated = await db.CATE.findOneAndUpdate(cate._id, {
-		$set: _.pick(cate, ["name", "priority", "status", "photo"]),
+		$set: _.pick(cate, ["name", "priority", "status", "photo", "parentid"]),
 	});
 
 	return ctx.success({cate: updated});
