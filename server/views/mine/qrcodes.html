@@ -25,7 +25,7 @@
 		<div style="flex: 1">得意先</div>
 		<div style="width: 50px">割引</div>
 		<div style="width: 50px">販売系</div>
-		<div style="width: 80px" class="right-align">操作</div>
+		<div style="width: 120px" class="right-align">操作</div>
 	</div>
 	<div
 		
@@ -64,7 +64,14 @@
 		</div>
 		<div style="width: 50px">{{qrcode.discount}}</div>
 		<div style="width: 50px">{{qrcode.sales}}</div>
-		<div class="flex justify-end" style="width: 80px">
+		<div class="flex justify-end" style="width: 120px">
+
+			<a
+				v-bind:href="'<%=config.homeUrl%>qr/'+qrcode.qrNo"
+				v-if="qrcode._id"
+				class="weui-link mr1"
+				><%=__('访问')%></a>
+			
 			<div class="weui-link mr1" @click="showQrModal(qrcode)" >編集</div>
 			<a target="_blank" class="weui-link" v-bind:href="'orders?qrNo='+qrcode.qrNo+'&startDate=-1&endDate=-1'">	注文
 			</a>
@@ -90,12 +97,7 @@
 					<div v-if="currentQRCode._id">
 						{{currentQRCode.qrNo}}
 
-						<a
-							v-bind:href="'<%=config.homeUrl%>qr/'+currentQRCode.qrNo"
-							v-if="currentQRCode._id"
-							class="btn btn--blue ml1"
-							><%=__('访问')%></a
-						>
+						
 					</div>
 
 					<input

@@ -126,10 +126,13 @@
 
 
     <div class="mt1 row clearfix " v-if="!cate && !searchFlag">
-        <div class="col col-6 " v-for="c in cates" v-if="c.cnt>0">
+        <div class="sm-col sm-col-6" v-for="c in cates" v-if="c.cnt>0">
             <div class="m1  shadow bg-white rounded p1 flex " @click="chooseCate(c)">
-                <div style="flex:1" class="truncate">{{c.name}}</div>
-                <div class="gray">{{c.cnt}}</div>
+                <div><img class="rounded" style="width: 50px; height:50px" v-lazy="thumbnail(c.photo)" /></div>
+                <div style="flex:1" class="ml1 truncate">
+                    <div class="bold font-13 truncate">{{c.name}}</div>
+                    <div class="gray font-12">{{c.cnt}}</div>
+                </div>
             </div>
         </div>
     </div>
@@ -231,8 +234,6 @@
                     <div style="flex:1 " class="px1">
                         <div class="font-13  bold">{{item.name}}</div>
                         <div class="gray">{{item.code}}</div>
-
-
                         <div class="flex items-center">
                             <div v-if="shop.stockStatus==1" style="flex:1" class="gray">在庫数 <span
                                     v-bind:class="{blue:item.stock>0,gray: item.stock<=0}">{{item.stock}}</span>
