@@ -128,6 +128,9 @@
     </div>
 
 
+    <div v-if="cate" v-bind:id="'cate'+cate._id" class="mt2 dim block p1 text-decoration-none category-a"> <span
+        @click="cate=''" class="black underline">全て</span> > {{cate.name}}</div>
+
     <div class="mt1 row clearfix " v-if="!cate && !searchFlag">
         <div class="sm-col sm-col-6" v-for="c in cates" v-if="c.cnt>0 && !c.parentid">
             <div class="m1  shadow bg-white rounded p1 flex " @click="chooseCate(c)">
@@ -180,8 +183,6 @@
     </div>
 
 
-    <div v-if="cate" v-bind:id="'cate'+cate._id" class="mt2 dim block p1 text-decoration-none category-a"> <span
-            @click="cate=''" class="black underline">全て</span> > {{cate.name}}</div>
 
     <div v-if="cate" class="flex items-center mt1 shadow bg-white rounded mx1">
         <div style="flex: 1" class="flex items-center">
