@@ -37,6 +37,9 @@
 		<div style="width: 80px">{{qrcode.qrNo}}</div>
 		<div style="flex: 1">
 			<div class="bold">{{qrcode.name}}様</div>
+			<div v-if="qrcode.parentid" class="gray">
+				<%=__('上位')%> : {{qrcode.parentid|qrname}}
+			</div>
 			<div v-if="qrcode.dandang" class="gray">
 				<%=__('営業担当')%> : {{qrcode.dandang}}
 			</div>
@@ -96,8 +99,6 @@
 					</span>
 					<div v-if="currentQRCode._id">
 						{{currentQRCode.qrNo}}
-
-						
 					</div>
 
 					<input
@@ -202,6 +203,18 @@
 						v-model="currentQRCode.level" />
 				</div> -->
 
+				<div class="flex items-center full p1">
+					<span style="width: 80px" class="px1 right-align">
+						上位:
+					</span> 
+					<select v-model="currentQRCode.parentid">
+						<option v-for="qrcode in qrcodes" v-bind:value="qrcode._id">
+							{{qrcode.name}}
+						</option>
+					</select>
+				</div> 
+
+
 				<div class="flex items-center p1">
 					<span style="width: 80px" class="px1 right-align">
 						<%=__('割引')%> :
@@ -235,15 +248,27 @@
 </div>
 
 <script>
+	window.qrcodes = <%&JSON.stringify(qrcodes)%>;
 	 var app = new Vue({
 	     el: '#app',
 	     data:function(){
 	         return {
-	             qrcodes: <%-JSON.stringify(qrcodes)%>,
+	             qrcodes: <%&JSON.stringify(qrcodes)%>,
 	             currentQRCode: {},
 	             isQrModal:false,
 	             searchstring:""
 	         };
+	     },
+	     filters: {
+	     	qrname: function(_id){
+	     		let name = _id
+	     		for(let qrcode of qrcodes){
+	     			if(qrcode._id == _id){
+	     				name = qrcode.name
+	     			}
+	     		}
+	     		return name;
+	     	}
 	     },
 	     methods: {
 	         showQrModal: function (qrcode) {

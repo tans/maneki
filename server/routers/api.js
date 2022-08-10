@@ -378,6 +378,7 @@ router.post("/shop/:shopid/qrcode", async (ctx) => {
 				discount: qrcode.discount,
 				role: qrcode.role,
 				postcode: qrcode.postcode,
+				parentid: qrcode.parentid,
 			},
 		}
 	);
