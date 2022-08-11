@@ -180,6 +180,7 @@ router.post("/shop/:shopid/items", async (ctx) => {
 });
 router.get("/shop/:shopid/synccates", async (ctx) => {
 	await db.CATE.statItemCnt({shopid: ctx.params.shopid});
+	await db.CATE.syncPhoto({shopid: ctx.params.shopid});
 	ctx.body = "ok";
 });
 router.get("/shop/:shopid/nocates", async (ctx) => {
@@ -287,14 +288,14 @@ router.post("/shop/:shopid/addcate", async (ctx) => {
 	if (!cate.name) {
 		return ctx.error(__("名称") + __("不正确"));
 	}
-	inserted = await db.CATE.insert(cate);
+	let inserted = await db.CATE.insert(cate);
 	return ctx.success({cate: inserted});
 });
 router.post("/shop/:shopid/savecate", async (ctx) => {
 	const {cate} = ctx.request.body;
 	cate.priority = numeral(cate.priority).value();
 	const updated = await db.CATE.findOneAndUpdate(cate._id, {
-		$set: _.pick(cate, ["name", "priority", "status", "photo"]),
+		$set: _.pick(cate, ["name", "priority", "status", "photo", "parentid"]),
 	});
 
 	return ctx.success({cate: updated});
@@ -377,6 +378,7 @@ router.post("/shop/:shopid/qrcode", async (ctx) => {
 				discount: qrcode.discount,
 				role: qrcode.role,
 				postcode: qrcode.postcode,
+				parentid: qrcode.parentid,
 			},
 		}
 	);
@@ -446,6 +448,8 @@ router.post("/order/submit", async (ctx) => {
 			await db.ITEM.findOneAndUpdate(item._id, {$set: {status: 0}});
 		}
 	}
+
+	order.no = await db.getOrderNo(shop._id)
 	const inserted = await db.ORDER.insert(order);
 	await Printer.printOrder(inserted);
 	return ctx.success({

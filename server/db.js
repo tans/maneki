@@ -58,6 +58,50 @@ CATE.statItemCnt = async function (options) {
 		}
 	}
 };
+
+CATE.syncPhoto = async (options) => {
+	if (options.cateid) {
+		let cateid = monk.id(options.cateid);
+		let item = await ITEM.find({cateid: cateid, photo: {$exists: true}});
+
+		await CATE.findOneAndUpdate(
+			{
+				_id: cate._id,
+			},
+			{
+				$set: {
+					photo: item.photo,
+				},
+			}
+		);
+	}
+
+	if (options.shopid) {
+		let shopid = monk.id(options.shopid);
+
+		let cates = await CATE.find({shopid: shopid});
+		for (let cate of cates) {
+			let item = await ITEM.findOne({
+				cateid: cate._id,
+				photo: {$exists: true},
+			});
+
+			if (item && item.photo) {
+				await CATE.findOneAndUpdate(
+					{
+						_id: cate._id,
+					},
+					{
+						$set: {
+							photo: item.photo,
+						},
+					}
+				);
+			}
+		}
+	}
+};
+
 const getOrderNo = async (shopid) => {
 	const shop = await SHOP.findOneAndUpdate(
 		{_id: shopid},

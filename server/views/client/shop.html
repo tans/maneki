@@ -37,7 +37,6 @@
     }
 </style>
 <div id="app" class="pb4" v-cloak>
-
     <div class="fixed top-0 white left-0 right-0 flex items-center z2 px1 bg-color">
         <div class="flex items-center" style="flex:1">
             <div v-if="qrcode.name" class="p1 bold">
@@ -122,21 +121,38 @@
         </div>
     </div>
 
+ 
+
+    <div v-if="searchFlag" class="mt2 dim block p1 text-decoration-none category-a">
+        <span @click="searchFlag=''" class="black underline">全て</span> > {{searchWord}}
+    </div>
 
 
+    <div v-if="cate" v-bind:id="'cate'+cate._id" class="mt2 dim block p1 text-decoration-none category-a"> <span
+        @click="cate=''" class="black underline">全て</span> > {{cate.name}}</div>
 
     <div class="mt1 row clearfix " v-if="!cate && !searchFlag">
-        <div class="col col-6 " v-for="c in cates" v-if="c.cnt>0">
+        <div class="sm-col sm-col-6" v-for="c in cates" v-if="c.cnt>0 && !c.parentid">
             <div class="m1  shadow bg-white rounded p1 flex " @click="chooseCate(c)">
-                <div style="flex:1" class="truncate">{{c.name}}</div>
-                <div class="gray">{{c.cnt}}</div>
+                <div><img class="rounded" style="width: 50px; height:50px" v-lazy="thumbnail(c.photo)" /></div>
+                <div style="flex:1" class="ml1 truncate">
+                    <div class="bold font-13 truncate">{{c.name}}</div>
+                    <div class="gray font-12">{{c.cnt}}</div>
+                </div>
             </div>
         </div>
     </div>
 
-
-    <div v-if="searchFlag" class="mt2 dim block p1 text-decoration-none category-a">
-        <span @click="searchFlag=''" class="black underline">全て</span> > {{searchWord}}
+    <div class="mt1 row clearfix " v-if="childrens && childrens.length>0">
+        <div class="sm-col sm-col-6" v-for="c in childrens" v-if="c.cnt>0">
+            <div class="m1  shadow bg-white rounded p1 flex " @click="chooseCate(c)">
+                <div><img class="rounded" style="width: 50px; height:50px" v-lazy="thumbnail(c.photo)" /></div>
+                <div style="flex:1" class="ml1 truncate">
+                    <div class="bold font-13 truncate">{{c.name}}</div>
+                    <div class="gray font-12">{{c.cnt}}</div>
+                </div>
+            </div>
+        </div>
     </div>
 
 
@@ -165,10 +181,6 @@
             </div>
         </div>
     </div>
-
-
-    <div v-if="cate" v-bind:id="'cate'+cate._id" class="mt2 dim block p1 text-decoration-none category-a"> <span
-            @click="cate=''" class="black underline">全て</span> > {{cate.name}}</div>
 
 
 
@@ -231,8 +243,6 @@
                     <div style="flex:1 " class="px1">
                         <div class="font-13  bold">{{item.name}}</div>
                         <div class="gray">{{item.code}}</div>
-
-
                         <div class="flex items-center">
                             <div v-if="shop.stockStatus==1" style="flex:1" class="gray">在庫数 <span
                                     v-bind:class="{blue:item.stock>0,gray: item.stock<=0}">{{item.stock}}</span>
@@ -645,7 +655,7 @@
         el: "#app",
         data: function () {
             return {
-
+                childrens: false,
                 imageWidth: (Math.min(window.innerWidth, 780) - 45) / 3 + 'px',
                 selectedCate: false,
                 searchFlag: false,
@@ -750,6 +760,14 @@
             chooseCate: function (cate) {
                 this.cate = cate;
                 let that = this;
+                let childrens = [];
+                for(let c of this.cates){
+                    if(c.parentid == cate._id){
+                        childrens.push(c);
+                    }
+                }
+
+                this.childrens = childrens;
                 request.post('<%=config.homeUrl%>client/shop/<%=shop._id%>/cate/' + cate._id + '/items', { qrNo: '<%=qrNo%>' }).then(function (res) {
                     that.cate.items = res.content.items
                     that.$forceUpdate()

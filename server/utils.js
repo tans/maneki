@@ -38,12 +38,12 @@ module.exports = {
 
 	  // create reusable transporter object using the default SMTP transport
 	  let transporter = nodemailer.createTransport({
-	    host: "smtp.exmail.qq.com",
+	    host: "smtp.zoho.com",
 	    port: 465,
 	    secure: true, // true for 465, false for other ports
 	    auth: {
-	      user: 'tanrunhao@caidan2.com', // generated ethereal user
-	      pass: 'Aa321321', // generated ethereal password
+	      user: 'support@maneki.cc', // generated ethereal user
+	      pass: 'Aa321321$', // generated ethereal password
 	    },
 	  });
 

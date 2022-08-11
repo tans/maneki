@@ -7,12 +7,10 @@
 				<a class="btn" href="<%=config.homeUrl%>mine/orders/export">エクスポート</a>
 			</div>
         </div>
-
-
-        <div class="bold flex py1">
+        <div class="bold flex pt1">
             <div class="flex items-center">
-                <div class="pl1">得意先: </div>
-                <select class="m1" v-model="query.qrNo" >
+                <div class="mr1" style="width: 100px">得意先: </div>
+                <select class="" v-model="query.qrNo" >
                     <option value="-1" >すべて</option>
                     <option v-for="item in qrs" v-bind:value="item.qrNo">{{item.name}}</option>
                 </select>
@@ -20,13 +18,15 @@
         </div>
         <div class="bold flex pt1">
             <div class="flex items-center">
-                <div class="pl1">期間: </div>
+                <div class="mr1"  style="width: 100px">期間: </div>
                 <input type="date" class="p1" v-model="query.startDate">
                 <span> - </span>
                 <input type="date" class="p1" v-model="query.endDate">
             </div>
-
-            <div class="flex items-center p1"><button class="btn btn--black" @click="search">検索</button></div>
+        </div>
+        <div class="bold flex pt1">
+            <div class="mr1"  style="width: 100px"></div>
+            <div class="flex items-center"><button class="btn btn--black" @click="search">検索</button></div>
         </div>
 
         <div class="flex justify-end py1">注文数: {{orders.length}}</div>
@@ -75,7 +75,6 @@
             el: '#app',
             data: function(){
                 return {
-
                     orders: <%-JSON.stringify(orders)%>,
                     qrs: <%-JSON.stringify(qrs)%>,
                     query: {
@@ -101,7 +100,6 @@
                 search: function(){
                     location.href = '<%=config.homeUrl%>mine/orders?qrNo='+this.query.qrNo+'&startDate='+this.query.startDate+'&endDate='+this.query.endDate;
                 },
-
                 printOrder: function(orderid){
                     console.log(orderid)
 					if(confirm('プリントの確認？')){
