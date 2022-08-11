@@ -43,7 +43,7 @@ module.exports = {
 	    secure: true, // true for 465, false for other ports
 	    auth: {
 	      user: 'support@maneki.cc', // generated ethereal user
-	      pass: 'Aa321321$', // generated ethereal password
+	      pass: 'm59P9MB92fZW', // generated ethereal password
 	    },
 	  });
 
