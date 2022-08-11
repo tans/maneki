@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html>
+
 <head>
     <title>MANEKI</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0">
@@ -13,36 +14,49 @@
     <link rel="stylesheet" href="<%=config.cdnUrl%>/css/iziToast.min.css">
 
     <%if(config.dev){%>
-        <script  src="<%=config.cdnUrl%>/js/vue.js"></script>
-    <%}else{%>
-        <script src="<%=config.cdnUrl%>/js/vue.min.js"></script>
-    <%}%>
+        <script src="<%=config.cdnUrl%>/js/vue.js"></script>
+        <%}else{%>
+            <script src="<%=config.cdnUrl%>/js/vue.min.js"></script>
+            <%}%>
 
-    <script src="<%=config.cdnUrl%>/js/axios.min.js"></script>
-    <script src="<%=config.cdnUrl%>/js/numeral.min.js"></script>
-    <script src="<%=config.cdnUrl%>/js/lodash.min.js"></script>
-    <script src="<%=config.cdnUrl%>/js/sticky-sidebar.min.js"></script>
-    <script src="<%=config.cdnUrl%>/js/iziToast.min.js"></script>
-    <script  src="<%=config.cdnUrl%>/js/request.js"></script>
-    <script  src="<%=config.cdnUrl%>/js/numeral.local.js"></script>
-    <script src="<%=config.cdnUrl%>/js/nprogress.js"></script>
-    <link rel="stylesheet" href="<%=config.cdnUrl%>/css/nprogress.css"></script>
+                <script src="<%=config.cdnUrl%>/js/axios.min.js"></script>
+                <script src="<%=config.cdnUrl%>/js/numeral.min.js"></script>
+                <script src="<%=config.cdnUrl%>/js/lodash.min.js"></script>
+                <script src="<%=config.cdnUrl%>/js/sticky-sidebar.min.js"></script>
+                <script src="<%=config.cdnUrl%>/js/iziToast.min.js"></script>
+                <script src="<%=config.cdnUrl%>/js/request.js"></script>
+                <script src="<%=config.cdnUrl%>/js/numeral.local.js"></script>
+                <script src="<%=config.cdnUrl%>/js/nprogress.js"></script>
+                <link rel="stylesheet" href="<%=config.cdnUrl%>/css/nprogress.css">
+                </script>
 
-    <style>
-        body{
-            margin:0;
-        }
-    </style>
+                <style>
+                    body {
+                        margin: 0;
+                    }
+                </style>
+
+                <!-- Google tag (gtag.js) -->
+                <script async src="https://www.googletagmanager.com/gtag/js?id=G-1F98J7W0CL"></script>
+                <script>
+                    window.dataLayer = window.dataLayer || [];
+                    function gtag() { dataLayer.push(arguments); }
+                    gtag('js', new Date());
+
+                    gtag('config', 'G-1F98J7W0CL');
+                </script>
 </head>
+
 <body>
     <div style="max-width:1280px;margin:0 auto;">
         <%- body %>
-        <div class="m4 center gray font-12 bold">
-            <!-- <a href="<%=config.homeUrl%>" >© Maneki</a> -->
-        </div>
+            <div class="m4 center gray font-12 bold">
+                <!-- <a href="<%=config.homeUrl%>" >© Maneki</a> -->
+            </div>
     </div>
     <script>
         var toast = iziToast;
     </script>
 </body>
+
 </html>
