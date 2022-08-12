@@ -1,0 +1,39 @@
+<div id="item-selector" v-if="showFlag">
+    <div @click="close" class="fixed top-0 bottom-0 left-0 right-0"
+        style="z-index: 9999;background: #000; opacity: 0.9;"> </div>
+
+
+    <div class="bg-white p1 border-box fixed" style="z-index: 9999;left: 50%;">
+        <div class="weui-search-bar" id="searchBar" style="min-width:300px">
+            <form id="searchForm" role="combobox" class="weui-search-bar__form">
+                <div class="weui-search-bar__box">
+                    <i class="weui-icon-search"></i>
+                    <input @change="search" v-model.lazy="keyword" type="search" aria-controls="searchResult"
+                        class="weui-search-bar__input" id="searchInput" placeholder="検索" required="">
+                    <!-- <a href="javascript:" role="button" title="消去" class="weui-icon-clear" id="searchClear"
+                        wah-hotarea="click"></a> -->
+                </div>
+            </form>
+        </div>
+        <div></div>
+    </div>
+</div>
+<script>
+    var itemSelectorVm = new Vue({
+        el: '#item-selector',
+        data: function () {
+            return {
+                showFlag: false,
+                keyword: "",
+            }
+        },
+        methods: {
+            search: function () {
+                console.log(this.keyword)
+            },
+            close: function () {
+                this.showFlag = false;
+            }
+        }
+    });
+</script>
