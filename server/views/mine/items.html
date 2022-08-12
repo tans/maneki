@@ -20,9 +20,6 @@
 					<div v-if="cates.length" class="btn btn--blue btn--s mr1" @click="showAddItem">
 						<%=__('添加商品')%>
 					</div>
-
-
-
 					<div v-if="cates.length" class="btn btn--blue btn--s mr1" @click="showSearchItem">
 						商品を検索
 					</div>
@@ -607,7 +604,12 @@
 					},
 
 					showSearchItem: function () {
+						let self = this;
 						itemSelectorVm.showFlag = true
+						itemSelectorVm.callback = (item)=>{
+							itemSelectorVm.showFlag = false;
+							self.showEditItem(item);
+						}
 					}
 				}
 			});

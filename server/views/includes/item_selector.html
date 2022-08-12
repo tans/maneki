@@ -1,39 +1,105 @@
 <div id="item-selector" v-if="showFlag">
-    <div @click="close" class="fixed top-0 bottom-0 left-0 right-0"
-        style="z-index: 9999;background: #000; opacity: 0.9;"> </div>
+    <div
+        @click="close"
+        class="fixed top-0 bottom-0 left-0 right-0"
+        style="z-index: 9999; background: #000; opacity: 0.9"></div>
 
-
-    <div class="bg-white p1 border-box fixed" style="z-index: 9999;left: 50%;">
-        <div class="weui-search-bar" id="searchBar" style="min-width:300px">
-            <form id="searchForm" role="combobox" class="weui-search-bar__form">
+    <div
+        class="bg-white p1 border-box fixed rounded"
+        style="
+            top: 10 px;
+            z-index: 9999;
+            left: 50%;
+            margin-left: -160px;
+            width: 320px;
+        ">
+        <div class="weui-search-bar">
+            <div role="combobox" class="weui-search-bar__form">
                 <div class="weui-search-bar__box">
                     <i class="weui-icon-search"></i>
-                    <input @change="search" v-model.lazy="keyword" type="search" aria-controls="searchResult"
-                        class="weui-search-bar__input" id="searchInput" placeholder="検索" required="">
+                    <input
+                        v-on:keyup.enter="search"
+                        v-model.lazy="keyword"
+                        type="search"
+                        aria-controls="searchResult"
+                        class="weui-search-bar__input"
+                        placeholder="検索"
+                        required="" />
                     <!-- <a href="javascript:" role="button" title="消去" class="weui-icon-clear" id="searchClear"
                         wah-hotarea="click"></a> -->
                 </div>
-            </form>
+            </div>
         </div>
-        <div></div>
+        <div class="weui-cells">
+            <div class="weui-cell" style="padding:4px;" @click="selectItem(item)" v-for="item,index in items">
+                <div class="weui-cell_hd">
+                    <img
+                        v-lazy="thumbnail(item.photo)"
+                        style="width: 40px; height: 40px" />
+                </div>
+                <div class="weui-cell_bd">
+                    <div class="bold font-12" style="flex: 1">
+                        <div style="flex: 1">{{index+1}}. {{item.name}}</div>
+                        <div class="font-12 gray">
+                            {{ {'1':'在庫あり', '0': '在庫切れ', '-1':
+                            '表示しない'}[item.status]}}
+                            <span class="green"
+                                >{{item.role?"キャラ "+item.role: ''}}</span
+                            >
+                        </div>
+                        <div class="font-12 gray">{{item.desc}}</div>
+                    </div>
+                </div>
+               <!--  <div class="weui-cell_ft">
+                    <div class="p1">¥{{item.price}}</div>
+                </div> -->
+            </div>
+        </div>
     </div>
 </div>
 <script>
     var itemSelectorVm = new Vue({
-        el: '#item-selector',
+        el: "#item-selector",
         data: function () {
             return {
                 showFlag: false,
                 keyword: "",
-            }
+                items: [],
+                callback: null,
+            };
         },
         methods: {
+            thumbnail: function (url) {
+                if (!url) {
+                    return "";
+                }
+                url = url + "?w=100&h=100&c=true&q=70";
+                if (!url.startsWith("http")) {
+                    url = "<%=config.cdnUrl%>" + url;
+                }
+                return url;
+            },
             search: function () {
-                console.log(this.keyword)
+                let self = this;
+                request
+                    .post(
+                        "<%=config.homeUrl%>api/shop/<%=shop._id%>/searchitems",
+                        {
+                            keyword: this.keyword,
+                        }
+                    )
+                    .then(function (res) {
+                        self.items = res.content.items;
+                    });
+            },
+            selectItem: function(item){
+                if(this.callback){
+                    this.callback(item);
+                }
             },
             close: function () {
                 this.showFlag = false;
-            }
-        }
+            },
+        },
     });
 </script>
