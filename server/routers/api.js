@@ -150,6 +150,7 @@ router.post('/shop/:shopid/searchitems', checkLogin, async (ctx)=>{
 		$or: [
 			{name:new RegExp(keyword)},
 			{jan:new RegExp(keyword)},
+			{code:new RegExp(keyword)},
 		]	
 	})
 	return ctx.success({items: items});
