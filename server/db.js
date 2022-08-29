@@ -1,6 +1,6 @@
 const monk = require("monk");
 const config = require("./config");
-
+const _ = require('lodash');
 const DB = monk(config.dbUrl);
 
 const SHOP = DB.get("z03_shop");
