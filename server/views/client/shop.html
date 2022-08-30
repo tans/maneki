@@ -570,11 +570,14 @@
         style="top:5px;right: 10px; bottom:10px;overflow: auto;" v-if="isShowOrders">
         <div class="flex p1  items-center bold font-15">
             <div style="flex:1">注文履歴</div>
-            <div @click="hideOrders" class="btn">戻る</div>
+            <div @click="hideOrders" class="btn btn--s">戻る</div>
         </div>
 
         <div v-for="order in orders" class="p1 my1 border--silver   border-bottom" style="width:280px;">
-            <div class="font-12 bold py1">{{order.createTime | timestr}}</div>
+            <div class="flex">
+                <div class="font-12 bold py1">{{order.createTime | timestr}}</div>
+                <div @click="reorder(order)" class="btn btn--s">再オーダー</div>
+            </div>
             <a v-bind:href="'<%=config.homeUrl%>client/order/'+order._id" v-for="item in order.items" class="gray">
                 <div class="flex">
                     <div style="flex:1">{{item.name}}</div>
@@ -989,6 +992,13 @@
                     this.cart.total += item.price * item.cnt;
                 }
                 this.hideItem();
+            },
+
+            reorder: function(order){
+
+                this.cart = order
+                delete this.cart._id;
+                this.showConfirm;
             },
             addItem: function (item) {
                 this.selectedItem.cnt ? this.selectedItem.cnt++ : this.selectedItem.cnt = 1;
