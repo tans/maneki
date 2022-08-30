@@ -998,6 +998,7 @@
 
                 this.cart = order
                 delete this.cart._id;
+                this.hideOrders();
                 this.showConfirm();
             },
             addItem: function (item) {
