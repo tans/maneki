@@ -998,7 +998,7 @@
 
                 this.cart = order
                 delete this.cart._id;
-                this.showConfirm;
+                this.showConfirm();
             },
             addItem: function (item) {
                 this.selectedItem.cnt ? this.selectedItem.cnt++ : this.selectedItem.cnt = 1;
