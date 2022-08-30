@@ -450,7 +450,7 @@ router.post("/order/submit", async (ctx) => {
 			return ctx.error(item.name + " had sold out");
 		}
 
-		if (shop.stockStatus) {
+		if (shop.stockStatus && shop.stockStatus>0) {
 			if (item.cnt > i.stock) {
 				return ctx.error(item.name + " stock not enough");
 			}
