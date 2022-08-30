@@ -30,18 +30,20 @@
 					</div>
 
 
-					<div  class="mx2" v-for="(subcate,subindex) in cates" v-if="subcate.parentid == cate._id"> 
-						<div  :class="{vhidden: subcate.status == 0}"
-						class="dim bold flex p1 items-center" @click="showEditCate(subcate)">
-								<img src="<%=config.homeUrl%>img/feather/minus.svg" style="width: 14px"
-								class="p1 handle" />
-								<div><img class="rounded" style="width: 30px; height:30px" v-lazy="thumbnail(subcate.photo)" /></div>
-								<div>
-									<!-- <div class="gray" v-if="subcate.parentid">上位:{{subcate.parentid|catename}} </div> -->
-									{{subindex+1}}. {{subcate.name}} <span v-if="subcate.cnt">[{{subcate.cnt}}]</span>
-								</div>
+					<draggable v-model="cates" handle=".handle" @change="cateMove()">
+						<div  class="mx2" v-for="(subcate,subindex) in cates" v-if="subcate.parentid == cate._id"> 
+							<div  :class="{vhidden: subcate.status == 0}"
+							class="dim bold flex p1 items-center" @click="showEditCate(subcate)">
+									<img src="<%=config.homeUrl%>img/feather/minus.svg" style="width: 14px"
+									class="p1 handle" />
+									<div><img class="rounded" style="width: 30px; height:30px" v-lazy="thumbnail(subcate.photo)" /></div>
+									<div>
+										<!-- <div class="gray" v-if="subcate.parentid">上位:{{subcate.parentid|catename}} </div> -->
+										{{subindex+1}}. {{subcate.name}} <span v-if="subcate.cnt">[{{subcate.cnt}}]</span>
+									</div>
+							</div>
 						</div>
-					</div>
+					</draggable>
 				</div>
 
 
