@@ -442,7 +442,7 @@ router.post("/order/submit", async (ctx) => {
 	order.uuid = ctx.session.uuid;
 	order.shopid = monk.id(order.shopid);
 	order.createTime = new Date();
-	let shop = db.SHOP.findOne(order.shopid);
+	let shop = await db.SHOP.findOne(order.shopid);
 	for (item of order.items) {
 		const i = await db.ITEM.findOne(item._id);
 		if (i.status <= 0) {
