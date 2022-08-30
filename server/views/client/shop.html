@@ -795,22 +795,22 @@
                 location.href = "#cate" + this.selectedCate;
             },
             refresh: function () {
-                var self = this;
-                NProgress.start();
-                this.loading = true;
-                axios.post('/client/shop/<%=shop._id%>/data', {
-                    searchBand: this.searchBand,
-                    searchKind: this.searchKind,
-                    searchWord: this.searchWord,
-                    qrNo: '<%-JSON.stringify(qrNo)%>',
-                }).then(function (res) {
-                    self.loading = false;
-                    var items = res.data.content.items;
-                    var total = res.data.content.total;
-                    self.$set(self, 'items', items);
-                    self.total = total;
-                    NProgress.done();
-                })
+                // var self = this;
+                // NProgress.start();
+                // this.loading = true;
+                // axios.post('/client/shop/<%=shop._id%>/data', {
+                //     searchBand: this.searchBand,
+                //     searchKind: this.searchKind,
+                //     searchWord: this.searchWord,
+                //     qrNo: '<%-JSON.stringify(qrNo)%>',
+                // }).then(function (res) {
+                //     self.loading = false;
+                //     var items = res.data.content.items;
+                //     var total = res.data.content.total;
+                //     self.$set(self, 'items', items);
+                //     self.total = total;
+                //     NProgress.done();
+                // })
             },
             // loadmore: function(nextid){
             //     var self = this;
