@@ -567,13 +567,13 @@
         style="opacity: 0.5;">
     </div>
     <div class="p1 bg-white border border--silver rounded shadow fixed z4"
-        style="top:5px;right: 10px; bottom:10px;overflow: auto;" v-if="isShowOrders">
+        style="top:5px;left:10px;right: 10px; bottom:10px;overflow: auto;" v-if="isShowOrders">
         <div class="flex p1  items-center bold font-15">
             <div style="flex:1">注文履歴</div>
             <div @click="hideOrders" class="btn btn--s">戻る</div>
         </div>
 
-        <div v-for="order in orders" class="p1 my1 border--silver border-bottom"  style="width:85%;max-width: 480px;">
+        <div v-for="order in orders" class="p1 my1 border--silver border-bottom"  style="width:100%;max-width: 480px;">
             <div class="flex">
                 <div style="flex:1" class="font-12 bold py1">{{order.createTime | timestr}}</div>
                 <div @click="reorder(order)" class="btn btn--blue btn--s">再オーダー</div>
