@@ -29,15 +29,15 @@
 					</div>
 
 
-					<div v-for="(subcate,index) in cates" v-if="subcate.parentid == cate._id"> 
-						<div    :class="{vhidden: subcate.status == 0}"
+					<div  class="mx2" v-for="(subcate,subindex) in cates" v-if="subcate.parentid == cate._id"> 
+						<div  :class="{vhidden: subcate.status == 0}"
 						class="dim bold flex items-center" @click="showEditCate(subcate)">
 								<img src="<%=config.homeUrl%>img/feather/list.svg" style="width: 14px"
 								class="p1 handle" />
 								<div><img class="rounded" style="width: 50px; height:50px" v-lazy="thumbnail(subcate.photo)" /></div>
 								<div>
 									<!-- <div class="gray" v-if="subcate.parentid">上位:{{subcate.parentid|catename}} </div> -->
-									{{index+1}}. {{subcate.name}} <span v-if="subcate.cnt">[{{subcate.cnt}}]</span>
+									{{subindex+1}}. {{subcate.name}} <span v-if="subcate.cnt">[{{subcate.cnt}}]</span>
 								</div>
 						</div>
 					</div>
