@@ -488,19 +488,16 @@
             <div class="bold p3 m1 center gray" v-if="cart.totalCnt==0">カートは空です</div>
 
             <div class="pt1">お届け先</div>
-            <div class="flex items-center">
-                
                 <div class="flex items-center">
-                    <div style="width:20px;padding-bottom:2px;">TEL</div>
+                    <div style="width:60px;padding-bottom:2px;">TEL</div>
                     <div><input type="text" class="rounded" style="padding:2px;" v-model="cart.to.tel" /></div>
                 </div>
 
                 <div class="flex items-center">
-                    <div style="width:20px;padding-bottom:2px;">〒</div>
+                    <div style="width:60px;padding-bottom:2px;">〒</div>
                     <div><input type="text" class="rounded topost" style="padding:2px;" v-model="cart.to.postcode" />
                     </div>
                 </div>
-            </div>
             <div class="flex items-center">
                 <div style="width:60px;padding-bottom:2px;">住所</div>
                 <div style="flex:1"><input type="text" class="rounded col-12" style="padding:2px;"
@@ -518,19 +515,16 @@
 
             <div class="pt1">送り主</div>
 
-            <div class="flex items-center">
                 <div class="flex items-center" style="flex:1">
-                    <div style="width:20px;padding-bottom:2px;">TEL</div>
+                    <div style="width:60px;padding-bottom:2px;">TEL</div>
                     <div><input type="text" class="rounded frompost" style="padding:2px;" v-model="cart.from.tel" />
                     </div>
                 </div>
 
                 <div class="flex items-center"  style="flex:1">
-                    <div style="width:20px;padding-bottom:2px;">〒</div>
+                    <div style="width:60px;padding-bottom:2px;">〒</div>
                     <div><input type="text" class="rounded" style="padding:2px;" v-model="cart.from.postcode" /></div>
                 </div>
-                
-            </div>
             <div class="flex items-center">
                 <div style="width:60px;padding-bottom:2px;">住所</div>
                 <div style="flex:1"><input type="text" class="rounded col-12" style="padding:2px;"
