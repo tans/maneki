@@ -577,7 +577,9 @@
         <div v-for="order in orders" class="mx-auto p1 my1 border--silver border-bottom"  style="width:100%;max-width: 640px;">
             <div class="flex">
                 <div style="flex:1" class="font-12 bold py1">{{order.createTime | timestr}}</div>
-                <div @click="reorder(order)" class="btn btn--blue btn--s">再オーダー</div>
+                <div>
+                    <div @click="reorder(order)" class="btn btn--blue btn--s">再オーダー</div>
+                </div>
             </div>
             <a v-bind:href="'<%=config.homeUrl%>client/order/'+order._id" v-for="item in order.items" class="gray">
                 <div class="flex">
