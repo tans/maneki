@@ -18,10 +18,11 @@
 				<div v-if="!cate.parentid" v-for="(cate,index) in cates" class="my1 border border--silver rounded" >
 					
 					<div   :class="{vhidden: cate.status == 0}"
-						class="dim bold flex items-center" @click="showEditCate(cate)">
+						class="dim bold flex p1 items-center" @click="showEditCate(cate)">
 							<img src="<%=config.homeUrl%>img/feather/list.svg" style="width: 14px"
 							class="p1 handle" />
-							<div><img class="rounded" style="width: 50px; height:50px" v-lazy="thumbnail(cate.photo)" /></div>
+							<div>
+								<img class="rounded" style="width: 40px; height:40px" v-lazy="thumbnail(cate.photo)" /></div>
 							<div>
 								<!-- <div class="gray" v-if="cate.parentid">上位:{{cate.parentid|catename}} </div> -->
 								{{index+1}}. {{cate.name}} <span v-if="cate.cnt">[{{cate.cnt}}]</span>
@@ -31,10 +32,10 @@
 
 					<div  class="mx2" v-for="(subcate,subindex) in cates" v-if="subcate.parentid == cate._id"> 
 						<div  :class="{vhidden: subcate.status == 0}"
-						class="dim bold flex items-center" @click="showEditCate(subcate)">
+						class="dim bold flex p1 items-center" @click="showEditCate(subcate)">
 								<img src="<%=config.homeUrl%>img/feather/minus.svg" style="width: 14px"
 								class="p1 handle" />
-								<div><img class="rounded" style="width: 50px; height:50px" v-lazy="thumbnail(subcate.photo)" /></div>
+								<div><img class="rounded" style="width: 30px; height:30px" v-lazy="thumbnail(subcate.photo)" /></div>
 								<div>
 									<!-- <div class="gray" v-if="subcate.parentid">上位:{{subcate.parentid|catename}} </div> -->
 									{{subindex+1}}. {{subcate.name}} <span v-if="subcate.cnt">[{{subcate.cnt}}]</span>
