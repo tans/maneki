@@ -109,7 +109,7 @@ module.exports = {
 				tmpl2 += fixLength(start, 62 - getLength(end)) + end + "<BR>";
 			})
 		);
-		tmpl2 += `<bold>合 計: ${order.total}円</bold>`;
+		tmpl2 += `<bold>合 計: ${order.total}円</bold><BR>`;
 		tmpl2 += "--------------------------------</div><BR>";
 
 		tmpl2 += `${order.message} \n`;
