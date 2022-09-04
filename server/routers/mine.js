@@ -184,6 +184,7 @@ router.get("/settings", checkLogin, async (ctx) => {
 	);
 	qrcodes = qrcodes
 		.map((i) => {
+			i.name = i.name || '';
 			i.name = i.name.trim();
 			return i;
 		})
