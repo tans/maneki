@@ -14,6 +14,8 @@ checkLogin = async (ctx, next) => {
 			ctx.state.shop = shop;
 			delete shop.password;
 			return await next();
+		}else{
+			return ctx.redirect(config.homeUrl + "mine/sign");
 		}
 	}
 	return ctx.redirect(config.homeUrl + "mine/sign");
