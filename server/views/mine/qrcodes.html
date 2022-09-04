@@ -97,8 +97,7 @@
 				<div class="bold py1">得意先情報</div>
 				<div class="p2"></div>
 				<div class="flex items-center p1">
-					<span style="width: 80px" class="px1 right-align"
-						>番号 :
+					<span style="width: 80px" class="px1 right-align">番号<span class="red">*</span>:
 					</span>
 					<div v-if="currentQRCode._id">{{currentQRCode.qrNo}}</div>
 
@@ -110,7 +109,7 @@
 				</div>
 				<div class="flex items-center p1">
 					<span style="width: 80px" class="px1 right-align"
-						><%=__('得意先名')%> :
+						>得意先名<span class="red">*</span>:
 					</span>
 					<input
 						name="name"
@@ -253,7 +252,7 @@
 	</div>
 </div>
 
-<script>
+<script >
 	window.qrcodes = <%&JSON.stringify(qrcodes)%>;
 	 var app = new Vue({
 	     el: '#app',
@@ -283,9 +282,9 @@
 
 	      },
 	         deleteQRCode: function(){
-		if(!confirm("削除の確認？")){
-			return;
-		};
+				if(!confirm("削除の確認？")){
+					return;
+				};
 	          request.post('<%=config.homeUrl%>api/shop/<%=shop._id%>/qrcode/remove', {
 	              qrcode: this.currentQRCode
 	          }).then(function () {
@@ -294,12 +293,18 @@
 	              });
 	              location.reload();
 	          });
-	},
+			},
 
 	      hideQrModal: function () {
 	          this.isQrModal = false;
 	      },
 	         saveQRCode: function(){
+	         	if(!this.currentQRCode.name){
+	         		return weui.topTips("得意先名が必要です%>");
+	         	}
+	         	if(!this.currentQRCode.qrNo){
+	         		return weui.topTips("番号が必要です%>");
+	         	}
 	          request.post('<%=config.homeUrl%>api/shop/<%=shop._id%>/qrcode', {
 	              qrcode: this.currentQRCode
 	          }).then(function () {
