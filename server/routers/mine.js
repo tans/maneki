@@ -35,6 +35,8 @@ router.get("/", checkLogin, async (ctx) => {
 			return i;
 		})
 		.sort(function (a, b) {
+			a.name = a.name || '';
+			b.name = b.name || '';
 			if (a.name.replace(/\d/g, "") == b.name.replace(/\d/g, "")) {
 				return parseInt(a.name.replace(/\D/g, "")) >
 					parseInt(b.name.replace(/\D/g, ""))
