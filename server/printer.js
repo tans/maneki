@@ -34,6 +34,10 @@ const fixLength = function (str, length, before) {
 	return str;
 };
 
+const toStr = function (str) {
+	return str ? str : "";
+};
+
 module.exports = {
 	printOrder: async function (order, sendMail = true) {
 		console.log("print " + order._id);
@@ -44,12 +48,16 @@ module.exports = {
 		let tmpl = `<L>${shop.name}</L>\n`;
 
 		tmpl += "お届け先\n";
-		tmpl += `${order.to.postcode || ""} ${order.to.address || ""} ${
-			order.to.name || ""
-		} ${order.to.dandang || ""} ${order.to.tel} \n`;
+		tmpl += `${toStr(order.to.postcode)} ${toStr(order.to.address)} ${toStr(
+			order.to.name
+		)} ${toStr(order.to.dandang)} ${toStr(order.to.tel)} \n`;
 
 		tmpl += "送り主\n";
-		tmpl += `${order.from.postcode} ${order.from.address} ${order.from.name} ${order.from.dandang} ${order.from.tel} \n`;
+		tmpl += `${toStr(order.from.postcode)} ${toStr(
+			order.from.address
+		)} ${toStr(order.from.name)} ${toStr(order.from.dandang)} ${toStr(
+			order.from.tel
+		)} \n`;
 
 		tmpl += `${moment(order.createTime).format("YYYY-MM-DD HH:mm:ss")}`;
 		tmpl += "<BR>";
@@ -61,7 +69,9 @@ module.exports = {
 
 				let end = `${item.price}円 x ${item.cnt}`;
 				let start = `${
-					item.color && item.color.code ? item.color.code : item2.code
+					item.color && item.color.code
+						? item.color.code
+						: toStr(item2.code)
 				} ${item.name}`;
 				tmpl += fixLength(start, 62 - getLength(end)) + end + "<BR>";
 				tmpl += "--------------------------------<BR>";
@@ -78,20 +88,20 @@ module.exports = {
 		let tmpl2 = `\n`;
 
 		tmpl2 += "お届け先\n";
-		tmpl2 +=
-			order.to.postcode +
-			order.to.address +
-			order.to.name +
-			order.to.tel +
-			"\n";
+
+		tmpl2 += `${toStr(order.to.postcode)} ${toStr(
+			order.to.address
+		)} ${toStr(order.to.name)} ${toStr(order.to.dandang)} ${toStr(
+			order.to.tel
+		)} \n`;
 
 		tmpl2 += "送り主\n";
-		tmpl2 +=
-			order.from.postcode +
-			order.from.address +
-			order.from.name +
-			order.from.tel +
-			"\n";
+
+		tmpl2 += `${toStr(order.from.postcode)} ${toStr(
+			order.from.address
+		)} ${toStr(order.from.name)} ${toStr(order.from.dandang)} ${toStr(
+			order.from.tel
+		)} \n`;
 
 		tmpl2 += `${moment(order.createTime).format("YYYY-MM-DD HH:mm:ss")}`;
 		tmpl2 += "<BR>";
@@ -104,7 +114,9 @@ module.exports = {
 
 				let end = `${item.price}円 x ${item.cnt}`;
 				let start = `${
-					item.color && item.color.code ? item.color.code : item2.code
+					item.color && item.color.code
+						? item.color.code
+						: toStr(item2.code)
 				} ${item.name}`;
 				tmpl2 += fixLength(start, 62 - getLength(end)) + end + "<BR>";
 			})
@@ -198,7 +210,10 @@ module.exports = {
 
 	print: async function (printer, content) {
 		try {
-			content = moji(content).convert("HKtoZK").toString();
+			content = moji(content)
+				.convert("HKtoZK")
+				.toString()
+				.replace(/・/g, ".");
 		} catch (err) {
 			console.log(err);
 		}
