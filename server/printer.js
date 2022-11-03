@@ -107,7 +107,7 @@ module.exports = {
 		tmpl2 += "<BR>";
 
 		tmpl2 +=
-			"<div style='font-size:12px'>--------------------------------<BR>";
+			"<div style='font-size:15px;font-weight:bold'>--------------------------------<BR>";
 		await Promise.all(
 			order.items.map(async function (item) {
 				let item2 = await db.ITEM.findOne(item._id);
