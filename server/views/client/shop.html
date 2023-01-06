@@ -121,15 +121,16 @@
         </div>
     </div>
 
- 
 
-    <div v-if="searchFlag" class="mt2 dim block p1 text-decoration-none category-a">
-        <span @click="searchFlag=''" class="black underline">全て</span> > {{searchWord}}
+
+    <div v-if="searchFlag" class="mt2 dim block font-15 bold p1 text-decoration-none category-a">
+        <span @click="searchFlag=''" class="black underline">前に戻る</span> > {{searchWord}}
     </div>
 
 
-    <div v-if="cate" v-bind:id="'cate'+cate._id" class="mt2 dim block p1 text-decoration-none category-a"> <span
-        @click="cate=''" class="black underline">全て</span> > {{cate.name}}</div>
+    <div v-if="cate" v-bind:id="'cate'+cate._id" class="mt2 font-15 bold dim block p1 text-decoration-none category-a">
+        <span @click="cate=''" class="black underline">前に戻る</span> > {{cate.name}}
+    </div>
 
     <div class="mt1 row clearfix " v-if="!cate && !searchFlag">
         <div class="sm-col sm-col-6" v-for="c in cates" v-if="!c.parentid">
@@ -488,16 +489,16 @@
             <div class="bold p3 m1 center gray" v-if="cart.totalCnt==0">カートは空です</div>
 
             <div class="pt1">お届け先</div>
-                <div class="flex items-center">
-                    <div style="width:60px;padding-bottom:2px;">TEL</div>
-                    <div><input type="text" class="rounded" style="padding:2px;" v-model="cart.to.tel" /></div>
-                </div>
+            <div class="flex items-center">
+                <div style="width:60px;padding-bottom:2px;">TEL</div>
+                <div><input type="text" class="rounded" style="padding:2px;" v-model="cart.to.tel" /></div>
+            </div>
 
-                <div class="flex items-center">
-                    <div style="width:60px;padding-bottom:2px;">〒</div>
-                    <div><input type="text" class="rounded topost" style="padding:2px;" v-model="cart.to.postcode" />
-                    </div>
+            <div class="flex items-center">
+                <div style="width:60px;padding-bottom:2px;">〒</div>
+                <div><input type="text" class="rounded topost" style="padding:2px;" v-model="cart.to.postcode" />
                 </div>
+            </div>
             <div class="flex items-center">
                 <div style="width:60px;padding-bottom:2px;">住所</div>
                 <div style="flex:1"><input type="text" class="rounded col-12" style="padding:2px;"
@@ -515,16 +516,16 @@
 
             <div class="pt1">送り主</div>
 
-                <div class="flex items-center" style="flex:1">
-                    <div style="width:60px;padding-bottom:2px;">TEL</div>
-                    <div><input type="text" class="rounded frompost" style="padding:2px;" v-model="cart.from.tel" />
-                    </div>
+            <div class="flex items-center" style="flex:1">
+                <div style="width:60px;padding-bottom:2px;">TEL</div>
+                <div><input type="text" class="rounded frompost" style="padding:2px;" v-model="cart.from.tel" />
                 </div>
+            </div>
 
-                <div class="flex items-center"  style="flex:1">
-                    <div style="width:60px;padding-bottom:2px;">〒</div>
-                    <div><input type="text" class="rounded" style="padding:2px;" v-model="cart.from.postcode" /></div>
-                </div>
+            <div class="flex items-center" style="flex:1">
+                <div style="width:60px;padding-bottom:2px;">〒</div>
+                <div><input type="text" class="rounded" style="padding:2px;" v-model="cart.from.postcode" /></div>
+            </div>
             <div class="flex items-center">
                 <div style="width:60px;padding-bottom:2px;">住所</div>
                 <div style="flex:1"><input type="text" class="rounded col-12" style="padding:2px;"
@@ -574,7 +575,8 @@
             <div @click="hideOrders" class="btn btn--s">戻る</div>
         </div>
 
-        <div v-for="order in orders" class="mx-auto p1 my1 border--silver border-bottom"  style="width:100%;max-width: 640px;">
+        <div v-for="order in orders" class="mx-auto p1 my1 border--silver border-bottom"
+            style="width:100%;max-width: 640px;">
             <div class="flex">
                 <div style="flex:1" class="font-12 bold py1">{{order.createTime | timestr}}</div>
                 <div>
@@ -600,7 +602,7 @@
             </div>
             <div v-if="order.message" class="gray">{{order.message}}</div>
         </div>
-        <div v-if="orders.length==0" class="p1 text-center" >
+        <div v-if="orders.length==0" class="p1 text-center">
             <%=__('没有数据')%>
         </div>
         <!-- <div v-else class="bold p1">
@@ -767,8 +769,8 @@
                 this.cate = cate;
                 let that = this;
                 let childrens = [];
-                for(let c of this.cates){
-                    if(c.parentid == cate._id){
+                for (let c of this.cates) {
+                    if (c.parentid == cate._id) {
                         childrens.push(c);
                     }
                 }
@@ -997,7 +999,7 @@
                 this.hideItem();
             },
 
-            reorder: function(order){
+            reorder: function (order) {
 
                 this.cart = order
                 delete this.cart._id;

@@ -102,15 +102,15 @@
 						</div>
 						<div class="flex items-start p1">
 							<span style="width:80px;" class="px1 right-align">
-								<%=__('商品コード')%>:
+								<%=__('JAN')%><span class="red">*</span>:
 							</span>
-							<input name="name" style="flex:1" v-model="selectedItem.code" />
+							<input name="name" style="flex:1" v-model="selectedItem.jan" />
 						</div>
 						<div class="flex items-start p1">
 							<span style="width:80px;" class="px1 right-align">
-								<%=__('JAN')%>:
+								<%=__('商品コード')%>:
 							</span>
-							<input name="name" style="flex:1" v-model="selectedItem.jan" />
+							<input name="name" style="flex:1" v-model="selectedItem.code" />
 						</div>
 						<div class="flex items-start p1">
 							<span style="width:80px;" class="px1 right-align">
@@ -120,7 +120,7 @@
 						</div>
 						<div class="flex items-start p1">
 							<span style="width:80px;" class="px1 right-align">
-								<%=__('商品名')%>:
+								<%=__('商品名')%><span class="red">*</span>:
 							</span>
 							<input name="name" style="flex:1" v-model="selectedItem.name" />
 						</div>
@@ -172,7 +172,7 @@
 						</div>
 						<div class="flex items-start p1">
 							<span style="width:80px;" class="px1 right-align">
-								<%=__('分类')%>:
+								<%=__('分类')%><span class="red">*</span>:
 							</span>
 							<select v-model="selectedItem.cateid">
 								<option v-for="cate in cates" v-bind:value="cate._id">
@@ -186,7 +186,7 @@
 
 						<div class="flex items-start p1">
 							<span style="width:80px;" class="px1 right-align">
-								<%=__('単価')%>:
+								<%=__('単価')%><span class="red">*</span>:
 							</span>
 							<input name="price" style="flex:1" v-model="selectedItem.price" />
 						</div>
@@ -530,6 +530,12 @@
 								message: '商品の分類を选択して下さい'
 							})
 						}
+						if (typeof (item.price) == 'undefined') {
+							return toast.error({
+								message: '<%=__('単価')%>'
+							})
+						}
+
 						if (!confirm('<%=__('保存')%>の確認？')) {
 							return;
 						}
@@ -606,7 +612,7 @@
 					showSearchItem: function () {
 						let self = this;
 						itemSelectorVm.showFlag = true
-						itemSelectorVm.callback = (item)=>{
+						itemSelectorVm.callback = (item) => {
 							itemSelectorVm.showFlag = false;
 							self.showEditItem(item);
 						}
