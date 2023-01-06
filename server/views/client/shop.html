@@ -394,6 +394,25 @@
         </div>
     </div>
 
+
+    <div class="clearfix" v-if="displayMode==2 && cate && cate.items && cate.items.length>0">
+        <!-- <div v-bind:id="'cate'+cate._id" class="gray dim block p1 text-decoration-none category-a"  >{{cate.name}}</div> -->
+
+        <div v-for="(item, index) in cate.items" class="bg-white rounded mx1 shadow">
+            <div class="p1 flex items-center " @click="showItem(item)">
+                <div style="flex: 1">{{item.name}}</div>
+                <div>{{item.price | currency}}</div>
+            </div>
+        </div>
+    </div>
+
+    <a v-bind:href="banner.href||'#'" class="p1 block" v-for="banner in shop.banners"
+        v-if="shop.banners && banner && banner.position==2">
+        <img v-bind:src="banner.photo" style="width: 100%;" />
+    </a>
+
+
+
     <!-- 底部菜单 -->
     <div v-show="!selected && !isShowConfirm && isOrderable && qrNo && cart.items && cart.items.length>0"
         class="fixed shadow bottom-0 left-0 right-0 z3 bg-black white flex items-center">
