@@ -122,15 +122,15 @@
     </div>
 
 
-
-    <div v-if="searchFlag" class="mt2 dim block font-15 bold p1 text-decoration-none category-a">
-        <span @click="searchFlag=''" class="black underline">前に戻る</span> > {{searchWord}}
+    <div v-if="searchFlag" class="mt2 dim block font-14 bold p1 text-decoration-none category-a">
+        <span @click="searchFlag=''" class="black underline border border--silver p1 ">前に戻る</span>
     </div>
 
 
-    <div v-if="cate" v-bind:id="'cate'+cate._id" class="mt2 font-15 bold dim block p1 text-decoration-none category-a">
-        <span @click="cate=''" class="black underline">前に戻る</span> > {{cate.name}}
+    <div v-if="cate" v-bind:id="'cate'+cate._id" class="mt2 font-14 bold dim block p1 text-decoration-none category-a">
+        <span @click="cate=''" class="black underline border border--silver p1 ">前に戻る</span>
     </div>
+
 
     <div class="mt1 row clearfix " v-if="!cate && !searchFlag">
         <div class="sm-col sm-col-6" v-for="c in cates" v-if="!c.parentid">
@@ -259,6 +259,7 @@
         </div>
     </div>
 
+
     <div class="clearfix" v-if="displayMode==1 && cate && cate.items && cate.items.length>0">
         <!-- <div v-bind:id="'cate'+cate._id" class="dim block p1 text-decoration-none category-a"  >{{cate.name}}</div> -->
         <div class="clearfix ">
@@ -282,6 +283,16 @@
             </div>
         </div>
     </div>
+
+    <div v-if="searchFlag" class="mt2 dim block font-14 bold p1 text-decoration-none category-a">
+        <span @click="searchFlag=''" class="black underline border border--silver p1 ">前に戻る</span>
+    </div>
+
+
+    <div v-if="cate" v-bind:id="'cate'+cate._id" class="mt2 font-14 bold dim block p1 text-decoration-none category-a">
+        <span @click="cate=''" class="black underline border border--silver p1 ">前に戻る</span>
+    </div>
+
 
     <a v-bind:href="banner.href||'#'" class="p1 block" v-for="banner in shop.banners"
         v-if="shop.banners && banner && banner.position==2">
@@ -410,6 +421,7 @@
         v-if="shop.banners && banner && banner.position==2">
         <img v-bind:src="banner.photo" style="width: 100%;" />
     </a>
+
 
 
 
@@ -629,9 +641,6 @@
         </div> -->
     </div>
 
-
-    <div v-if="cate" v-bind:id="'cate'+cate._id" class="my2 dim block p1 text-decoration-none category-a"> <span
-            @click="cate=''" class="black underline">全て</span> > {{cate.name}}</div>
 
 
 
