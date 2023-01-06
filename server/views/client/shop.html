@@ -190,10 +190,7 @@
     <div v-if="cate && cate.items && cate.items.length>0" class="flex items-center mt1 shadow bg-white rounded mx1">
         <div style="flex: 1" class="flex items-center">
 
-            <!-- <div class="pl1"><%=__('分类')%>: </div>
-                <select class="m1" v-model="selectedCate" @change="quickNav" >
-                    <option v-for="cate in cates" v-bind:value="cate._id ">{{cate.name}}</option>
-                </select> -->
+            {{searchWord || cate.name}}
 
         </div>
         <div class="p1 gray bold">レイアウト</div>
