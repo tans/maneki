@@ -126,7 +126,7 @@ router.get("/shop/:shopid", setUUID, async (ctx) => {
 	}
 	const items = await ctx.db.ITEM.find(itemQuery, {
 		fields: ["cateid"],
-		{sort: {priority: -1}}
+		sort: {priority: -1},
 	});
 
 	// const items = await ctx.db.ITEM.find(
