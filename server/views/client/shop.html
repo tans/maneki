@@ -187,11 +187,10 @@
 
 
 
-    <div v-if="cate && cate.items && cate.items.length>0" class="flex items-center mt1 shadow bg-white rounded mx1">
-        <div style="flex: 1" class="flex items-center">
-
-            {{searchWord || cate.name}}
-
+    <div v-if="searchFlag || (cate && cate.items && cate.items.length>0)"
+        class="flex items-center mt1 shadow bg-white rounded mx1">
+        <div style="flex: 1" class="flex items-center p1 bold font-13">
+            {{searchFlag ? searchWord:cate.name}}
         </div>
         <div class="p1 gray bold">レイアウト</div>
         <div class="p1" v-bind:class="{gray: displayMode!=0}" @click="displayMode=0">
