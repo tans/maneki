@@ -23,6 +23,9 @@ module.exports = {
 		return constructedObjectId;
 	},
 	sendMail: async function (options) {
+		if (!options.to) {
+			return;
+		}
 		// {
 		//     from: '"noreply" <noreply@caidan2.com>', // sender address
 		//     to: "369600584@qq.com", // list of receivers
