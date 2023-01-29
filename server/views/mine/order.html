@@ -1,4 +1,7 @@
 <div id="app">
+    <div class="p1 my2">
+        <a href="history.back()" class="btn">返回</a>
+    </div>
     <div class="my2 border-top border-bottom" style="border-width: 2px;">
         <div class="bold p1 flex items-center">
             <div class="h5" style="flex: 1;">
@@ -95,7 +98,7 @@
         },
         methods: {
             cancelOrder: function (orderid) {
-                if (confirm('sure to cancel order? [商品状態復元]')) {
+                if (confirm('注文を取り消しますか？[商品状態復元]')) {
                     axios.post('/api/order/' + this.order._id + '/cancel').then(function () {
                         notice.success({ message: 'キャンセル 完了しました' })
                     })
