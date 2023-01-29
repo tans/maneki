@@ -21,8 +21,8 @@
     <div class="p1 m1 md-flex items-center">
         <div style="width:120px" class="gray">得意先:</div>
         <div>
-            <select v-model="rule.qrNo" @change="selectQr">
-                <option value="-1" >ALL</option>
+            <select v-model="rule.qrNo">
+                <option value="-1">ALL</option>
                 <option v-for="item in qrs" v-bind:value="item.qrNo">{{item.name}}</option>
             </select>
         </div>
@@ -35,43 +35,44 @@
         </div>
     </div> -->
 
-    <div class="p1 m1 md-flex items-center"  >
+    <div class="p1 m1 md-flex items-center">
         <div style="width:120px" class="gray"></div>
         <div>
-            <a v-bind:href="'<%=config.homeUrl%>mine/order/action/export?rule='+JSON.stringify(rule)"   class="btn btn--blue" >エクスポート</a>
+            <a v-bind:href="'<%=config.homeUrl%>mine/order/action/export?rule='+JSON.stringify(rule)"
+                class="btn btn--blue">エクスポート</a>
         </div>
     </div>
 </div>
 <script>
     new Vue({
-        el:"#app",
+        el: "#app",
         data: {
             rule: {
                 timerule: 1,
                 time: '',
                 qrNo: -1,
             },
-            qrs: <%-JSON.stringify(qrs)%>,
+            qrs: <%& JSON.stringify(qrs) %>,
             // sum:0
         },
-        created: function(){
-            this.changeTime();
+        created: function () {
+            this.changeTime(1);
         },
         methods: {
-            changeTime:function(r){
+            changeTime: function (r) {
                 this.rule.timerule = r
                 var self = this;
-                if(r==1){
-                    this.rule.time = dayjs().format('YYYY-MM-DD') + ' ~ '  + dayjs().format('YYYY-MM-DD')
+                if (r == 1) {
+                    this.rule.time = dayjs().format('YYYY-MM-DD') + ' ~ ' + dayjs().format('YYYY-MM-DD')
                 }
-                if(r==2){
+                if (r == 2) {
                     this.rule.time = dayjs().add(-1, 'day').format('YYYY-MM-DD') + ' ~ ' + dayjs().add(-1, 'day').format('YYYY-MM-DD')
                 }
-                if(r==3) {
-                    this.rule.time = dayjs().add(-7, 'day').format('YYYY-MM-DD') + ' ~ '  + dayjs().format('YYYY-MM-DD')
+                if (r == 3) {
+                    this.rule.time = dayjs().add(-7, 'day').format('YYYY-MM-DD') + ' ~ ' + dayjs().format('YYYY-MM-DD')
                 }
-                if(r==4) {
-                    this.rule.time = dayjs().add(-1, 'Month').startOf('Month').format('YYYY-MM-DD') + ' ~ '  + dayjs().add(-1, 'Month').endOf('Month').format('YYYY-MM-DD')
+                if (r == 4) {
+                    this.rule.time = dayjs().add(-1, 'Month').startOf('Month').format('YYYY-MM-DD') + ' ~ ' + dayjs().add(-1, 'Month').endOf('Month').format('YYYY-MM-DD')
                 }
 
                 // request.post('/api/order/action/sum' , {rule: this.rule}).then(function(res){
