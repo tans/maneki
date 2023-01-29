@@ -503,16 +503,46 @@
 						that.$set(that.selectedItem, "photos", photos);
 
 					},
+					saveCheck: function (item) {
+						if (!item.cateid) {
+							toast.error({
+								message: '商品の分類を选択して下さい'
+							})
+							return false
+						}
+
+
+						if (typeof (item.price) == 'undefined') {
+							toast.error({
+								message: '<%=__('単価')%>が必要です'
+							});
+							return false
+						}
+
+						if (!item.name) {
+							toast.error({
+								message: '<%=__('商品名')%>が必要です'
+							})
+							return false
+						}
+
+
+						if (!item.jan) {
+							toast.error({
+								message: 'JANが必要です'
+							})
+							return false
+						}
+						return true
+					},
 
 					cancelItem: function () {
 						this.closeModal()
 					},
 					addItem: function (item) {
 						var self = this;
-						if (!item.cateid) {
-							return toast.error({
-								message: '商品の分類を选択して下さい'
-							})
+						if (!this.saveCheck(item)) {
+							return
 						}
 
 						if (!confirm('追加の確認？')) {
@@ -525,17 +555,10 @@
 					},
 					saveItem: function (item) {
 						var self = this;
-						if (!item.cateid) {
-							return toast.error({
-								message: '商品の分類を选択して下さい'
-							})
-						}
-						if (typeof (item.price) == 'undefined') {
-							return toast.error({
-								message: '<%=__('単価')%>'
-							})
-						}
 
+						if (!this.saveCheck(item)) {
+							return
+						}
 						if (!confirm('<%=__('保存')%>の確認？')) {
 							return;
 						}
