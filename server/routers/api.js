@@ -443,6 +443,7 @@ router.post("/edit/order/itemcnt", checkLogin, async (ctx) => {
     const { orderid, itemname, itemprice, opcnt, itemindex } = ctx.request.body;
     const order = await db.ORDER.findOne(orderid);
     const item = order.items[itemindex];
+    const shop = await db.SHOP.findOne(order.shopid);
     const inc = {};
     inc["items." + itemindex + ".cnt"] = opcnt;
     inc['total'] = opcnt * itemprice;
