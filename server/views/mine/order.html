@@ -105,14 +105,14 @@
         methods: {
             cancelOrder: function (orderid) {
                 if (confirm('注文を取り消しますか？[商品状態復元]')) {
-                    axios.post('/api/order/' + this.order._id + '/cancel').then(function () {
+                    axios.post('<%=config.homeUrl%>api/order/' + this.order._id + '/cancel').then(function () {
                         notice.success({ message: 'キャンセル 完了しました' })
                     })
                 }
             },
             editOrderItem: function (order, item, opcnt, itemindex) {
                 var self = this;
-                axios.post('/api/edit/order/itemcnt', {
+                axios.post('<%=config.homeUrl%>api/edit/order/itemcnt', {
                     orderid: order._id,
                     item: item,
                     opcnt: opcnt,
@@ -127,7 +127,7 @@
                 if (!confirm("削除の確認？")) {
                     return;
                 };
-                request.post('/api/order/' + this.order._id + '/remove').then(function () {
+                request.post('<%=config.homeUrl%>api/order/' + this.order._id + '/remove').then(function () {
                     toast.success({
                         message: "<%=__('删除')%> SUCCESS"
                     })
