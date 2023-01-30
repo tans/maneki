@@ -452,6 +452,8 @@ router.post("/edit/order/itemcnt", checkLogin, async (ctx) => {
 	// if (i.status <= 0) {
 	// 	return ctx.error(item.name + " ");
 	// } 
+
+	
 	if(item.color){
 		// console.log(item.color)
 		let color = {}
