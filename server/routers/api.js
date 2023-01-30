@@ -471,8 +471,7 @@ router.post("/edit/order/itemcnt", checkLogin, async (ctx) => {
 			$set:{colors: i.colors}
 		});
 		
-	}else{
-
+	}else{ 
 		if (shop.stockStatus && ((item.batchstock||1)*item.cnt) > i.stock) {
 			return ctx.error(item.name + " stock not enough");
 		} 
