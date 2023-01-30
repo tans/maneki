@@ -437,6 +437,65 @@ router.post("/stock/change", checkLogin,async (ctx) => {
 
 	return ctx.success({item});
 });
+
+
+router.post("/edit/order/itemcnt", checkLogin, async (ctx) => {
+    const { orderid, itemname, itemprice, opcnt, itemindex } = ctx.request.body;
+    const order = await db.ORDER.findOne(orderid);
+    const item = order.items[itemindex];
+    const inc = {};
+    inc["items." + itemindex + ".cnt"] = opcnt;
+    inc['total'] = opcnt * itemprice;
+
+ //    const i = await db.ITEM.findOne(item._id);
+	// if (i.status <= 0) {
+	// 	return ctx.error(item.name + " ");
+	// } 
+	if(item.color){
+		console.log(item.color)
+		let color = {}
+		let colorindex = 0;
+		i.colors.forEach(function(c, index){
+			if(item.color.name == c.name){
+				color = c;
+				colorindex = index;
+			}
+		}) 
+		if ( shop.stockStatus && ((item.batchstock||1)*(item.cnt+opcnt)) > i.colors[colorindex].stock) {
+			return ctx.error(item.name + " stock not enough");
+		}
+		i.colors[colorindex].stock = i.colors[colorindex].stock- (item.batchstock||1)*opcnt;
+
+		await db.ITEM.findOneAndUpdate(item._id, {
+			$set:{colors: i.colors}
+		});
+		
+	}else{
+
+		if (shop.stockStatus && ((item.batchstock||1)*item.cnt) > i.stock) {
+			return ctx.error(item.name + " stock not enough");
+		} 
+		await db.ITEM.findOneAndUpdate(item._id, {
+			$inc: { stock: -(item.batchstock||1)*opcnt },
+		});
+	} 
+
+    await ctx.db.ORDER.findOneAndUpdate(
+        { _id: monk.id(orderid) },
+        {
+            $inc: inc,
+            $push: {
+                logs: {
+                    type: "item change",
+                    content: itemname + "+" + opcnt,
+                    time: new Date() 
+                },
+            },
+        }
+    ); 
+    ctx.success("ok");
+});
+
 router.post("/order/submit", async (ctx) => {
 	const order = ctx.request.body;
 	order.uuid = ctx.session.uuid;
