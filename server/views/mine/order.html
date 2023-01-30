@@ -24,7 +24,13 @@
                     <div style="flex: 2;">{{item.name}}
                         <div>{{item.desc}}</div>
                     </div>
-                    <div style="flex: 1;">{{item.cnt}}</div>
+                    <div style="flex: 1" class="flex items-center center">
+                        <img @click="editOrderItem(order, item, -1, itemindex)" src="/img/feather/minus.svg"
+                            style="width: 16px;" />
+                        <span class="px1">{{item.cnt}}</span>
+                        <img @click="editOrderItem(order, item, 1, itemindex)" src="/img/feather/plus.svg"
+                            style="width: 16px;" />
+                    </div>
                     <div style="flex: 1;" class="right-align">
                         {{item.price|currency}}
                     </div>
@@ -103,6 +109,19 @@
                         notice.success({ message: 'キャンセル 完了しました' })
                     })
                 }
+            },
+            editOrderItem: function (order, item, opcnt, itemindex) {
+                var self = this;
+                axios.post('/api/edit/order/itemcnt', {
+                    orderid: order._id,
+                    item: item,
+                    opcnt: opcnt,
+                    itemindex: itemindex,
+                    // itemcnt: item.cnt,
+                    itemprice: item.price
+                }).then(function (data) {
+                    location.reload();
+                })
             },
             remove: function () {
                 if (!confirm("削除の確認？")) {
