@@ -448,12 +448,12 @@ router.post("/edit/order/itemcnt", checkLogin, async (ctx) => {
     inc["items." + itemindex + ".cnt"] = opcnt;
     inc['total'] = opcnt * itemprice;
 
- //    const i = await db.ITEM.findOne(item._id);
+    const i = await db.ITEM.findOne(item._id);
 	// if (i.status <= 0) {
 	// 	return ctx.error(item.name + " ");
 	// } 
 	if(item.color){
-		console.log(item.color)
+		// console.log(item.color)
 		let color = {}
 		let colorindex = 0;
 		i.colors.forEach(function(c, index){
