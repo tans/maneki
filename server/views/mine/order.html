@@ -120,7 +120,7 @@
                     // itemcnt: item.cnt,
                     itemprice: item.price
                 }).then(function (data) {
-                    location.reload();
+                    // location.reload();
                 })
             },
             remove: function () {
@@ -132,7 +132,7 @@
                         message: "<%=__('删除')%> SUCCESS"
                     })
 
-                    location.href = '/mine/orders';
+                    location.href = '../orders';
                 })
             },
             // print:function(){
