@@ -119,8 +119,15 @@
                     itemindex: itemindex,
                     // itemcnt: item.cnt,
                     itemprice: item.price
-                }).then(function (data) {
-                    location.reload();
+                }).then(function (res) {
+                    let data = res.data;
+                    if(data.status){
+                        location.reload();
+                    }else{
+                        toast.success({
+                            message: data.content
+                        })
+                    } 
                 })
             },
             remove: function () {
