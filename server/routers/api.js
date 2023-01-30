@@ -453,34 +453,37 @@ router.post("/edit/order/itemcnt", checkLogin, async (ctx) => {
 	// 	return ctx.error(item.name + " ");
 	// } 
 
-	
-	if(item.color){
-		// console.log(item.color)
-		let color = {}
-		let colorindex = 0;
-		i.colors.forEach(function(c, index){
-			if(item.color.name == c.name){
-				color = c;
-				colorindex = index;
-			}
-		}) 
-		if ( shop.stockStatus && ((item.batchstock||1)*(item.cnt+opcnt)) > i.colors[colorindex].stock) {
-			return ctx.error(item.name + " stock not enough");
-		}
-		i.colors[colorindex].stock = i.colors[colorindex].stock- (item.batchstock||1)*opcnt;
 
-		await db.ITEM.findOneAndUpdate(item._id, {
-			$set:{colors: i.colors}
-		});
-		
-	}else{ 
-		if (shop.stockStatus && ((item.batchstock||1)*item.cnt) > i.stock) {
-			return ctx.error(item.name + " stock not enough");
+	if(shop.stockStatus){
+		if(item.color){
+			// console.log(item.color)
+			let color = {}
+			let colorindex = 0;
+			i.colors.forEach(function(c, index){
+				if(item.color.name == c.name){
+					color = c;
+					colorindex = index;
+				}
+			}) 
+			if ( ((item.batchstock||1)*(item.cnt+opcnt)) > i.colors[colorindex].stock) {
+				return ctx.error(item.name + " stock not enough");
+			}
+			i.colors[colorindex].stock = i.colors[colorindex].stock- (item.batchstock||1)*opcnt;
+
+			await db.ITEM.findOneAndUpdate(item._id, {
+				$set:{colors: i.colors}
+			});
+			
+		}else{ 
+			if ( ((item.batchstock||1)*item.cnt) > i.stock) {
+				return ctx.error(item.name + " stock not enough");
+			} 
+			await db.ITEM.findOneAndUpdate(item._id, {
+				$set: { stock: ((i.stock||0)-(item.batchstock||1)*opcnt) },
+			});
 		} 
-		await db.ITEM.findOneAndUpdate(item._id, {
-			$inc: { stock: -(item.batchstock||1)*opcnt },
-		});
-	} 
+
+	}
 
     await ctx.db.ORDER.findOneAndUpdate(
         { _id: monk.id(orderid) },
