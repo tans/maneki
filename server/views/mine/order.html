@@ -19,7 +19,7 @@
                     <%=__('价格')%>
                 </div>
             </div>
-            <div v-for="item in order.items" class="px1">
+            <div v-for="item, itemindex in order.items" class="px1">
                 <div class="flex items-center">
                     <div style="flex: 2;">{{item.name}}
                         <div>{{item.desc}}</div>
