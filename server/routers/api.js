@@ -524,7 +524,7 @@ router.post("/edit/order/itemprice", checkLogin, async (ctx) => {
 			$push: {
 				logs: {
 					type: "item change",
-					content: order.items[itemindex].name + "+" + opcnt,
+					content: order.items[itemindex].name + "change price",
 					time: new Date(),
 				},
 			},
