@@ -16,7 +16,7 @@
                 </div>
                 <div style="flex: 1;">数量</div>
                 <div style="flex: 1;" class="right-align">
-                    <%=__('价格')%>
+                    <%=__('価格')%>
                 </div>
             </div>
             <div v-for="item, itemindex in order.items" class="px1">
@@ -32,7 +32,8 @@
                             style="width: 16px;" />
                     </div>
                     <div style="flex: 1;" class="right-align">
-                        {{item.price|currency}}
+                        {{item.price|currency}} <img @click="changeOrderPrice(itemindex)" src="/img/feature/edit.svg"
+                            style="width: 16px;" />
                     </div>
                 </div>
                 <div v-if="item.message" class="gray">{{item.message}}</div>
@@ -121,14 +122,34 @@
                     itemprice: item.price
                 }).then(function (res) {
                     let data = res.data;
-                    if(data.status){
+                    if (data.status) {
                         location.reload();
-                    }else{
+                    } else {
                         toast.error({
                             message: data.content
                         })
-                    } 
+                    }
                 })
+            },
+
+            changeOrderPrice: function (itemindex) {
+                var self = this;
+                if (prompt("新しい価格を入力してください")) {
+                    axios.post('<%=config.homeUrl%>api/edit/order/itemprice', {
+                        orderid: this.order._id,
+                        itemindex: itemindex,
+                        newprice: newprice
+                    }).then(function (res) {
+                        let data = res.data;
+                        if (data.status) {
+                            location.reload();
+                        } else {
+                            toast.error({
+                                message: data.content
+                            })
+                        }
+                    })
+                }
             },
             remove: function () {
                 if (!confirm("削除の確認？")) {

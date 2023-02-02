@@ -143,18 +143,18 @@ router.get("/shop/:shopid/cates", async (ctx) => {
 	return ctx.success({cates: cates});
 });
 
-router.post('/shop/:shopid/searchitems', checkLogin, async (ctx)=>{
+router.post("/shop/:shopid/searchitems", checkLogin, async (ctx) => {
 	let {keyword} = ctx.request.body;
 
 	const items = await db.ITEM.find({
 		$or: [
-			{name:new RegExp(keyword)},
-			{jan:new RegExp(keyword)},
-			{code:new RegExp(keyword)},
-		]	
-	})
+			{name: new RegExp(keyword)},
+			{jan: new RegExp(keyword)},
+			{code: new RegExp(keyword)},
+		],
+	});
 	return ctx.success({items: items});
-})
+});
 router.post("/shop/:shopid/items", checkLogin, async (ctx) => {
 	let {cateid} = ctx.request.body;
 
@@ -274,7 +274,7 @@ router.post("/shop/:shopid/removeitem", checkLogin, async (ctx) => {
 	return ctx.success("ok");
 });
 
-router.post("/shop/:shopid/copyitem", checkLogin,async (ctx) => {
+router.post("/shop/:shopid/copyitem", checkLogin, async (ctx) => {
 	const {itemid} = ctx.request.body;
 	let item = await db.ITEM.findOne(itemid);
 	item.name = item.name + " copy ";
@@ -283,7 +283,7 @@ router.post("/shop/:shopid/copyitem", checkLogin,async (ctx) => {
 	return ctx.success("ok");
 });
 
-router.post("/shop/:shopid/sortitem", checkLogin,async (ctx) => {
+router.post("/shop/:shopid/sortitem", checkLogin, async (ctx) => {
 	const {sorts} = ctx.request.body;
 	for (idx in sorts) {
 		await db.ITEM.findOneAndUpdate(monk.id(sorts[idx]), {
@@ -361,7 +361,7 @@ router.post("/shop/:shopid/printer/remove", checkLogin, async (ctx) => {
 	});
 	return ctx.success(__("成功"));
 });
-router.post("/shop/:shopid/qrcode", checkLogin,async (ctx) => {
+router.post("/shop/:shopid/qrcode", checkLogin, async (ctx) => {
 	const shopid = monk.id(ctx.params.shopid);
 	const qrcode = ctx.request.body.qrcode;
 	const qrNo = parseInt(qrcode.qrNo);
@@ -399,7 +399,7 @@ router.post("/shop/:shopid/qrcode", checkLogin,async (ctx) => {
 	return ctx.success(__("成功"));
 });
 
-router.post("/shop/:shopid/qrcode/remove", checkLogin,async (ctx) => {
+router.post("/shop/:shopid/qrcode/remove", checkLogin, async (ctx) => {
 	const qrcode = ctx.request.body.qrcode;
 	const qrNo = parseInt(qrcode.qrNo);
 	await db.QRCODE.findOneAndUpdate(
@@ -412,7 +412,7 @@ router.post("/shop/:shopid/qrcode/remove", checkLogin,async (ctx) => {
 	return ctx.success(__("成功"));
 });
 
-router.post("/stock/change", checkLogin,async (ctx) => {
+router.post("/stock/change", checkLogin, async (ctx) => {
 	let {itemid, number} = ctx.request.body;
 	itemid = monk.id(itemid);
 
@@ -438,67 +438,98 @@ router.post("/stock/change", checkLogin,async (ctx) => {
 	return ctx.success({item});
 });
 
-
 router.post("/edit/order/itemcnt", checkLogin, async (ctx) => {
-    const { orderid, itemname, itemprice, opcnt, itemindex } = ctx.request.body;
-    const order = await db.ORDER.findOne(orderid);
-    const item = order.items[itemindex];
-    const shop = await db.SHOP.findOne(order.shopid);
-    const inc = {};
-    inc["items." + itemindex + ".cnt"] = opcnt;
-    inc['total'] = opcnt * itemprice;
+	const {orderid, itemname, itemprice, opcnt, itemindex} = ctx.request.body;
+	const order = await db.ORDER.findOne(orderid);
+	const item = order.items[itemindex];
+	const shop = await db.SHOP.findOne(order.shopid);
+	const inc = {};
+	inc["items." + itemindex + ".cnt"] = opcnt;
+	inc["total"] = opcnt * itemprice;
 
-    const i = await db.ITEM.findOne(item._id);
+	const i = await db.ITEM.findOne(item._id);
 	// if (i.status <= 0) {
 	// 	return ctx.error(item.name + " ");
-	// } 
+	// }
 
-
-	if(shop.stockStatus){
-		if(item.color){
+	if (shop.stockStatus) {
+		if (item.color) {
 			// console.log(item.color)
-			let color = {}
+			let color = {};
 			let colorindex = 0;
-			i.colors.forEach(function(c, index){
-				if(item.color.name == c.name){
+			i.colors.forEach(function (c, index) {
+				if (item.color.name == c.name) {
 					color = c;
 					colorindex = index;
 				}
-			}) 
-			if ( ((item.batchstock||1)*(item.cnt+opcnt)) > i.colors[colorindex].stock) {
+			});
+			if (
+				(item.batchstock || 1) * (item.cnt + opcnt) >
+				i.colors[colorindex].stock
+			) {
 				return ctx.error(item.name + " stock not enough");
 			}
-			i.colors[colorindex].stock = i.colors[colorindex].stock- (item.batchstock||1)*opcnt;
+			i.colors[colorindex].stock =
+				i.colors[colorindex].stock - (item.batchstock || 1) * opcnt;
 
 			await db.ITEM.findOneAndUpdate(item._id, {
-				$set:{colors: i.colors}
+				$set: {colors: i.colors},
 			});
-			
-		}else{ 
-			if ( ((item.batchstock||1)*item.cnt) > i.stock) {
+		} else {
+			if ((item.batchstock || 1) * item.cnt > i.stock) {
 				return ctx.error(item.name + " stock not enough");
-			} 
+			}
 			await db.ITEM.findOneAndUpdate(item._id, {
-				$set: { stock: ((i.stock||0)-(item.batchstock||1)*opcnt) },
+				$set: {stock: (i.stock || 0) - (item.batchstock || 1) * opcnt},
 			});
-		} 
-
+		}
 	}
 
-    await ctx.db.ORDER.findOneAndUpdate(
-        { _id: monk.id(orderid) },
-        {
-            $inc: inc,
-            $push: {
-                logs: {
-                    type: "item change",
-                    content: itemname + "+" + opcnt,
-                    time: new Date() 
-                },
-            },
-        }
-    ); 
-    ctx.success("ok");
+	await ctx.db.ORDER.findOneAndUpdate(
+		{_id: monk.id(orderid)},
+		{
+			$inc: inc,
+			$push: {
+				logs: {
+					type: "item change",
+					content: itemname + "+" + opcnt,
+					time: new Date(),
+				},
+			},
+		}
+	);
+	ctx.success("ok");
+});
+
+router.post("/edit/order/itemprice", checkLogin, async (ctx) => {
+	const {orderid, newprice, itemindex} = ctx.request.body;
+	const order = await db.ORDER.findOne(orderid);
+
+	order.items[itemindex].price = newprice;
+
+	let newTotal = 0;
+	for (let i of order.items) {
+		newTotal += i.cnt * i.price;
+	}
+
+	const set = {};
+	set["items." + itemindex + ".price"] = newprice;
+	set["total"] = newTotal;
+
+	await ctx.db.ORDER.findOneAndUpdate(
+		{_id: monk.id(orderid)},
+		{
+			$set: set,
+			$push: {
+				logs: {
+					type: "item change",
+					content: itemname + "+" + opcnt,
+					time: new Date(),
+				},
+			},
+		}
+	);
+	ctx.success("ok");
 });
 
 router.post("/order/submit", async (ctx) => {
@@ -507,14 +538,14 @@ router.post("/order/submit", async (ctx) => {
 	order.shopid = monk.id(order.shopid);
 	order.createTime = new Date();
 	let shop = await db.SHOP.findOne(order.shopid);
-	console.log(shop)
+	console.log(shop);
 	for (item of order.items) {
 		const i = await db.ITEM.findOne(item._id);
 		if (i.status <= 0) {
 			return ctx.error(item.name + " had sold out");
 		}
 
-		if (shop.stockStatus && shop.stockStatus>0) {
+		if (shop.stockStatus && shop.stockStatus > 0) {
 			if (item.cnt > i.stock) {
 				return ctx.error(item.name + " stock not enough");
 			}
@@ -527,7 +558,7 @@ router.post("/order/submit", async (ctx) => {
 		}
 	}
 
-	order.no = await db.getOrderNo(shop._id)
+	order.no = await db.getOrderNo(shop._id);
 	const inserted = await db.ORDER.insert(order);
 	await Printer.printOrder(inserted);
 	return ctx.success({
