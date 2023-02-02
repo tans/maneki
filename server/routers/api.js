@@ -502,7 +502,8 @@ router.post("/edit/order/itemcnt", checkLogin, async (ctx) => {
 });
 
 router.post("/edit/order/itemprice", checkLogin, async (ctx) => {
-	const {orderid, newprice, itemindex} = ctx.request.body;
+	let {orderid, newprice, itemindex} = ctx.request.body;
+	newprice = parseFloat(newprice);
 	const order = await db.ORDER.findOne(orderid);
 
 	order.items[itemindex].price = newprice;

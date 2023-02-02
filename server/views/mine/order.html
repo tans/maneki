@@ -134,22 +134,25 @@
 
             changeOrderPrice: function (itemindex) {
                 var self = this;
-                if (prompt("新しい価格を入力してください")) {
-                    axios.post('<%=config.homeUrl%>api/edit/order/itemprice', {
-                        orderid: this.order._id,
-                        itemindex: itemindex,
-                        newprice: newprice
-                    }).then(function (res) {
-                        let data = res.data;
-                        if (data.status) {
-                            location.reload();
-                        } else {
-                            toast.error({
-                                message: data.content
-                            })
-                        }
-                    })
+                let newprice = prompt("新しい価格を入力してください");
+
+                if (!newprice) {
+                    return
                 }
+                axios.post('<%=config.homeUrl%>api/edit/order/itemprice', {
+                    orderid: this.order._id,
+                    itemindex: itemindex,
+                    newprice: newprice
+                }).then(function (res) {
+                    let data = res.data;
+                    if (data.status) {
+                        location.reload();
+                    } else {
+                        toast.error({
+                            message: data.content
+                        })
+                    }
+                })
             },
             remove: function () {
                 if (!confirm("削除の確認？")) {
