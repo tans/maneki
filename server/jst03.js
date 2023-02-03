@@ -1,4 +1,4 @@
-process.env.TZ = 'Asia/Tokyo';
+process.env.TZ = "Asia/Tokyo";
 const koa = require("koa");
 const path = require("path");
 const config = require("./config");
@@ -7,7 +7,7 @@ const koaBody = require("koa-body");
 const serve = require("koa-static");
 const _ = require("lodash");
 const __ = require("./languages").translate;
-const render = require("koa-ejs");
+const render = require("koa-ejs2");
 const cache = require("./cache");
 const db = require("./db");
 const mount = require("koa-mount");
@@ -20,7 +20,7 @@ render(app, {
 	root: path.join(__dirname, "views"),
 	layout: "layout",
 	viewExt: "html",
-	map: { html: "ejs" },
+	map: {html: "ejs"},
 	cache: false,
 	debug: false,
 });
@@ -56,17 +56,14 @@ app.use(async (ctx, next) => {
 				content: err.message,
 			});
 		}
-		await ctx.render("500", { message: err.message });
+		await ctx.render("500", {message: err.message});
 	}
 });
 app.use(
-	session(
-		{ key: "sessid", maxAge: 1000 * 60 * 60 * 24 * 30, renew: true },
-		app
-	)
+	session({key: "sessid", maxAge: 1000 * 60 * 60 * 24 * 30, renew: true}, app)
 );
-app.use(koaBody({ multipart: true }));
-app.use(serve(path.join(__dirname, "public"), { maxage: 604800000 }));
+app.use(koaBody({multipart: true}));
+app.use(serve(path.join(__dirname, "public"), {maxage: 604800000}));
 app.use(require("./routers/client").routes());
 app.use(require("./routers/mine").routes());
 
