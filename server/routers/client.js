@@ -171,6 +171,7 @@ router.get("/shop/:shopid", setUUID, async (ctx) => {
 			"logo",
 			"banners",
 			"shipping",
+			"tax",
 			"stockStatus",
 			"showInfo",
 			"facebook",

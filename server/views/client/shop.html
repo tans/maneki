@@ -136,11 +136,10 @@
 
     <div class="mt1 row clearfix " v-if="!cate && !searchFlag">
         <div class="sm-col sm-col-6" v-for="c in cates" v-if="!c.parentid">
-            <div class="m1  shadow bg-white rounded p1 flex " @click="chooseCate(c)">
+            <div class="m1  shadow bg-white rounded p1 flex items-center" @click="chooseCate(c)">
                 <div><img class="rounded" style="width: 50px; height:50px" v-lazy="thumbnail(c.photo)" /></div>
                 <div style="flex:1" class="ml1 truncate">
-                    <div class="bold font-13 truncate">{{c.name}}</div>
-                    <div class="gray font-12">{{c.cnt}}</div>
+                    <div class="bold font-13 truncate">{{c.name}}</div> 
                 </div>
             </div>
         </div>
@@ -148,11 +147,10 @@
 
     <div class="mt1 row clearfix " v-if="childrens && childrens.length>0">
         <div class="sm-col sm-col-6" v-for="c in childrens" v-if="c.cnt>0">
-            <div class="m1  shadow bg-white rounded p1 flex " @click="chooseCate(c)">
+            <div class="m1  shadow bg-white rounded p1 flex items-center" @click="chooseCate(c)">
                 <div><img class="rounded" style="width: 50px; height:50px" v-lazy="thumbnail(c.photo)" /></div>
                 <div style="flex:1" class="ml1 truncate">
-                    <div class="bold font-13 truncate">{{c.name}}</div>
-                    <div class="gray font-12">{{c.cnt}}</div>
+                    <div class="bold font-13 truncate">{{c.name}}</div> 
                 </div>
             </div>
         </div>
@@ -506,11 +504,18 @@
                     <div class="gray" style="flex:1">送料</div>
                     <div class="gray">{{cart.shipping | currency}}</div>
                 </div> -->
+                
+                
+                 <div class="flex items-cneter pt1" v-if="cart.tax">
+                    <div class="gray" style="flex:1">税金</div>
+                    <div class="gray">{{cart.total* cart.tax/100 | currency}}</div>
+                </div>  
+                
                 <div class="flex items-center font-14 bold">
                     <div style="flex:1" class="right-align p1">
                         <%=__('合计')%>:
                     </div>
-                    <div>{{cart.total*1 + cart.shipping*1 | currency}}</div>
+                    <div>{{cart.total*1 + cart.shipping*1 + (cart.tax?cart.total* cart.tax/100:0) | currency}}</div>
                 </div>
             </div>
             <div class="bold p3 m1 center gray" v-if="cart.totalCnt==0">カートは空です</div>
@@ -617,15 +622,20 @@
                 </div>
                 <div v-if="item.message" class="gray">{{item.message}}</div>
             </a>
-            <div class="flex gray">
-                <div style="flex:1">送料</div>
+            <div class="flex gray" v-if="order.shipping">
+                <div style="flex:1">税金</div>
                 <div>{{order.shipping | currency}}</div>
+            </div>
+            
+            <div class="flex gray" v-if="order.tax">
+                <div style="flex:1">送料</div>
+                <div>{{order.tax*order.total/100 | currency}}</div>
             </div>
             <div class="flex">
                 <div style="flex:1" class="right-align px2">
                     <%=__('合计')%>:
                 </div>
-                <div>{{order.total*1 + (order.shipping||0) | currency}}</div>
+                <div>{{order.total*1 + (order.shipping||0) + (order.tax?order.tax*order.total/100:0) | currency}}</div>
             </div>
             <div v-if="order.message" class="gray">{{order.message}}</div>
         </div>
@@ -1009,6 +1019,10 @@
                     batchstock: item.batchstock || 1,
                     cnt: cnt
                 })
+                
+                if (this.shop.tax){
+                    this.cart.tax = parseFloat(this.shop.tax)
+                }
                 if (this.shop.shipping && this.cart.total < 10000) {
                     this.cart.shipping = this.shop.shipping
                 } else {
@@ -1049,6 +1063,10 @@
                     })
                 }
                 this.cart.total += item.price * 1;
+                
+                if(this.shop.tax){
+                    this.cart.tax = this.shop.tax
+                }
                 if (this.shop.shipping && this.cart.total < 10000) {
                     this.cart.shipping = this.shop.shipping
                 } else {

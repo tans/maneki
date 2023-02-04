@@ -135,6 +135,7 @@
 				<div>
 					<input type="text" v-model="shop.tax" @change="changeStatus" />
 				</div>
+				<div>%</div>
 			</div>
 		</div>
 
@@ -503,6 +504,7 @@
 							mode: this.shop.mode,
 							stockStatus: this.shop.stockStatus,
 							fontsize: this.shop.fontsize,
+							tax: this.shop.tax,
 							color: this.shop.color
 						}
 					}).then(function (res) {
