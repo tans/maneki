@@ -164,6 +164,7 @@ router.get("/settings", checkLogin, async (ctx) => {
 		"maildesc",
 		"name",
 		"tel",
+		"tax",
 		"status",
 		"color",
 		"stockStatus",

@@ -130,6 +130,7 @@ router.post("/shop/:shopid/status", async (ctx) => {
 			"showInfo",
 			"fontsize",
 			"color",
+			"tax",
 		]),
 	});
 	ctx.success({shop: updated});
