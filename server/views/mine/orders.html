@@ -68,7 +68,7 @@
                 <div class="font-13">{{order.shipping| currency}}</div>
             </div>
             <div class="flex px1" v-if="order.tax">
-                <div style="flex:1" class="bold font-13">税金</div>
+                <div style="flex:1" class="bold font-13">消費税({{order.tax}}%)</div>
                 <div class="font-13">{{order.total*order.tax/100| currency}}</div>
             </div>
             <div class="flex">

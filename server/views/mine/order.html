@@ -42,15 +42,15 @@
                 <%=__('订单')%>
                     <%=__('メッセージ')%>: {{order.message}}
             </div>
-            
-            
-             <div class="flex items-center p1 gray" v-if="order.shipping">
-                <div style="flex:1">税金</div>
+
+
+            <div class="flex items-center p1 gray" v-if="order.shipping">
+                <div style="flex:1">送料</div>
                 <div>{{order.shipping | currency}}</div>
             </div>
-            
+
             <div class="flex items-center p1 gray" v-if="order.tax">
-                <div style="flex:1">送料</div>
+                <div style="flex:1">消費税({{order.tax}}%)</div>
                 <div>{{order.tax*order.total/100 | currency}}</div>
             </div>
             <div class="flex items-center p1" v-if="order.total">

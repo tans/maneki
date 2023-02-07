@@ -139,7 +139,7 @@
             <div class="m1  shadow bg-white rounded p1 flex items-center" @click="chooseCate(c)">
                 <div><img class="rounded" style="width: 50px; height:50px" v-lazy="thumbnail(c.photo)" /></div>
                 <div style="flex:1" class="ml1 truncate">
-                    <div class="bold font-13 truncate">{{c.name}}</div> 
+                    <div class="bold font-13 truncate">{{c.name}}</div>
                 </div>
             </div>
         </div>
@@ -150,7 +150,7 @@
             <div class="m1  shadow bg-white rounded p1 flex items-center" @click="chooseCate(c)">
                 <div><img class="rounded" style="width: 50px; height:50px" v-lazy="thumbnail(c.photo)" /></div>
                 <div style="flex:1" class="ml1 truncate">
-                    <div class="bold font-13 truncate">{{c.name}}</div> 
+                    <div class="bold font-13 truncate">{{c.name}}</div>
                 </div>
             </div>
         </div>
@@ -504,13 +504,13 @@
                     <div class="gray" style="flex:1">送料</div>
                     <div class="gray">{{cart.shipping | currency}}</div>
                 </div> -->
-                
-                
-                 <div class="flex items-cneter pt1" v-if="cart.tax">
-                    <div class="gray" style="flex:1">税金</div>
+
+
+                <div class="flex items-cneter pt1" v-if="cart.tax">
+                    <div class="gray" style="flex:1">消费税({{cart.tax}}%)</div>
                     <div class="gray">{{cart.total* cart.tax/100 | currency}}</div>
-                </div>  
-                
+                </div>
+
                 <div class="flex items-center font-14 bold">
                     <div style="flex:1" class="right-align p1">
                         <%=__('合计')%>:
@@ -623,12 +623,12 @@
                 <div v-if="item.message" class="gray">{{item.message}}</div>
             </a>
             <div class="flex gray" v-if="order.shipping">
-                <div style="flex:1">税金</div>
+                <div style="flex:1">送料</div>
                 <div>{{order.shipping | currency}}</div>
             </div>
-            
+
             <div class="flex gray" v-if="order.tax">
-                <div style="flex:1">送料</div>
+                <div style="flex:1">消費税({{order.tax}}%)</div>
                 <div>{{order.tax*order.total/100 | currency}}</div>
             </div>
             <div class="flex">
@@ -1019,8 +1019,8 @@
                     batchstock: item.batchstock || 1,
                     cnt: cnt
                 })
-                
-                if (this.shop.tax){
+
+                if (this.shop.tax) {
                     this.cart.tax = parseFloat(this.shop.tax)
                 }
                 if (this.shop.shipping && this.cart.total < 10000) {
@@ -1063,8 +1063,8 @@
                     })
                 }
                 this.cart.total += item.price * 1;
-                
-                if(this.shop.tax){
+
+                if (this.shop.tax) {
                     this.cart.tax = this.shop.tax
                 }
                 if (this.shop.shipping && this.cart.total < 10000) {
