@@ -77,14 +77,18 @@ module.exports = {
 				tmpl += "--------------------------------<BR>";
 			})
 		);
-		
-		if(order.tax){
-		    tmpl += `<RIGHT>合 計: ${Math.round((order.total*100+order.total*order.tax ))/100}円</RIGHT>`;
-		}else{
-		    tmpl += `<RIGHT>合 計: ${order.total}円</RIGHT>`;
+
+		if (order.tax) {
+			tmpl += `<RIGHT>消費税: ${
+				Math.round(order.total * order.tax) / 100
+			}円</RIGHT>`;
+			tmpl += `<RIGHT>合 計: ${
+				Math.round(order.total * 100 + order.total * order.tax) / 100
+			}円</RIGHT>`;
+		} else {
+			tmpl += `<RIGHT>合 計: ${order.total}円</RIGHT>`;
 		}
-		
-		
+
 		tmpl += `${order.message} \n`;
 		tmpl += "\n";
 		tmpl += "\n";
@@ -128,12 +132,17 @@ module.exports = {
 				tmpl2 += fixLength(start, 62 - getLength(end)) + end + "<BR>";
 			})
 		);
-		
-		if(order.tax){
-		    tmpl2 += `<bold>合 計: ${Math.round((order.total*100+order.total*order.tax ))/100}円</bold><BR>`;
-		}else{
-		    tmpl2 += `<bold>合 計: ${order.total}円</bold><BR>`;
-		} 
+
+		if (order.tax) {
+			tmpl += `<bold>消費税: ${
+				Math.round(order.total * order.tax) / 100
+			}円</bold>`;
+			tmpl2 += `<bold>合 計: ${
+				Math.round(order.total * 100 + order.total * order.tax) / 100
+			}円</bold><BR>`;
+		} else {
+			tmpl2 += `<bold>合 計: ${order.total}円</bold><BR>`;
+		}
 		tmpl2 += "--------------------------------</div><BR>";
 
 		tmpl2 += `${order.message} \n`;
