@@ -1,6 +1,6 @@
 const monk = require("monk");
 const config = require("./config");
-const _ = require('lodash');
+const _ = require("lodash");
 const DB = monk(config.dbUrl);
 
 const SHOP = DB.get("z03_shop");
@@ -10,7 +10,7 @@ const CATE = DB.get("z03_cate");
 const ORDER = DB.get("z03_order");
 const QRCODE = DB.get("qrcode"); //复用maneki的二维码
 const PRINTER = DB.get("z03_printer");
-const SYSTEM = DB.get("z03_system");
+const SYSTEM = DB.get("system");
 const PHOTO = DB.get("z03_photo");
 const LOG = DB.get("z03_log");
 const POS = DB.get("z03_pos");

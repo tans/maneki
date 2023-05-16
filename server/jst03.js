@@ -73,7 +73,7 @@ app.use(require("./routers/pos").routes());
 const router = new Router();
 
 router.get("/qr/:qrNo", (ctx) => {
-	ctx.redirect("/client" + ctx.path);
+	ctx.redirect("/v2/client" + ctx.path);
 });
 
 app.use(mount("/photo", serve(path.join(__dirname, config.photoDir))));
