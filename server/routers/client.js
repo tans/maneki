@@ -403,15 +403,4 @@ router.post("/qr/:qrNo/live", async (ctx) => {
 	});
 });
 
-router.get("/qr/:qrNo", async (ctx) => {
-	const qrNo = parseInt(ctx.params.qrNo);
-	var qrcode = await ctx.db.QRCODE.findOne({qrNo: qrNo});
-
-	if (qrcode.url) {
-		ctx.redirect(qrcode.url);
-	} else {
-		ctx.redirect("/v2/client/shop/" + qrcode.shopid + "?qrNo=" + qrNo + t);
-	}
-});
-
 module.exports = router;
