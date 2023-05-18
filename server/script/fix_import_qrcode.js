@@ -9,9 +9,12 @@ const db = require("../db");
 	let qrcodes = await db.QRCODE.find({
 		_id: {$gt: monk.id("621608da456a54e7b4bfea36")},
 	});
-	for (let qrcode of qrcodes) {
-		await db.QRCODE.findOneAndUpdate(qrcode._id, {
-			$set: {shopid: monk.id("645de1928401590bb73b79c9")},
-		});
+	for (let i in qrcodes) {
+		let qrcode = qrcodes[i];
+
+		fs.renameSync(
+			"./images/image_" + i + ".png",
+			"./images/" + qrcode.name + ".png"
+		);
 	}
 })().then();
