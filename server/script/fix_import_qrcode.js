@@ -12,9 +12,14 @@ const db = require("../db");
 	for (let i in qrcodes) {
 		let qrcode = qrcodes[i];
 
-		fs.renameSync(
-			"./images/image_" + i + ".png",
-			"./images/" + qrcode.name + ".png"
-		);
+		// fs.renameSync(
+		// 	"./images/image_" + i + ".png",
+		// 	"./images/" + qrcode.name + ".png"
+		// );
+		await db.QRCODE.findOneAndUpdate(qrcode._id, {
+			$set: {
+				url: "https://maneki.cc/v2/client/qr/" + qrcode.qrNo,
+			},
+		});
 	}
 })().then();
