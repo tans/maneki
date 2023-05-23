@@ -137,7 +137,10 @@
                         toast.success({
                             message: "<%=__('成功')%>"
                         });
-                        location.reload();
+                        setTimeout(() => {
+                            location.reload();
+                        }, 2000);
+
                     } else {
                         toast.error({
                             message: data.content
@@ -163,7 +166,9 @@
                         toast.success({
                             message: "<%=__('成功')%>"
                         });
-                        location.reload();
+                        setTimeout(() => {
+                            location.reload();
+                        }, 2000);
                     } else {
                         toast.error({
                             message: data.content
