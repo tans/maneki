@@ -134,6 +134,9 @@
                 }).then(function (res) {
                     let data = res.data;
                     if (data.status) {
+                        toast.success({
+                            message: "<%=__('成功')%>"
+                        });
                         location.reload();
                     } else {
                         toast.error({
@@ -157,6 +160,9 @@
                 }).then(function (res) {
                     let data = res.data;
                     if (data.status) {
+                        toast.success({
+                            message: "<%=__('成功')%>"
+                        });
                         location.reload();
                     } else {
                         toast.error({
