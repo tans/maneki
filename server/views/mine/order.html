@@ -134,12 +134,12 @@
                 }).then(function (res) {
                     let data = res.data;
                     if (data.status) {
-                        toast.success({
+toast.success({
                             message: "<%=__('成功')%>"
                         });
                         setTimeout(() => {
                             location.reload();
-                        }, 2000);
+                        }, 500);
 
                     } else {
                         toast.error({
@@ -168,7 +168,7 @@
                         });
                         setTimeout(() => {
                             location.reload();
-                        }, 2000);
+                        }, 500);
                     } else {
                         toast.error({
                             message: data.content
