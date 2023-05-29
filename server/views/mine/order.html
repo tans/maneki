@@ -125,7 +125,7 @@
             editOrderItem: function (order, item, opcnt, itemindex) {
                 var self = this;
 
-                if (!prompt("注文情報の変更を確認しますか?")) {
+                if (!confirm("注文情報の変更を確認しますか?")) {
                     return
                 }
 
