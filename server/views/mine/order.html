@@ -124,6 +124,11 @@
             },
             editOrderItem: function (order, item, opcnt, itemindex) {
                 var self = this;
+
+                if (!prompt("注文情報の変更を確認しますか?")) {
+                    return
+                }
+
                 axios.post('<%=config.homeUrl%>api/edit/order/itemcnt', {
                     orderid: order._id,
                     item: item,
@@ -134,12 +139,12 @@
                 }).then(function (res) {
                     let data = res.data;
                     if (data.status) {
-toast.success({
+                        toast.success({
                             message: "<%=__('成功')%>"
                         });
                         setTimeout(() => {
                             location.reload();
-                        }, 500);
+                        }, 1000);
 
                     } else {
                         toast.error({
@@ -168,7 +173,7 @@ toast.success({
                         });
                         setTimeout(() => {
                             location.reload();
-                        }, 500);
+                        }, 1000);
                     } else {
                         toast.error({
                             message: data.content
