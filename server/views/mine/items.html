@@ -50,7 +50,7 @@
 								<%=__('税抜き価格')%>
 							</div>
 						</div>
-						<draggable v-model="items" handle=".handle" @change="itemMove()">
+						<draggable v-model="items" handle=".handle" @change="itemMove(cate)">
 							<div @click="showEditItem(item)" :class="{vhidden: item.status == 0}"
 								v-for="(item,index) in items" v-if="!item.hide" class="dim flex items-center">
 								<img src="<%=config.homeUrl%>img/feather/list.svg" style="width: 14px;"
