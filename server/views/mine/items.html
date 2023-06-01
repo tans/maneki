@@ -50,7 +50,7 @@
 								<%=__('税抜き価格')%>
 							</div>
 						</div>
-						<draggable v-model="items" handle=".handle" @change="itemMove(cate)">
+						<draggable v-model="items" handle=".handle" @change="itemMove()">
 							<div @click="showEditItem(item)" :class="{vhidden: item.status == 0}"
 								v-for="(item,index) in items" v-if="!item.hide" class="dim flex items-center">
 								<img src="<%=config.homeUrl%>img/feather/list.svg" style="width: 14px;"
@@ -631,8 +631,9 @@
 								self.refresh();
 							});
 					},
-					itemMove: function (cate) {
+					itemMove: function () {
 						var self = this;
+						let cate = this.selectedCate;
 						request.post('<%=config.homeUrl%>api/shop/' + shopid + '/sortitem', { cateid: cate._id, sorts: cate.items.map((c) => { return c._id }) }).then(function (res) {
 							self.refresh();
 						})
