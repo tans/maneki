@@ -634,7 +634,7 @@
 					itemMove: function () {
 						var self = this;
 						let cate = this.selectedCate;
-						request.post('<%=config.homeUrl%>api/shop/' + shopid + '/sortitem', { cateid: cate._id, sorts: cate.items.map((c) => { return c._id }) }).then(function (res) {
+						request.post('<%=config.homeUrl%>api/shop/' + shopid + '/sortitem', { cateid: cate._id, sorts: this.items.map((c) => { return c._id }) }).then(function (res) {
 							self.refresh();
 						})
 					},
