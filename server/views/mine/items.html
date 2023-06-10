@@ -1,5 +1,5 @@
 <%- include('../includes/photo_selector'); -%>
-	<%- include('../includes/item_selector'); -%>
+<%- include('../includes/item_selector'); -%>
 
 
 		<script src="<%=config.homeUrl%>js/Sortable.min.js"></script>
@@ -36,10 +36,8 @@
 						{{index+1}}.
 						{{cate.name}} [{{cate.cnt}}]
 					</div>
-					<!-- <div class="p1 underline bold">未設定[{{nocates.length}}]</div> -->
 				</div>
 				<div class="m1 p1" style="flex:1">
-
 					<div>
 						<div class="bold px1 flex items-center">
 							<div style="flex:1">
@@ -69,7 +67,6 @@
 							</div>
 						</draggable>
 					</div>
-
 
 					<!-- <div class="bold my1">未設定</div>
 
@@ -120,9 +117,6 @@
 						</div>
 						<div class="flex items-start p1">
 							<span style="width:80px;" class="px1 right-align">
-								<%=__('商品名')%><span class="red">*</span>:
-							</span>
-							<input name="name" style="flex:1" v-model="selectedItem.name" />
 						</div>
 						<div class="flex items-start p1">
 							<span style="width:80px;" class="px1 right-align">
