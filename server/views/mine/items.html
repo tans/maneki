@@ -2,7 +2,8 @@
 <%- include('../includes/item_selector'); -%>
 
 
-		<script src="<%=config.homeUrl%>js/Sortable.min.js"></script>
+		<script src="<%=config.homeUrl%>js/Sortable.min.js"> 
+	</script>
 		<!-- CDNJS :: Vue.Draggable (https://cdnjs.com/) -->
 		<script src="<%=config.homeUrl%>js/vuedraggable.umd.min.js"></script>
 
@@ -26,17 +27,6 @@
 				</div>
 			</div>
 			<div class="flex" v-if="cates.length">
-				<!--<div class="m1 p1 " style="min-width: 200px;">
-					<div class="bold">
-						<%=__('分类')%>
-					</div>
-					<div v-for="(cate,index) in cates"
-						:class="{vhidden: cate.status == 0, underline: cate._id==selectedCate._id, bold: cate._id==selectedCate._id}"
-						class="dim flex items-center" @click="refresh(cate)">
-						{{index+1}}.
-						{{cate.name}} [{{cate.cnt}}]
-					</div>
-				</div>-->
 				<div class="m1 p1" style="flex:1">
 					<div>
 						<div class="bold px1 flex items-center">
@@ -68,265 +58,9 @@
 						</draggable>
 					</div>
 
-					<!-- <div class="bold my1">未設定</div>
-
-				<div @click="showEditItem(item)" :class="{vhidden: item.status == 0}" v-for="(item,index) in nocates" class="dim flex items-center">
-					<img src="/img/feather/list.svg" style="width: 14px;" class="p1 handle" />
-					<div class="p1" v-if="item.photo">
-						<img v-lazy="thumbnail(item.photo)" style="width:60px;height:60px" />
-					</div>
-					<div class="bold p1" style="flex:1">
-						<div style="flex:1">{{index+1}}.  {{item.name}}</div>
-						<div class="font-12 gray">{{ {'1':'ON SALE', '0': 'SOLD OUT', '-1': 'HIDE'}[item.status]}}</div>
-						<div class="font-12 gray">{{item.desc}}</div>
-					</div>
-					<div class="p1">¥{{item.price}}</div>
-				</div>
-			</div> -->
-
 				</div>
 			</div>
-
-			<div v-if="itemModal || cateModal" @click="closeModal"
-				class="fixed bottom-0 top-0 right-0 left-0 z1 bg-black" style="opacity: 0.5;"></div>
-
-			<div class=" fixed bottom-0 left-0 right-0 z2 bg-white" v-if="itemModal">
-				<div class="overflow-auto border-bottom border--black mx-auto p1"
-					v-bind:style="{maxHeight:modalHeight+'px',maxWidth: '720px'}">
-					<div class="p1 border mx-auto  border--silver rounded">
-						<div class="bold py1">
-							<%=__('商品编辑')%>
-						</div>
-						<div class="flex items-start p1">
-							<span style="width:80px;" class="px1 right-align">
-								<%=__('JAN')%><span class="red">*</span>:
-							</span>
-							<input name="name" style="flex:1" v-model="selectedItem.jan" />
-						</div>
-						<div class="flex items-start p1">
-							<span style="width:80px;" class="px1 right-align">
-								<%=__('商品コード')%>:
-							</span>
-							<input name="name" style="flex:1" v-model="selectedItem.code" />
-						</div>
-						<div class="flex items-start p1">
-							<span style="width:80px;" class="px1 right-align">
-								<%=__('キャラ')%>限定:
-							</span>
-							<input name="name" style="flex:1" v-model="selectedItem.role" />
-						</div>
-						<div class="flex items-start p1">
-							<span style="width:80px;" class="px1 right-align">
-						</div>
-						<div class="flex items-start p1">
-							<span style="width:80px;" class="px1 right-align">
-								<%=__('サイズ')%>:
-							</span>
-							<input name="name" style="flex:1" v-model="selectedItem.size" />
-						</div>
-						<div class="flex items-center p1">
-							<span style="width:80px;" class="px1 right-align">
-								<%=__('状態')%>:
-							</span>
-							<select name="status" style="flex:1" v-model="selectedItem.status">
-								<option value="1">在庫あり</option>
-								<option value="0">在庫切れ</option>
-								<option value="-1">表示しない</option>
-							</select>
-						</div>
-						<div class="flex items-start p1">
-							<span style="width:80px;" class="px1 right-align">
-								<%=__('写真')%>:
-							</span>
-							<div class="mr1 col relative" v-if="selectedItem.photo">
-								<img @click="selectItemPhoto()" v-bind:src="selectedItem.photo|thumbnail"
-									style="width:60px;height:60px;" />
-								<div @click="removeItemPhoto( )" class="bg-white border circle absolute"
-									style="top:-8px;right:-8px;padding: 0;line-height: 0;"><img src="/img/feather/x.svg"
-										style="width:18px;height:18px;margin:0;" /></div>
-							</div>
-							<img v-else @click="selectItemPhoto()" src='/img/plus.png'
-								style="width:60px;height:60px;" />
-						</div>
-						<div class="flex items-start p1">
-							<span style="width:80px;" class="px1 right-align">
-								<%=__('他の写真')%>:
-							</span>
-							<div class="clearfix">
-								<div class="mr1 col relative" v-for="photo, i in selectedItem.photos">
-									<img @click="addItemPhoto(photo, i)" v-bind:src="photo | thumbnail"
-										style="width:60px;height:60px;" />
-									<div @click="removeItemPhotos(photo,i)" class="border circle absolute"
-										style="top:-8px;right:-8px;padding: 0;line-height: 0;"><img
-											src="/img/feather/x.svg" style="width:18px;height:18px;margin:0;" /></div>
-								</div>
-								<img src='/img/plus.png' @click="addItemPhoto('', -1)"
-									style="width:60px;height:60px;" />
-							</div>
-						</div>
-						<div class="flex items-start p1">
-							<span style="width:80px;" class="px1 right-align">
-								<%=__('分类')%><span class="red">*</span>:
-							</span>
-							<select v-model="selectedItem.cateid">
-								<option v-for="cate in cates" v-bind:value="cate._id">
-									{{cate.name}}
-								</option>
-							</select>
-						</div>
-						<div class="flex items-start p1">
-							<span style="width: 80px;" class="px1 right-align"></span>
-						</div>
-
-						<div class="flex items-start p1">
-							<span style="width:80px;" class="px1 right-align">
-								<%=__('単価')%><span class="red">*</span>:
-							</span>
-							<input name="price" style="flex:1" v-model="selectedItem.price" />
-						</div>
-						<!-- <div class="flex items-start p1">
-					<span style="width:80px;" class="px1 right-align"
-						><%=__('種類')%>:
-					</span>
-					<select
-						name="desc"
-						style="flex:1"
-						v-model="selectedItem.kind"
-					>
-						<option v-for="kind in kinds" v-bind:value="kind">{{kind}}</option>
-					</select>
-				</div> -->
-						<div class="flex items-start p1" v-if="shop.stockStatus==1">
-							<span style="width:80px;" class="px1 right-align">在庫数:
-							</span>
-							<input name="stock" style="flex:1" v-model="selectedItem.stock" />
-						</div>
-
-						<div class="flex items-start p1">
-							<span style="width:80px;" class="px1 right-align">商品説明:
-							</span>
-							<input name="beikao" style="flex:1" v-model="selectedItem.desc" />
-						</div>
-
-						<div class="flex items-start p1">
-							<span style="width:80px;" class="px1 right-align">カラー:
-							</span>
-							<div>
-								<draggable v-model="selectedItem.colors" handle=".handle">
-									<div class="flex items-start p1" v-for="color, idx in selectedItem.colors"
-										v-if="selectedItem.colors">
-										<div style="width: 80px;" class="px1 right-align">
-											<img src="/img/feather/list.svg" style="width: 14px;" class="p1 handle" />
-										</div>
-
-
-
-										<input type="text" name="desc" style="width: 80px;" v-model="color.name"
-											placeholder="カラー" class="mr1" />
-										<input type="text" name="desc" class="ml1" style="width: 80px;"
-											v-model="color.jan" placeholder="商品JAN" />
-										<input type="text" name="desc" class="ml1" style="width: 80px;"
-											v-model="color.code" placeholder="商品コード" />
-										<input v-if="shop.stockStatus==1" type="text" name="desc" class="ml1"
-											style="width: 80px;" v-model="color.stock" placeholder="在庫数" />
-										<img src="/img/feather/x.svg" class="dim p1 border border--silver rounded ml1"
-											style="width: 16px;" @click="subItemColor(selectedItem , idx)" />
-									</div>
-								</draggable>
-								<div class="flex blue bold items-start p1" @click="addItemColor(selectedItem)">
-									<span style="width: 80px;" class="px1 right-align"></span>
-									追加カラー
-								</div>
-								<div class="gray px1 font-12">（パソコンから設定してください)</div>
-							</div>
-						</div>
-						<!--type == 0-->
-						<div class="flex items-start p1">
-							<span style="width:80px;" class="px1 right-align">バッチ:
-							</span>
-							<div>
-								<draggable v-model="selectedItem.batchs" handle=".handle">
-									<div class="flex items-start p1" v-for="batch, idx in selectedItem.batchs"
-										v-if="selectedItem.batchs">
-										<div style="width: 80px;" class="px1 right-align">
-											<img src="/img/feather/list.svg" style="width: 14px;" class="p1 handle" />
-										</div>
-
-										<input type="text" name="desc" style="width: 80px;" v-model="batch.name"
-											placeholder="バッチ<%=__('名称')%>" class="mr1" />
-										<input type="text" name="desc" class="ml1" style="width: 80px;"
-											v-model="batch.number" placeholder="バッチ<%=__('数量')%>" />
-										<input type="text" name="desc" class="ml1" style="width: 80px;"
-											v-model="batch.price" placeholder="バッチ<%=__('価格')%>" />
-										<img src="/img/feather/x.svg" class="dim p1 border border--silver rounded ml1"
-											style="width: 16px;" @click="subItemBatch(selectedItem , idx)" />
-									</div>
-								</draggable>
-
-								<div class="flex blue bold items-start p1" @click="addItemBatch(selectedItem)">
-									<span style="width: 80px;" class="px1 right-align"></span>
-									追加バッチ
-								</div>
-							</div>
-						</div>
-						<!--type == 0-->
-
-
-
-
-						<!-- <div class="flex items-start p1">
-          <span style="width:80px;" class="px1 right-align"
-            ><%=__('NO')%>:
-          </span>
-          <input
-            name="desc"
-            style="flex:1"
-            v-model="selectedItem.desc"
-          />
-        </div>
-				<div class="flex items-start p1">
-					<span style="width:80px;" class="px1 right-align"
-						>内容:
-					</span>
-					<textarea
-						name="content"
-						style="flex:1"
-						v-model="selectedItem.content"
-						rows="4"
-					></textarea>
-				</div> -->
-
-
-						<div v-if="selectedItem.type==1">
-							<button class="btn" @click="detailSetting">詳細設定</button>
-						</div>
-					</div>
 				</div>
-
-				<div class="flex p2 mx-auto" style="max-width: 720px;">
-					<div style="flex: 1;">
-						<div class="btn btn--black ml1" v-if="selectedItem._id" @click="removeItem(selectedItem)">
-							<%=__('删除')%>
-						</div>
-						<div class="btn  ml1" v-if="selectedItem._id" @click="copyItem(selectedItem)">
-							<%=__('复制')%>
-						</div>
-					</div>
-					<div class="btn btn--blue ml1" v-if="!selectedItem._id" @click="addItem(selectedItem)">
-						<%=__('追加')%>
-					</div>
-					<div class="btn btn--blue ml1" v-if="selectedItem._id" @click="saveItem(selectedItem)">
-						<%=__('保存')%>
-					</div>
-					<div class="btn btn--white ml1" @click="cancelItem">
-						<%=__('取消')%>
-					</div>
-				</div>
-
-			</div>
-
-
-
 		</div>
 		<script src="<%=config.homeUrl%>js/vue-lazyload.js"></script>
 
@@ -453,11 +187,6 @@
 						document.body.style.overflow = 'hidden';
 					},
 
-					showEditCate: function (cate) {
-						this.cateModal = true;
-						this.selectedCate = cate;
-						document.body.style.overflow = 'hidden';
-					},
 					selectItemPhoto: function () {
 						var that = this;
 						photoSelectorVm.show()
