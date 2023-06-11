@@ -4,7 +4,8 @@
 	"description": "",
 	"main": "maneki_server.js",
 	"scripts": {
-		"test": "echo \"Error: no test specified\" && exit 1"
+		"test": "echo \"Error: no test specified\" && exit 1",
+		"style": "npx tailwindcss -i ./src.css -o ./public/css/tailwind.css --watch"
 	},
 	"author": "",
 	"license": "ISC",
