@@ -9,8 +9,8 @@
       </tr>
     </thead>
     <tbody>
-      <tr v-for="attr in attrs" v-if="shop.item_attrs">
-        <td>{{attr.name}} </td>
+      <tr v-for="attr in attrs" v-if="item_attrs">
+        <td>{{attr.name}}</td>
         <td><input type="checkbox" v-model="item_attrs[attr.id].enable" /></td>
         <td><input type="checkbox" v-model="item_attrs[attr.id].show" /></td>
         <td><input type="checkbox" v-model="item_attrs[attr.id].print" /></td>
@@ -31,15 +31,21 @@
           {id: 'cateid', name: 'カテゴリー', enable: true, show: true, print: false},
           {id: 'price', name: 'カ価', enable: true, show: true, print: true},
         ],
-        setting_attrs: {},
+        item_attrs: {},
         shop: <%& JSON.stringify(shop) %>,
       }
     },
     async created() {
-      this.item_atts = this.shop.item_attrs
+      let self = this;
+      this.item_attrs = this.shop.item_attrs || this.item_attrs;
 
-      // this.attrs
-
+      this.attrs.forEach((attr)=>{
+        if(!self.item_attrs[attr.id]) {
+          self.item_attrs[attr.id] = attr;
+        }        
+      })
+      console.log(self.item_attrs)
+      this.$forceUpdate();
       await this.refresh()
     },
     methods: {

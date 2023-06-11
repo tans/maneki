@@ -7,6 +7,7 @@
 		<script src="<%=config.homeUrl%>js/vuedraggable.umd.min.js"></script>
 
 		<div id="app" v-cloak>
+
 			<div class="flex p1 justify-end items-center">
 				<a v-if="shop.stockStatus==1" class="bold underline mx1" href="<%=config.homeUrl%>mine/items_stock">在庫を同期</a>
 				<a class="bold underline" href="<%=config.homeUrl%>mine/items_csv">インポート/エクスポート</a>
@@ -72,10 +73,10 @@
 				data: function () {
 					return {
 						cates: [],
+						items: [],
 						shop: <%& JSON.stringify(shop) %>,
-						selectedCate: {},
-						showCate: false,
 						searchWord: '',
+
 					};
 				},
 				created: function () {
@@ -116,7 +117,6 @@
 									if (item.desc && item.desc.indexOf(self.searchWord) >= 0) {
 										item.hide = false
 									}
-
 								})
 							}
 						})
@@ -141,9 +141,15 @@
 							if (!self.selectedCate._id) {
 								self.selectedCate = self.cates[0]
 							}
-						}).then(function () {
-						})
-					},
+						});
+								
+											
+														
+																	
+					 request.post('<%=config.homeUrl%>api/shop/' + shopid + '/items', { cateid: self.selectedCate._id }).then(function (data) {
+                self.items = data.content.items;
+                NProgress.done();
+          });
 					selectItemPhoto: function () {
 						var that = this;
 						photoSelectorVm.show()
