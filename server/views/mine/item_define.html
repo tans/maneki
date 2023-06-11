@@ -8,6 +8,14 @@
         <th>表示</th>
       </tr>
     </thead>
+    <tbody>
+      <tr v-for="attr in attrs" v-if="shop.item_attrs">
+        <td>{{attr.name}} </td>
+        <td><input type="checkbox" v-model="item_attrs[attr.id].enable" /></td>
+        <td><input type="checkbox" v-model="item_attrs[attr.id].show" /></td>
+        <td><input type="checkbox" v-model="item_attrs[attr.id].print" /></td>
+      </tr>
+    </tbody>
   </table>
 </div>
 
@@ -22,15 +30,24 @@
           {id: 'name', name: '名前', enable: true, show: true, print: true},
           {id: 'cateid', name: 'カテゴリー', enable: true, show: true, print: false},
           {id: 'price', name: 'カ価', enable: true, show: true, print: true},
-        ]
+        ],
+        setting_attrs: {},
         shop: <%& JSON.stringify(shop) %>,
       }
     },
     async created() {
+      this.item_atts = this.shop.item_attrs
+
+      // this.attrs
+
       await this.refresh()
     },
     methods: {
-      refresh: async (){
+      refresh: async () => {
+
+      },
+      save: async () => {
+
       }
     }
   })
