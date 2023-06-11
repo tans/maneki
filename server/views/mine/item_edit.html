@@ -3,7 +3,6 @@
 
 
 <div id="app" v-cloak>
-  
 				<div class="p1 border mx-auto  border--silver rounded">
 						<div class="bold py1">
 							<%=__('商品编辑')%>
@@ -193,5 +192,264 @@
 						<%=__('取消')%>
 					</div>
 				</div>
-
 </div>
+
+
+
+<script src="<%=config.homeUrl%>js/vue-lazyload.js"></script>
+<script>
+	Vue.use(VueLazyLoad);
+	Vue.filter('cdn', function () {
+			if (!url.startsWith('http')) {
+				url = '<%=config.cdnUrl%>' + url
+			}
+			return url;	
+	})
+	const shopid = '<%=shop._id%>'
+	var app = new Vue({
+		el: "#app",
+		data: function(){
+			return {
+				cates: [],
+				shop: <%& JSON.stringify(shop) %>,
+				selectedItem: {}	
+			}
+		},
+		created: function(){
+			this.refresh()
+		},
+		 
+		filters: {
+			thumbnail: function (url) {
+				if (!url) {
+					return ''
+				}
+				url = url + '?w=100&h=100&c=true&q=70';
+				if (!url.startsWith('http')) {
+					url = '<%=config.cdnUrl%>' + url
+				}
+				return url;
+			},
+			cdn: function (url) {
+				if (!url.startsWith('http')) {
+					url = '<%=config.cdnUrl%>' + url
+				}
+				return url;
+			},
+		},
+		methods: {
+			
+thumbnail: function (url) {
+						if (!url) {
+							return ''
+						}
+						url = url + '?w=100&h=100&c=true&q=70';
+						if (!url.startsWith('http')) {
+							url = '<%=config.cdnUrl%>' + url
+						}
+						return url;
+					},
+
+					refresh: function (cate) {
+						var self = this;
+						NProgress.start();
+
+						if (cate) {
+							self.selectedCate = cate;
+							request.post('<%=config.homeUrl%>api/shop/' + shopid + '/items', { cateid: self.selectedCate._id }).then(function (data) {
+								self.items = data.content.items;
+								NProgress.done();
+							})
+
+						} else {
+							request.get('<%=config.homeUrl%>api/shop/' + shopid + '/cates').then(function (data) {
+								self.cates = data.content.cates;
+								if (!self.selectedCate._id) {
+									self.selectedCate = self.cates[0]
+								}
+							}).then(function () {
+								request.post('<%=config.homeUrl%>api/shop/' + shopid + '/items', { cateid: self.selectedCate._id }).then(function (data) {
+									self.items = data.content.items;
+									NProgress.done();
+								})
+							})
+						}
+					},
+
+
+					
+				selectItemPhoto: function () {
+						var that = this;
+						photoSelectorVm.show()
+						photoSelectorVm.callback = function (photo) {
+							that.$set(that.selectedItem, 'photo', photo.url);
+						}
+					},
+					removeItemPhoto: function () {
+						var that = this;
+						that.$set(that.selectedItem, 'photo', '');
+					},
+					addItemPhoto: function (photo, index) {
+						var that = this;
+						photoSelectorVm.show();
+						photoSelectorVm.callback = function (photo) {
+							if (index >= 0) {
+								var photos = that.selectedItem.photos ? that.selectedItem.photos : [];
+								console.log(photos)
+								// photos[index] = photo.url;
+								photos.splice(index, 1, photo.url)
+								that.$set(that.selectedItem, "photos", photos);
+							} else {
+								var photos = that.selectedItem.photos ? that.selectedItem.photos : [];
+								photos = photos.concat([photo.url]);
+								that.$set(that.selectedItem, "photos", photos);
+							}
+						};
+
+					},
+					removeItemPhotos: function (photo, index) {
+						var that = this;
+
+						var photos = that.selectedItem.photos ? that.selectedItem.photos : [];
+						console.log(photos)
+						// photos[index] = photo.url;
+						photos.splice(index, 1)
+						that.$set(that.selectedItem, "photos", photos);
+
+					},
+
+					saveCheck: function (item) {
+						if (!item.cateid) {
+							toast.error({
+								message: '商品の分類を选択して下さい'
+							})
+							return false
+						}
+
+
+						if (typeof (item.price) == 'undefined') {
+							toast.error({
+								message: '<%=__('単価')%>が必要です'
+							});
+							return false
+						}
+
+						if (!item.name) {
+							toast.error({
+								message: '<%=__('商品名')%>が必要です'
+							})
+							return false
+						}
+
+
+						if (!item.jan) {
+							toast.error({
+								message: 'JANが必要です'
+							})
+							return false
+						}
+
+						// if(items.batchs){
+						// 	for(let batch of items.batchs){
+						// 		batch.name &&
+						// 	}
+						// }
+						return true
+					},
+
+					cancelItem: function () {
+						this.closeModal()
+					},
+					addItem: function (item) {
+						var self = this;
+						if (!this.saveCheck(item)) {
+							return
+						}
+
+						if (!confirm('追加の確認？')) {
+							return;
+						}
+						request.post('<%=config.homeUrl%>api/shop/' + shopid + '/additem', { item: item }).then(function (res) {
+							self.cancelItem();
+							self.refresh();
+						})
+					},
+					saveItem: function (item) {
+						var self = this;
+
+						if (!this.saveCheck(item)) {
+							return
+						}
+						if (!confirm('<%=__('保存')%>の確認？')) {
+							return;
+						}
+						request.post('<%=config.homeUrl%>api/shop/' + shopid + '/saveitem', { item: item }).then(function (res) {
+							self.cancelItem();
+							self.refresh();
+						})
+					},
+					addItemBatch: function (item) {
+						var batchs = item.batchs || [];
+						batchs.push({
+							name: '',
+							price: ''
+						})
+						this.$set(item, 'batchs', batchs);
+					},
+					subItemBatch: function (item, idx) {
+						if (!confirm("削除の確認？")) {
+							return;
+						};
+						var batchs = item.batchs
+						console.log(idx)
+						batchs.splice(idx, 1);
+						console.log(batchs)
+						this.$set(item, 'batchs', batchs);
+					},
+
+					addItemColor: function (item) {
+						var colors = item.colors || [];
+						colors.push({
+							name: '',
+						})
+						this.$set(item, 'colors', colors);
+					},
+					subItemColor: function (item, idx) {
+						if (!confirm("削除の確認？")) {
+							return;
+						};
+						var colors = item.colors
+						colors.splice(idx, 1);
+						this.$set(item, 'colors', colors);
+					},
+					removeItem: function (item) {
+						var self = this;
+						if (!confirm("削除の確認？")) {
+							return;
+						};
+						request.post('<%=config.homeUrl%>api/shop/' + shopid + '/removeitem', { item: { _id: item._id } }).then(function (res) {
+							self.cancelItem();
+							self.refresh();
+						})
+					},
+					copyItem: function (item) {
+						var self = this;
+						if (!confirm("[" + item.name + "] コピーの確認？")) {
+							return;
+						}
+						request
+							.post("<%=config.homeUrl%>api/shop/" + shopid + "/copyitem", {
+								itemid: item._id,
+							})
+							.then(function (res) {
+								self.cancelItem();
+								self.refresh();
+							});
+					},
+		}
+	})
+	
+</script>
+
+
+
