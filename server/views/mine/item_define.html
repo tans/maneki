@@ -1,0 +1,37 @@
+<div id="app" v-cloak>
+  <table>
+    <thead>
+      <tr>
+        <th>フィールド</th>
+        <th>使用</th>
+        <th>印刷</th>
+        <th>表示</th>
+      </tr>
+    </thead>
+  </table>
+</div>
+
+<script>
+  const shopid = '<%=shop._id%>'
+  let app = new Vue({
+    el: '#app',
+    data: function () {
+      return {
+        attrs: [
+          {id: 'jan', name: 'jan/id', enable: true, show: true, print: false},
+          {id: 'name', name: '名前', enable: true, show: true, print: true},
+          {id: 'cateid', name: 'カテゴリー', enable: true, show: true, print: false},
+          {id: 'price', name: 'カ価', enable: true, show: true, print: true},
+        ]
+        shop: <%& JSON.stringify(shop) %>,
+      }
+    },
+    async created() {
+      await this.refresh()
+    },
+    methods: {
+      refresh: async (){
+      }
+    }
+  })
+</script>

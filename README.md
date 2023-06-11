@@ -1,2 +1,1 @@
-admin@worldtime26.jp
-seirinli0131
+README

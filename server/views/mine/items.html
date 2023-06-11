@@ -1,29 +1,27 @@
 <%- include('../includes/photo_selector'); -%>
-<%- include('../includes/item_selector'); -%>
+	<%- include('../includes/item_selector'); -%>
 
 
-		<script src="<%=config.homeUrl%>js/Sortable.min.js"> 
-	</script>
+		<script src="<%=config.homeUrl%>js/Sortable.min.js"> </script>
 		<!-- CDNJS :: Vue.Draggable (https://cdnjs.com/) -->
 		<script src="<%=config.homeUrl%>js/vuedraggable.umd.min.js"></script>
 
 		<div id="app" v-cloak>
 			<div class="flex p1 justify-end items-center">
-				<a v-if="shop.stockStatus==1" class="bold underline mx1"
-					href="<%=config.homeUrl%>mine/items_stock">在庫を同期</a>
+				<a v-if="shop.stockStatus==1" class="bold underline mx1" href="<%=config.homeUrl%>mine/items_stock">在庫を同期</a>
 				<a class="bold underline" href="<%=config.homeUrl%>mine/items_csv">インポート/エクスポート</a>
 			</div>
 			<div class="flex p1">
 				<div style="flex:1">
 					<a class="btn btn--blue btn--s mr1" href="cates">
-						カテゴリー
-					</a>
-					<div v-if="cates.length" class="btn btn--blue btn--s mr1" @click="showAddItem">
+						カテゴリ管理 </a>
+					<a v-if="cates.length" class="btn btn--blue btn--s mr1" href="<%=config.homeUrl%>mine/item/new">
 						<%=__('添加商品')%>
-					</div>
+					</a>
 					<div v-if="cates.length" class="btn btn--blue btn--s mr1" @click="showSearchItem">
 						商品を検索
 					</div>
+					<a class="btn btn--blue btn--s mr1" href='item_define'>商品仕様</a>
 				</div>
 			</div>
 			<div class="flex" v-if="cates.length">
@@ -39,10 +37,9 @@
 							</div>
 						</div>
 						<draggable v-model="items" handle=".handle" @change="itemMove()">
-							<div @click="showEditItem(item)" :class="{vhidden: item.status == 0}"
-								v-for="(item,index) in items" v-if="!item.hide" class="dim flex items-center">
-								<img src="<%=config.homeUrl%>img/feather/list.svg" style="width: 14px;"
-									class="p1 handle" />
+							<div @click="showEditItem(item)" :class="{vhidden: item.status == 0}" v-for="(item,index) in items"
+								v-if="!item.hide" class="dim flex items-center">
+								<img src="<%=config.homeUrl%>img/feather/list.svg" style="width: 14px;" class="p1 handle" />
 								<div class="p1" v-if="item.photo">
 									<img v-lazy="thumbnail(item.photo)" style="width:60px;height:60px" />
 								</div>
@@ -57,13 +54,10 @@
 							</div>
 						</draggable>
 					</div>
-
 				</div>
 			</div>
-				</div>
 		</div>
 		<script src="<%=config.homeUrl%>js/vue-lazyload.js"></script>
-
 		<script>
 			Vue.use(VueLazyload);
 			Vue.filter('cdn', function (url) {
@@ -78,12 +72,7 @@
 				data: function () {
 					return {
 						cates: [],
-						items: [],
 						shop: <%& JSON.stringify(shop) %>,
-						modalHeight: window.innerHeight - 100,
-						itemModal: false,
-						cateModal: false,
-						selectedItem: {},
 						selectedCate: {},
 						showCate: false,
 						searchWord: '',
@@ -147,46 +136,14 @@
 						var self = this;
 						NProgress.start();
 
-						if (cate) {
-							self.selectedCate = cate;
-							request.post('<%=config.homeUrl%>api/shop/' + shopid + '/items', { cateid: self.selectedCate._id }).then(function (data) {
-								self.items = data.content.items;
-								NProgress.done();
-							})
-
-						} else {
-							request.get('<%=config.homeUrl%>api/shop/' + shopid + '/cates').then(function (data) {
-								self.cates = data.content.cates;
-								if (!self.selectedCate._id) {
-									self.selectedCate = self.cates[0]
-								}
-							}).then(function () {
-								request.post('<%=config.homeUrl%>api/shop/' + shopid + '/items', { cateid: self.selectedCate._id }).then(function (data) {
-									self.items = data.content.items;
-									NProgress.done();
-								})
-							})
-						}
+						request.get('<%=config.homeUrl%>api/shop/' + shopid + '/cates').then(function (data) {
+							self.cates = data.content.cates;
+							if (!self.selectedCate._id) {
+								self.selectedCate = self.cates[0]
+							}
+						}).then(function () {
+						})
 					},
-					closeModal: function () {
-						this.itemModal = false;
-						document.body.style.overflow = 'auto';
-					},
-					showAddItem: function () {
-						this.itemModal = true;
-						this.selectedItem = { status: 1 };
-						document.body.style.overflow = 'hidden';
-					},
-					showAddCate: function () {
-						this.cateModal = true;
-						this.selectedCate = { status: 1 };
-					},
-					showEditItem: function (item) {
-						this.itemModal = true;
-						this.selectedItem = item;
-						document.body.style.overflow = 'hidden';
-					},
-
 					selectItemPhoto: function () {
 						var that = this;
 						photoSelectorVm.show()
@@ -194,148 +151,12 @@
 							that.$set(that.selectedItem, 'photo', photo.url);
 						}
 					},
-					removeItemPhoto: function () {
-						var that = this;
-						that.$set(that.selectedItem, 'photo', '');
-					},
-					addItemPhoto: function (photo, index) {
-						var that = this;
-						photoSelectorVm.show();
-						photoSelectorVm.callback = function (photo) {
-							if (index >= 0) {
-								var photos = that.selectedItem.photos ? that.selectedItem.photos : [];
-								console.log(photos)
-								// photos[index] = photo.url;
-								photos.splice(index, 1, photo.url)
-								that.$set(that.selectedItem, "photos", photos);
-							} else {
-								var photos = that.selectedItem.photos ? that.selectedItem.photos : [];
-								photos = photos.concat([photo.url]);
-								that.$set(that.selectedItem, "photos", photos);
-							}
-						};
-
-					},
-					removeItemPhotos: function (photo, index) {
-						var that = this;
-
-						var photos = that.selectedItem.photos ? that.selectedItem.photos : [];
-						console.log(photos)
-						// photos[index] = photo.url;
-						photos.splice(index, 1)
-						that.$set(that.selectedItem, "photos", photos);
-
-					},
-					saveCheck: function (item) {
-						if (!item.cateid) {
-							toast.error({
-								message: '商品の分類を选択して下さい'
-							})
-							return false
-						}
-
-
-						if (typeof (item.price) == 'undefined') {
-							toast.error({
-								message: '<%=__('単価')%>が必要です'
-							});
-							return false
-						}
-
-						if (!item.name) {
-							toast.error({
-								message: '<%=__('商品名')%>が必要です'
-							})
-							return false
-						}
-
-
-						if (!item.jan) {
-							toast.error({
-								message: 'JANが必要です'
-							})
-							return false
-						}
-
-						// if(items.batchs){
-						// 	for(let batch of items.batchs){
-						// 		batch.name &&
-						// 	}
-						// }
-						return true
-					},
-
-					cancelItem: function () {
-						this.closeModal()
-					},
-					addItem: function (item) {
-						var self = this;
-						if (!this.saveCheck(item)) {
-							return
-						}
-
-						if (!confirm('追加の確認？')) {
-							return;
-						}
-						request.post('<%=config.homeUrl%>api/shop/' + shopid + '/additem', { item: item }).then(function (res) {
-							self.cancelItem();
-							self.refresh();
-						})
-					},
-					saveItem: function (item) {
-						var self = this;
-
-						if (!this.saveCheck(item)) {
-							return
-						}
-						if (!confirm('<%=__('保存')%>の確認？')) {
-							return;
-						}
-						request.post('<%=config.homeUrl%>api/shop/' + shopid + '/saveitem', { item: item }).then(function (res) {
-							self.cancelItem();
-							self.refresh();
-						})
-					},
-					addItemBatch: function (item) {
-						var batchs = item.batchs || [];
-						batchs.push({
-							name: '',
-							price: ''
-						})
-						this.$set(item, 'batchs', batchs);
-					},
-					subItemBatch: function (item, idx) {
-						if (!confirm("削除の確認？")) {
-							return;
-						};
-						var batchs = item.batchs
-						console.log(idx)
-						batchs.splice(idx, 1);
-						console.log(batchs)
-						this.$set(item, 'batchs', batchs);
-					},
-
-					addItemColor: function (item) {
-						var colors = item.colors || [];
-						colors.push({
-							name: '',
-						})
-						this.$set(item, 'colors', colors);
-					},
-					subItemColor: function (item, idx) {
-						if (!confirm("削除の確認？")) {
-							return;
-						};
-						var colors = item.colors
-						colors.splice(idx, 1);
-						this.$set(item, 'colors', colors);
-					},
 					removeItem: function (item) {
 						var self = this;
 						if (!confirm("削除の確認？")) {
 							return;
 						};
-						request.post('<%=config.homeUrl%>api/shop/' + shopid + '/removeitem', { item: { _id: item._id } }).then(function (res) {
+						request.post('<%=config.homeUrl%>api/shop/' + shopid + '/removeitem', {item: {_id: item._id}}).then(function (res) {
 							self.cancelItem();
 							self.refresh();
 						})
@@ -357,7 +178,7 @@
 					itemMove: function () {
 						var self = this;
 						let cate = this.selectedCate;
-						request.post('<%=config.homeUrl%>api/shop/' + shopid + '/sortitem', { cateid: cate._id, sorts: this.items.map((c) => { return c._id }) }).then(function (res) {
+						request.post('<%=config.homeUrl%>api/shop/' + shopid + '/sortitem', {cateid: cate._id, sorts: this.items.map((c) => {return c._id})}).then(function (res) {
 							self.refresh();
 						})
 					},

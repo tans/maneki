@@ -24,29 +24,29 @@ checkLogin = async (ctx, next) => {
 router.get("/", checkLogin, async (ctx) => {
 	await ctx.redirect(config.homeUrl + "mine/settings");
 	return;
-	let printers = await ctx.db.PRINTER.find({shopid: ctx.state.shop._id});
-	let qrcodes = await ctx.db.QRCODE.find(
-		{shopid: ctx.state.shop._id},
-		{sort: {name: 1}}
-	);
-	qrcodes = qrcodes
-		.map((i) => {
-			i.name = i.name.trim();
-			return i;
-		})
-		.sort(function (a, b) {
-			a.name = a.name || '';
-			b.name = b.name || '';
-			if (a.name.replace(/\d/g, "") == b.name.replace(/\d/g, "")) {
-				return parseInt(a.name.replace(/\D/g, "")) >
-					parseInt(b.name.replace(/\D/g, ""))
-					? 1
-					: -1;
-			} else {
-				return a > b ? 1 : -1;
-			}
-		});
-	await ctx.render("mine/mine", {printers, qrcodes, layout: "mine_layout"});
+	// let printers = await ctx.db.PRINTER.find({shopid: ctx.state.shop._id});
+	// let qrcodes = await ctx.db.QRCODE.find(
+	// 	{shopid: ctx.state.shop._id},
+	// 	{sort: {name: 1}}
+	// );
+	// qrcodes = qrcodes
+	// 	.map((i) => {
+	// 		i.name = i.name.trim();
+	// 		return i;
+	// 	})
+	// 	.sort(function (a, b) {
+	// 		a.name = a.name || '';
+	// 		b.name = b.name || '';
+	// 		if (a.name.replace(/\d/g, "") == b.name.replace(/\d/g, "")) {
+	// 			return parseInt(a.name.replace(/\D/g, "")) >
+	// 				parseInt(b.name.replace(/\D/g, ""))
+	// 				? 1
+	// 				: -1;
+	// 		} else {
+	// 			return a > b ? 1 : -1;
+	// 		}
+	// 	});
+	// await ctx.render("mine/mine", {printers, qrcodes, layout: "mine_layout"});
 });
 router.get("/sign", async (ctx) => {
 	if (ctx.session.shop) {
@@ -75,7 +75,20 @@ router.get("/items", checkLogin, async (ctx) => {
 	await ctx.render("mine/items", {layout: "mine_layout"});
 });
 
+router.get('/item_define', checkLogin, async (ctx)=>{
+	await ctx.render("mine/item_define" , {layout: "mine_layout"})
+})
 
+router.get("/item/:itemid", checkLogin, async (ctx) =>{
+	let itemid = ctx.params.itemid;
+	console.log(itemid)
+	if(itemid == 'new'){
+		itemid = ''
+	}
+
+	ctx.state.itemid = itemid
+	await ctx.render('mine/item_edit', {layout: "mine_layout"});
+})
 router.get("/cates", checkLogin, async (ctx) => {
 	await ctx.render("mine/cates", {layout: "mine_layout"});
 });
