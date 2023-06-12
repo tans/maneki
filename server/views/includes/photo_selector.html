@@ -4,24 +4,24 @@
     <div class="bg-white p1 border-box fixed" style="z-index: 9999;left: 50%;" v-bind:style="pickerStyle">
         <div class="flex py1 items-center items-center border-bottom border--silver relative">
             <div style="flex:1">
-                <button class="btn btn--blue relative overflow-hidden">
+                <button class="btn btn-primary btn-sm relative overflow-hidden">
                     アップロード
                     <input multiple class="absolute top-0 bottom-0 left-0 right-0" style="opacity: 0;"
                         id="global-upload-input" type="file" @change="upload()" />
                 </button>
                 <a target="_blank" class="ml2" href="<%=config.homeUrl%>mine/photo/manage">画像削除</a>
             </div>
-            <button @click="close" class="btn">閉じる</button>
+            <button @click="close" class="btn btn-sm">閉じる</button>
         </div>
         <div v-bind:style="bodyStyle" class="overflow-auto">
             <div class="pt1 gray font-12"> 推奨サイズ800x800, サポート jpg、png フォーマット </div>
             <div class="rounded border my1 border--silver flex items-center" v-if="files.length>0">
                 <img class="m1 dim" v-for="file in files" style="width:40px;height:40px;" v-bind:src="file" />
-                <button style="" class="mx1 btn btn--blue relative" @click="confirmUpload">
+                <button style="" class="mx1 btn btn-sm btn-primary relative" @click="confirmUpload">
                     <%=__('确定')%>
                 </button>
             </div>
-            <img @click="select(photo)" v-for="photo in photos" v-lazy="thumbnail(photo.url)" class="m1 dim"
+            <img @click="select(photo)" v-for="photo in photos" v-lazy="thumbnail(photo.url)" class="inline-block m1 dim"
                 style="width:40px;height:40px;" />
         </div>
     </div>

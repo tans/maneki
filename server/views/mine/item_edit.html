@@ -6,7 +6,7 @@
 
 	<div id="app" v-cloak>
 		<div class="flex p1">
-			<a class="btn btn--white " href="../items">
+			<a class="btn btn-sm " href="../items">
 				<%=__('返回')%>
 			</a>
 		</div>
@@ -47,7 +47,7 @@
 			<div class="flex items-center p1">
 				<span style="width:80px;" class="px1 right-align">
 					状態</span>
-				<select class="select select-bordered select-sm" @name="status" style="flex:1" v-model="selectedItem.status">
+				<select class="select select-bordered select-sm" name="status" style="flex:1" v-model="selectedItem.status">
 					<option value="1">在庫あり</option>
 					<option value="0">在庫切れ</option>
 					<option value="-1">表示しない</option>
@@ -83,7 +83,7 @@
 				<span style="width:80px;" class="px1 right-align">
 					<%=__('分类')%><span class="red">*</span>:
 				</span>
-				<select class="select select-bordered select-sm" @v-model="selectedItem.cateid">
+				<select class="select select-bordered select-sm" v-model="selectedItem.cateid">
 					<option v-for="cate in cates" v-bind:value="cate._id">
 						{{cate.name}}
 					</option>
@@ -115,7 +115,7 @@
 				<span style="width:80px;" class="px1 right-align">カラー:
 				</span>
 				<div>
-					<draggable v-model="selectedItem.colors" handle=".handle">
+					<draggable v-if="selectedItem.colors" v-model="selectedItem.colors"  handle=".handle">
 						<div class="flex items-start p1" v-for="color, idx in selectedItem.colors" v-if="selectedItem.colors">
 							<div style="width: 30px;" class="px1 ">
 								<img src="/img/feather/list.svg" style="width: 14px;" class="p1 handle" />
@@ -142,7 +142,7 @@
 				<span style="width:80px;" class="px1 right-align">バッチ:
 				</span>
 				<div>
-					<draggable v-model="selectedItem.batchs" handle=".handle">
+					<draggable v-model="selectedItem.batchs" v-if="selectedItem.batchs" handle=".handle">
 						<div class="flex items-start p1" v-for="batch, idx in selectedItem.batchs" v-if="selectedItem.batchs">
 							<div style="width: 30px;" class="px1 right-align">
 								<img src="/img/feather/list.svg" style="width: 14px;" class="p1 handle" />
@@ -170,14 +170,14 @@
 			</div>
 		</div>
 		<div class="flex p1">
-			<div class="btn btn--blue " v-if="!selectedItem._id" @click="addItem(selectedItem)">
+			<div class="btn btn-primary btn-sm" v-if="!selectedItem._id" @click="addItem(selectedItem)">
 				<%=__('追加')%>
 			</div>
-			<div class="btn btn--blue " v-if="selectedItem._id" @click="saveItem(selectedItem)">
+			<div class="btn btn-primary btn-sm" v-if="selectedItem._id" @click="saveItem(selectedItem)">
 				<%=__('保存')%>
 			</div>
 			<div style=" flex: 1;">
-				<div class="btn btn--black ml1" v-if="selectedItem._id" @click="removeItem(selectedItem)">
+				<div class="btn btn-error btn-sm ml1" v-if="selectedItem._id" @click="removeItem(selectedItem)">
 					<%=__('删除')%>
 				</div>
 			</div>
@@ -200,7 +200,10 @@
 				return {
 					cates: [],
 					shop: <%& JSON.stringify(shop) %>,
-					selectedItem: {},
+					selectedItem: {
+						colors:[],
+						batchs:[]
+					},
 				}
 			},
 			created: function () {
@@ -242,12 +245,15 @@
 					var self = this;
 					NProgress.start();
 					request.get('<%=config.homeUrl%>api/shop/' + shopid + '/cates').then(function (data) {
+						console.log(data.content.cates)
 						self.cates = data.content.cates;
 					})
 
 					if (itemid) {
-						request.get('<%=config.homeUrl%>api/shop/' + shopid + '/item' + itemid).then(function (data) {
-							self.selectedItem = data.item;
+						request.get('<%=config.homeUrl%>api/shop/' + shopid + '/item/' + itemid).then(function (data) {
+							self.selectedItem = data.content.item;
+
+							self.$forceUpdate();
 							NProgress.done();
 						})
 					}
