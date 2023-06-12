@@ -33,7 +33,10 @@
 					<tbody>
 						<tr v-for="item in items">
 							<td v-if="item_attrs[attr.id].enable && item_attrs[attr.id].list" v-for="attr in attrs">
-								<div>
+								<div v-if="attr.id == 'cateid'">
+									{{cate_obj[item.cateid]? cate_obj[item.cateid].name: ''}}
+								</div>
+								<div v-else>
 									{{item[attr.id]}}
 								</div>
 							</td>
@@ -84,6 +87,7 @@
 						attrs: GLOBAL.attrs,
 						item_attrs: {},
 						cates: [],
+						cate_obj: {},
 						items: [],
 						shop: <%& JSON.stringify(shop) %>,
 						searchWord: '',
@@ -158,6 +162,9 @@
 
 						request.get('<%=config.homeUrl%>api/shop/' + shopid + '/cates').then(function (data) {
 							self.cates = data.content.cates;
+							for (let cate of self.cates) {
+								self.cate_obj[cate._id] = cate;
+							}
 						});
 						let {content: {items}} = await request.post('<%=config.homeUrl%>api/shop/' + shopid + '/items')
 						self.items = items;

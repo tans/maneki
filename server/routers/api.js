@@ -183,7 +183,7 @@ router.post("/shop/:shopid/items", checkLogin, async (ctx) => {
   }
   const query = {
     shopid: monk.id(ctx.params.shopid),
-    cateid: cateid,
+    // cateid: cateid,
     deleted: { $ne: true },
   };
 
