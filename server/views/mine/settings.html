@@ -142,8 +142,8 @@
 
 
 
-		<div v-if="isQrModal || newPrinterModal" @click="closeModal"
-			class="fixed bottom-0 top-0 right-0 left-0 z1 bg-black" style="opacity: 0.5;"></div>
+		<div v-if="isQrModal || newPrinterModal" @click="closeModal" class="fixed bottom-0 top-0 right-0 left-0 z1 bg-black"
+			style="opacity: 0.5;"></div>
 		<div v-if="isQrModal" class="fixed bottom-0 left-0 right-0 z2 bg-white">
 			<div class="mx-auto border-box p1" style="min-height: 100%; max-width: 720px;">
 				<div class="p1">
@@ -289,7 +289,7 @@
 								<%=__('删除')%>
 							</div>
 						</div>
-						<div class="btn btn--blue ml1" @click="savePrinter">
+						<div class="btn btn-primary ml1" @click="savePrinter">
 							<%=__('保存')%>
 						</div>
 						<div class="btn btn--white ml1" @click="closeModal">
@@ -327,13 +327,12 @@
 						<div v-for="banner, i in shop.banners" class="border p1 mb1 rounded border--silver">
 							<div class="relative">
 								<img style="top:-16px;left:-16px;padding: 0;line-height: 0; width: 18px;"
-									src="<%=config.homeUrl%>img/feather/move.svg"
-									class="border circle  absolute p1 handle" />
+									src="<%=config.homeUrl%>img/feather/move.svg" class="border circle  absolute p1 handle" />
 								<img @click="addBanner(banner, i)" v-bind:src="banner.photo | thumbnail"
 									style=" height:60px;margin-left: 60px;" />
 								<div @click="removeBanner(banner,i)" class="border circle absolute"
-									style="top:-16px;right:-16px;padding: 0;line-height: 0;"><img
-										src="/img/feather/x.svg" style="width:18px;height:18px;margin:0;" /></div>
+									style="top:-16px;right:-16px;padding: 0;line-height: 0;"><img src="/img/feather/x.svg"
+										style="width:18px;height:18px;margin:0;" /></div>
 							</div>
 							<div class="flex items-center my1">
 								<div style="width: 60px;">url:</div>
@@ -395,8 +394,7 @@
 				<span style="width:120px;" class="border-box px1">
 					<%=__('公告')%>:
 				</span>
-				<textarea class="border-box p1" name="desc" rows="5" style="flex:1;height:auto"
-					v-model="shop.desc"></textarea>
+				<textarea class="border-box p1" name="desc" rows="5" style="flex:1;height:auto" v-model="shop.desc"></textarea>
 			</div>
 
 			<div class="flex py1 items-center">
@@ -457,11 +455,10 @@
 			<div class="md-flex py1 items-center">
 				<div style="flex:1" class="flex mb2">
 					<span style="width:120px;" class="border-box px1"></span>
-					<div class="btn btn--blue" @click="save">保存</div>
+					<div class="btn btn-md btn-primary" @click="save">保存</div>
 				</div>
-
-				<a class="mr1 btn" href="<%=config.homeUrl%>mine/password">パスワード変更</a>
-				<a class="mr1 btn" href="<%=config.homeUrl%>api/logout">ログアウト</a>
+				<a class="mr1 btn btn-sm" href="<%=config.homeUrl%>mine/password">パスワード変更</a>
+				<a class="mr1 btn btn-sm" href="<%=config.homeUrl%>api/logout">ログアウト</a>
 			</div>
 		</div>
 
@@ -486,7 +483,7 @@
 			methods: {
 				save: function () {
 					axios.post('<%=config.homeUrl%>api/shop/<%=shop._id%>/settings', this.shop).then(function (res) {
-						toast.success({ message: '<%=__("成功")%>' });
+						toast.success({message: '<%=__("成功")%>'});
 					});
 				},
 				selectLogo: function () {
@@ -587,11 +584,11 @@
 					photoSelectorVm.callback = function (photo) {
 						if (index >= 0) {
 							var banners = that.shop.banners ? that.shop.banners : []
-							banners.splice(index, 1, { photo: photo.url, href: '' })
+							banners.splice(index, 1, {photo: photo.url, href: ''})
 							that.$set(that.shop, "banners", banners);
 						} else {
 							var banners = that.shop.banners ? that.shop.banners : [];
-							banners = banners.concat([{ photo: photo.url, href: '' }]);
+							banners = banners.concat([{photo: photo.url, href: ''}]);
 							that.$set(that.shop, "banners", banners);
 						}
 					};

@@ -14,15 +14,15 @@
 			</div>
 			<div class="flex p1">
 				<div style="flex:1">
-					<a class="btn btn--blue btn--s mr1" href="cates">
+					<a class="btn btn-primary btn-sm mr1" href="cates">
 						カテゴリ管理 </a>
-					<a v-if="cates.length" class="btn btn--blue btn--s mr1" href="<%=config.homeUrl%>mine/item/new">
+					<a v-if="cates.length" class="btn btn-primary btn-sm  mr1" href="<%=config.homeUrl%>mine/item/new">
 						<%=__('添加商品')%>
 					</a>
-					<div v-if="cates.length" class="btn btn--blue btn--s mr1" @click="showSearchItem">
+					<div v-if="cates.length" class="btn btn-accent  btn-sm mr1" @click="showSearchItem">
 						商品を検索
 					</div>
-					<a class="btn btn--blue btn--s mr1" href='item_define'>商品仕様</a>
+					<a class="btn btn-accent btn-sm mr1" href='item_define'>商品仕様</a>
 				</div>
 			</div>
 			<div class="flex" v-if="cates.length">
@@ -79,8 +79,9 @@
 
 					};
 				},
-				created: function () {
-					this.refresh()
+				created: async function () {
+					console.log(this)
+					await this.refresh()
 				},
 				filters: {
 					thumbnail: function (url) {
@@ -132,24 +133,18 @@
 						return url;
 					},
 
-					refresh: function (cate) {
+					refresh: async function (cate) {
 						var self = this;
 						NProgress.start();
 
 						request.get('<%=config.homeUrl%>api/shop/' + shopid + '/cates').then(function (data) {
 							self.cates = data.content.cates;
-							if (!self.selectedCate._id) {
-								self.selectedCate = self.cates[0]
-							}
 						});
-								
-											
-														
-																	
-					 request.post('<%=config.homeUrl%>api/shop/' + shopid + '/items', { cateid: self.selectedCate._id }).then(function (data) {
-                self.items = data.content.items;
-                NProgress.done();
-          });
+						let {content: {items}} = await request.post('<%=config.homeUrl%>api/shop/' + shopid + '/items')
+						self.items = items;
+						self.$forceUpdate();
+						NProgress.done();
+					},
 					selectItemPhoto: function () {
 						var that = this;
 						photoSelectorVm.show()

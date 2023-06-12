@@ -116,6 +116,9 @@ router.post("/shop/:shopid/settings", async (ctx) => {
   });
   ctx.success({ shop: updated });
 });
+router.post('/shop/:shopid/item_attrs', async (ctx)=>{
+  
+})
 router.post("/shop/:shopid/status", async (ctx) => {
   console.log(ctx.request.body.shop);
   ctx.request.body.shop.stockStatus = numeral(

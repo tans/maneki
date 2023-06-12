@@ -1,16 +1,17 @@
 <!DOCTYPE html>
-<html>
+<html data-theme="lemonade">
 
 <head>
 	<title>MANEKI</title>
 	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" />
 	<link rel="icon" type="image/x-icon" href="/favicon.ico">
 	<link rel="stylesheet" href="<%=config.cdnUrl%>/css/colors.css" />
-	<link rel="stylesheet" href="<%=config.cdnUrl%>/css/btns.css" />
+	<!--<link rel="stylesheet" href="<%=config.cdnUrl%>/css/btns.css" />-->
 	<link rel="stylesheet" href="<%=config.cdnUrl%>/css/font.css" />
 	<link rel="stylesheet" href="<%=config.homeUrl%>css/jtl.css" />
 	<link rel="stylesheet" href="<%=config.cdnUrl%>/css/basscss.css?v=1" />
 	<link rel="stylesheet" href="<%=config.cdnUrl%>/css/weui.min.css" />
+	<link rel="stylesheet" href="<%=config.cdnUrl%>/css/tailwind.css" />
 	<link rel="stylesheet" href="<%=config.cdnUrl%>/css/iziToast.min.css" />
 
 	<%if(config.dev){%>
@@ -62,12 +63,13 @@
 				<script async src="https://www.googletagmanager.com/gtag/js?id=G-1F98J7W0CL"></script>
 				<script>
 					window.dataLayer = window.dataLayer || [];
-					function gtag() { dataLayer.push(arguments); }
+					function gtag() {dataLayer.push(arguments);}
 					gtag('js', new Date());
 
 					gtag('config', 'G-1F98J7W0CL');
 				</script>
-				<script async defer data-website-id="20913525-856e-49bd-a295-c32c738e0b3e" src="https://stat.dx711.com/umami.js"></script>
+				<script async defer data-website-id="20913525-856e-49bd-a295-c32c738e0b3e"
+					src="https://stat.dx711.com/umami.js"></script>
 
 <body>
 	<div style="max-width:1280px;margin:0 auto;">
@@ -102,7 +104,7 @@
 					<%}%>
 						<a href="<%=config.homeUrl%>mine/qrcodes" style="flex:1" class=" p1 center underline navy">
 							卸売
-						</a> 
+						</a>
 			</div>
 		</div>
 
