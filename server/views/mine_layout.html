@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html data-theme="lemonade">
+<html class="bg-yellow-50" data-theme="lemonade">
 
 <head>
 	<title>MANEKI</title>
@@ -50,10 +50,6 @@
 						height: 3px
 					}
 
-					html {
-						background: #fbf7ed;
-					}
-
 					.mine-main {
 						box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.06);
 						background: #fff;
@@ -62,6 +58,24 @@
 				<!-- Google tag (gtag.js) -->
 				<script async src="https://www.googletagmanager.com/gtag/js?id=G-1F98J7W0CL"></script>
 				<script>
+					let GLOBAL = {
+
+						attrs: [
+							{id: 'jan', name: 'jan/id', enable: true, list: true, show: true, print: false},
+							{id: 'name', name: '名前', enable: true, list: true, show: true, print: true},
+							{id: 'cateid', name: 'カテゴリー', enable: true, list: true, show: true, print: false},
+							{id: 'price', name: '単価', enable: true, list: true, show: true, print: true},
+							{id: 'stock', name: '在庫数', enable: true, list: true, show: true, print: true},
+							{id: 'desc', name: '説明', enable: true, list: true, show: true, print: false},
+							{id: 'colors', name: 'カラー', enable: true, list: true, show: true, print: false},
+							{id: 'batchs', name: 'バッチ', enable: true, list: true, show: true, print: false},
+							{id: 'code', name: '商品コード', enable: true, list: true, show: true, print: false},
+							{id: 'role', name: 'キャラ', enable: true, list: true, show: true, print: false},
+							{id: 'size', name: 'サイズ', enable: true, list: true, show: true, print: false},
+							{id: 'photo', name: '写真', enable: true, list: true, show: true, print: false},
+							{id: 'photos', name: '他の写真', enable: true, list: true, show: true, print: false},
+						],
+					}
 					window.dataLayer = window.dataLayer || [];
 					function gtag() {dataLayer.push(arguments);}
 					gtag('js', new Date());
@@ -152,7 +166,7 @@
 						</a>
 
 			</div>
-			<div style="flex:1" class="mine-main p1 m1">
+			<div style="flex:1" class="mine-main p-2 m-2 mt-8">
 				<%- body %>
 			</div>
 		</div>

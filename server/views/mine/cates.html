@@ -15,32 +15,30 @@
 		<div class="m1 p1">
 			<draggable v-model="cates" handle=".handle" @change="cateMove()">
 
-				<div v-if="!cate.parentid" v-for="(cate,index) in cates" class="my1 border border--silver rounded" >
-					
-					<div   :class="{vhidden: cate.status == 0}"
-						class="dim bold flex p1 items-center" @click="showEditCate(cate)">
-							<img src="<%=config.homeUrl%>img/feather/list.svg" style="width: 14px"
-							class="p1 handle" />
-							<div>
-								<img class="rounded" style="width: 40px; height:40px" v-lazy="thumbnail(cate.photo)" /></div>
-							<div>
-								<!-- <div class="gray" v-if="cate.parentid">上位:{{cate.parentid|catename}} </div> -->
-								{{index+1}}. {{cate.name}} <span v-if="cate.cnt">[{{cate.cnt}}]</span>
-							</div>
+				<div v-if="!cate.parentid" v-for="(cate,index) in cates" class="my1 border border--silver rounded">
+
+					<div :class="{vhidden: cate.status == 0}" class="dim bold flex p1 items-center" @click="showEditCate(cate)">
+						<img src="<%=config.homeUrl%>img/feather/list.svg" style="width: 14px" class="p1 handle" />
+						<div>
+							<img class="rounded" style="width: 40px; height:40px" v-lazy="thumbnail(cate.photo)" />
+						</div>
+						<div>
+							<!-- <div class="gray" v-if="cate.parentid">上位:{{cate.parentid|catename}} </div> -->
+							{{index+1}}. {{cate.name}} <span v-if="cate.cnt">[{{cate.cnt}}]</span>
+						</div>
 					</div>
 
 
 					<draggable v-model="cates" handle=".handle" @change="cateMove()">
-						<div  class="mx2" v-for="(subcate,subindex) in cates" v-if="subcate.parentid == cate._id"> 
-							<div  :class="{vhidden: subcate.status == 0}"
-							class="dim bold flex p1 items-center" @click="showEditCate(subcate)">
-									<img src="<%=config.homeUrl%>img/feather/minus.svg" style="width: 14px"
-									class="p1 handle" />
-									<div><img class="rounded" style="width: 30px; height:30px" v-lazy="thumbnail(subcate.photo)" /></div>
-									<div>
-										<!-- <div class="gray" v-if="subcate.parentid">上位:{{subcate.parentid|catename}} </div> -->
-										{{subindex+1}}. {{subcate.name}} <span v-if="subcate.cnt">[{{subcate.cnt}}]</span>
-									</div>
+						<div class="mx2" v-for="(subcate,subindex) in cates" v-if="subcate.parentid == cate._id">
+							<div :class="{vhidden: subcate.status == 0}" class="dim bold flex p1 items-center"
+								@click="showEditCate(subcate)">
+								<img src="<%=config.homeUrl%>img/feather/minus.svg" style="width: 14px" class="p1 handle" />
+								<div><img class="rounded" style="width: 30px; height:30px" v-lazy="thumbnail(subcate.photo)" /></div>
+								<div>
+									<!-- <div class="gray" v-if="subcate.parentid">上位:{{subcate.parentid|catename}} </div> -->
+									{{subindex+1}}. {{subcate.name}} <span v-if="subcate.cnt">[{{subcate.cnt}}]</span>
+								</div>
 							</div>
 						</div>
 					</draggable>
@@ -50,7 +48,7 @@
 			</draggable>
 			<!-- <div class="p1 underline bold">未設定[{{nocates.length}}]</div> -->
 		</div>
-		
+
 		<div class="weui-mask" v-if="cateModal" @click="closeModal"></div>
 		<div v-if="cateModal" class="weui-half-screen-dialog weui-half-screen-dialog_bottom-fixed">
 			<div class="weui-half-screen-dialog__hd">
@@ -76,17 +74,16 @@
 						<div class="flex items-center full p1">
 							<span style="width: 80px" class="px1 right-align">
 								上位:
-							</span> 
-							<select v-model="selectedCate.parentid">
-								<option
-									value="">
+							</span>
+							<select class="select select-bordered select-sm" @v-model="selectedCate.parentid">
+								<option value="">
 									空
 								</option>
 								<option v-if="!cate.parentid" v-for="cate in cates" v-bind:value="cate._id">
 									{{cate.name}}
 								</option>
 							</select>
-						</div> 
+						</div>
 
 						<div class="flex items-start p1">
 							<span style="width:80px;" class="px1 right-align">
@@ -99,15 +96,15 @@
 									style="top:-8px;right:-8px;padding: 0;line-height: 0;"><img src="/img/feather/x.svg"
 										style="width:18px;height:18px;margin:0;" /></div>
 							</div>
-							<img v-else @click="selectCatePhoto()" src='/img/plus.png'
-								style="width:60px;height:60px;" />
+							<img v-else @click="selectCatePhoto()" src='/img/plus.png' style="width:60px;height:60px;" />
 						</div>
 
 						<div class="flex items-center full p1">
 							<span style="width: 80px" class="px1 right-align">
 								<%=__('状態')%>:
 							</span>
-							<select class="full" name="status" style="flex: 1" v-model="selectedCate.status">
+							<select class="select select-bordered select-sm" name="status" style="flex: 1"
+								v-model="selectedCate.status">
 								<option value="1">発売</option>
 								<option value="0">販売終了</option>
 							</select>
@@ -162,10 +159,10 @@
 				this.refresh()
 			},
 			filters: {
-				catename: function(cateid){
+				catename: function (cateid) {
 					let name = cateid;
-					for(let cate of window.cates){
-						if(cate._id == cateid){
+					for (let cate of window.cates) {
+						if (cate._id == cateid) {
 							name = cate.name
 						}
 					}
@@ -216,7 +213,7 @@
 
 				showAddCate: function () {
 					this.cateModal = true;
-					this.selectedCate = { status: 1 };
+					this.selectedCate = {status: 1};
 				},
 
 				selectCatePhoto: function () {
@@ -237,7 +234,7 @@
 					if (!confirm('追加の確認？')) {
 						return;
 					}
-					request.post('<%=config.homeUrl%>api/shop/' + shopid + '/addcate', { cate: cate }).then(function (res) {
+					request.post('<%=config.homeUrl%>api/shop/' + shopid + '/addcate', {cate: cate}).then(function (res) {
 						self.cancelCate();
 						self.refresh();
 					})
@@ -247,7 +244,7 @@
 					if (!confirm('<%=__('保存')%>の確認？')) {
 						return;
 					}
-					request.post('<%=config.homeUrl%>api/shop/' + shopid + '/savecate', { cate: cate }).then(function (res) {
+					request.post('<%=config.homeUrl%>api/shop/' + shopid + '/savecate', {cate: cate}).then(function (res) {
 						self.cancelCate();
 						self.refresh();
 					})
@@ -257,14 +254,14 @@
 					if (!confirm("削除の確認？")) {
 						return;
 					};
-					request.post('<%=config.homeUrl%>api/shop/' + shopid + '/removecate', { cate: cate }).then(function (res) {
+					request.post('<%=config.homeUrl%>api/shop/' + shopid + '/removecate', {cate: cate}).then(function (res) {
 						self.cancelCate();
 						self.refresh();
 					})
 				},
 				cateMove: function () {
 					var self = this;
-					request.post('<%=config.homeUrl%>api/shop/' + shopid + '/sortcate', { sorts: this.cates.map((c) => { return c._id }) }).then(function (res) {
+					request.post('<%=config.homeUrl%>api/shop/' + shopid + '/sortcate', {sorts: this.cates.map((c) => {return c._id})}).then(function (res) {
 						self.refresh();
 					})
 				},

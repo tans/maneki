@@ -11,7 +11,7 @@
 				<div style="width: 120px;">
 					<%=__('営業')%> :
 				</div>
-				<select @change="changeStatus" v-model="shop.status">
+				<select class="select select-bordered select-sm" @change="changeStatus" v-model="shop.status">
 					<option value="1">
 						<%=__('开启')%>
 					</option>
@@ -25,7 +25,7 @@
 				<div style="width: 120px;">
 					<%=__('在庫')%> :
 				</div>
-				<select @change="changeStatus" v-model="shop.stockStatus">
+				<select class="select select-bordered select-sm" @change="changeStatus" v-model="shop.stockStatus">
 					<option value="1">
 						<%=__('开启')%>
 					</option>
@@ -40,7 +40,7 @@
 				<div style="width: 120px;">
 					<%=__('文字サイズ')%> :
 				</div>
-				<select @change="changeStatus" v-model="shop.fontsize">
+				<select class="select select-bordered select-sm" @change="changeStatus" v-model="shop.fontsize">
 					<option value="13">
 						<%=__('小')%>
 					</option>
@@ -71,7 +71,7 @@
 				<div style="width: 120px;">
 					<%=__('基本情報')%> :
 				</div>
-				<select @change="changeStatus" v-model="shop.showInfo">
+				<select class="select select-bordered select-sm" @change="changeStatus" v-model="shop.showInfo">
 					<option value="1">
 						<%=__('表示')%>
 					</option>

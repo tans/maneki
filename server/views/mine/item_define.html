@@ -1,11 +1,15 @@
 <div id="app" v-cloak>
+  <div class="p-2">
+    <a class="btn btn btn-sm" href="items">返回</a>
+  </div>
   <table class="table">
     <thead>
       <tr>
         <th>フィールド</th>
         <th>使用</th>
+        <th>顧客見せる</th>
+        <th>リスト表示</th>
         <th>印刷</th>
-        <th>表示</th>
       </tr>
     </thead>
     <tbody>
@@ -13,10 +17,14 @@
         <td>{{attr.name}}</td>
         <td><input type="checkbox" v-model="item_attrs[attr.id].enable" /></td>
         <td><input type="checkbox" v-model="item_attrs[attr.id].show" /></td>
+        <td><input type="checkbox" v-model="item_attrs[attr.id].list" /></td>
         <td><input type="checkbox" v-model="item_attrs[attr.id].print" /></td>
       </tr>
     </tbody>
   </table>
+  <div class="p-2">
+    <button class="btn btn-primary btn-sm" @click="save()">保存</button>
+  </div>
 </div>
 
 <script>
@@ -25,12 +33,7 @@
     el: '#app',
     data: function () {
       return {
-        attrs: [
-          {id: 'jan', name: 'jan/id', enable: true, show: true, print: false},
-          {id: 'name', name: '名前', enable: true, show: true, print: true},
-          {id: 'cateid', name: 'カテゴリー', enable: true, show: true, print: false},
-          {id: 'price', name: 'カ価', enable: true, show: true, print: true},
-        ],
+        attrs: GLOBAL.attrs,
         item_attrs: {},
         shop: <%& JSON.stringify(shop) %>,
       }
@@ -49,11 +52,14 @@
       await this.refresh()
     },
     methods: {
-      refresh: async () => {
+      refresh: async function () {
 
       },
-      save: async () => {
-        request.post("<%=config.homeUrl%>api/shop")
+      save: async function () {
+        await request.post('<%=config.homeUrl%>api/shop/' + shopid + '/item_attrs', {
+          item_attrs: this.item_attrs
+        })
+        // location.href = "items"
       }
     }
   })

@@ -47,7 +47,7 @@
 			<div class="flex items-center p1">
 				<span style="width:80px;" class="px1 right-align">
 					状態</span>
-				<select name="status" style="flex:1" v-model="selectedItem.status">
+				<select class="select select-bordered select-sm" @name="status" style="flex:1" v-model="selectedItem.status">
 					<option value="1">在庫あり</option>
 					<option value="0">在庫切れ</option>
 					<option value="-1">表示しない</option>
@@ -83,7 +83,7 @@
 				<span style="width:80px;" class="px1 right-align">
 					<%=__('分类')%><span class="red">*</span>:
 				</span>
-				<select v-model="selectedItem.cateid">
+				<select class="select select-bordered select-sm" @v-model="selectedItem.cateid">
 					<option v-for="cate in cates" v-bind:value="cate._id">
 						{{cate.name}}
 					</option>

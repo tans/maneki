@@ -1,13 +1,9 @@
 <%- include('../includes/photo_selector'); -%>
 	<%- include('../includes/item_selector'); -%>
-
-
 		<script src="<%=config.homeUrl%>js/Sortable.min.js"> </script>
 		<!-- CDNJS :: Vue.Draggable (https://cdnjs.com/) -->
 		<script src="<%=config.homeUrl%>js/vuedraggable.umd.min.js"></script>
-
 		<div id="app" v-cloak>
-
 			<div class="flex p1 justify-end items-center">
 				<a v-if="shop.stockStatus==1" class="bold underline mx1" href="<%=config.homeUrl%>mine/items_stock">在庫を同期</a>
 				<a class="bold underline" href="<%=config.homeUrl%>mine/items_csv">インポート/エクスポート</a>
@@ -26,36 +22,49 @@
 				</div>
 			</div>
 			<div class="flex" v-if="cates.length">
-				<div class="m1 p1" style="flex:1">
-					<div>
-						<div class="bold px1 flex items-center">
-							<div style="flex:1">
-								<%=__('商品')%>
-									<%=__('名称')%>
-							</div>
-							<div>
-								<%=__('税抜き価格')%>
-							</div>
-						</div>
-						<draggable v-model="items" handle=".handle" @change="itemMove()">
-							<div @click="showEditItem(item)" :class="{vhidden: item.status == 0}" v-for="(item,index) in items"
-								v-if="!item.hide" class="dim flex items-center">
-								<img src="<%=config.homeUrl%>img/feather/list.svg" style="width: 14px;" class="p1 handle" />
-								<div class="p1" v-if="item.photo">
-									<img v-lazy="thumbnail(item.photo)" style="width:60px;height:60px" />
+				<table class="table table-zebra table-xs">
+					<thead>
+						<tr>
+							<td v-if="item_attrs[attr.id].enable && item_attrs[attr.id].list" v-for="attr in attrs">
+								{{item_attrs[attr.id].name}}
+							</td>
+						</tr>
+					</thead>
+					<tbody>
+						<tr v-for="item in items">
+							<td v-if="item_attrs[attr.id].enable && item_attrs[attr.id].list" v-for="attr in attrs">
+								<div>
+									{{item[attr.id]}}
 								</div>
-								<div class="bold p1" style="flex:1">
-									<div style="flex:1">{{index+1}}. {{item.name}}</div>
-									<div class="font-12 gray">{{ {'1':'在庫あり', '0': '在庫切れ', '-1': '表示しない'}[item.status]}}
-										<span class="green">{{item.role?"キャラ "+item.role: ''}}</span>
-									</div>
-									<div class="font-12 gray">{{item.desc}}</div>
-								</div>
-								<div class="p1">¥{{item.price}}</div>
-							</div>
-						</draggable>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+				<!--
+					<div style="flex:1">
+						<%=__('商品')%>
+							<%=__('名称')%>
 					</div>
-				</div>
+					<div>
+						<%=__('税抜き価格')%>
+					</div>
+				<draggable v-model="items" handle=".handle" @change="itemMove()">
+					<div @click="showEditItem(item)" :class="{vhidden: item.status == 0}" v-for="(item,index) in items"
+						v-if="!item.hide" class="dim flex items-center">
+						<img src="<%=config.homeUrl%>img/feather/list.svg" style="width: 14px;" class="p1 handle" />
+						<div class="p1" v-if="item.photo">
+							<img v-lazy="thumbnail(item.photo)" style="width:60px;height:60px" />
+						</div>
+						<div class="bold p1" style="flex:1">
+							<div style="flex:1">{{index+1}}. {{item.name}}</div>
+							<div class="font-12 gray">{{ {'1':'在庫あり', '0': '在庫切れ', '-1': '表示しない'}[item.status]}}
+								<span class="green">{{item.role?"キャラ "+item.role: ''}}</span>
+							</div>
+							<div class="font-12 gray">{{item.desc}}</div>
+						</div>
+						<div class="p1">¥{{item.price}}</div>
+					</div>
+				</draggable>-->
 			</div>
 		</div>
 		<script src="<%=config.homeUrl%>js/vue-lazyload.js"></script>
@@ -72,6 +81,8 @@
 				el: "#app",
 				data: function () {
 					return {
+						attrs: GLOBAL.attrs,
+						item_attrs: {},
 						cates: [],
 						items: [],
 						shop: <%& JSON.stringify(shop) %>,
@@ -81,6 +92,14 @@
 				},
 				created: async function () {
 					console.log(this)
+					let self = this;
+					this.item_attrs = this.shop.item_attrs || this.item_attrs;
+
+					this.attrs.forEach((attr) => {
+						if (!self.item_attrs[attr.id]) {
+							self.item_attrs[attr.id] = attr;
+						}
+					})
 					await this.refresh()
 				},
 				filters: {

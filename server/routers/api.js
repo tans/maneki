@@ -116,9 +116,13 @@ router.post("/shop/:shopid/settings", async (ctx) => {
   });
   ctx.success({ shop: updated });
 });
-router.post('/shop/:shopid/item_attrs', async (ctx)=>{
-  
-})
+router.post("/shop/:shopid/item_attrs", async (ctx) => {
+  let { item_attrs } = ctx.request.body;
+  await db.SHOP.findOneAndUpdate(ctx.params.shopid, {
+    $set: { item_attrs },
+  });
+  ctx.success("ok");
+});
 router.post("/shop/:shopid/status", async (ctx) => {
   console.log(ctx.request.body.shop);
   ctx.request.body.shop.stockStatus = numeral(
