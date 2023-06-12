@@ -21,8 +21,8 @@
 					<a class="btn btn-accent btn-sm mr1" href='item_define'>商品仕様</a>
 				</div>
 			</div>
-			<div class="flex" v-if="cates.length">
-				<table class="table table-zebra table-xs">
+			<div class="overflow-x-auto" v-if="cates.length">
+				<table class="table table-zebra table-xs table-pin-rows table-pin-cols">
 					<thead>
 						<tr>
 							<td v-if="item_attrs[attr.id].enable && item_attrs[attr.id].list" v-for="attr in attrs">
@@ -158,8 +158,7 @@
 
 					refresh: async function (cate) {
 						var self = this;
-						NProgress.start();
-
+						NProgress.start()
 						request.get('<%=config.homeUrl%>api/shop/' + shopid + '/cates').then(function (data) {
 							self.cates = data.content.cates;
 							for (let cate of self.cates) {
