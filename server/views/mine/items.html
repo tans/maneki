@@ -3,7 +3,7 @@
 		<script src="<%=config.homeUrl%>js/Sortable.min.js"> </script>
 		<!-- CDNJS :: Vue.Draggable (https://cdnjs.com/) -->
 		<script src="<%=config.homeUrl%>js/vuedraggable.umd.min.js"></script>
-		<div id="app" v-cloak>
+		<div id="app" class="max-w-full" v-cloak>
 			<div class="flex p1 justify-end items-center">
 				<a v-if="shop.stockStatus==1" class="bold underline mx1" href="<%=config.homeUrl%>mine/items_stock">在庫を同期</a>
 				<a class="bold underline" href="<%=config.homeUrl%>mine/items_csv">インポート/エクスポート</a>
@@ -22,12 +22,12 @@
 				</div>
 			</div>
 			<div class="overflow-x-auto" v-if="cates.length">
-				<table class="table table-zebra table-xs table-pin-rows table-pin-cols">
+				<table class="table table-zebra table-xs table-pin-rows">
 					<thead>
 						<tr>
-							<td v-if="item_attrs[attr.id].enable && item_attrs[attr.id].list" v-for="attr in attrs">
+							<th v-if=" item_attrs[attr.id].enable && item_attrs[attr.id].list" v-for="attr in attrs">
 								{{item_attrs[attr.id].name}}
-							</td>
+							</th>
 						</tr>
 					</thead>
 					<tbody>

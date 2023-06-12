@@ -2308,6 +2308,18 @@ html {
   display: none;
 }
 
+.h-96 {
+  height: 24rem;
+}
+
+.w-96 {
+  width: 24rem;
+}
+
+.max-w-full {
+  max-width: 100%;
+}
+
 .flex-wrap {
   flex-wrap: wrap;
 }
