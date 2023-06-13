@@ -129,6 +129,15 @@ module.exports = {
 						? item.color.code
 						: toStr(item2.code)
 				} ${item.name}`;
+				tmpl2 += start + '<BR>';
+
+				
+				let info = '';
+
+				// if(shop?.item_attrs?['stock']?.enable){
+
+					
+				// }
 				tmpl2 += fixLength(start, 62 - getLength(end)) + end + "<BR>";
 			})
 		);
