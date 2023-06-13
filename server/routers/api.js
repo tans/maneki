@@ -940,8 +940,8 @@ router.post("/items/import", checkLogin, async (ctx) => {
       maped.code = trim(i[columns["商品コード"][0]]);
       maped.name = trim(i[columns["商品名"][0]]);
       maped.role = trim(i[columns["キャラ"][0]]);
-      maped.price = i[columns["単価"][0]] || 0;
-      maped.size = trim(i[columns["サイズ"][0]]);
+      maped.price = numeral(i[columns["単価"][0]] || 0).value();
+      maped.size = numeral(trim(i[columns["サイズ"][0]])).value();
       maped.desc = i[columns["説明"][0]];
       maped.stock = numeral(i[columns["在庫数"][0]]).value();
 

@@ -1,0 +1,106 @@
+ [
+    {
+      "id": "name",
+      "name": "名前",
+      "enable": true,
+      "list": true,
+      "show": true,
+      "print": true
+    },
+    {
+      "id": "jan",
+      "name": "jan/id",
+      "enable": true,
+      "list": true,
+      "show": true,
+      "print": false
+    },
+    {
+      "id": "cateid",
+      "name": "カテゴリー",
+      "enable": true,
+      "list": true,
+      "show": true,
+      "print": false
+    },
+    {
+      "id": "price",
+      "name": "単価",
+      "enable": true,
+      "list": true,
+      "show": true,
+      "print": true
+    },
+    {
+      "id": "stock",
+      "name": "在庫数",
+      "enable": true,
+      "list": true,
+      "show": true,
+      "print": true
+    },
+    {
+      "id": "desc",
+      "name": "説明",
+      "enable": true,
+      "list": true,
+      "show": true,
+      "print": false
+    },
+    {
+      "id": "colors",
+      "name": "カラー",
+      "enable": true,
+      "list": true,
+      "show": true,
+      "print": false
+    },
+    {
+      "id": "batchs",
+      "name": "バッチ",
+      "enable": true,
+      "list": true,
+      "show": true,
+      "print": false
+    },
+    {
+      "id": "code",
+      "name": "商品コード",
+      "enable": true,
+      "list": true,
+      "show": true,
+      "print": false
+    },
+    {
+      "id": "role",
+      "name": "キャラ",
+      "enable": true,
+      "list": true,
+      "show": true,
+      "print": false
+    },
+    {
+      "id": "size",
+      "name": "サイズ",
+      "enable": true,
+      "list": true,
+      "show": true,
+      "print": false
+    },
+    {
+      "id": "photo",
+      "name": "写真",
+      "enable": true,
+      "list": true,
+      "show": true,
+      "print": false
+    },
+    {
+      "id": "photos",
+      "name": "他の写真",
+      "enable": true,
+      "list": true,
+      "show": true,
+      "print": false
+    }
+  ]

@@ -13,7 +13,7 @@ const db = require("./db");
 const mount = require("koa-mount");
 const app = new koa();
 const session = require("koa-session");
-
+const attrs = require('./attrs');
 app.keys = ["maneki-miaodan"];
 
 render(app, {
@@ -33,6 +33,7 @@ app.use(async (ctx, next) => {
 	ctx.db = db;
 	ctx.cache = cache;
 	ctx.state.__ = __;
+	ctx.state.attrs = attrs;
 	ctx.state.config = config;
 	ctx.error = (message) => {
 		ctx.body = {
