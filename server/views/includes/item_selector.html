@@ -33,14 +33,8 @@
           <img v-lazy="thumbnail(item.photo)" style="width: 60px; height: 60px" class="m-2 rounded" />
         </div>
         <div class="weui-cell_bd">
-          <div class="bold font-12" style="flex: 1">
+          <div class="bold font-12">
             <div style="flex: 1">{{index+1}}. {{item.name}}</div>
-            <div class="font-12 gray">
-              {{ {'1':'在庫あり', '0': '在庫切れ', '-1':
-              '表示しない'}[item.status]}}
-              <span class="green">{{item.role?"キャラ "+item.role: ''}}</span>
-            </div>
-            <div class="font-12 gray">{{item.desc}}</div>
           </div>
         </div>
         <!--  <div class="weui-cell_ft">
