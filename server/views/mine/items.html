@@ -217,7 +217,8 @@
 						itemSelectorVm.showFlag = true
 						itemSelectorVm.callback = (item) => {
 							itemSelectorVm.showFlag = false;
-							self.showEditItem(item);
+							location.href = 'item/' + item._id
+							// self.showEditItem(item);
 						}
 					}
 				}
