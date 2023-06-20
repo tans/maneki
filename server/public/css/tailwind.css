@@ -2432,8 +2432,16 @@ html {
   padding: 0.5rem;
 }
 
+.p-4 {
+  padding: 1rem;
+}
+
 .text-center {
   text-align: center;
+}
+
+.font-black {
+  font-weight: 900;
 }
 
 .underline {

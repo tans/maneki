@@ -25,13 +25,16 @@
 				<table class="table table-zebra table-xs table-pin-rows">
 					<thead>
 						<tr>
+							<th></th>
 							<th v-if=" item_attrs[attr.id].enable && item_attrs[attr.id].list" v-for="attr in attrs">
 								{{item_attrs[attr.id].name}}
 							</th>
 						</tr>
 					</thead>
 					<tbody>
-						<tr v-for="item in items">
+						<tr v-for="item , i in items">
+							<td class="font-black">{{i+1}}
+							<td>
 							<td v-if="item_attrs[attr.id].enable && item_attrs[attr.id].list" v-for="attr in attrs">
 								<div v-if="attr.id == 'cateid'">
 									{{cate_obj[item.cateid]? cate_obj[item.cateid].name: ''}}
