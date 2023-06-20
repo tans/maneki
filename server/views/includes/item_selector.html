@@ -15,8 +15,8 @@
       <div role="combobox" class="weui-search-bar__form">
         <div class="weui-search-bar__box">
           <i class="weui-icon-search"></i>
-          <input v-on:keyup.enter="search" v-model.lazy="keyword" type="search" aria-controls="searchResult"
-            class="weui-search-bar__input" placeholder="検索" required="" />
+          <input v-on:keyup.esc="close" v-on:keyup.enter="search" v-model.lazy="keyword" type="search"
+            aria-controls="searchResult" class="weui-search-bar__input" placeholder="検索" required="" />
           <!-- <a href="javascript:" role="button" title="消去" class="weui-icon-clear" id="searchClear"
                         wah-hotarea="click"></a> -->
         </div>
