@@ -165,7 +165,7 @@ router.post("/shop/:shopid/searchitems", checkLogin, async (ctx) => {
 
 router.get("/shop/:shopid/item/:itemid", checkLogin, async (ctx) => {
   let { itemid } = ctx.request.body;
-  const item = await db.ITEM.findOne(itemid);
+  const item = await db.ITEM.findOne(monk.id(itemid));
   return ctx.success({ item });
 });
 router.post("/shop/:shopid/items", checkLogin, async (ctx) => {
