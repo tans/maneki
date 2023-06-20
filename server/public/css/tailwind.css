@@ -2355,6 +2355,10 @@ html {
   display: none;
 }
 
+.w-8 {
+  width: 2rem;
+}
+
 .max-w-full {
   max-width: 100%;
 }
@@ -2440,8 +2444,9 @@ html {
   text-align: center;
 }
 
-.font-black {
-  font-weight: 900;
+.text-black {
+  --tw-text-opacity: 1;
+  color: rgb(0 0 0 / var(--tw-text-opacity));
 }
 
 .underline {
