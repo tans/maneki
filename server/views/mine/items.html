@@ -37,7 +37,7 @@
 									{{cate_obj[item.cateid]? cate_obj[item.cateid].name: ''}}
 								</div>
 								<div v-else-if="attr.id == 'name'">
-									<a v-bind:href="'item/'+item._id" class="link">{{item.name}}</a>
+									<a v-bind:href="'item/'+item._id" target="_blank" class="link">{{item.name}}</a>
 								</div>
 								<div v-else>
 									{{item[attr.id]}}
