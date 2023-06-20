@@ -8,7 +8,7 @@ const DB1 = monk(
 var doAsync = async function () {
 	let items = await DB1.get("z03_item").find({
 		price: {'$type': 'string'}
-	}, {limit:1});
+	});
 
 	for (let item of items) {
 		item = await DB1.get("z03_item").findOneAndUpdate(
