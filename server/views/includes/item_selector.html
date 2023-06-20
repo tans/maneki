@@ -69,6 +69,7 @@
       },
       search: function () {
         let self = this;
+        self.showTips = false
         request
           .post(
             "<%=config.homeUrl%>api/shop/<%=shop._id%>/searchitems",
@@ -77,11 +78,11 @@
             }
           )
           .then(function (res) {
+            self.showTips = true;
             self.items = res.content.items;
           });
       },
       selectItem: function (item) {
-        this.showTips = true;
         if (this.callback) {
           this.callback(item);
         }
