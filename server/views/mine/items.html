@@ -43,6 +43,9 @@
 								<div v-else-if="attr.id == 'name'">
 									<a v-bind:href="'item/'+item._id" target="_blank" class="link">{{item.name}}</a>
 								</div>
+								<div v-else-if="attr.id == 'photo'">
+									<img style="width:32px;height:32px" v-lazy="thumbnail(item.photo)" />
+								</div>
 								<div v-else>
 									{{item[attr.id]}}
 								</div>
