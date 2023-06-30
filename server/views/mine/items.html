@@ -17,14 +17,6 @@ include('../includes/item_selector'); -%>
 	</div>
 
 	<div class="flex p1">
-		<select v-model="searchCateid">
-			<option v-bind:value="cate._id" v-for="cate in cates">
-				{{cate.name}}
-			</option>
-		</select>
-		<input placeholder="商品を検索" v-model="searchWord" />
-	</div>
-	<div class="flex p1">
 		<div style="flex: 1">
 			<a class="btn btn-primary btn-sm mr1" href="cates">
 				カテゴリ管理
@@ -42,6 +34,20 @@ include('../includes/item_selector'); -%>
 			<a class="btn btn-accent btn-sm mr1" href="item_define">商品仕様</a>
 		</div>
 	</div>
+
+	<div class="flex p1">
+		<select v-model="searchCateid">
+			<option v-bind:value="cate._id" v-for="cate in cates">
+				{{cate.name}}
+			</option>
+		</select>
+		<input
+			class="mx-2"
+			type="text"
+			placeholder="商品を検索"
+			v-model="searchWord"
+		/>
+	</div>
 	<div class="overflow-x-auto" v-if="cates.length">
 		<table class="table table-zebra table-xs table-pin-rows">
 			<thead>
@@ -58,7 +64,7 @@ include('../includes/item_selector'); -%>
 			<tbody>
 				<tr
 					v-for="item , i in items"
-					v-if="(!searchCateid || (item.cateid == searchCateid )) && (!searchWord || (item.name.indexOf(searchWord)>0 || item.jan?.indexOf(searchWord) || item.desc?.indexOf(searchWord)))"
+					v-if="(!searchCateid || (item.cateid == searchCateid )) && (!searchWord || (item.name.indexOf(searchWord)>0 || item.jan?.indexOf(searchWord)>0 || item.desc?.indexOf(searchWord)>0))"
 				>
 					<td class="w-8">
 						<span class="text-black">{{i+1}} </span>
