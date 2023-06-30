@@ -36,13 +36,17 @@ include('../includes/item_selector'); -%>
 	</div>
 
 	<div class="flex p1">
-		<select v-model="searchCateid">
+		<select
+			class="mr-2 select select-bordered select-sm"
+			v-model="searchCateid"
+		>
+			<option value="-1">すべて</option>
 			<option v-bind:value="cate._id" v-for="cate in cates">
 				{{cate.name}}
 			</option>
 		</select>
 		<input
-			class="mx-2"
+			class="ml-2"
 			type="text"
 			placeholder="商品を検索"
 			v-model="searchWord"
