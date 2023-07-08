@@ -35,9 +35,9 @@ include('../includes/item_selector'); -%>
 		</div>
 	</div>
 
-	<div class="flex p1">
+	<div class="flex p1 items-center">
 		<select
-			class="mr-2 select select-bordered select-sm"
+			class="mr-2 mr select select-bordered select-sm"
 			v-model="searchCateid"
 		>
 			<option value="-1">すべて</option>
@@ -46,8 +46,9 @@ include('../includes/item_selector'); -%>
 			</option>
 		</select>
 		<input
-			class="ml-2"
+			class="ml  input input-sm "
 			type="text"
+		style="height:2em;margin-left:10px;"	
 			placeholder="商品を検索"
 			v-model="searchWord"
 		/>
