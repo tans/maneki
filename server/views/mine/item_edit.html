@@ -327,20 +327,22 @@
 			<button class="btn" @click="detailSetting">詳細設定</button>
 		</div>
 	</div>
-	<div class="flex p1">
-		<div
-			class="btn btn-primary btn-sm"
-			v-if="!selectedItem._id"
-			@click="addItem(selectedItem)"
-		>
-			<%=__('追加')%>
-		</div>
-		<div
-			class="btn btn-primary btn-sm"
-			v-if="selectedItem._id"
-			@click="saveItem(selectedItem)"
-		>
-			<%=__('保存')%>
+	<div class="flex p1 w-full">
+		<div style="width: 120px" class="flex-1">
+			<div
+				class="btn btn-primary btn-sm"
+				v-if="!selectedItem._id"
+				@click="addItem(selectedItem)"
+			>
+				<%=__('追加')%>
+			</div>
+			<div
+				class="btn btn-primary btn-sm"
+				v-if="selectedItem._id"
+				@click="saveItem(selectedItem)"
+			>
+				<%=__('保存')%>
+			</div>
 		</div>
 		<div
 			class="btn ml2 btn-primary btn-sm"
