@@ -1,107 +1,71 @@
-<%- include('../includes/photo_selector'); -%> <%-
-include('../includes/item_selector'); -%>
-<script src="<%=config.homeUrl%>js/Sortable.min.js"></script>
-<!-- CDNJS :: Vue.Draggable (https://cdnjs.com/) -->
-<script src="<%=config.homeUrl%>js/vuedraggable.umd.min.js"></script>
-<div id="app" class="max-w-full" v-cloak>
-	<div class="flex p1 justify-end items-center">
-		<a
-			v-if="shop.stockStatus==1"
-			class="bold underline mx1"
-			href="<%=config.homeUrl%>mine/items_stock"
-			>在庫を同期</a
-		>
-		<a class="bold underline" href="<%=config.homeUrl%>mine/items_csv"
-			>インポート/エクスポート</a
-		>
-	</div>
+<%- include('../includes/photo_selector'); -%> <%- include('../includes/item_selector'); -%>
+		<script src="<%=config.homeUrl%>js/Sortable.min.js"></script>
+		<!-- CDNJS :: Vue.Draggable (https://cdnjs.com/) -->
+		<script src="<%=config.homeUrl%>js/vuedraggable.umd.min.js"></script>
+		<div id="app" class="max-w-full" v-cloak>
+			<div class="flex p1 justify-end items-center">
+				<a v-if="shop.stockStatus==1" class="bold underline mx1" href="<%=config.homeUrl%>mine/items_stock">在庫を同期</a>
+				<a class="bold underline" href="<%=config.homeUrl%>mine/items_csv">インポート/エクスポート</a>
+			</div>
 
-	<div class="flex p1">
-		<div style="flex: 1">
-			<a class="btn btn-primary btn-sm mr1" href="cates">
-				カテゴリ管理
-			</a>
-			<a
-				v-if="cates.length"
-				class="btn btn-primary btn-sm mr1"
-				href="<%=config.homeUrl%>mine/item/new"
-			>
-				<%=__('添加商品')%>
-			</a>
-			<!--<div v-if="cates.length" class="btn btn-accent  btn-sm mr1" @click="showSearchItem">
+			<div class="flex p1">
+				<div style="flex: 1">
+					<a class="btn btn-primary btn-sm mr1" href="cates">
+						カテゴリ管理
+					</a>
+					<a v-if="cates.length" class="btn btn-primary btn-sm mr1" href="<%=config.homeUrl%>mine/item/new">
+						<%=__('添加商品')%>
+					</a>
+					<!--<div v-if="cates.length" class="btn btn-accent  btn-sm mr1" @click="showSearchItem">
 						商品を検索
 					</div>-->
-			<a class="btn btn-accent btn-sm mr1" href="item_define">商品仕様</a>
-		</div>
-	</div>
+					<a class="btn btn-accent btn-sm mr1" href="item_define">商品仕様</a>
+				</div>
+			</div>
 
-	<div class="flex p1 items-center">
-		<select
-			class="mr-2 mr select select-bordered select-sm"
-			v-model="searchCateid"
-		>
-			<option value="-1">すべて</option>
-			<option v-bind:value="cate._id" v-for="cate in cates">
-				{{cate.name}}
-			</option>
-		</select>
-		<input
-			class="ml  input input-sm "
-			type="text"
-		style="height:2em;margin-left:10px;"	
-			placeholder="商品を検索"
-			v-model="searchWord"
-		/>
-	</div>
-	<div class="overflow-x-auto" v-if="cates.length">
-		<table class="table table-zebra table-xs table-pin-rows">
-			<thead>
-				<tr>
-					<th></th>
-					<th
-						v-if=" item_attrs[attr.id].enable && item_attrs[attr.id].list"
-						v-for="attr in attrs"
-					>
-						{{item_attrs[attr.id].name}}
-					</th>
-				</tr>
-			</thead>
-			<tbody>
-				<tr
-					v-for="item , i in items"
-					v-if="(!searchCateid || (item.cateid == searchCateid )) && (!searchWord || (item.name.indexOf(searchWord)>0 || item.jan?.indexOf(searchWord)>0 || item.desc?.indexOf(searchWord)>0))"
-				>
-					<td class="w-8">
-						<span class="text-black">{{i+1}} </span>
-					</td>
-					<td
-						v-if="item_attrs[attr.id].enable && item_attrs[attr.id].list"
-						v-for="attr in attrs"
-					>
-						<div v-if="attr.id == 'cateid'">
-							{{cate_obj[item.cateid]? cate_obj[item.cateid].name:
-							''}}
-						</div>
-						<div v-else-if="attr.id == 'name'">
-							<a
-								v-bind:href="'item/'+item._id"
-								target="_blank"
-								class="link"
-								>{{item.name}}</a
-							>
-						</div>
-						<div v-else-if="attr.id == 'photo'">
-							<img
-								style="width: 32px; height: 32px"
-								v-lazy="thumbnail(item.photo)"
-							/>
-						</div>
-						<div v-else>{{item[attr.id]}}</div>
-					</td>
-				</tr>
-			</tbody>
-		</table>
-		<!--
+			<div class="flex p1 items-center">
+				<select class="mr-2 mr select select-bordered select-sm" v-model="searchCateid">
+					<option value="">すべて</option>
+					<option v-bind:value="cate._id" v-for="cate in cates">
+						{{cate.name}}
+					</option>
+				</select>
+				<input class="ml  input input-sm " type="text" style="height:2em;margin-left:10px;" placeholder="商品を検索"
+					v-model="searchWord" />
+			</div>
+			<div class="overflow-x-auto" v-if="cates.length">
+				<table class="table table-zebra table-xs table-pin-rows">
+					<thead>
+						<tr>
+							<th></th>
+							<th v-if=" item_attrs[attr.id].enable && item_attrs[attr.id].list" v-for="attr in attrs">
+								{{item_attrs[attr.id].name}}
+							</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr v-for="item , i in items"
+							v-if="(!searchCateid || (item.cateid == searchCateid )) && (!searchWord || (item.name.indexOf(searchWord)>0 || item.jan?.indexOf(searchWord)>0 || item.desc?.indexOf(searchWord)>0))">
+							<td class="w-8">
+								<span class="text-black">{{i+1}} </span>
+							</td>
+							<td v-if="item_attrs[attr.id].enable && item_attrs[attr.id].list" v-for="attr in attrs">
+								<div v-if="attr.id == 'cateid'">
+									{{cate_obj[item.cateid]? cate_obj[item.cateid].name:
+									''}}
+								</div>
+								<div v-else-if="attr.id == 'name'">
+									<a v-bind:href="'item/'+item._id" target="_blank" class="link">{{item.name}}</a>
+								</div>
+								<div v-else-if="attr.id == 'photo'">
+									<img style="width: 32px; height: 32px" v-lazy="thumbnail(item.photo)" />
+								</div>
+								<div v-else>{{item[attr.id]}}</div>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+				<!--
 					<div style="flex:1">
 						<%=__('商品')%>
 							<%=__('名称')%>
@@ -126,163 +90,163 @@ include('../includes/item_selector'); -%>
 						<div class="p1">¥{{item.price}}</div>
 					</div>
 				</draggable>-->
-	</div>
-</div>
-<script src="<%=config.homeUrl%>js/vue-lazyload.js"></script>
-<script>
-	Vue.use(VueLazyload);
-	Vue.filter('cdn', function (url) {
-		if (!url.startsWith('http')) {
-			url = '<%=config.cdnUrl%>' + url
-		}
-		return url;
-	})
-	var shopid = '<%=shop._id%>';
-	var app = new Vue({
-		el: "#app",
-		data: function () {
-			return {
-				attrs: GLOBAL.attrs,
-				item_attrs: {},
-				cates: [],
-				cate_obj: {},
-				items: [],
-				shop: <%& JSON.stringify(shop) %>,
-				searchWord: '',
-				searchCateid: '',
-			};
-		},
-		created: async function () {
-			console.log(this)
-			let self = this;
-			this.item_attrs = this.shop.item_attrs || this.item_attrs;
-
-			this.attrs.forEach((attr) => {
-				if (!self.item_attrs[attr.id]) {
-					self.item_attrs[attr.id] = attr;
+			</div>
+		</div>
+		<script src="<%=config.homeUrl%>js/vue-lazyload.js"></script>
+		<script>
+			Vue.use(VueLazyload);
+			Vue.filter('cdn', function (url) {
+				if (!url.startsWith('http')) {
+					url = '<%=config.cdnUrl%>' + url
 				}
+				return url;
 			})
-			await this.refresh()
-		},
-		filters: {
-			thumbnail: function (url) {
-				if (!url) {
-					return ''
-				}
-				url = url + '?w=100&h=100&c=true&q=70';
-				if (!url.startsWith('http')) {
-					url = '<%=config.cdnUrl%>' + url
-				}
-				return url;
-			},
-			cdn: function (url) {
-				if (!url.startsWith('http')) {
-					url = '<%=config.cdnUrl%>' + url
-				}
-				return url;
-			},
-		},
-		methods: {
-			search: function () {
-				var self = this;
-				this.cates.forEach(function (cate) {
-					if (cate.items) {
-						cate.items.forEach(function (item) {
-							if (!self.searchWord) {
-								return item.hide = false
-							}
-							item.hide = true;
-							if (item.name && item.name.indexOf(self.searchWord) >= 0) {
-								item.hide = false
-							}
+			var shopid = '<%=shop._id%>';
+			var app = new Vue({
+				el: "#app",
+				data: function () {
+					return {
+						attrs: GLOBAL.attrs,
+						item_attrs: {},
+						cates: [],
+						cate_obj: {},
+						items: [],
+						shop: <%& JSON.stringify(shop) %>,
+						searchWord: '',
+						searchCateid: '',
+					};
+				},
+				created: async function () {
+					console.log(this)
+					let self = this;
+					this.item_attrs = this.shop.item_attrs || this.item_attrs;
 
-							if (item.desc && item.desc.indexOf(self.searchWord) >= 0) {
-								item.hide = false
+					this.attrs.forEach((attr) => {
+						if (!self.item_attrs[attr.id]) {
+							self.item_attrs[attr.id] = attr;
+						}
+					})
+					await this.refresh()
+				},
+				filters: {
+					thumbnail: function (url) {
+						if (!url) {
+							return ''
+						}
+						url = url + '?w=100&h=100&c=true&q=70';
+						if (!url.startsWith('http')) {
+							url = '<%=config.cdnUrl%>' + url
+						}
+						return url;
+					},
+					cdn: function (url) {
+						if (!url.startsWith('http')) {
+							url = '<%=config.cdnUrl%>' + url
+						}
+						return url;
+					},
+				},
+				methods: {
+					search: function () {
+						var self = this;
+						this.cates.forEach(function (cate) {
+							if (cate.items) {
+								cate.items.forEach(function (item) {
+									if (!self.searchWord) {
+										return item.hide = false
+									}
+									item.hide = true;
+									if (item.name && item.name.indexOf(self.searchWord) >= 0) {
+										item.hide = false
+									}
+
+									if (item.desc && item.desc.indexOf(self.searchWord) >= 0) {
+										item.hide = false
+									}
+								})
 							}
 						})
-					}
-				})
-			},
-			thumbnail: function (url) {
-				if (!url) {
-					return ''
-				}
-				url = url + '?w=100&h=100&c=true&q=70';
-				if (!url.startsWith('http')) {
-					url = '<%=config.cdnUrl%>' + url
-				}
-				return url;
-			},
+					},
+					thumbnail: function (url) {
+						if (!url) {
+							return ''
+						}
+						url = url + '?w=100&h=100&c=true&q=70';
+						if (!url.startsWith('http')) {
+							url = '<%=config.cdnUrl%>' + url
+						}
+						return url;
+					},
 
-			refresh: async function (cate) {
-				var self = this;
-				NProgress.start()
-				request.get('<%=config.homeUrl%>api/shop/' + shopid + '/cates').then(function (data) {
-					self.cates = data.content.cates;
-					for (let cate of self.cates) {
-						self.cate_obj[cate._id] = cate;
-					}
-				});
-				let {content: {items}} = await request.post('<%=config.homeUrl%>api/shop/' + shopid + '/items')
-				self.items = items;
-				self.$forceUpdate();
-				NProgress.done();
-			},
-			selectItemPhoto: function () {
-				var that = this;
-				photoSelectorVm.show()
-				photoSelectorVm.callback = function (photo) {
-					that.$set(that.selectedItem, 'photo', photo.url);
-				}
-			},
-			removeItem: function (item) {
-				var self = this;
-				if (!confirm("削除の確認？")) {
-					return;
-				};
-				request.post('<%=config.homeUrl%>api/shop/' + shopid + '/removeitem', {item: {_id: item._id}}).then(function (res) {
-					self.cancelItem();
-					self.refresh();
-				})
-			},
-			copyItem: function (item) {
-				var self = this;
-				if (!confirm("[" + item.name + "] コピーの確認？")) {
-					return;
-				}
-				request
-					.post("<%=config.homeUrl%>api/shop/" + shopid + "/copyitem", {
-						itemid: item._id,
-					})
-					.then(function (res) {
-						self.cancelItem();
-						self.refresh();
-					});
-			},
-			itemMove: function () {
-				var self = this;
-				let cate = this.selectedCate;
-				request.post('<%=config.homeUrl%>api/shop/' + shopid + '/sortitem', {cateid: cate._id, sorts: this.items.map((c) => {return c._id})}).then(function (res) {
-					self.refresh();
-				})
-			},
+					refresh: async function (cate) {
+						var self = this;
+						NProgress.start()
+						request.get('<%=config.homeUrl%>api/shop/' + shopid + '/cates').then(function (data) {
+							self.cates = data.content.cates;
+							for (let cate of self.cates) {
+								self.cate_obj[cate._id] = cate;
+							}
+						});
+						let {content: {items}} = await request.post('<%=config.homeUrl%>api/shop/' + shopid + '/items')
+						self.items = items;
+						self.$forceUpdate();
+						NProgress.done();
+					},
+					selectItemPhoto: function () {
+						var that = this;
+						photoSelectorVm.show()
+						photoSelectorVm.callback = function (photo) {
+							that.$set(that.selectedItem, 'photo', photo.url);
+						}
+					},
+					removeItem: function (item) {
+						var self = this;
+						if (!confirm("削除の確認？")) {
+							return;
+						};
+						request.post('<%=config.homeUrl%>api/shop/' + shopid + '/removeitem', {item: {_id: item._id}}).then(function (res) {
+							self.cancelItem();
+							self.refresh();
+						})
+					},
+					copyItem: function (item) {
+						var self = this;
+						if (!confirm("[" + item.name + "] コピーの確認？")) {
+							return;
+						}
+						request
+							.post("<%=config.homeUrl%>api/shop/" + shopid + "/copyitem", {
+								itemid: item._id,
+							})
+							.then(function (res) {
+								self.cancelItem();
+								self.refresh();
+							});
+					},
+					itemMove: function () {
+						var self = this;
+						let cate = this.selectedCate;
+						request.post('<%=config.homeUrl%>api/shop/' + shopid + '/sortitem', {cateid: cate._id, sorts: this.items.map((c) => {return c._id})}).then(function (res) {
+							self.refresh();
+						})
+					},
 
-			showSearchItem: function () {
-				let self = this;
-				itemSelectorVm.showFlag = true
-				itemSelectorVm.callback = (item) => {
-					itemSelectorVm.showFlag = false;
-					location.href = 'item/' + item._id
-					// self.showEditItem(item);
+					showSearchItem: function () {
+						let self = this;
+						itemSelectorVm.showFlag = true
+						itemSelectorVm.callback = (item) => {
+							itemSelectorVm.showFlag = false;
+							location.href = 'item/' + item._id
+							// self.showEditItem(item);
+						}
+					}
 				}
+			});
+		</script>
+
+		<style>
+			.vhidden {
+				text-decoration: line-through;
+				color: gray;
 			}
-		}
-	});
-</script>
-
-<style>
-	.vhidden {
-		text-decoration: line-through;
-		color: gray;
-	}
-</style>
+		</style>
