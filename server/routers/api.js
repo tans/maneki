@@ -128,7 +128,6 @@ router.post("/shop/:shopid/status", async (ctx) => {
   ctx.request.body.shop.stockStatus = numeral(
     ctx.request.body.shop.stockStatus,
   ).value();
-  console.log(ctx.request.body.shop);
   const updated = await db.SHOP.findOneAndUpdate(ctx.params.shopid, {
     $set: _.pick(ctx.request.body.shop, [
       "status",
@@ -141,6 +140,34 @@ router.post("/shop/:shopid/status", async (ctx) => {
     ]),
   });
   ctx.success({ shop: updated });
+});
+
+router.get("/shop/:shopid/allitems", async (ctx) => {
+  const storeid = ctx.query.storeid;
+  const cates = await db.CATE.find(
+    { shopid: monk.id(ctx.params.shopid), deleted: { $ne: true } },
+    { sort: { priority: -1 } },
+  );
+  const query = {
+    shopid: monk.id(ctx.params.shopid),
+    cateid: { $in: cates.map((cate) => cate._id) },
+    deleted: { $ne: true },
+  };
+
+  const items = await db.ITEM.find(query, { sort: { priority: -1 } });
+  const catesObj = {};
+  cates.forEach((cate) => {
+    catesObj[cate._id.toString()] = cate;
+  });
+
+  items.forEach((item) => {
+    cate = catesObj[item.cateid.toString()];
+    if (cate) {
+      cate.items = cate.items || [];
+      cate.items.push(item);
+    }
+  });
+  return ctx.success({ menu: cates });
 });
 
 router.get("/shop/:shopid/cates", async (ctx) => {
@@ -1043,10 +1070,9 @@ router.post("/items/import/stock", checkLogin, async (ctx) => {
     try {
       let i = await ctx.db.ITEM.findOneAndUpdate(
         { code: item.code },
-        { $inc: { stock: parseInt(item.stock) } },
+        { $set: { stock: parseInt(item.stock) } },
       );
       i.change = item.stock;
-      console.log(i);
       results.push(i);
     } catch (err) {
       console.log(err);

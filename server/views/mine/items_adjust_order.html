@@ -1,0 +1,117 @@
+<script src="<%=config.homeUrl%>js/Sortable.min.js"></script>
+<script src="<%=config.homeUrl%>js/vuedraggable.umd.min.js"></script>
+<div id="app" class="max-w-full" v-cloak>
+  <div class="flex p1" v-if="menu.length">
+    <div class="m1 p1" style="width:220px">
+      <draggable class="my1 p1 border rounded" v-model="menu" handle=".handle" @change="cateMove()">
+        <div v-for="(cate,index) in menu" :class="{vhidden: cate.status == 0}" class="dim bold flex items-center"
+          @click="showEditCate(cate)">
+          <img src="<%=config.homeUrl%>img/feather/list.svg" style="width: 16px;" class="mx1 handle" />{{index+1}}.
+          {{cate.name}} [{{cate.items?cate.items.length:0}}]
+        </div>
+      </draggable>
+    </div>
+
+    <div class="m1 p1" style="flex:1">
+      <div v-if="cate.items" class="border rounded mt1 p2" v-for="(cate, cindex) in menu">
+        <div class="px1 my1 bold font-13 gray">{{cate.name}}</div>
+        <draggable v-model="cate.items" handle=".handle" @change="itemMove(cate)">
+          <div :class="{vhidden: item.status == 0}" v-for="(item,index) in cate.items" v-if="!item.hide"
+            class="dim flex items-center">
+            <img src="<%=config.homeUrl%>img/feather/list.svg" style="width: 16px;" class="handle" />
+            <div class="p1" v-if="item.photo">
+              <img v-lazy="thumbnail(item.photo)" style="width:60px;height:60px" />
+            </div>
+            <div class="bold p1" style="flex:1">
+              <div style="flex:1">{{index+1}}. {{item.name}}</div>
+              <div class="font-12 gray">{{item.desc}}</div>
+            </div>
+            <div class="p1">¥{{item.price}}</div>
+          </div>
+        </draggable>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="<%=config.homeUrl%>js/vue-lazyload.js"></script>
+<script>
+  Vue.use(VueLazyload);
+  Vue.filter('cdn', function (url) {
+    if (!url.startsWith('http')) {
+      url = '<%=config.cdnUrl%>' + url
+    }
+    return url;
+  })
+  var shopid = '<%=shop._id%>';
+  var app = new Vue({
+    el: "#app",
+    data: function () {
+      return {
+        menu: [],
+        shop: <%& JSON.stringify(shop) %>,
+      };
+    },
+    created: async function () {
+      let self = this;
+      await this.refresh()
+    },
+    filters: {
+      thumbnail: function (url) {
+        if (!url) {
+          return ''
+        }
+        url = url + '?w=100&h=100&c=true&q=70';
+        if (!url.startsWith('http')) {
+          url = '<%=config.cdnUrl%>' + url
+        }
+        return url;
+      },
+      cdn: function (url) {
+        if (!url.startsWith('http')) {
+          url = '<%=config.cdnUrl%>' + url
+        }
+        return url;
+      },
+    },
+    methods: {
+      thumbnail: function (url) {
+        if (!url) {
+          return ''
+        }
+        url = url + '?w=100&h=100&c=true&q=70';
+        if (!url.startsWith('http')) {
+          url = '<%=config.cdnUrl%>' + url
+        }
+        return url;
+      },
+      refresh: async function (cate) {
+        var self = this;
+        NProgress.start();
+        request.get('<%=config.homeUrl%>api/shop/' + shopid + '/allitems').then(function (data) {
+          self.menu = data.content.menu;
+
+          NProgress.done();
+        })
+      },
+      itemMove: function (cate) {
+        var self = this;
+        request.post('<%=config.homeUrl%>api/shop/' + shopid + '/sortitem', {cateid: cate._id, sorts: cate.items.map((c) => {return c._id})}).then(function (res) {
+          self.refresh();
+        })
+      },
+      cateMove: function () {
+        var self = this;
+        request.post('<%=config.homeUrl%>api/shop/' + shopid + '/sortcate', {sorts: this.menu.map((c) => {return c._id})}).then(function (res) {
+          self.refresh();
+        })
+      }
+    }
+  });
+</script>
+
+<style>
+  .vhidden {
+    text-decoration: line-through;
+    color: gray;
+  }
+</style>
