@@ -60,8 +60,26 @@ app.use(async (ctx, next) => {
 		await ctx.render("500", {message: err.message});
 	}
 });
+
+const sessions = {};
+
+const store= {
+  async get(key) {
+    return sessions[key];
+  },
+
+  async set(key, value) {
+    sessions[key] = value;
+  },
+
+  async destroy(key) {
+    sessions[key] = undefined;
+  },
+};
+
+
 app.use(
-	session({key: "sessid", maxAge: 1000 * 60 * 60 * 24 * 30, renew: true}, app)
+	session({key: "sessid", maxAge: 1000 * 60 * 60 * 24 * 30, renew: true, store: store}, app)
 );
 app.use(koaBody({multipart: true}));
 app.use(serve(path.join(__dirname, "public"), {maxage: 604800000}));
