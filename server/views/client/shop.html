@@ -37,8 +37,7 @@
 </style>
 <div id="app" class="pb4" v-cloak>
 	<div
-		class="fixed top-0 white left-0 right-0 flex items-center z2 px1 bg-color"
-	>
+		class="fixed top-0 white left-0 right-0 flex items-center z2 px1 bg-color">
 		<div class="flex items-center" style="flex: 1">
 			<div v-if="qrcode.name" class="p1 bold"><%=qrcode.name%>様</div>
 			<!--     <div class="pl1"><%=__('分类')%>: </div>
@@ -52,8 +51,7 @@
 				class="mr1"
 				style="border-color: #979899; padding: 6px; width: 100px"
 				placeholder="品番・品名"
-				v-model="searchWord"
-			/>
+				v-model="searchWord" />
 			<button class="btn btn--s" @click="search">検索</button>
 		</div>
 		<div v-if="qrcode.name" @click="showOrders" class="p1 bold underline">
@@ -63,64 +61,66 @@
 
 	<div v-if="-1==shop.showInfo" style="margin-top: 40px"></div>
 	<div style="margin-top: 45px" v-else class="bg-white mx1 shadow rounded">
-		<div class="bold font-13 p1 flex items-center">
-			<%if(shop.logo){%>
-			<img
-				class="mr1"
-				src="<%=shop.logo%>"
-				style="width: 40px; height: 40px"
-			/>
-			<%}%>
-			<div style="flex: 1"><%=shop.name%></div>
-			<div class="p1 red bold font-13">
-				{{shop.status==-1?'休業中':''}}
+		<div v-if="!isShowConfirm">
+			<div class="bold font-13 p1 flex items-center">
+				<%if(shop.logo){%>
+				<img
+					class="mr1"
+					src="<%=shop.logo%>"
+					style="width: 40px; height: 40px" />
+				<%}%>
+				<div style="flex: 1"><%=shop.name%></div>
+				<div class="p1 red bold font-13">
+					{{shop.status==-1?'休業中':''}}
+				</div>
+				<div class="flex item-center justify-end">
+					<a
+						v-if="shop.facebook"
+						v-bind:href="shop.facebook"
+						class="p1">
+						<img
+							src="<%=config.cdnUrl%>/img/socail/facebook.png"
+							style="width: 20px" />
+					</a>
+					<a
+						v-if="shop.instagram"
+						v-bind:href="shop.instagram"
+						class="p1">
+						<img
+							src="<%=config.cdnUrl%>/img/socail/instagram.webp"
+							style="width: 20px" />
+					</a>
+					<a
+						v-if="shop.twitter"
+						v-bind:href="shop.twitter"
+						class="p1">
+						<img
+							src="<%=config.cdnUrl%>/img/socail/twitter.png"
+							style="width: 20px" />
+					</a>
+					<a v-if="shop.site" v-bind:href="shop.site" class="p1">
+						<img
+							src="<%=config.cdnUrl%>/img/socail/web.png"
+							style="width: 20px" />
+					</a>
+				</div>
 			</div>
-			<div class="flex item-center justify-end">
-				<a v-if="shop.facebook" v-bind:href="shop.facebook" class="p1">
-					<img
-						src="<%=config.cdnUrl%>/img/socail/facebook.png"
-						style="width: 20px"
-					/>
-				</a>
-				<a
-					v-if="shop.instagram"
-					v-bind:href="shop.instagram"
-					class="p1"
-				>
-					<img
-						src="<%=config.cdnUrl%>/img/socail/instagram.webp"
-						style="width: 20px"
-					/>
-				</a>
-				<a v-if="shop.twitter" v-bind:href="shop.twitter" class="p1">
-					<img
-						src="<%=config.cdnUrl%>/img/socail/twitter.png"
-						style="width: 20px"
-					/>
-				</a>
-				<a v-if="shop.site" v-bind:href="shop.site" class="p1">
-					<img
-						src="<%=config.cdnUrl%>/img/socail/web.png"
-						style="width: 20px"
-					/>
-				</a>
-			</div>
-		</div>
 
-		<div class="p1 z2 bg-white" style="top: 0px">
-			<div class="p1 bold">
-				<div v-if="shop.tel" class="font-12 pt1 bold">
-					<%=__('联系电话')%> :<%=shop.tel%>
-				</div>
-				<div v-if="shop.fax" class="font-12 pt1 bold">
-					<%=__('FAX')%>: <%=shop.fax%>
-				</div>
-				<div v-if="shop.address" class="font-12 pt1 bold">
-					<%=__('店铺地址')%>: <%=shop.address%>
-				</div>
-				<div v-if="shop.desc" class="font-12 pt1 bold flex">
-					<!-- <div class="nowrap"><%=__('お知らせ')%> :</div> -->
-					<div v-html="shop.desc"></div>
+			<div class="p1 z2 bg-white" style="top: 0px">
+				<div class="p1 bold">
+					<div v-if="shop.tel" class="font-12 pt1 bold">
+						<%=__('联系电话')%> :<%=shop.tel%>
+					</div>
+					<div v-if="shop.fax" class="font-12 pt1 bold">
+						<%=__('FAX')%>: <%=shop.fax%>
+					</div>
+					<div v-if="shop.address" class="font-12 pt1 bold">
+						<%=__('店铺地址')%>: <%=shop.address%>
+					</div>
+					<div v-if="shop.desc" class="font-12 pt1 bold flex">
+						<!-- <div class="nowrap"><%=__('お知らせ')%> :</div> -->
+						<div v-html="shop.desc"></div>
+					</div>
 				</div>
 			</div>
 		</div>
@@ -130,8 +130,7 @@
 		v-bind:href="banner.href||'#'"
 		class="p1 block"
 		v-for="banner in shop.banners"
-		v-if="shop.banners && banner && banner.position==1"
-	>
+		v-if="shop.banners && banner && banner.position==1">
 		<img v-bind:src="banner.photo" style="width: 100%" />
 	</a>
 
@@ -139,13 +138,11 @@
 		v-show="isShowQr"
 		@click="hideQr"
 		class="fixed bottom-0 top-0 right-0 left-0 z1 bg-black"
-		style="opacity: 0.5"
-	></div>
+		style="opacity: 0.5"></div>
 	<div
 		v-show="isShowQr"
 		class="fixed left-0 right-0 p1 z2 bg-white"
-		style="top: 0px"
-	>
+		style="top: 0px">
 		<div v-if="qrcode.name" class="font-12 pt1 bold">
 			<%=__('得意先名')%> :<%=qrcode.name%>様
 		</div>
@@ -162,12 +159,10 @@
 
 	<div
 		v-if="searchFlag"
-		class="mt2 dim block font-14 bold p1 text-decoration-none category-a"
-	>
+		class="mt2 dim block font-14 bold p1 text-decoration-none category-a">
 		<span
 			@click="searchFlag=''"
-			class="black underline border border--gray rounded p1"
-		>
+			class="black underline border border--gray rounded p1">
 			< 前に戻る</span
 		>
 	</div>
@@ -175,12 +170,10 @@
 	<div
 		v-if="cate"
 		v-bind:id="'cate'+cate._id"
-		class="mt2 font-14 bold dim block p1 text-decoration-none category-a"
-	>
+		class="mt2 font-14 bold dim block p1 text-decoration-none category-a">
 		<span
 			@click="cate=''"
-			class="black underline border border--gray rounded p1"
-		>
+			class="black underline border border--gray rounded p1">
 			< 前に戻る</span
 		>
 	</div>
@@ -189,14 +182,12 @@
 		<div class="sm-col sm-col-6" v-for="c in cates" v-if="!c.parentid">
 			<div
 				class="m1 shadow bg-white rounded p1 flex items-center"
-				@click="chooseCate(c)"
-			>
+				@click="chooseCate(c)">
 				<div>
 					<img
 						class="rounded"
 						style="width: 50px; height: 50px"
-						v-lazy="thumbnail(c.photo)"
-					/>
+						v-lazy="thumbnail(c.photo)" />
 				</div>
 				<div style="flex: 1" class="ml1 truncate">
 					<div class="bold font-13 truncate">{{c.name}}</div>
@@ -209,14 +200,12 @@
 		<div class="sm-col sm-col-6" v-for="c in childrens" v-if="c.cnt>0">
 			<div
 				class="m1 shadow bg-white rounded p1 flex items-center"
-				@click="chooseCate(c)"
-			>
+				@click="chooseCate(c)">
 				<div>
 					<img
 						class="rounded"
 						style="width: 50px; height: 50px"
-						v-lazy="thumbnail(c.photo)"
-					/>
+						v-lazy="thumbnail(c.photo)" />
 				</div>
 				<div style="flex: 1" class="ml1 truncate">
 					<div class="bold font-13 truncate">{{c.name}}</div>
@@ -230,15 +219,13 @@
 			<div
 				v-for="(item, index) in items"
 				class="bg-white m1 rounded"
-				@click="showItem(item)"
-			>
+				@click="showItem(item)">
 				<div class="flex p1">
 					<div>
 						<img
 							class="rounded"
 							style="width: 100px; height: 100px"
-							v-lazy="thumbnail(item.photo)"
-						/>
+							v-lazy="thumbnail(item.photo)" />
 					</div>
 					<div style="flex: 1" class="px1">
 						<div class="font-13 bold">{{item.name}}</div>
@@ -264,8 +251,7 @@
 
 	<div
 		v-if="searchFlag || (cate && cate.items && cate.items.length>0)"
-		class="flex items-center mt1 shadow bg-white rounded mx1"
-	>
+		class="flex items-center mt1 shadow bg-white rounded mx1">
 		<div style="flex: 1" class="flex items-center p1 bold font-13">
 			{{searchFlag ? searchWord:cate.name}}
 		</div>
@@ -273,8 +259,7 @@
 		<div
 			class="p1"
 			v-bind:class="{gray: displayMode!=0}"
-			@click="displayMode=0"
-		>
+			@click="displayMode=0">
 			<svg
 				xmlns="http://www.w3.org/2000/svg"
 				width="24"
@@ -285,8 +270,7 @@
 				stroke-width="2"
 				stroke-linecap="round"
 				stroke-linejoin="round"
-				class="feather feather-list"
-			>
+				class="feather feather-list">
 				<line x1="8" y1="6" x2="21" y2="6"></line>
 				<line x1="8" y1="12" x2="21" y2="12"></line>
 				<line x1="8" y1="18" x2="21" y2="18"></line>
@@ -299,8 +283,7 @@
 		<div
 			class="p1"
 			v-bind:class="{gray: displayMode!=1}"
-			@click="displayMode=1"
-		>
+			@click="displayMode=1">
 			<svg
 				xmlns="http://www.w3.org/2000/svg"
 				width="24"
@@ -311,8 +294,7 @@
 				stroke-width="2"
 				stroke-linecap="round"
 				stroke-linejoin="round"
-				class="feather feather-grid"
-			>
+				class="feather feather-grid">
 				<rect x="3" y="3" width="7" height="7"></rect>
 				<rect x="14" y="3" width="7" height="7"></rect>
 				<rect x="14" y="14" width="7" height="7"></rect>
@@ -323,8 +305,7 @@
 		<div
 			class="p1"
 			v-bind:class="{gray: displayMode!=2}"
-			@click="displayMode=2"
-		>
+			@click="displayMode=2">
 			<svg
 				xmlns="http://www.w3.org/2000/svg"
 				width="24"
@@ -335,8 +316,7 @@
 				stroke-width="2"
 				stroke-linecap="round"
 				stroke-linejoin="round"
-				class="feather feather-type"
-			>
+				class="feather feather-type">
 				<polyline points="4 7 4 4 20 4 20 7"></polyline>
 				<line x1="9" y1="20" x2="15" y2="20"></line>
 				<line x1="12" y1="4" x2="12" y2="20"></line>
@@ -347,15 +327,13 @@
 	<div
 		id="menu-inner"
 		class="font-13 mt1 bold"
-		v-if="displayMode==0 && cate &&  cate.items && cate.items.length>0"
-	>
+		v-if="displayMode==0 && cate &&  cate.items && cate.items.length>0 && !isShowConfirm">
 		<!-- <div v-bind:id="'cate'+cate._id" class="dim block p1 text-decoration-none category-a"  >{{cate.name}}</div> -->
 		<div style="width: 100%">
 			<div
 				v-for="(item, index) in cate.items"
 				class="bg-white m1 rounded"
-				@click="showItem(item)"
-			>
+				@click="showItem(item)">
 				<!-- <div v-bind:id="'cate'+cindex" class="mt1 px1 gray font-14 bold">{{cate.name}}</div> -->
 				<!-- <div v-for="(item,index) in cate.items"  style="background: #fafafa;" class="item-div dim p1 my1"> -->
 				<div class="flex p1">
@@ -363,8 +341,7 @@
 						<img
 							class="rounded"
 							style="width: 100px; height: 100px"
-							v-lazy="thumbnail(item.photo)"
-						/>
+							v-lazy="thumbnail(item.photo)" />
 					</div>
 					<div style="flex: 1" class="px1">
 						<div class="font-13 bold">{{item.name}}</div>
@@ -373,8 +350,7 @@
 							<div
 								v-if="shop.stockStatus==1"
 								style="flex: 1"
-								class="gray"
-							>
+								class="gray">
 								在庫数
 								<span
 									v-bind:class="{blue:item.stock>0,gray: item.stock<=0}"
@@ -395,8 +371,7 @@
 
 	<div
 		class="clearfix"
-		v-if="displayMode==1 && cate && cate.items && cate.items.length>0"
-	>
+		v-if="displayMode==1 && cate && cate.items && cate.items.length>0 && !isShowConfirm">
 		<!-- <div v-bind:id="'cate'+cate._id" class="dim block p1 text-decoration-none category-a"  >{{cate.name}}</div> -->
 		<div class="clearfix">
 			<div class="col col-4" v-for="(item, index) in cate.items">
@@ -404,8 +379,7 @@
 					<img
 						class="rounded mx-auto shadow"
 						v-bind:style="{'width': imageWidth, 'height':imageWidth}"
-						v-bind:src="thumbnail(item.photo)"
-					/>
+						v-bind:src="thumbnail(item.photo)" />
 				</div>
 			</div>
 		</div>
@@ -413,14 +387,12 @@
 
 	<div
 		class="clearfix"
-		v-if="displayMode==2 && cate && cate.items && cate.items.length>0"
-	>
+		v-if="displayMode==2 && cate && cate.items && cate.items.length>0 && !isShowConfirm">
 		<!-- <div v-bind:id="'cate'+cate._id" class="gray dim block p1 text-decoration-none category-a"  >{{cate.name}}</div> -->
 
 		<div
 			v-for="(item, index) in cate.items"
-			class="bg-white rounded mx1 shadow"
-		>
+			class="bg-white rounded mx1 shadow">
 			<div class="p1 flex items-center" @click="showItem(item)">
 				<div style="flex: 1">{{item.name}}</div>
 				<div>{{item.price | currency}}</div>
@@ -451,8 +423,7 @@
 		v-show="selected"
 		@click="hideItem"
 		class="fixed bottom-0 top-0 right-0 left-0 z1 bg-black"
-		style="opacity: 0.5"
-	></div>
+		style="opacity: 0.5"></div>
 	<div
 		v-show="selected"
 		class="fixed left-0 right-0 z2 bg-white"
@@ -460,23 +431,20 @@
 			bottom: 0;
 			border-top-right-radius: 8px;
 			border-top-left-radius: 8px;
-		"
-	>
+		">
 		<div class="p1">
 			<div class="border-bottom py1 border--silver">
 				<div @click="hideItem" class="btn">戻る</div>
 			</div>
 			<div
 				class="overflow-auto mx-auto border-box"
-				v-bind:style="{maxHeight:modalHeight+'px',maxWidth: '720px'}"
-			>
+				v-bind:style="{maxHeight:modalHeight+'px',maxWidth: '720px'}">
 				<div class="bold flex items-start p1">
 					<div class="mr1 main-photo" v-if="selectedItem.photo">
 						<a v-bind:href="selectedItem.photo |cdn">
 							<img
 								v-bind:src="selectedItem.photo | thumbnail"
-								style="width: 100px; height: 100px"
-							/>
+								style="width: 100px; height: 100px" />
 						</a>
 					</div>
 					<div style="flex: 1">
@@ -484,8 +452,7 @@
 						<div class="gray font-12">{{selectedItem.desc}}</div>
 						<div
 							class="red font-14 bold"
-							v-if="selectedItem.status<=0"
-						>
+							v-if="selectedItem.status<=0">
 							売り切れ
 						</div>
 					</div>
@@ -498,13 +465,11 @@
 					<div class="gallery" v-if="selectedItem.photos">
 						<a
 							v-for="photo in selectedItem.photos"
-							v-bind:href="photo|cdn"
-						>
+							v-bind:href="photo|cdn">
 							<img
 								v-bind:src="photo|thumbnail"
 								style="width: 60px; height: 60px"
-								class="mr1"
-							/>
+								class="mr1" />
 						</a>
 					</div>
 				</div>
@@ -547,8 +512,7 @@
 							class="m1 p1 border border--silver"
 							@click="selectColor(color, i)"
 							v-bind:class="{'bg-blue white':color.selected}"
-							v-for="color, i in selectedItem.colors"
-						>
+							v-for="color, i in selectedItem.colors">
 							{{color.name}}
 						</div>
 					</div>
@@ -561,8 +525,7 @@
 							class="m1 p1 border border--silver"
 							@click="selectBatch(batch , i)"
 							v-bind:class="{'bg-blue white':batch.selected}"
-							v-for="batch, i in selectedItem.batchs"
-						>
+							v-for="batch, i in selectedItem.batchs">
 							{{batch.name}}
 						</div>
 					</div>
@@ -571,8 +534,7 @@
 				<div class="bold font-12 navy pt1 center">カートに入れる🛒</div>
 				<div
 					class="pt1 center mx-auto"
-					v-if="shop.stockStatus<1 || selectedItem.stock>0"
-				>
+					v-if="shop.stockStatus<1 || selectedItem.stock>0">
 					<!-- <div class="flex dim p1 border rounded items-center" @click="subItem(selectedItem)">
                     <img src="<%=config.cdnUrl%>/img/feather/minus.svg" style="width: 12px;" />
                 </div> -->
@@ -584,8 +546,7 @@
 							class="p1"
 							v-model.lazy.number="selectedItem.cnt"
 							v-on:keyup.enter="confirmItem"
-							placeholder="数量を入力"
-						/>
+							placeholder="数量を入力" />
 					</div>
 					<div class="my1 btn btn--blue" @click="confirmItem()">
 						確認
@@ -604,14 +565,12 @@
 
 	<div
 		class="clearfix"
-		v-if="displayMode==2 && cate && cate.items && cate.items.length>0"
-	>
+		v-if="displayMode==2 && cate && cate.items && cate.items.length>0 && !isShowConfirm">
 		<!-- <div v-bind:id="'cate'+cate._id" class="gray dim block p1 text-decoration-none category-a"  >{{cate.name}}</div> -->
 
 		<div
 			v-for="(item, index) in cate.items"
-			class="bg-white rounded mx1 shadow"
-		>
+			class="bg-white rounded mx1 shadow">
 			<div class="p1 flex items-center" @click="showItem(item)">
 				<div style="flex: 1">{{item.name}}</div>
 				<div>{{item.price | currency}}</div>
@@ -623,22 +582,19 @@
 		v-bind:href="banner.href||'#'"
 		class="p1 block"
 		v-for="banner in shop.banners"
-		v-if="shop.banners && banner && banner.position==2"
-	>
+		v-if="shop.banners && banner && banner.position==2">
 		<img v-bind:src="banner.photo" style="width: 100%" />
 	</a>
 
 	<!-- 底部菜单 -->
 	<div
 		v-show="!selected && !isShowConfirm && isOrderable && qrNo && cart.items && cart.items.length>0"
-		class="fixed shadow bottom-0 left-0 right-0 z3 bg-black white flex items-center"
-	>
+		class="fixed shadow bottom-0 left-0 right-0 z3 bg-black white flex items-center">
 		<!-- <div @click="showOrders" class="px2 bold flex items-center " style="width: 80px;height: 50px;">注文履歴</div> -->
 		<div
 			class="flex items-center px2 bg-white black bold"
 			style="flex: 1; height: 50px"
-			@click="showConfirm"
-		>
+			@click="showConfirm">
 			<div class="flex items-center" style="flex: 1">
 				<svg
 					xmlns="http://www.w3.org/2000/svg"
@@ -650,13 +606,11 @@
 					stroke-width="2"
 					stroke-linecap="round"
 					stroke-linejoin="round"
-					class="feather feather-shopping-cart"
-				>
+					class="feather feather-shopping-cart">
 					<circle cx="9" cy="21" r="1"></circle>
 					<circle cx="20" cy="21" r="1"></circle>
 					<path
-						d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"
-					></path>
+						d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
 				</svg>
 				<span class="px1 font-16"> {{cart.totalCnt}}</span>
 			</div>
@@ -667,16 +621,14 @@
 		<div
 			@click="showConfirm"
 			class="px3 dim bg-blue flex items-center center"
-			style="height: 50px"
-		>
+			style="height: 50px">
 			確認
 		</div>
 	</div>
 
 	<div
 		v-if="!isOrderable"
-		class="fixed p3 center font-15 shadow bottom-0 left-0 right-0 z3 bg-black white"
-	>
+		class="fixed p3 center font-15 shadow bottom-0 left-0 right-0 z3 bg-black white">
 		<div class="gray">TIMEOUT</div>
 		<div>Scan qrcode again</div>
 	</div>
@@ -715,17 +667,14 @@
 		v-show="isShowConfirm"
 		@click="hideConfirm"
 		class="fixed bottom-0 top-0 right-0 left-0 z1 bg-black"
-		style="opacity: 0.5"
-	></div>
+		style="opacity: 0.5"></div>
 	<div
 		v-show="isShowConfirm"
 		class="fixed left-0 right-0 z2 bg-white"
-		style="bottom: 0px"
-	>
+		style="bottom: 0px">
 		<div
 			class="mx-auto border-box p2"
-			style="min-height: 100%; max-width: 720px"
-		>
+			style="min-height: 100%; max-width: 720px">
 			<div class="p1 mb1">
 				<p class="center bold font-14"><%=__('订单详情')%></p>
 
@@ -740,8 +689,7 @@
 								class="rounded ml1"
 								style="width: 80px; text-align: right"
 								v-model.number.lazy="item.cnt"
-								@change="changeCartItem"
-							/>
+								@change="changeCartItem" />
 							<!-- <img @click="addCartItem(item, i)" src="/img/feather/plus-circle.svg" style="width: 20px;" class="p1"/> -->
 						</div>
 					</div>
@@ -783,8 +731,7 @@
 						type="text"
 						class="rounded"
 						style="padding: 2px"
-						v-model="cart.to.tel"
-					/>
+						v-model="cart.to.tel" />
 				</div>
 			</div>
 
@@ -795,8 +742,7 @@
 						type="text"
 						class="rounded topost"
 						style="padding: 2px"
-						v-model="cart.to.postcode"
-					/>
+						v-model="cart.to.postcode" />
 				</div>
 			</div>
 			<div class="flex items-center">
@@ -806,8 +752,7 @@
 						type="text"
 						class="rounded col-12"
 						style="padding: 2px"
-						v-model="cart.to.address"
-					/>
+						v-model="cart.to.address" />
 				</div>
 			</div>
 			<div class="flex items-center">
@@ -817,8 +762,7 @@
 						type="text"
 						class="rounded col-12"
 						style="padding: 2px"
-						v-model="cart.to.name"
-					/>
+						v-model="cart.to.name" />
 				</div>
 			</div>
 			<div class="flex items-center">
@@ -828,8 +772,7 @@
 						type="text"
 						class="rounded"
 						style="padding: 2px"
-						v-model="cart.to.dandang"
-					/>
+						v-model="cart.to.dandang" />
 				</div>
 			</div>
 
@@ -842,8 +785,7 @@
 						type="text"
 						class="rounded frompost"
 						style="padding: 2px"
-						v-model="cart.from.tel"
-					/>
+						v-model="cart.from.tel" />
 				</div>
 			</div>
 
@@ -854,8 +796,7 @@
 						type="text"
 						class="rounded"
 						style="padding: 2px"
-						v-model="cart.from.postcode"
-					/>
+						v-model="cart.from.postcode" />
 				</div>
 			</div>
 			<div class="flex items-center">
@@ -865,8 +806,7 @@
 						type="text"
 						class="rounded col-12"
 						style="padding: 2px"
-						v-model="cart.from.address"
-					/>
+						v-model="cart.from.address" />
 				</div>
 			</div>
 			<div class="flex items-center">
@@ -876,8 +816,7 @@
 						type="text"
 						class="rounded col-12"
 						style="padding: 2px"
-						v-model="cart.from.name"
-					/>
+						v-model="cart.from.name" />
 				</div>
 			</div>
 			<div class="flex items-center">
@@ -887,8 +826,7 @@
 						type="text"
 						class="rounded"
 						style="padding: 2px"
-						v-model="cart.from.dandang"
-					/>
+						v-model="cart.from.dandang" />
 				</div>
 			</div>
 
@@ -899,8 +837,7 @@
 					placeholder="<%=__('留言')%>"
 					class="border-box block"
 					style="width: 100%"
-					rows="2"
-				></textarea>
+					rows="2"></textarea>
 
 				<div class="flex p1 items-center">
 					<div class="" style="flex: 1">
@@ -909,8 +846,7 @@
 					<div style="flex: 1">
 						<div
 							class="btn btn--blue my1 mx-auto dim"
-							@click="submitOrder"
-						>
+							@click="submitOrder">
 							<%=__('确认下单')%>
 						</div>
 					</div>
@@ -928,13 +864,11 @@
 		v-show="isShowOrders"
 		@click="hideOrders"
 		class="fixed bottom-0 top-0 right-0 left-0 z1 bg-black"
-		style="opacity: 0.5"
-	></div>
+		style="opacity: 0.5"></div>
 	<div
 		class="p1 bg-white border border--silver rounded shadow fixed z4"
 		style="top: 5px; left: 10px; right: 10px; bottom: 10px; overflow: auto"
-		v-if="isShowOrders"
-	>
+		v-if="isShowOrders">
 		<div class="flex p1 items-center bold font-15">
 			<div style="flex: 1">注文履歴</div>
 			<div @click="hideOrders" class="btn btn--s">戻る</div>
@@ -943,8 +877,7 @@
 		<div
 			v-for="order in orders"
 			class="mx-auto p1 my1 border--silver border-bottom"
-			style="width: 100%; max-width: 640px"
-		>
+			style="width: 100%; max-width: 640px">
 			<div class="flex">
 				<div style="flex: 1" class="font-12 bold py1">
 					{{order.createTime | timestr}}
@@ -958,8 +891,7 @@
 			<a
 				v-bind:href="'<%=config.homeUrl%>client/order/'+order._id"
 				v-for="item in order.items"
-				class="gray"
-			>
+				class="gray">
 				<div class="flex">
 					<div style="flex: 1">{{item.name}}</div>
 					<div>{{item.price|currency}} x {{item.cnt}}</div>
@@ -1007,14 +939,12 @@
 
 <link
 	rel="stylesheet"
-	href="<%=config.cdnUrl%>/lib/gallery/baguetteBox.min.css"
-/>
+	href="<%=config.cdnUrl%>/lib/gallery/baguetteBox.min.css" />
 <script src="<%=config.cdnUrl%>/lib/gallery/baguetteBox.min.js"></script>
 <script src="<%=config.cdnUrl%>/js/vue-lazyload.js"></script>
 <script
 	type="text/javascript"
-	src="https://unpkg.com/jquery@3.6.0/dist/jquery.min.js"
-></script>
+	src="https://unpkg.com/jquery@3.6.0/dist/jquery.min.js"></script>
 <script type="module">
 	import KenAll from "https://unpkg.com/ken-all@0.4.0/esm/index.js";
 	window.KenAll = KenAll;
