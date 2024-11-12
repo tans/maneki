@@ -671,7 +671,11 @@
 	<div
 		v-show="isShowConfirm"
 		class="fixed left-0 right-0 z2 bg-white"
-		style="bottom: 0px">
+		style="
+			bottom: 0px;
+			max-height: -webkit-fill-available;
+			overflow-y: auto;
+		">
 		<div
 			class="mx-auto border-box p2"
 			style="min-height: 100%; max-width: 720px">
