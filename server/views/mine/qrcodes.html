@@ -189,23 +189,23 @@
 		<div class="center mt2">
 			<div class="weui-flex">
 				<div class="weui-flex__item" v-if="currentQRCode._id">
-					<a class="weui-btn weui-btn_warn" @click="deleteQRCode">
+					<a class="weui-btn weui-btn_mini weui-btn_warn" @click="deleteQRCode">
 						<%=__('删除')%>
 					</a>
 				</div>
 				<div class="weui-flex__item" v-if="currentQRCode.waiting">
-					<a class="weui-btn weui-btn_primary" @click="approveQRCode">
+					<a class="weui-btn weui-btn_mini weui-btn_primary" @click="approveQRCode">
 						<%=__('承認')%>
 					</a>
 				</div>
 				<div class="weui-flex__item" v-if="!currentQRCode.waiting">
-					<a class="weui-btn weui-btn_warn" @click="rejectQRCode">
+					<a class="weui-btn weui-btn_mini weui-btn_warn" @click="rejectQRCode">
 						<%=__('拒否')%>
 					</a>
 				</div>
 
 				<div class="weui-flex__item">
-					<a class="weui-btn weui-btn_primary" @click="saveQRCode">
+					<a class="weui-btn weui-btn_mini weui-btn_primary" @click="saveQRCode">
 						<%=__('保存')%>
 					</a>
 				</div>
