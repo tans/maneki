@@ -24,8 +24,19 @@
         </div>
     </div>
 
-
-    <div class="max-width-3 mx-auto p2">
+    <div v-if="waiting">
+        <div class="p2 bg-white m2 border-box rounded">
+            <div class="h4 p2 center">承認待ち</div>
+            <div class="p2 center gray">
+                承認待ちのため、ログインできません。
+            </div>
+            <div class="center">TEL: {{shop.tel}}</div>
+            <div class="center mt3">
+                <div class="btn btn--blue" @click="logout">ログアウト</div>
+            </div>
+        </div>
+    </div>
+    <div class="max-width-3 mx-auto p2" v-if="!waiting">
         <div class="h3 p2 center">得意先受注システム</div>
         <div class="flex justify-center p2  ">
             <div class="mx2">
@@ -144,9 +155,13 @@
                 password: localStorage.getItem('password')||'',
                 shopid: '<%=shop._id%>',
             },
-            error: null
+            error: null,
+            waiting: false,
         },
         methods: {
+            logout: function () {
+                this.waiting=false;
+            },
             signin: async function () {
                 try {
                     let res=await axios.post('<%=config.homeUrl%>client/short/signin', this.form);
@@ -154,7 +169,11 @@
                     if (res.data.status) {
                         localStorage.setItem('email', this.form.email);
                         localStorage.setItem('password', this.form.password);
-                        location.href='<%=config.homeUrl%>client/shop/'+this.form.shopid+'?qrNo='+res.data.content.qrcode.qrNo;
+                        if (res.data.content.qrcode.waiting) {
+                            this.waiting=true;
+                        } else {
+                            location.href='<%=config.homeUrl%>client/shop/'+this.form.shopid+'?qrNo='+res.data.content.qrcode.qrNo;
+                        }
                     }
                 } catch (err) {
                     console.error(err);
@@ -167,7 +186,11 @@
                     if (res.data.status) {
                         localStorage.setItem('email', this.form.email);
                         localStorage.setItem('password', this.form.password);
-                        location.href='<%=config.homeUrl%>client/shop/'+this.form.shopid+'?qrNo='+res.data.content.qrcode.qrNo;
+                        if (res.data.content.qrcode.waiting) {
+                            this.waiting=true;
+                        } else {
+                            location.href='<%=config.homeUrl%>client/shop/'+this.form.shopid+'?qrNo='+res.data.content.qrcode.qrNo;
+                        }
                     }
                 } catch (err) {
                     console.error(err);
