@@ -63,7 +63,7 @@
 					@click="showQrModal(qrcode)">
 					{{qrcode.name || qrcode.qrNo}}
 				</div>
-				<div class="btn btn--s" style="line-height: 0;" @click="showQrModal">
+				<div class="btn btn-sm" style="line-height: 0;" @click="showQrModal">
 					<img src="<%=config.homeUrl%>img/feather/plus.svg" style="width: 13px;" />
 				</div>
 			</div>
@@ -78,11 +78,11 @@
 			<div class="mb1 flex items-center">
 				<!-- <a target="_blank" :href="shop.printers">设置</a></div> -->
 
-				<div v-for="printer in printers" style="line-height: 13px;" class="btn btn--s mr1"
+				<div v-for="printer in printers" style="line-height: 13px;" class="btn btn-sm mr1"
 					@click="showNewPrinterModal(printer)">
 					{{printer.sn}}
 				</div>
-				<div class="btn btn--s" style="line-height: 0;" @click="showNewPrinterModal()">
+				<div class="btn btn-sm" style="line-height: 0;" @click="showNewPrinterModal()">
 					<img src="<%=config.homeUrl%>img/feather/plus.svg" style="width: 13px;" />
 				</div>
 			</div>
@@ -218,30 +218,25 @@
 
 </div>
 <script>
-	var app = new Vue({
+	var app=new Vue({
 		el: '#app',
 		data: function () {
 			return {
 				shop: {
-					status: <%= shop.status || -1 %>,
-					mode: <%= shop.mode || -1 %>,
-					fontsize: <%= shop.fontsize || -1 %>,
+					status: <%= shop.status||-1%>,
+					mode: <%= shop.mode||-1%>,
+					fontsize: <%= shop.fontsize||-1%>,
 				},
 				currentPrinter: {},
 				currentQRCode: {},
-				printers: <% - JSON.stringify(printers) %> ,
-				qrcodes: <% - JSON.stringify(qrcodes) %> ,
+				printers: <%- JSON.stringify(printers)%> ,
+				qrcodes: <%- JSON.stringify(qrcodes)%> ,
 				newPrinterModal: false,
 				isQrModal: false
 			}
 		},
 		created: function () {
-			// setTimeout(() => {
-			//     var qr = new QRious({
-			//         element: document.getElementById('qr'),
-			//         value: '<%=config.homeUrl%>client/shop/<%=shop._id%>'
-			//     });
-			// }, 10);
+
 		},
 
 
@@ -260,8 +255,8 @@
 				})
 			},
 			closeModal: function () {
-				this.isQrModal = false;
-				this.newPrinterModal = false;
+				this.isQrModal=false;
+				this.newPrinterModal=false;
 			},
 			savePrinter: function () {
 				request.post('<%=config.homeUrl%>api/shop/<%=shop._id%>/printer', {
@@ -275,12 +270,12 @@
 				});
 			},
 			showQrModal: function (qrcode) {
-				this.currentQRCode = qrcode || {};
-				this.isQrModal = true;
+				this.currentQRCode=qrcode||{};
+				this.isQrModal=true;
 
 			},
 			hideQrModal: function () {
-				this.isQrModal = false;
+				this.isQrModal=false;
 			},
 			saveQRCode: function () {
 				request.post('<%=config.homeUrl%>api/shop/<%=shop._id%>/qrcode', {
@@ -319,11 +314,11 @@
 				})
 			},
 			showNewPrinterModal: function (printer) {
-				this.currentPrinter = printer || {}
-				this.newPrinterModal = true;
+				this.currentPrinter=printer||{}
+				this.newPrinterModal=true;
 			},
 			hideNewPrinterModal: function () {
-				this.newPrinterModal = false;
+				this.newPrinterModal=false;
 			}
 		}
 	})

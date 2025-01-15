@@ -1,0 +1,178 @@
+<style>
+    .label {
+        width: 120px;
+        display: inline-block;
+        text-align: right;
+        margin-right: 10px;
+    }
+
+    .input {
+        flex: 1;
+    }
+</style>
+
+<div id="app">
+    <div class="p2 bg-white m2 border-box rounded">
+        <div class="center">
+            <img src="<%=shop.logo%>" alt="<%=shop.name%>" class="w100" />
+            <div class="h3">
+                <%=shop.name%>
+            </div>
+        </div>
+        <div class="p2">
+            <div v-html="shop.desc.replace(/\n/g, '<br />')"></div>
+        </div>
+    </div>
+
+
+    <div class="max-width-3 mx-auto p2">
+        <div class="h3 p2 center">得意先受注システム</div>
+        <div class="flex justify-center p2  ">
+            <div class="mx2">
+                <button class="btn " :class="{'btn--blue': type=='signin'}" @click="type='signin'">ログイン</button>
+            </div>
+            <div class="mx2">
+                <button class="btn " :class="{'btn--blue': type=='signup'}" @click="type='signup'">新規加入</button>
+            </div>
+        </div>
+
+        <div v-if="type=='signin'" class="bg-white rounded p3 shadow">
+            <div class="h4 mb3 center">ログイン</div>
+            <div class="mb3 flex items-center">
+                <label class="label">メールアドレス:</label>
+                <input type="text" class="input" v-model="form.email" placeholder="メールアドレスを入力" />
+            </div>
+            <div class="flex items-center">
+                <label class="label">パスワード:</label>
+                <input :type="showPassword ? 'text' : 'password'" class="input" v-model="form.password"
+                    placeholder="パスワードを入力" />
+                <img style="width: 14px; cursor: pointer;" class="ml1"
+                    :src="!showPassword ? '/img/feather/eye-off.svg' : '/img/feather/eye.svg'"
+                    @click="showPassword = !showPassword" />
+            </div>
+            <div class="mb3 flex items-center">
+                <label class="label"></label>
+                <div class="gray">未設定のパスワードは入力不要です</div>
+            </div>
+            <div class="center">
+                <button class="btn btn--blue btn--large" @click="signin">ログイン</button>
+            </div>
+        </div>
+
+        <div v-if="type=='signup'" class="bg-white rounded p3 shadow">
+            <div class="h4 mb3 center">新規加入</div>
+
+            <div class="mb3 flex items-center">
+                <label class="label">メールアドレス<span class="red">*</span>:</label>
+                <input type="text" class="input" v-model="form.email" placeholder="メールアドレスを入力" />
+            </div>
+
+            <div class="mb3 flex items-center">
+                <label class="label">パスワード<span class="red">*</span>:</label>
+                <input :type="showPassword ? 'text' : 'password'" class="input" v-model="form.password"
+                    placeholder="パスワードを入力" />
+                <img style="width: 14px; cursor: pointer;" class="ml1"
+                    :src="!showPassword ? '/img/feather/eye-off.svg' : '/img/feather/eye.svg'"
+                    @click="showPassword = !showPassword" />
+            </div>
+
+            <div class="mb3 flex items-center">
+                <label class="label">得意先名<span class="red">*</span>:</label>
+                <div class="flex" style="flex: 1">
+                    <input name="name" type="text" class="input" style="flex: 1" v-model="form.name"
+                        placeholder="得意先名を入力" />
+                    <span class="p1">様</span>
+                </div>
+            </div>
+
+            <div class="mb3 flex items-center">
+                <label class="label">
+                    営業担当:
+                </label>
+                <input name="dandang" type="text" class="input" v-model="form.dandang" placeholder="営業担当者名を入力" />
+            </div>
+
+            <!-- <div class="mb3">
+                <label class="label">
+                    コード:
+                </label>
+                <input name="code" type="text" class="input" v-model="form.code" placeholder="コードを入力" />
+            </div> -->
+
+            <div class="mb3 flex items-center">
+                <label class="label">郵便番号:</label>
+                <input name="postcode" type="text" class="input" v-model="form.postcode" placeholder="郵便番号を入力" />
+            </div>
+
+            <div class="mb3 flex items-center">
+                <label class="label">
+                    住所:
+                </label>
+                <input name="address" type="text" class="input" v-model="form.address" placeholder="住所を入力" />
+            </div>
+
+            <div class="mb3 flex items-center">
+                <label class="label">
+                    TEL:
+                </label>
+                <input name="tel" type="text" class="input" v-model="form.tel" placeholder="電話番号を入力" />
+            </div>
+
+            <div class="mb3 flex items-center">
+                <label class="label">
+                    FAX:
+                </label>
+                <input name="fax" type="text" class="input" v-model="form.fax" placeholder="FAX番号を入力" />
+            </div>
+
+            <div class="center">
+                <button class="btn btn--blue btn--large" @click="signup">新規加入</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    new Vue({
+        el: "#app",
+        data: {
+            shop: <%-JSON.stringify(shop)%>,
+            type: 'signin',
+            showPassword: false,
+            form: {
+                email: localStorage.getItem('email')||'',
+                password: localStorage.getItem('password')||'',
+                shopid: '<%=shop._id%>',
+            },
+            error: null
+        },
+        methods: {
+            signin: async function () {
+                try {
+                    let res=await axios.post('<%=config.homeUrl%>client/short/signin', this.form);
+                    console.log(res.data);
+                    if (res.data.status) {
+                        localStorage.setItem('email', this.form.email);
+                        localStorage.setItem('password', this.form.password);
+                        location.href='<%=config.homeUrl%>client/shop/'+this.form.shopid+'?qrNo='+res.data.content.qrcode.qrNo;
+                    }
+                } catch (err) {
+                    console.error(err);
+                }
+            },
+            signup: async function () {
+                try {
+                    let res=await axios.post('<%=config.homeUrl%>client/short/signup', this.form);
+                    console.log(res.data);
+                    if (res.data.status) {
+                        localStorage.setItem('email', this.form.email);
+                        localStorage.setItem('password', this.form.password);
+                        location.href='<%=config.homeUrl%>client/shop/'+this.form.shopid+'?qrNo='+res.data.content.qrcode.qrNo;
+                    }
+                } catch (err) {
+                    console.error(err);
+                }
+            }
+        }
+    });
+</script>

@@ -1,20 +1,21 @@
-const monk = require("monk");
-const config = require("./config");
-const _ = require("lodash");
-const DB = monk(config.dbUrl);
+const monk=require("monk");
+const config=require("./config");
+const _=require("lodash");
+const DB=monk(config.dbUrl);
 
-const SHOP = DB.get("z03_shop");
-const ITEM = DB.get("z03_item");
-const ITEM_REMOVE = DB.get("z03_item_remove");
-const CATE = DB.get("z03_cate");
-const ORDER = DB.get("z03_order");
-const QRCODE = DB.get("qrcode"); //复用maneki的二维码
-const PRINTER = DB.get("z03_printer");
-const SYSTEM = DB.get("system");
-const PHOTO = DB.get("z03_photo");
-const LOG = DB.get("z03_log");
-const POS = DB.get("z03_pos");
-const STOCK = DB.get("z03_stock");
+const SHOP=DB.get("z03_shop");
+const ITEM=DB.get("z03_item");
+const ITEM_REMOVE=DB.get("z03_item_remove");
+const CATE=DB.get("z03_cate");
+const ORDER=DB.get("z03_order");
+const QRCODE=DB.get("qrcode"); //复用maneki的二维码
+const PRINTER=DB.get("z03_printer");
+const SYSTEM=DB.get("system");
+const PHOTO=DB.get("z03_photo");
+const SESSION=DB.get("z03_session");
+const LOG=DB.get("z03_log");
+const POS=DB.get("z03_pos");
+const STOCK=DB.get("z03_stock");
 
 // ITEM.getStoreid = function (storename) {
 // 	let storeid = "";
@@ -26,12 +27,12 @@ const STOCK = DB.get("z03_stock");
 // 	return storeid;
 // };
 
-CATE.statItemCnt = async function (options) {
+CATE.statItemCnt=async function (options) {
 	if (options.cateid) {
-		let cateid = monk.id(options.cateid);
-		let cnt = await ITEM.count({cateid: cateid});
+		let cateid=monk.id(options.cateid);
+		let cnt=await ITEM.count({ cateid: cateid });
 		await CATE.findOneAndUpdate(
-			{_id: cateid},
+			{ _id: cateid },
 			{
 				$set: {
 					cnt: cnt,
@@ -41,14 +42,14 @@ CATE.statItemCnt = async function (options) {
 	}
 
 	if (options.shopid) {
-		let shopid = monk.id(options.shopid);
+		let shopid=monk.id(options.shopid);
 		console.log(shopid);
-		let cates = await CATE.find({shopid: shopid});
+		let cates=await CATE.find({ shopid: shopid });
 		for (let cate of cates) {
-			let cnt = await ITEM.count({cateid: cate._id});
+			let cnt=await ITEM.count({ cateid: cate._id });
 			console.log(cnt);
 			await CATE.findOneAndUpdate(
-				{_id: cate._id},
+				{ _id: cate._id },
 				{
 					$set: {
 						cnt: cnt,
@@ -59,10 +60,10 @@ CATE.statItemCnt = async function (options) {
 	}
 };
 
-CATE.syncPhoto = async (options) => {
+CATE.syncPhoto=async (options) => {
 	if (options.cateid) {
-		let cateid = monk.id(options.cateid);
-		let item = await ITEM.find({cateid: cateid, photo: {$exists: true}});
+		let cateid=monk.id(options.cateid);
+		let item=await ITEM.find({ cateid: cateid, photo: { $exists: true } });
 
 		await CATE.findOneAndUpdate(
 			{
@@ -77,16 +78,16 @@ CATE.syncPhoto = async (options) => {
 	}
 
 	if (options.shopid) {
-		let shopid = monk.id(options.shopid);
+		let shopid=monk.id(options.shopid);
 
-		let cates = await CATE.find({shopid: shopid});
+		let cates=await CATE.find({ shopid: shopid });
 		for (let cate of cates) {
-			let item = await ITEM.findOne({
+			let item=await ITEM.findOne({
 				cateid: cate._id,
-				photo: {$exists: true},
+				photo: { $exists: true },
 			});
 
-			if (item && item.photo) {
+			if (item&&item.photo) {
 				await CATE.findOneAndUpdate(
 					{
 						_id: cate._id,
@@ -102,24 +103,30 @@ CATE.syncPhoto = async (options) => {
 	}
 };
 
-const getOrderNo = async (shopid) => {
-	const shop = await SHOP.findOneAndUpdate(
-		{_id: shopid},
+const getOrderNo=async (shopid) => {
+	const shop=await SHOP.findOneAndUpdate(
+		{ _id: shopid },
 		{
-			$inc: {orderNo: 1},
+			$inc: { orderNo: 1 },
 		},
-		{fields: {orderNo: 1}}
+		{ fields: { orderNo: 1 } }
 	);
 
 	return _.padStart(shop.orderNo.toString(), 10, "0");
 };
 
-LOG.insert2 = async (msg) => {
-	return await LOG.insert({msg: msg});
+const nextQrNo=async () => {
+	const qrcode=await QRCODE.findOne({}, { sort: { qrNo: -1 } });
+	return Number(qrcode.qrNo)+1;
+}
+
+LOG.insert2=async (msg) => {
+	return await LOG.insert({ msg: msg });
 };
 
-module.exports = {
+module.exports={
 	getOrderNo,
+	nextQrNo,
 	SHOP,
 	ITEM,
 	ITEM_REMOVE,
@@ -132,4 +139,5 @@ module.exports = {
 	LOG,
 	POS,
 	STOCK,
+	SESSION,
 };

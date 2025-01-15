@@ -38,6 +38,7 @@
 				<style>
 					body {
 						margin: 0;
+						font-size: 14px !important;
 					}
 
 					#nprogress .bar {
@@ -55,23 +56,10 @@
 						background: #fff;
 					}
 				</style>
-				<!-- Google tag (gtag.js) -->
-				<script async src="https://www.googletagmanager.com/gtag/js?id=G-1F98J7W0CL"></script>
-				<script>
-					let GLOBAL = {
+				<script defer src="https://umami.minapp.xin/script.js"
+					data-website-id="ca000f4c-a387-430d-a360-cb02bd0d02ea"></script>
 
-						attrs: <%-JSON.stringify(attrs)%>,
-					}
-					window.dataLayer = window.dataLayer || [];
-					function gtag() {dataLayer.push(arguments);}
-					gtag('js', new Date());
-
-					gtag('config', 'G-1F98J7W0CL');
-				</script>
-				<script async defer data-website-id="20913525-856e-49bd-a295-c32c738e0b3e"
-					src="https://stat.dx711.com/umami.js"></script>
-
-<body>
+<body data-weui-theme="light">
 	<div class="max-w-screen-xl" style="margin:0 auto;">
 		<!-- <div class="clearfix md-flex items-center p1 bg-white mb1">
 			<div class="sm-col" style="flex:1">
@@ -144,12 +132,12 @@
 						</div>
 					</a>
 					<%}%>-->
-						<a href="<%=config.homeUrl%>mine/qrcodes" class="navy p1 ">
-							<div class="flex items-center  px1 m1">
-								<img src="<%=config.homeUrl%>img/feather/users.svg" style="width:18px" class="px1" />
-								卸売
-							</div>
-						</a>
+				<a href="<%=config.homeUrl%>mine/qrcodes" class="navy p1 ">
+					<div class="flex items-center  px1 m1">
+						<img src="<%=config.homeUrl%>img/feather/users.svg" style="width:18px" class="px1" />
+						卸売
+					</div>
+				</a>
 
 			</div>
 			<div style="flex:1" class="mine-main p-2 m-2 mt-8">
@@ -162,7 +150,7 @@
 		</div>
 	</div>
 	<script>
-		var toast = iziToast;
+		var toast=iziToast;
 	</script>
 </body>
 

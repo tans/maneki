@@ -83,7 +83,14 @@
 			<div class="flex p1">
 				<div style="width: 120px;">ページ:</div>
 				<div class="mr2">
-					<a target="_black" class="navy" href="<%=config.homeUrl%>client/shop/<%=shop._id%>">SHOP 入口</a>
+					<div class="flex items-center">
+						<a target="_black" class="navy" href="<%=config.homeUrl%>short/<%=shop.short%>">
+							<%=config.homeUrl%>short/<%=shop.short%>
+						</a>
+						<button class="btn btn-sm ml1" @click="copyUrl">
+							<img src="/img/feather/copy.svg" style="width: 13px;" />
+						</button>
+					</div>
 				</div>
 				<!-- <div class="mr2" v-if="shop.stockStatus==1">
 					<a target="_black" class="navy"
@@ -119,11 +126,11 @@
 				<div class="mb1 flex items-center">
 					<!-- <a target="_blank" :href="shop.printers">设置</a></div> -->
 
-					<div v-for="printer in printers" style="line-height: 13px;" class="btn btn--s mr1"
+					<div v-for="printer in printers" style="line-height: 13px;" class="btn btn-sm mr1"
 						@click="showNewPrinterModal(printer)">
 						{{printer.sn}}
 					</div>
-					<div class="btn btn--s" style="line-height: 0;" @click="showNewPrinterModal()">
+					<div class="btn btn-sm" style="line-height: 0;" @click="showNewPrinterModal()">
 						<img src="/img/feather/plus.svg" style="width: 13px;" />
 					</div>
 				</div>
@@ -142,8 +149,8 @@
 
 
 
-		<div v-if="isQrModal || newPrinterModal" @click="closeModal" class="fixed bottom-0 top-0 right-0 left-0 z1 bg-black"
-			style="opacity: 0.5;"></div>
+		<div v-if="isQrModal || newPrinterModal" @click="closeModal"
+			class="fixed bottom-0 top-0 right-0 left-0 z1 bg-black" style="opacity: 0.5;"></div>
 		<div v-if="isQrModal" class="fixed bottom-0 left-0 right-0 z2 bg-white">
 			<div class="mx-auto border-box p1" style="min-height: 100%; max-width: 720px;">
 				<div class="p1">
@@ -327,12 +334,13 @@
 						<div v-for="banner, i in shop.banners" class="border p1 mb1 rounded border--silver">
 							<div class="relative">
 								<img style="top:-16px;left:-16px;padding: 0;line-height: 0; width: 18px;"
-									src="<%=config.homeUrl%>img/feather/move.svg" class="border circle  absolute p1 handle" />
+									src="<%=config.homeUrl%>img/feather/move.svg"
+									class="border circle  absolute p1 handle" />
 								<img @click="addBanner(banner, i)" v-bind:src="banner.photo | thumbnail"
 									style=" height:60px;margin-left: 60px;" />
 								<div @click="removeBanner(banner,i)" class="border circle absolute"
-									style="top:-16px;right:-16px;padding: 0;line-height: 0;"><img src="/img/feather/x.svg"
-										style="width:18px;height:18px;margin:0;" /></div>
+									style="top:-16px;right:-16px;padding: 0;line-height: 0;"><img
+										src="/img/feather/x.svg" style="width:18px;height:18px;margin:0;" /></div>
 							</div>
 							<div class="flex items-center my1">
 								<div style="width: 60px;">url:</div>
@@ -394,7 +402,8 @@
 				<span style="width:120px;" class="border-box px1">
 					<%=__('公告')%>:
 				</span>
-				<textarea class="border-box p1" name="desc" rows="5" style="flex:1;height:auto" v-model="shop.desc"></textarea>
+				<textarea class="border-box p1" name="desc" rows="5" style="flex:1;height:auto"
+					v-model="shop.desc"></textarea>
 			</div>
 
 			<div class="flex py1 items-center">
@@ -467,15 +476,15 @@
 
 
 	<script>
-		var app = new Vue({
+		var app=new Vue({
 			el: '#app',
 			data: function () {
 				return {
-					shop: <%& JSON.stringify(shop) %> ,
+					shop: <%&JSON.stringify(shop)%> ,
 					currentPrinter: {},
 					currentQRCode: {},
-					printers: <%& JSON.stringify(printers) %> ,
-					qrcodes: <%& JSON.stringify(qrcodes) %> ,
+					printers: <%&JSON.stringify(printers)%> ,
+					qrcodes: <%&JSON.stringify(qrcodes)%> ,
 					newPrinterModal: false,
 					isQrModal: false
 				}
@@ -483,13 +492,13 @@
 			methods: {
 				save: function () {
 					axios.post('<%=config.homeUrl%>api/shop/<%=shop._id%>/settings', this.shop).then(function (res) {
-						toast.success({message: '<%=__("成功")%>'});
+						toast.success({ message: '<%=__("成功")%>' });
 					});
 				},
 				selectLogo: function () {
 					photoSelectorVm.show();
-					var that = this;
-					photoSelectorVm.callback = function (photo) {
+					var that=this;
+					photoSelectorVm.callback=function (photo) {
 						that.$set(that.shop, 'logo', photo.url);
 					}
 				},
@@ -512,8 +521,8 @@
 					})
 				},
 				closeModal: function () {
-					this.isQrModal = false;
-					this.newPrinterModal = false;
+					this.isQrModal=false;
+					this.newPrinterModal=false;
 				},
 				savePrinter: function () {
 					request.post('<%=config.homeUrl%>api/shop/<%=shop._id%>/printer', {
@@ -527,12 +536,12 @@
 					});
 				},
 				showQrModal: function (qrcode) {
-					this.currentQRCode = qrcode || {};
-					this.isQrModal = true;
+					this.currentQRCode=qrcode||{};
+					this.isQrModal=true;
 
 				},
 				hideQrModal: function () {
-					this.isQrModal = false;
+					this.isQrModal=false;
 				},
 				saveQRCode: function () {
 					request.post('<%=config.homeUrl%>api/shop/<%=shop._id%>/qrcode', {
@@ -571,36 +580,40 @@
 					})
 				},
 				showNewPrinterModal: function (printer) {
-					this.currentPrinter = printer || {}
-					this.newPrinterModal = true;
+					this.currentPrinter=printer||{}
+					this.newPrinterModal=true;
 				},
 				hideNewPrinterModal: function () {
-					this.newPrinterModal = false;
+					this.newPrinterModal=false;
 				},
 
 				addBanner: function (photo, index) {
-					var that = this;
+					var that=this;
 					photoSelectorVm.show();
-					photoSelectorVm.callback = function (photo) {
-						if (index >= 0) {
-							var banners = that.shop.banners ? that.shop.banners : []
-							banners.splice(index, 1, {photo: photo.url, href: ''})
+					photoSelectorVm.callback=function (photo) {
+						if (index>=0) {
+							var banners=that.shop.banners? that.shop.banners:[]
+							banners.splice(index, 1, { photo: photo.url, href: '' })
 							that.$set(that.shop, "banners", banners);
 						} else {
-							var banners = that.shop.banners ? that.shop.banners : [];
-							banners = banners.concat([{photo: photo.url, href: ''}]);
+							var banners=that.shop.banners? that.shop.banners:[];
+							banners=banners.concat([{ photo: photo.url, href: '' }]);
 							that.$set(that.shop, "banners", banners);
 						}
 					};
 
 				},
 				removeBanner: function (photo, index) {
-					var that = this;
-					var banners = that.shop.banners ? that.shop.banners : [];
+					var that=this;
+					var banners=that.shop.banners? that.shop.banners:[];
 					banners.splice(index, 1)
 					that.$set(that.shop, "banners", banners);
 
 				},
+				copyUrl: function () {
+					navigator.clipboard.writeText('<%=config.homeUrl%>short/<%=shop.short%>');
+					toast.success({ message: 'コピーしました' });
+				}
 			}
 		});
 	</script>
