@@ -152,6 +152,16 @@
 					search: function () {
 						var self=this;
 						this.cates.forEach(function (cate) {
+							let toFullWidth=function (str) {
+								return str.replace(/[\uFF01-\uFF5E]/g, (s) => {
+									return String.fromCharCode(s.charCodeAt(0)-0xFEE0);
+								});
+							}
+							let toHalfWidth=function (str) {
+								return str.replace(/[\u0021-\u007E]/g, (s) => {
+									return String.fromCharCode(s.charCodeAt(0)+0xFEE0);
+								});
+							}
 							if (cate.items) {
 								cate.items.forEach(function (item) {
 									if (!self.searchWord) {
@@ -161,7 +171,12 @@
 									if (item.name&&item.name.indexOf(self.searchWord)>=0) {
 										item.hide=false
 									}
-
+									if (item.name&&item.name.indexOf(toFullWidth(self.searchWord))>=0) {
+										item.hide=false
+									}
+									if (item.name&&item.name.indexOf(toHalfWidth(self.searchWord))>=0) {
+										item.hide=false
+									}
 									if (item.desc&&item.desc.indexOf(self.searchWord)>=0) {
 										item.hide=false
 									}
