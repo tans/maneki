@@ -181,8 +181,12 @@ router.get("/shop/:shopid/cates", async (ctx) => {
 router.post("/shop/:shopid/searchitems", checkLogin, async (ctx) => {
   let { keyword }=ctx.request.body;
   const items=await db.ITEM.find({
+    shopid: monk.id(ctx.params.shopid),
     $or: [
-      { name: new RegExp(keyword) },
+      { name: new RegExp(keyword.toLowerCase()) },
+      { name: new RegExp(keyword.toUpperCase()) },
+      { name: new RegExp(utils.toFullWidth(keyword)) },
+      { name: new RegExp(utils.toHalfWidth(keyword)) },
       { jan: new RegExp(keyword) },
       { code: new RegExp(keyword) },
     ],
