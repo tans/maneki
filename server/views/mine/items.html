@@ -4,7 +4,8 @@
 		<script src="<%=config.homeUrl%>js/vuedraggable.umd.min.js"></script>
 		<div id="app" class="max-w-full" v-cloak>
 			<div class="flex p1 justify-end items-center">
-				<a v-if="shop.stockStatus==1" class="bold underline mx1" href="<%=config.homeUrl%>mine/items_stock">在庫を同期</a>
+				<a v-if="shop.stockStatus==1" class="bold underline mx1"
+					href="<%=config.homeUrl%>mine/items_stock">在庫を同期</a>
 				<a class="bold underline" href="<%=config.homeUrl%>mine/items_csv">インポート/エクスポート</a>
 			</div>
 
@@ -98,12 +99,12 @@
 			Vue.use(VueLazyload);
 			Vue.filter('cdn', function (url) {
 				if (!url.startsWith('http')) {
-					url = '<%=config.cdnUrl%>' + url
+					url='<%=config.cdnUrl%>'+url
 				}
 				return url;
 			})
-			var shopid = '<%=shop._id%>';
-			var app = new Vue({
+			var shopid='<%=shop._id%>';
+			var app=new Vue({
 				el: "#app",
 				data: function () {
 					return {
@@ -112,19 +113,19 @@
 						cates: [],
 						cate_obj: {},
 						items: [],
-						shop: <%& JSON.stringify(shop) %>,
+						shop: <%&JSON.stringify(shop)%>,
 						searchWord: '',
 						searchCateid: '',
 					};
 				},
 				created: async function () {
 					console.log(this)
-					let self = this;
-					this.item_attrs = this.shop.item_attrs || this.item_attrs;
+					let self=this;
+					this.item_attrs=this.shop.item_attrs||this.item_attrs;
 
 					this.attrs.forEach((attr) => {
 						if (!self.item_attrs[attr.id]) {
-							self.item_attrs[attr.id] = attr;
+							self.item_attrs[attr.id]=attr;
 						}
 					})
 					await this.refresh()
@@ -134,35 +135,35 @@
 						if (!url) {
 							return ''
 						}
-						url = url + '?w=100&h=100&c=true&q=70';
+						url=url+'?w=100&h=100&c=true&q=70';
 						if (!url.startsWith('http')) {
-							url = '<%=config.cdnUrl%>' + url
+							url='<%=config.cdnUrl%>'+url
 						}
 						return url;
 					},
 					cdn: function (url) {
 						if (!url.startsWith('http')) {
-							url = '<%=config.cdnUrl%>' + url
+							url='<%=config.cdnUrl%>'+url
 						}
 						return url;
 					},
 				},
 				methods: {
 					search: function () {
-						var self = this;
+						var self=this;
 						this.cates.forEach(function (cate) {
 							if (cate.items) {
 								cate.items.forEach(function (item) {
 									if (!self.searchWord) {
-										return item.hide = false
+										return item.hide=false
 									}
-									item.hide = true;
-									if (item.name && item.name.indexOf(self.searchWord) >= 0) {
-										item.hide = false
+									item.hide=true;
+									if (item.name&&item.name.indexOf(self.searchWord)>=0) {
+										item.hide=false
 									}
 
-									if (item.desc && item.desc.indexOf(self.searchWord) >= 0) {
-										item.hide = false
+									if (item.desc&&item.desc.indexOf(self.searchWord)>=0) {
+										item.hide=false
 									}
 								})
 							}
@@ -172,51 +173,51 @@
 						if (!url) {
 							return ''
 						}
-						url = url + '?w=100&h=100&c=true&q=70';
+						url=url+'?w=100&h=100&c=true&q=70';
 						if (!url.startsWith('http')) {
-							url = '<%=config.cdnUrl%>' + url
+							url='<%=config.cdnUrl%>'+url
 						}
 						return url;
 					},
 
 					refresh: async function (cate) {
-						var self = this;
+						var self=this;
 						NProgress.start()
-						request.get('<%=config.homeUrl%>api/shop/' + shopid + '/cates').then(function (data) {
-							self.cates = data.content.cates;
+						request.get('<%=config.homeUrl%>api/shop/'+shopid+'/cates').then(function (data) {
+							self.cates=data.content.cates;
 							for (let cate of self.cates) {
-								self.cate_obj[cate._id] = cate;
+								self.cate_obj[cate._id]=cate;
 							}
 						});
-						let {content: {items}} = await request.post('<%=config.homeUrl%>api/shop/' + shopid + '/items')
-						self.items = items;
+						let { content: { items } }=await request.post('<%=config.homeUrl%>api/shop/'+shopid+'/items')
+						self.items=items;
 						self.$forceUpdate();
 						NProgress.done();
 					},
 					selectItemPhoto: function () {
-						var that = this;
+						var that=this;
 						photoSelectorVm.show()
-						photoSelectorVm.callback = function (photo) {
+						photoSelectorVm.callback=function (photo) {
 							that.$set(that.selectedItem, 'photo', photo.url);
 						}
 					},
 					removeItem: function (item) {
-						var self = this;
+						var self=this;
 						if (!confirm("削除の確認？")) {
 							return;
 						};
-						request.post('<%=config.homeUrl%>api/shop/' + shopid + '/removeitem', {item: {_id: item._id}}).then(function (res) {
+						request.post('<%=config.homeUrl%>api/shop/'+shopid+'/removeitem', { item: { _id: item._id } }).then(function (res) {
 							self.cancelItem();
 							self.refresh();
 						})
 					},
 					copyItem: function (item) {
-						var self = this;
-						if (!confirm("[" + item.name + "] コピーの確認？")) {
+						var self=this;
+						if (!confirm("["+item.name+"] コピーの確認？")) {
 							return;
 						}
 						request
-							.post("<%=config.homeUrl%>api/shop/" + shopid + "/copyitem", {
+							.post("<%=config.homeUrl%>api/shop/"+shopid+"/copyitem", {
 								itemid: item._id,
 							})
 							.then(function (res) {
@@ -225,19 +226,19 @@
 							});
 					},
 					itemMove: function () {
-						var self = this;
-						let cate = this.selectedCate;
-						request.post('<%=config.homeUrl%>api/shop/' + shopid + '/sortitem', {cateid: cate._id, sorts: this.items.map((c) => {return c._id})}).then(function (res) {
+						var self=this;
+						let cate=this.selectedCate;
+						request.post('<%=config.homeUrl%>api/shop/'+shopid+'/sortitem', { cateid: cate._id, sorts: this.items.map((c) => { return c._id }) }).then(function (res) {
 							self.refresh();
 						})
 					},
 
 					showSearchItem: function () {
-						let self = this;
-						itemSelectorVm.showFlag = true
-						itemSelectorVm.callback = (item) => {
-							itemSelectorVm.showFlag = false;
-							location.href = 'item/' + item._id
+						let self=this;
+						itemSelectorVm.showFlag=true
+						itemSelectorVm.callback=(item) => {
+							itemSelectorVm.showFlag=false;
+							location.href='item/'+item._id
 							// self.showEditItem(item);
 						}
 					}

@@ -14,6 +14,11 @@
 	<link rel="stylesheet" href="<%=config.cdnUrl%>/css/tailwind.css" />
 	<link rel="stylesheet" href="<%=config.cdnUrl%>/css/iziToast.min.css" />
 
+	<script>
+		let GLOBAL={
+			attrs: <%-JSON.stringify(attrs)%>,
+		}
+	</script>
 	<%if(config.dev){%>
 		<script src="<%=config.cdnUrl%>/js/vue.js"></script>
 		<%}else{%>
