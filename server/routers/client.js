@@ -251,7 +251,13 @@ router.post("/shop/:shopid/search", async (ctx) => {
 		shopid: monk.id(ctx.params.shopid),
 		status: { $ne: -1 },
 		deleted: { $ne: true },
-		$or: [{ name: new RegExp(searchWord) }, { jan: new RegExp(searchWord) }],
+		$or: [
+			{ name: new RegExp(searchWord.toLowerCase()) },
+			{ name: new RegExp(searchWord.toUpperCase()) },
+			{ name: new RegExp(utils.toFullWidth(searchWord)) },
+			{ name: new RegExp(utils.toHalfWidth(searchWord)) },
+			{ jan: new RegExp(searchWord) }
+		],
 	};
 	if (qrcode&&qrcode.role) {
 		query.role=qrcode.role;

@@ -128,7 +128,7 @@
 	</div>
 
 	<div v-if="searchFlag" class="mt2 dim block font-14 bold p1 text-decoration-none category-a">
-		<span @click="hideSearch" class="black underline border border--gray rounded p1">
+		<span @click="searchFlag=false" class="black underline border border--gray rounded p1">
 			< 前に戻る</span>
 	</div>
 
@@ -151,7 +151,7 @@
 		</div>
 	</div>
 
-	<div class="mt1 row clearfix" v-if="searchFlag && childrens && childrens.length>0">
+	<div class="mt1 row clearfix" v-if="!searchFlag && childrens && childrens.length>0">
 		<div class="sm-col sm-col-6" v-for="c in childrens" v-if="c.cnt>0">
 			<div class="m1 shadow bg-white rounded p1 flex items-center" @click="chooseCate(c)">
 				<div>
@@ -165,8 +165,8 @@
 	</div>
 
 	<div id="menu-inner" class="font-13 mt1 bold" v-if="searchFlag">
-		<div style="width: 100%">
-			<div v-for="(item, index) in items" class="bg-white m1 rounded" @click="showItem(item)">
+		<div style="width: 100%" v-if="searchItems.length>0">
+			<div v-for="(item, index) in searchItems" class="bg-white m1 rounded" @click="showItem(item)">
 				<div class="flex p1">
 					<div>
 						<img class="rounded" style="width: 80px; height: 80px" v-lazy="thumbnail(item.photo)" />
@@ -189,6 +189,8 @@
 					</div>
 				</div>
 			</div>
+		</div>
+		<div v-else class="p1 center">検索結果がありません <button class="btn btn-sm" @click="searchFlag=false">検索をクリア</button>
 		</div>
 	</div>
 
@@ -745,6 +747,7 @@
 				cates: <%&JSON.stringify(cates)%>,
 				cate: "",
 				items: [],
+				searchItems: [],
 				qrcode: <%&JSON.stringify(qrcode)%>,
 				qrNo: '<%-JSON.stringify(qrNo)%>',
 				t: <%&JSON.stringify(t)%>,
@@ -821,17 +824,20 @@
 
 			search: function () {
 				let that=this;
-				that.items=[];
+				that.searchItems=[];
 				that.cate='';
 				that.searchFlag=true;
-				that.loading=true;
+				let loading=weui.loading('検索中');
 				request.post('<%=config.homeUrl%>client/shop/<%=shop._id%>/search', {
 					qrNo: '<%=qrNo%>',
 					searchWord: this.searchWord
 				}).then(function (res) {
-					that.items=res.content.items
+					that.searchItems=res.content.items
+					if (res.content.items.length==0) {
+						alert('検索結果がありません');
+					}
 					that.$forceUpdate()
-					that.loading=false;
+					loading.hide();
 				})
 			},
 			chooseCate: function (cate) {
