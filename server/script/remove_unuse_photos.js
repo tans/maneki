@@ -5,15 +5,29 @@ let photo=db.get('photo')
 console.log('start')
 
 async function main() {
-    let photos=await photo.find({ removed: { $ne: true } }, { limit: 1000 })
-    for (let photo of photos) {
+    let photos=await photo.find({ removed: { $ne: true } }, { limit: 10000, sort: {_id:-1} })
+    for (let p of photos) {
+	    console.log(photo.name);
+	    console.log(photo.thumbnail);
+	    try {
+    	        /* code */
+	    
         await unlink('/data/photo/'+photo.name)
         await unlink('/data/photo/'+photo.thumbnail)
-        await photo.findOneAndUpdate({ _id: photo._id }, {
+       
+        
+	    } catch (e) {
+	        console.log(e)
+	    }
+	    
+	    await photo.update({ _id: photo._id }, {
             $set: {
                 removed: true
             }
         })
+        
+	    
+	    
     }
 }
 main().then(() => {
