@@ -134,7 +134,7 @@
 
 	<div v-if="cate && !searchFlag" v-bind:id="'cate'+cate._id"
 		class="mt2 font-14 bold dim block p1 text-decoration-none category-a">
-		<span @click="cate=''" class="black underline border border--gray rounded p1">
+		<span @click="toParent()" class="black underline border border--gray rounded p1">
 			< 前に戻る</span>
 	</div>
 
@@ -869,7 +869,14 @@
 				}
 				return url;
 			},
-
+			toParent: function () {
+				if (this.cate.parentid) {
+					let parent=this.cates.find(c => c._id==this.cate.parentid);
+					this.chooseCate(parent);
+				} else {
+					this.cate='';
+				}
+			},
 			quickNav: function () {
 				location.href="#cate"+this.selectedCate;
 			},

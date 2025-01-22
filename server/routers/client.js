@@ -27,8 +27,7 @@ router.post('/short/signin', async (ctx) => {
 	if (!qrcode) {
 		return ctx.error('メールアドレスが存在しません');
 	}
-	let encrypted=utils.hash(password);
-	if (qrcode.password&&qrcode.password!==encrypted) {
+	if (qrcode.password&&qrcode.password!==password) {
 		return ctx.error('パスワードが間違っています');
 	}
 
@@ -37,7 +36,7 @@ router.post('/short/signin', async (ctx) => {
 })
 
 router.post('/short/signup', async (ctx) => {
-	const { email, password, shopid, name, dandang, code, postcode, address, tel, fax }=ctx.request.body;
+	const { email, shopid, name, dandang, code, postcode, address, tel, fax }=ctx.request.body;
 	let qrcode=await ctx.db.QRCODE.findOne({ email, shopid: monk.id(shopid) })
 	if (qrcode) {
 		ctx.error('メールアドレスが存在します');
@@ -45,7 +44,6 @@ router.post('/short/signup', async (ctx) => {
 	}
 	qrcode=await ctx.db.QRCODE.insert({
 		email,
-		password: utils.hash(password),
 		shopid: monk.id(shopid),
 		qrNo: await ctx.db.nextQrNo(),
 		name,

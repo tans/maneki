@@ -78,14 +78,14 @@
                 <input type="text" class="input" v-model="form.email" placeholder="メールアドレスを入力" />
             </div>
 
-            <div class="mb3 flex items-center">
+            <!-- <div class="mb3 flex items-center">
                 <label class="label">パスワード<span class="red">*</span>:</label>
                 <input :type="showPassword ? 'text' : 'password'" class="input" v-model="form.password"
                     placeholder="パスワードを入力" />
                 <img style="width: 14px; cursor: pointer;" class="ml1"
                     :src="!showPassword ? '/img/feather/eye-off.svg' : '/img/feather/eye.svg'"
                     @click="showPassword = !showPassword" />
-            </div>
+            </div> -->
 
             <div class="mb3 flex items-center">
                 <label class="label">得意先名<span class="red">*</span>:</label>
@@ -188,7 +188,7 @@
                     console.log(res.data);
                     if (res.data.status) {
                         localStorage.setItem('email', this.form.email);
-                        localStorage.setItem('password', this.form.password);
+                        // localStorage.setItem('password', this.form.password);
                         if (res.data.content.qrcode.waiting) {
                             this.waiting=true;
                         } else {
