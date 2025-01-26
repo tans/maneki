@@ -28,7 +28,7 @@
 			v-bind:class="{bold: qrcode.isActive}"
 			v-if="!searchstring ||(searchstring && (qrcode.name.indexOf(searchstring)>=0  ))">
 			<div style="width: 80px">
-				<a v-bind:href="'<%=config.homeUrl%>client/shop/'+qrcode.shopid+'?qrcode='+qrcode.qrNo"
+				<a v-bind:href="'<%=config.homeUrl%>client/shop/'+qrcode.shopid+'?qrNo='+qrcode.qrNo"
 					class="weui-link mr1">
 					{{qrcode.qrNo}}
 				</a>
