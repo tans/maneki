@@ -74,21 +74,21 @@
             <div class="h4 mb3 center">新規加入</div>
 
             <div class="mb3 flex items-center">
-                <label class="label">メールアドレス<span class="red">*</span>:</label>
+                <label class="label">メール[必須]:</label>
                 <input type="text" class="input" v-model="form.email" placeholder="メールアドレスを入力" />
             </div>
 
-            <!-- <div class="mb3 flex items-center">
-                <label class="label">パスワード<span class="red">*</span>:</label>
+            <div class="mb3 flex items-center">
+                <label class="label">パスワード:</label>
                 <input :type="showPassword ? 'text' : 'password'" class="input" v-model="form.password"
                     placeholder="パスワードを入力" />
                 <img style="width: 14px; cursor: pointer;" class="ml1"
                     :src="!showPassword ? '/img/feather/eye-off.svg' : '/img/feather/eye.svg'"
                     @click="showPassword = !showPassword" />
-            </div> -->
+            </div>
 
             <div class="mb3 flex items-center">
-                <label class="label">得意先名<span class="red">*</span>:</label>
+                <label class="label">得意先名[必須]:</label>
                 <div class="flex" style="flex: 1">
                     <input name="name" type="text" class="input" style="flex: 1" v-model="form.name"
                         placeholder="得意先名を入力" />
@@ -96,12 +96,12 @@
                 </div>
             </div>
 
-            <div class="mb3 flex items-center">
+            <!-- <div class="mb3 flex items-center">
                 <label class="label">
                     営業担当:
                 </label>
                 <input name="dandang" type="text" class="input" v-model="form.dandang" placeholder="営業担当者名を入力" />
-            </div>
+            </div> -->
 
             <!-- <div class="mb3">
                 <label class="label">
@@ -111,21 +111,17 @@
             </div> -->
 
             <div class="mb3 flex items-center">
-                <label class="label">郵便番号:</label>
+                <label class="label">郵便番号[必須]:</label>
                 <input name="postcode" type="text" class="input" v-model="form.postcode" placeholder="郵便番号を入力" />
             </div>
 
             <div class="mb3 flex items-center">
-                <label class="label">
-                    住所:
-                </label>
+                <label class="label">住所[必須]:</label>
                 <input name="address" type="text" class="input" v-model="form.address" placeholder="住所を入力" />
             </div>
 
             <div class="mb3 flex items-center">
-                <label class="label">
-                    TEL:
-                </label>
+                <label class="label">TEL[必須]:</label>
                 <input name="tel" type="text" class="input" v-model="form.tel" placeholder="電話番号を入力" />
             </div>
 
@@ -184,11 +180,31 @@
             },
             signup: async function () {
                 try {
+                    if (!this.form.email) {
+                        toast.error({ title: 'メールアドレスは必須です' });
+                        return;
+                    }
+                    if (!this.form.name) {
+                        toast.error({ title: '得意先名は必須です' });
+                        return;
+                    }
+                    if (!this.form.postcode) {
+                        toast.error({ title: '郵便番号は必須です' });
+                        return;
+                    }
+                    if (!this.form.address) {
+                        toast.error({ title: '住所は必須です' });
+                        return;
+                    }
+                    if (!this.form.tel) {
+                        toast.error({ title: 'TELは必須です' });
+                        return;
+                    }
+
                     let res=await axios.post('<%=config.homeUrl%>client/short/signup', this.form);
-                    console.log(res.data);
                     if (res.data.status) {
                         localStorage.setItem('email', this.form.email);
-                        // localStorage.setItem('password', this.form.password);
+                        localStorage.setItem('password', this.form.password);
                         if (res.data.content.qrcode.waiting) {
                             this.waiting=true;
                         } else {
