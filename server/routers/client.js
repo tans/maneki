@@ -54,7 +54,7 @@ router.post('/short/signup', async (ctx) => {
 		tel,
 		fax,
 		role: "",
-		waiting: 1
+		waiting: 0
 	})
 	return ctx.success({ qrcode });
 })
