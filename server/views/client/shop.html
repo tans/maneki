@@ -166,16 +166,6 @@
 
 
 
-	<div v-if="searchFlag" class="mt2 dim block font-14 bold p1 text-decoration-none category-a">
-		<span @click="searchFlag=false" class="black underline border border--gray rounded p1">
-			< 前に戻る</span>
-	</div>
-
-	<div v-if="cate && !searchFlag" v-bind:id="'cate'+cate._id"
-		class="mt2 font-14 bold dim block p1 text-decoration-none category-a">
-		<span @click="toParent()" class="black underline border border--gray rounded p1">
-			< 前に戻る</span>
-	</div>
 
 
 	<div id="menu-inner" class="font-13 mt1 bold" v-if="searchFlag">
@@ -302,6 +292,19 @@
 			</div>
 		</div>
 	</div>
+
+
+	<div v-if="searchFlag" class="mt2 dim block font-14 bold p1 text-decoration-none category-a">
+		<span @click="searchFlag=false" class="black underline border border--gray rounded p1">
+			< 前に戻る</span>
+	</div>
+
+	<div v-if="cate && !searchFlag" v-bind:id="'cate'+cate._id"
+		class="mt2 font-14 bold dim block p1 text-decoration-none category-a">
+		<span @click="toParent()" class="black underline border border--gray rounded p1">
+			< 前に戻る</span>
+	</div>
+
 
 	<!-- <div v-if="searchFlag" class="mt2 dim block font-14 bold p1 text-decoration-none category-a">
         <span @click="searchFlag=''" class="black underline border border--gray rounded p1 ">
