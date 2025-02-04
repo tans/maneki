@@ -58,15 +58,20 @@ router.post('/short/signup', async (ctx) => {
 		waiting: 0
 	})
 
-	let shop=await ctx.db.SHOP.findOne({ _id: monk.id(shopid) });
-	if (shop.email) {
-		await utils.sendMail({
-			from: shop.name+"<support@maneki.cc>",
-			to: shop.email,
-			subject: "新規得意先名様登録 "+name+"様",
-			text: `email: ${email}\nname: ${name}\ncode: ${code}\npostcode: ${postcode}\naddress: ${address}\ntel: ${tel}\nfax: ${fax}`,
-			html: `<b>email: ${email}</b><br>name: ${name}<br>code: ${code}<br>postcode: ${postcode}<br>address: ${address}<br>tel: ${tel}<br>fax: ${fax}`,
-		});
+	try {
+		let shop=await ctx.db.SHOP.findOne({ _id: monk.id(shopid) });
+		console.log(shop);
+		if (shop.email) {
+			await utils.sendMail({
+				from: shop.name+"<support@maneki.cc>",
+				to: shop.email,
+				subject: "新規得意先名様登録 "+name+"様",
+				text: `email: ${email}\nname: ${name}\ncode: ${code}\npostcode: ${postcode}\naddress: ${address}\ntel: ${tel}\nfax: ${fax}`,
+				html: `<b>email: ${email}</b><br>name: ${name}<br>code: ${code}<br>postcode: ${postcode}<br>address: ${address}<br>tel: ${tel}<br>fax: ${fax}`,
+			});
+		}
+	} catch (err) {
+		console.log(err);
 	}
 
 	return ctx.success({ qrcode });

@@ -1,27 +1,35 @@
 <div class="p1 m1" id="app" v-cloak>
 	<div class="md-flex p1">
 		<div style="flex: 1">
-			<div v-if="!isEditMode" class="btn btn--blue btn--s mr1" @click="showEdit">
+			<div v-if="!isEditMode" class="btn btn-primary btn-sm mr1" @click="showEdit">
 				得意先を追加
 			</div>
-			<div v-if="isEditMode" class="btn btn--blue btn--s mr1" @click="hideEdit">
+			<div v-if="isEditMode" class="btn btn-primary btn-sm mr1" @click="hideEdit">
 				戻る
 			</div>
-			<a v-if="!isEditMode" class="btn btn--blue btn--s mr1" href="qrcode/action/export">
+			<a v-if="!isEditMode" class="btn btn-primary btn-sm mr1" href="qrcode/action/export">
 				エクスポート
 			</a>
 		</div>
-		<div v-if="!isEditMode" class="my1 right-align">
-			<input type="text" class="input" v-model="searchstring" name="" placeholder="検索" />
+		<div v-if="!isEditMode" class="right-align">
+			<input type="text" class="input input-sm" v-model="searchstring" name="" placeholder="検索" />
 		</div>
 	</div>
 
+	<div class="flex p1 items-center">
+		<div class="mr1">並び替え : </div>
+		<div>
+			<select class="select select-sm w-80" @change="sortQrCodes">
+				<option value="1">最近登録</option>
+				<option value="2">注文数</option>
+			</select>
+		</div>
+	</div>
 	<div v-if="!isEditMode">
 		<div class="flex m1 p1 bg-silver bold">
 			<div style="width: 80px">ID</div>
 			<div style="flex: 1">得意先</div>
 			<div style="width: 50px">割引</div>
-			<!-- <div style="width: 50px">販売系</div> -->
 			<div style="width: 150px" class="right-align">操作</div>
 		</div>
 		<div style="background-color: #f9fafa" v-for="qrcode in qrcodes" class="flex items-center m1 p1"
@@ -32,6 +40,7 @@
 					class="weui-link mr1">
 					{{qrcode.qrNo}}
 				</a>
+				<div class="gray">{{qrcode.createTime}}</div>
 			</div>
 			<div style="flex: 1">
 				<div class="bold">{{qrcode.name}}様
@@ -89,7 +98,8 @@
 			<div class="weui-cells">
 				<div class="weui-cell">
 					<div class="weui-cell__hd"><label class="weui-label">番号<span
-								class="weui-cell__tips">*</span></label></div>
+								class="weui-cell__tips">*</span></label>
+					</div>
 					<div class="weui-cell__bd">
 						<div v-if="currentQRCode._id">{{currentQRCode.qrNo}}</div>
 						<input v-else class="weui-input" type="text" name="qrNo" v-model="currentQRCode.qrNo" />
@@ -97,7 +107,8 @@
 				</div>
 				<div class="weui-cell">
 					<div class="weui-cell__hd"><label class="weui-label">得意先名<span
-								class="weui-cell__tips">*</span></label></div>
+								class="weui-cell__tips">*</span></label>
+					</div>
 					<div class="weui-cell__bd">
 						<input class="weui-input" type="text" name="name" v-model="currentQRCode.name" />
 					</div>
@@ -242,6 +253,14 @@
 				this.currentQRCode=qrcode||{};
 				this.isEditMode=true;
 
+			},
+			sortQrCodes: function (e) {
+				this.qrcodes.sort((a, b) => {
+					if (e.target.value==1) {
+						return b.qrNo-a.qrNo;
+					}
+					return b.sales-a.sales;
+				});
 			},
 			deleteQRCode: function () {
 				if (!confirm("削除の確認？")) {

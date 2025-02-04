@@ -251,7 +251,7 @@ router.get("/items_csv", checkLogin, async (ctx) => {
   });
 });
 router.get("/qrcodes", checkLogin, async (ctx) => {
-  let qrcodes=await ctx.db.QRCODE.find({ shopid: ctx.state.shop._id });
+  let qrcodes=await ctx.db.QRCODE.find({ shopid: ctx.state.shop._id }, { sort: { _id: -1 } });
   const group=await ctx.db.ORDER.aggregate([
     {
       $group: {
@@ -272,20 +272,12 @@ router.get("/qrcodes", checkLogin, async (ctx) => {
         "MM-DD HH:mm",
       );
     }
+    qrcode.createTime=moment(qrcode._id.getTimestamp()).format("YYYY-MM-DD HH:mm");
     qrcode.isActive=qrcode.lastAccess
       ? moment(qrcode.lastAccess).diff(new Date(), "minutes")<30
       :false;
   }
 
-  qrcodes.sort((a, b) => {
-    if (a.waiting==1) {
-      return -1
-    }
-    if (a.waiting==2) {
-      return 1
-    }
-    return a.sales<b.sales? 1:-1;
-  });
   await ctx.render("mine/qrcodes", {
     layout: "mine_layout",
     qrcodes: qrcodes,
