@@ -61,10 +61,10 @@ router.post('/short/signup', async (ctx) => {
 	try {
 		let shop=await ctx.db.SHOP.findOne({ _id: monk.id(shopid) });
 		console.log(shop);
-		if (shop.email) {
+		if (shop.mail) {
 			await utils.sendMail({
 				from: shop.name+"<support@maneki.cc>",
-				to: shop.email,
+				to: shop.mail,
 				subject: "新規得意先名様登録 "+name+"様",
 				text: `email: ${email}\nname: ${name}\ncode: ${code}\npostcode: ${postcode}\naddress: ${address}\ntel: ${tel}\nfax: ${fax}`,
 				html: `<b>email: ${email}</b><br>name: ${name}<br>code: ${code}<br>postcode: ${postcode}<br>address: ${address}<br>tel: ${tel}<br>fax: ${fax}`,
