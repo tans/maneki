@@ -5,7 +5,7 @@
     <div class="m1 p1" style="width:220px">
       <draggable class="my1 p1 border rounded" v-model="menu" handle=".handle" @change="cateMove()">
         <div v-for="(cate,index) in menu" :class="{vhidden: cate.status == 0}" class="dim bold flex items-center"
-          @click="showEditCate(cate)">
+          @click="selectCate(cate)">
           <img src="<%=config.homeUrl%>img/feather/list.svg" style="width: 16px;" class="mx1 handle" />{{index+1}}.
           {{cate.name}} [{{cate.items?cate.items.length:0}}]
         </div>
@@ -13,7 +13,17 @@
     </div>
 
     <div class="m1 p1" style="flex:1">
-      <div v-if="cate.items" class="border rounded mt1 p2" v-for="(cate, cindex) in menu">
+      <div v-if="selectedCate" class="mt1">
+        <div class="border rounded p1 flex items-center">
+          <div class="bold font-13 gray mr1">選択カテゴリー:</div>
+          <div class="bold font-13">{{selectedCate.name}}</div>
+          <button class="btn btn-sm ml-auto" @click="selectCate(null)" title="選択解除">
+            <img src="<%=config.homeUrl%>img/feather/x.svg" style="width:14px">
+          </button>
+        </div>
+      </div>
+      <div v-if="selectedCate ? selectedCate._id == cate._id : cate.items" class="border rounded mt1 p2"
+        v-for="(cate, cindex) in menu">
         <div class="px1 my1 bold font-13 gray">{{cate.name}}</div>
         <draggable v-model="cate.items" handle=".handle" @change="itemMove(cate)">
           <div :class="{vhidden: item.status == 0}" v-for="(item,index) in cate.items" v-if="!item.hide"
@@ -38,21 +48,22 @@
   Vue.use(VueLazyload);
   Vue.filter('cdn', function (url) {
     if (!url.startsWith('http')) {
-      url = '<%=config.cdnUrl%>' + url
+      url='<%=config.cdnUrl%>'+url
     }
     return url;
   })
-  var shopid = '<%=shop._id%>';
-  var app = new Vue({
+  var shopid='<%=shop._id%>';
+  var app=new Vue({
     el: "#app",
     data: function () {
       return {
         menu: [],
-        shop: <%& JSON.stringify(shop) %>,
+        selectedCate: null,
+        shop: <%&JSON.stringify(shop)%>,
       };
     },
     created: async function () {
-      let self = this;
+      let self=this;
       await this.refresh()
     },
     filters: {
@@ -60,48 +71,51 @@
         if (!url) {
           return ''
         }
-        url = url + '?w=100&h=100&c=true&q=70';
+        url=url+'?w=100&h=100&c=true&q=70';
         if (!url.startsWith('http')) {
-          url = '<%=config.cdnUrl%>' + url
+          url='<%=config.cdnUrl%>'+url
         }
         return url;
       },
       cdn: function (url) {
         if (!url.startsWith('http')) {
-          url = '<%=config.cdnUrl%>' + url
+          url='<%=config.cdnUrl%>'+url
         }
         return url;
       },
     },
     methods: {
+      selectCate: function (cate) {
+        this.selectedCate=cate;
+      },
       thumbnail: function (url) {
         if (!url) {
           return ''
         }
-        url = url + '?w=100&h=100&c=true&q=70';
+        url=url+'?w=100&h=100&c=true&q=70';
         if (!url.startsWith('http')) {
-          url = '<%=config.cdnUrl%>' + url
+          url='<%=config.cdnUrl%>'+url
         }
         return url;
       },
       refresh: async function (cate) {
-        var self = this;
+        var self=this;
         NProgress.start();
-        request.get('<%=config.homeUrl%>api/shop/' + shopid + '/allitems').then(function (data) {
-          self.menu = data.content.menu;
+        request.get('<%=config.homeUrl%>api/shop/'+shopid+'/allitems').then(function (data) {
+          self.menu=data.content.menu;
 
           NProgress.done();
         })
       },
       itemMove: function (cate) {
-        var self = this;
-        request.post('<%=config.homeUrl%>api/shop/' + shopid + '/sortitem', {cateid: cate._id, sorts: cate.items.map((c) => {return c._id})}).then(function (res) {
+        var self=this;
+        request.post('<%=config.homeUrl%>api/shop/'+shopid+'/sortitem', { cateid: cate._id, sorts: cate.items.map((c) => { return c._id }) }).then(function (res) {
           self.refresh();
         })
       },
       cateMove: function () {
-        var self = this;
-        request.post('<%=config.homeUrl%>api/shop/' + shopid + '/sortcate', {sorts: this.menu.map((c) => {return c._id})}).then(function (res) {
+        var self=this;
+        request.post('<%=config.homeUrl%>api/shop/'+shopid+'/sortcate', { sorts: this.menu.map((c) => { return c._id }) }).then(function (res) {
           self.refresh();
         })
       }
