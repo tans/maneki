@@ -1,15 +1,12 @@
-const request = axios.create({
+const request=axios.create({
 	baseURL: "",
 	timeout: 30000,
 	withCredentials: true,
 	responseType: "json"
 });
 
-request.interceptors.response.use(function(res) {
-	if (NProgress) {
-		NProgress.done();
-	}
-	if (res.data && res.data.status === false) {
+request.interceptors.response.use(function (res) {
+	if (res.data&&res.data.status===false) {
 		toast.error({ message: res.data.content });
 		return Promise.reject(res.data.content);
 	}
@@ -17,14 +14,11 @@ request.interceptors.response.use(function(res) {
 });
 
 request.interceptors.request.use(
-	function(config) {
-		if (NProgress) {
-			NProgress.start();
-		}
+	function (config) {
 		// Do something before request is sent
 		return config;
 	},
-	function(error) {
+	function (error) {
 		// Do something with request error
 		return Promise.reject(error);
 	}

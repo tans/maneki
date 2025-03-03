@@ -6,26 +6,27 @@
 
 	<div id="app" v-cloak class="container mx-auto p-4">
 		<div class="mb-4">
-			<a class="btn btn-sm" href="items">
+			<a class="btn  btn-outline" href="items">
 				<%=__('返回')%>
 			</a>
 		</div>
-		<div class="text-lg font-bold mb-4">カテゴリ</div>
-
-		<div class="mb-4">
-			<button class="btn btn-primary btn-sm" @click="showAddCate">
-				カテゴリを追加
-			</button>
+		<div class="flex mb-4 justify-between">
+			<div class="text-lg font-bold">カテゴリ</div>
+			<div>
+				<button class="btn btn-primary" @click="showAddCate">
+					カテゴリを追加
+				</button>
+			</div>
 		</div>
 		<div>
 			<draggable v-model="cates" handle=".handle" @change="cateMove()">
 				<div v-if="!cate.parentid" v-for="(cate,index) in cates" class="mb-2 border rounded-lg">
 					<div :class="{'opacity-50': cate.status == 0}"
-						class="hover:opacity-75 font-bold flex p-4 items-center cursor-pointer"
+						class="hover:opacity-75 font-bold flex p-2 items-center cursor-pointer"
 						@click="showEditCate(cate)">
 						<img src="<%=config.homeUrl%>img/feather/list.svg" class="w-4 h-4 mr-2 handle" />
 						<div class="mr-2">
-							<img class="rounded-lg w-10 h-10" v-lazy="thumbnail(cate.photo)" />
+							<img class="rounded-lg w-6 h-6" v-lazy="thumbnail(cate.photo)" />
 						</div>
 						<div>
 							{{index+1}}. {{cate.name}}
@@ -36,11 +37,11 @@
 					<draggable v-model="cates" handle=".handle" @change="cateMove()">
 						<div class="mx-8" v-for="(subcate,subindex) in cates" v-if="subcate.parentid == cate._id">
 							<div :class="{'opacity-50': subcate.status == 0}"
-								class="hover:opacity-75 font-bold flex p-4 items-center cursor-pointer"
+								class="hover:opacity-75 font-bold flex p-2 items-center cursor-pointer"
 								@click="showEditCate(subcate)">
-								<img src="<%=config.homeUrl%>img/feather/minus.svg" class="w-4 h-4 mr-2 handle" />
+								<img src="<%=config.homeUrl%>img/feather/list.svg" class="w-4 h-4 mr-2 handle" />
 								<div class="mr-2">
-									<img class="rounded-lg w-8 h-8" v-lazy="thumbnail(subcate.photo)" />
+									<img class="rounded-lg w-6 h-6" v-lazy="thumbnail(subcate.photo)" />
 								</div>
 								<div>
 									{{subindex+1}}. {{subcate.name}}
