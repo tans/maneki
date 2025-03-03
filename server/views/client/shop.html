@@ -84,7 +84,7 @@
 						</div>
 			</div>
 
-			<ul class="menu menu-horizontal rounded-box bg-color ml-4">
+			<ul class="menu menu-horizontal rounded-box bg-base-200 border ml-4">
 				<li><a href="https://shinki-corporation.com/news/" target="_blank">お知らせ</a></li>
 				<li><a href="https://shinki-corporation.com/catalog/" target="_blank">カタログ</a></li>
 				<li><a href="https://shinki-corporation.com/contact/" target="_blank">お問い合わせ</a></li>
@@ -348,7 +348,7 @@
 
 	<!-- 商品 -->
 
-	<div v-show="selected" @click="hideItem" class="fixed inset-0 z-10 bg-black bg-opacity-50"></div>
+	<div v-show="selected" @click="hideItem" class="fixed inset-0 z-10 bg-black opacity-50"></div>
 	<div v-show="selected" class="fixed inset-x-0 bottom-0 left-0 right-0 w-full z-20 bg-base-100 rounded-t-lg">
 		<div class="p-2">
 			<div class="border-b border-base-300 py-2">
@@ -650,11 +650,12 @@
         <div class="btn btn--white btn--s" @click="showOrders"><%=__('我的订单')%>(<span class="red bold">{{orders.length}}</span>)
         </div>
     </div> -->
-	<div v-show="isShowOrders" @click="hideOrders" class="fixed inset-0 z-10 bg-black bg-opacity-50"></div>
-	<div v-if="isShowOrders" class="fixed inset-x-2 inset-y-2 z-20 bg-white rounded-lg shadow-lg overflow-auto">
+	<div v-show="isShowOrders" @click="hideOrders" class="fixed inset-0 z-10 bg-black opacity-50"></div>
+	<div v-if="isShowOrders"
+		class="fixed inset-x-2 inset-y-2 z-20 pt-16 bg-base-100 rounded-lg shadow-lg overflow-auto">
 		<div class="p-4 flex items-center justify-between border-b">
 			<h3 class="text-lg font-bold">注文履歴</h3>
-			<button @click="hideOrders" class="btn btn-sm btn-ghost">戻る</button>
+			<button @click="hideOrders" class="btn btn-sm btn-outline">戻る</button>
 		</div>
 
 		<div class="divide-y">
