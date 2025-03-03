@@ -1,42 +1,44 @@
 <%- include('../includes/empty_navs'); -%>
 
-	<style></style>
-
-	<div id="app" class="p1 mx-auto  " style="border-width:2px;max-width: 640px">
-		<div class="center bold h3 my2 p2">
+	<div id="app" class="container mx-auto max-w-xl p-4">
+		<div class="text-2xl font-bold text-center my-8">
 			ログイン
 		</div>
-		<div style="max-width: 480px;" class="p1 border-box mx-auto m1 bg-white border border--silver rounded">
-			<div class="mt2 font-13">
-				<div class="p1">EMAIL:</div>
-				<div class="px1">
-					<input type="text" style="width: 100%;" name="email" v-model="form.email" />
+		<div class="card bg-base-100 shadow-xl max-w-md mx-auto">
+			<div class="card-body">
+				<div class="form-control">
+					<label class="label">
+						<span class="label-text">EMAIL:</span>
+					</label>
+					<input type="text" class="input input-bordered w-full" name="email" v-model="form.email" />
 				</div>
-			</div>
-			<div class="mt2 font-13">
-				<div class="p1">
-					<%=__('密码')%>:
-				</div>
-				<div class="px1">
-					<input name="password" style="width: 100%;" type="password" v-model="form.password"
+
+				<div class="form-control">
+					<label class="label">
+						<span class="label-text">
+							<%=__('密码')%>:
+						</span>
+					</label>
+					<input name="password" class="input input-bordered w-full" type="password" v-model="form.password"
 						@keypress="enterToSign" />
 				</div>
-			</div>
 
-			<div class="p1 mt2 right-align font-13">
-				<div class="btn btn--blue btn--s mb0 inline-block" @click="signin">
-					<%=__('ログイン')%>
+				<div class="card-actions justify-end mt-4">
+					<button class="btn btn-primary" @click="signin">
+						<%=__('ログイン')%>
+					</button>
 				</div>
 			</div>
 		</div>
-		<div class="center m4">
-			<a class="btn btn--black btn--s" href="<%=config.homeUrl%>mine/signup">新規加入</a>
+
+		<div class="text-center mt-8">
+			<a class="btn btn-neutral" href="<%=config.homeUrl%>mine/signup">新規加入</a>
 		</div>
 	</div>
 
 	<script src="<%=config.cdnUrl%>/js/store.modern.min.js"></script>
 	<script>
-		var app = new Vue({
+		var app=new Vue({
 			el: "#app",
 			data: {
 				form: {
@@ -45,7 +47,7 @@
 			},
 			methods: {
 				signin: function () {
-					let that = this;
+					let that=this;
 					axios
 						.post("<%=config.homeUrl%>api/signin", this.form)
 						.then(function (res) {
@@ -56,7 +58,7 @@
 									title: "OK",
 									message: "<%=__('成功')%>",
 								});
-								return (location.href = "<%=config.homeUrl%>mine");
+								return (location.href="<%=config.homeUrl%>mine");
 							}
 							toast.error({
 								message: res.data.content,
@@ -69,7 +71,7 @@
 						});
 				},
 				enterToSign: function (e) {
-					if (e.key == 'Enter') {
+					if (e.key=='Enter') {
 						this.signin()
 					}
 				}

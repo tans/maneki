@@ -110,20 +110,20 @@ router.get("/orders", checkLogin, async (ctx) => {
     shopid: ctx.state.shop._id,
   };
 
-  let limit=100;
+  let limit=50;
   if (qrNo&&qrNo>1) {
-    limit=1000;
+    limit=100;
     filter.qrNo=parseInt(qrNo);
   }
 
   if (startDate&&startDate>"0") {
-    limit=1000;
+    limit=100;
     filter.createTime=Object.assign(filter.createTime||{}, {
       $gt: moment(new Date(startDate)).startOf("day").toDate(),
     });
   }
   if (endDate&&endDate>"0") {
-    limit=1000;
+    limit=100;
     filter.createTime=Object.assign(filter.createTime||{}, {
       $lt: moment(new Date(endDate)).endOf("day").toDate(),
     });
@@ -134,20 +134,26 @@ router.get("/orders", checkLogin, async (ctx) => {
     sort: { _id: -1 },
     limit: limit,
   });
-
+  let cache={};
   for (order of orders) {
     if (order.qrNo) {
-      order.qrcode=await ctx.db.QRCODE.findOne({ qrNo: order.qrNo });
-    }
-
-    for (item of order.items) {
-      let item2=await ctx.db.ITEM.findOne(item._id, {
-        fields: ["desc"],
-      });
-      if (item2) {
-        item.desc=item2.desc;
+      if (cache[order.qrNo]) {
+        order.qrcode=cache[order.qrNo];
+      } else {
+        let qr=await ctx.db.QRCODE.findOne({ qrNo: order.qrNo });
+        cache[order.qrNo]=qr;
+        order.qrcode=qr;
       }
     }
+
+    // for (item of order.items) {
+    //   let item2=await ctx.db.ITEM.findOne(item._id, {
+    //     fields: ["desc"],
+    //   });
+    //   if (item2) {
+    //     item.desc=item2.desc;
+    //   }
+    // }
   }
   let qrs=await ctx.db.QRCODE.find({ shopid: ctx.state.shop._id });
 

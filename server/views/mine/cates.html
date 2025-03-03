@@ -1,378 +1,279 @@
 <%- include('../includes/photo_selector'); -%>
 
-<script src="<%=config.homeUrl%>js/Sortable.min.js"></script>
-<!-- CDNJS :: Vue.Draggable (https://cdnjs.com/) -->
-<script src="<%=config.homeUrl%>js/vuedraggable.umd.min.js"></script>
+	<script src="<%=config.homeUrl%>js/Sortable.min.js"></script>
+	<!-- CDNJS :: Vue.Draggable (https://cdnjs.com/) -->
+	<script src="<%=config.homeUrl%>js/vuedraggable.umd.min.js"></script>
 
-<div id="app" v-cloak>
-	<div class="flex p1">
-		<a class="btn btn-sm" href="items"> <%=__('返回')%> </a>
-	</div>
-	<div class="m1 p1 font-16 bold">カテゴリ</div>
-
-	<div class="m1 p1 font-16 bold">
-		<div class="btn btn--blue btn--s mr1" @click="showAddCate">
-			カテゴリを追加
+	<div id="app" v-cloak class="container mx-auto p-4">
+		<div class="mb-4">
+			<a class="btn btn-sm" href="items">
+				<%=__('返回')%>
+			</a>
 		</div>
-	</div>
-	<div class="m1 p1">
-		<draggable v-model="cates" handle=".handle" @change="cateMove()">
-			<div
-				v-if="!cate.parentid"
-				v-for="(cate,index) in cates"
-				class="my1 border border--silver rounded"
-			>
-				<div
-					:class="{vhidden: cate.status == 0}"
-					class="dim bold flex p1 items-center"
-					@click="showEditCate(cate)"
-				>
-					<img
-						src="<%=config.homeUrl%>img/feather/list.svg"
-						style="width: 14px"
-						class="p1 handle"
-					/>
-					<div>
-						<img
-							class="rounded"
-							style="width: 40px; height: 40px"
-							v-lazy="thumbnail(cate.photo)"
-						/>
-					</div>
-					<div>
-						<!-- <div class="gray" v-if="cate.parentid">上位:{{cate.parentid|catename}} </div> -->
-						{{index+1}}. {{cate.name}}
-						<span v-if="cate.cnt">[{{cate.cnt}}]</span>
-					</div>
-				</div>
+		<div class="text-lg font-bold mb-4">カテゴリ</div>
 
-				<draggable
-					v-model="cates"
-					handle=".handle"
-					@change="cateMove()"
-				>
-					<div
-						class="mx2"
-						v-for="(subcate,subindex) in cates"
-						v-if="subcate.parentid == cate._id"
-					>
-						<div
-							:class="{vhidden: subcate.status == 0}"
-							class="dim bold flex p1 items-center"
-							@click="showEditCate(subcate)"
-						>
-							<img
-								src="<%=config.homeUrl%>img/feather/minus.svg"
-								style="width: 14px"
-								class="p1 handle"
-							/>
-							<div>
-								<img
-									class="rounded"
-									style="width: 30px; height: 30px"
-									v-lazy="thumbnail(subcate.photo)"
-								/>
-							</div>
-							<div>
-								<!-- <div class="gray" v-if="subcate.parentid">上位:{{subcate.parentid|catename}} </div> -->
-								{{subindex+1}}. {{subcate.name}}
-								<span v-if="subcate.cnt"
-									>[{{subcate.cnt}}]</span
-								>
-							</div>
+		<div class="mb-4">
+			<button class="btn btn-primary btn-sm" @click="showAddCate">
+				カテゴリを追加
+			</button>
+		</div>
+		<div>
+			<draggable v-model="cates" handle=".handle" @change="cateMove()">
+				<div v-if="!cate.parentid" v-for="(cate,index) in cates" class="mb-2 border rounded-lg">
+					<div :class="{'opacity-50': cate.status == 0}"
+						class="hover:opacity-75 font-bold flex p-4 items-center cursor-pointer"
+						@click="showEditCate(cate)">
+						<img src="<%=config.homeUrl%>img/feather/list.svg" class="w-4 h-4 mr-2 handle" />
+						<div class="mr-2">
+							<img class="rounded-lg w-10 h-10" v-lazy="thumbnail(cate.photo)" />
+						</div>
+						<div>
+							{{index+1}}. {{cate.name}}
+							<span v-if="cate.cnt" class="ml-1">[{{cate.cnt}}]</span>
 						</div>
 					</div>
-				</draggable>
-			</div>
-		</draggable>
-		<!-- <div class="p1 underline bold">未設定[{{nocates.length}}]</div> -->
-	</div>
 
-	<div class="weui-mask" v-if="cateModal" @click="closeModal"></div>
-	<div
-		v-if="cateModal"
-		class="weui-half-screen-dialog weui-half-screen-dialog_bottom-fixed"
-	>
-		<div class="weui-half-screen-dialog__hd">
-			<div class="weui-half-screen-dialog__hd__side">
-				<button
-					@click="closeModal"
-					class="js_close weui-btn_icon weui-wa-hotarea"
-					wah-hotarea="click"
-				>
-					close<i class="weui-icon-slide-down"></i>
-				</button>
-			</div>
-
-			<div class="weui-half-screen-dialog__hd__main">
-				<%=__('分类编辑')%>
-			</div>
+					<draggable v-model="cates" handle=".handle" @change="cateMove()">
+						<div class="mx-8" v-for="(subcate,subindex) in cates" v-if="subcate.parentid == cate._id">
+							<div :class="{'opacity-50': subcate.status == 0}"
+								class="hover:opacity-75 font-bold flex p-4 items-center cursor-pointer"
+								@click="showEditCate(subcate)">
+								<img src="<%=config.homeUrl%>img/feather/minus.svg" class="w-4 h-4 mr-2 handle" />
+								<div class="mr-2">
+									<img class="rounded-lg w-8 h-8" v-lazy="thumbnail(subcate.photo)" />
+								</div>
+								<div>
+									{{subindex+1}}. {{subcate.name}}
+									<span v-if="subcate.cnt" class="ml-1">[{{subcate.cnt}}]</span>
+								</div>
+							</div>
+						</div>
+					</draggable>
+				</div>
+			</draggable>
 		</div>
-		<div class="weui-half-screen-dialog__bd">
-			<div class="p1 mx-auto full" style="max-width: 640px">
-				<div class="full">
-					<div class="flex items-center full p1">
-						<span style="width: 80px" class="px1 right-align">
-							<%=__('名称')%>:
-						</span>
-						<input
-							name="name"
-							type="text"
-							style="flex: 1"
-							class="full"
-							v-model="selectedCate.name"
-						/>
+
+		<div class="modal" :class="{'modal-open': cateModal}">
+			<div class="modal-box">
+				<div class="flex justify-between items-center mb-4">
+					<h3 class="font-bold text-lg">
+						<%=__('分类编辑')%>
+					</h3>
+					<button class="btn btn-sm btn-circle btn-ghost" @click="closeModal">✕</button>
+				</div>
+
+				<div class="p-4 space-y-4">
+					<div class="form-control w-full">
+						<label class="label">
+							<span class="label-text">
+								<%=__('名称')%>
+							</span>
+						</label>
+						<input type="text" class="input input-bordered w-full" v-model="selectedCate.name" />
 					</div>
-					<div class="flex items-center full p1">
-						<span style="width: 80px" class="px1 right-align">
-							上位:
-						</span>
-						<select
-							class="select select-bordered select-sm"
-							v-model="selectedCate.parentid"
-						>
+
+					<div class="form-control w-full">
+						<label class="label">
+							<span class="label-text">上位</span>
+						</label>
+						<select class="select select-bordered w-full" v-model="selectedCate.parentid">
 							<option value="">空</option>
-							<option
-								v-if="!cate.parentid"
-								v-for="cate in cates"
-								v-bind:value="cate._id"
-							>
+							<option v-if="!cate.parentid" v-for="cate in cates" v-bind:value="cate._id">
 								{{cate.name}}
 							</option>
 						</select>
 					</div>
 
-					<div class="flex items-start p1">
-						<span style="width: 80px" class="px1 right-align">
-							<%=__('写真')%>:
-						</span>
-						<div class="mr1 col relative" v-if="selectedCate.photo">
-							<img
-								@click="selectCatePhoto()"
-								v-bind:src="selectedCate.photo|thumbnail"
-								style="width: 60px; height: 60px"
-							/>
-							<div
-								@click="removeItemPhoto( )"
-								class="bg-white border circle absolute"
-								style="
-									top: -8px;
-									right: -8px;
-									padding: 0;
-									line-height: 0;
-								"
-							>
-								<img
-									src="/img/feather/x.svg"
-									style="width: 18px; height: 18px; margin: 0"
-								/>
+					<div class="form-control w-full">
+						<label class="label">
+							<span class="label-text">
+								<%=__('写真')%>
+							</span>
+						</label>
+						<div class="flex items-center gap-2">
+							<div class="relative" v-if="selectedCate.photo">
+								<img @click="selectCatePhoto()" v-bind:src="selectedCate.photo|thumbnail"
+									class="w-[60px] h-[60px] rounded-lg cursor-pointer object-cover" />
+								<button @click="removeItemPhoto()"
+									class="btn btn-circle btn-xs absolute -top-2 -right-2">
+									<img src="/img/feather/x.svg" class="w-3 h-3" />
+								</button>
 							</div>
+							<img v-else @click="selectCatePhoto()" src="/img/plus.png"
+								class="w-[60px] h-[60px] rounded-lg cursor-pointer" />
 						</div>
-						<img
-							v-else
-							@click="selectCatePhoto()"
-							src="/img/plus.png"
-							style="width: 60px; height: 60px"
-						/>
 					</div>
 
-					<div class="flex items-center full p1">
-						<span style="width: 80px" class="px1 right-align">
-							<%=__('状態')%>:
-						</span>
-						<select
-							class="select select-bordered select-sm"
-							name="status"
-							style="flex: 1"
-							v-model="selectedCate.status"
-						>
+					<div class="form-control w-full">
+						<label class="label">
+							<span class="label-text">
+								<%=__('状態')%>
+							</span>
+						</label>
+						<select class="select select-bordered w-full" v-model="selectedCate.status">
 							<option value="1">発売</option>
 							<option value="0">販売終了</option>
 						</select>
 					</div>
-					<div class="flex justify-end p1">
-						<span style="width: 80px" class="px1"></span>
-						<div style="flex: 1">
-							<div
-								class="btn btn--black"
-								v-if="selectedCate._id"
-								@click="removeCate(selectedCate)"
-							>
-								<%=__('删除')%>
-							</div>
-						</div>
+				</div>
 
-						<div
-							class="btn btn--blue ml1"
-							v-if="!selectedCate._id"
-							@click="addCate(selectedCate)"
-						>
-							<%=__('追加')%>
-						</div>
-
-						<div
-							class="btn btn--blue ml1"
-							v-if="selectedCate._id"
-							@click="saveCate(selectedCate)"
-						>
-							<%=__('保存')%>
-						</div>
-					</div>
+				<div class="modal-action">
+					<button v-if="selectedCate._id" class="btn btn-error" @click="removeCate(selectedCate)">
+						<%=__('删除')%>
+					</button>
+					<button v-if="!selectedCate._id" class="btn btn-primary" @click="addCate(selectedCate)">
+						<%=__('追加')%>
+					</button>
+					<button v-if="selectedCate._id" class="btn btn-primary" @click="saveCate(selectedCate)">
+						<%=__('保存')%>
+					</button>
 				</div>
 			</div>
 		</div>
 	</div>
-</div>
 
-<script type="text/javascript">
+	<script type="text/javascript">
 
-	Vue.filter('cdn', function (url) {
-		if (!url.startsWith('http')) {
-			url = '<%=config.cdnUrl%>' + url
-		}
-		return url;
-	})
-
-	window.cates = [];
-	var shopid = '<%=shop._id%>';
-	var app = new Vue({
-		el: "#app",
-		data: function () {
-			return {
-				cates: [],
-				shop: <%& JSON.stringify(shop) %>,
-				modalHeight: window.innerHeight - 100,
-				cateModal: false,
-				selectedCate: {},
-				showCate: false,
-				searchWord: '',
+		Vue.filter('cdn', function (url) {
+			if (!url.startsWith('http')) {
+				url='<%=config.cdnUrl%>'+url
 			}
-		},
-		created: function () {
-			this.refresh()
-		},
-		filters: {
-			catename: function (cateid) {
-				let name = cateid;
-				for (let cate of window.cates) {
-					if (cate._id == cateid) {
-						name = cate.name
+			return url;
+		})
+
+		window.cates=[];
+		var shopid='<%=shop._id%>';
+		var app=new Vue({
+			el: "#app",
+			data: function () {
+				return {
+					cates: [],
+					shop: <%&JSON.stringify(shop)%>,
+					modalHeight: window.innerHeight-100,
+					cateModal: false,
+					selectedCate: {},
+					showCate: false,
+					searchWord: '',
+				}
+			},
+			created: function () {
+				this.refresh()
+			},
+			filters: {
+				catename: function (cateid) {
+					let name=cateid;
+					for (let cate of window.cates) {
+						if (cate._id==cateid) {
+							name=cate.name
+						}
 					}
-				}
-				return name;
+					return name;
+				},
+				thumbnail: function (url) {
+					if (!url) {
+						return ''
+					}
+					url=url+'?w=100&h=100&c=true&q=70';
+					if (!url.startsWith('http')) {
+						url='<%=config.cdnUrl%>'+url
+					}
+					return url;
+				},
+				cdn: function (url) {
+					if (!url.startsWith('http')) {
+						url='<%=config.cdnUrl%>'+url
+					}
+					return url;
+				},
 			},
-			thumbnail: function (url) {
-				if (!url) {
-					return ''
-				}
-				url = url + '?w=100&h=100&c=true&q=70';
-				if (!url.startsWith('http')) {
-					url = '<%=config.cdnUrl%>' + url
-				}
-				return url;
-			},
-			cdn: function (url) {
-				if (!url.startsWith('http')) {
-					url = '<%=config.cdnUrl%>' + url
-				}
-				return url;
-			},
-		},
-		methods: {
-			thumbnail: function (url) {
-				if (!url) {
-					return ''
-				}
-				url = url + '?w=100&h=100&c=true&q=70';
-				if (!url.startsWith('http')) {
-					url = '<%=config.cdnUrl%>' + url
-				}
-				return url;
-			},
-			refresh: function () {
-				var self = this;
-				NProgress.start();
-				request.get('<%=config.homeUrl%>api/shop/' + shopid + '/cates').then(function (data) {
-					self.cates = data.content.cates;
-					window.cates = data.content.cates;
-					NProgress.done();
-				})
+			methods: {
+				thumbnail: function (url) {
+					if (!url) {
+						return ''
+					}
+					url=url+'?w=100&h=100&c=true&q=70';
+					if (!url.startsWith('http')) {
+						url='<%=config.cdnUrl%>'+url
+					}
+					return url;
+				},
+				refresh: function () {
+					var self=this;
+					NProgress.start();
+					request.get('<%=config.homeUrl%>api/shop/'+shopid+'/cates').then(function (data) {
+						self.cates=data.content.cates;
+						window.cates=data.content.cates;
+						NProgress.done();
+					})
 
-			},
-			closeModal: function () {
-				this.cateModal = false;
-				document.body.style.overflow = 'auto';
-			},
+				},
+				closeModal: function () {
+					this.cateModal=false;
+					document.body.style.overflow='auto';
+				},
 
-			showAddCate: function () {
-				this.cateModal = true;
-				this.selectedCate = {status: 1, name: '', parentId: ''};
-			},
+				showAddCate: function () {
+					this.cateModal=true;
+					this.selectedCate={ status: 1, name: '', parentId: '' };
+				},
 
-			selectCatePhoto: function () {
-				var that = this;
-				photoSelectorVm.show()
-				photoSelectorVm.callback = function (photo) {
-					that.$set(that.selectedCate, 'photo', photo.url);
-				}
-			},
-			removeCatePhoto: function () {
-				var that = this;
-				that.$set(that.selectedCate, 'photo', '');
-			},
+				selectCatePhoto: function () {
+					var that=this;
+					photoSelectorVm.show()
+					photoSelectorVm.callback=function (photo) {
+						that.$set(that.selectedCate, 'photo', photo.url);
+					}
+				},
+				removeCatePhoto: function () {
+					var that=this;
+					that.$set(that.selectedCate, 'photo', '');
+				},
 
 
-			addCate: function (cate) {
-				var self = this;
-				if (!confirm('追加の確認？')) {
-					return;
-				}
-				request.post('<%=config.homeUrl%>api/shop/' + shopid + '/addcate', {cate: cate}).then(function (res) {
-					self.cancelCate();
-					self.refresh();
-				})
-			},
-			saveCate: function (cate) {
-				var self = this;
-				if (!confirm('<%=__('保存')%>の確認？')) {
-					return;
-				}
-				request.post('<%=config.homeUrl%>api/shop/' + shopid + '/savecate', {cate: cate}).then(function (res) {
-					self.cancelCate();
-					self.refresh();
-				})
-			},
-			removeCate: function (cate) {
-				var self = this;
-				if (!confirm("削除の確認？")) {
-					return;
-				};
-				request.post('<%=config.homeUrl%>api/shop/' + shopid + '/removecate', {cate: cate}).then(function (res) {
-					self.cancelCate();
-					self.refresh();
-				})
-			},
-			cateMove: function () {
-				var self = this;
-				request.post('<%=config.homeUrl%>api/shop/' + shopid + '/sortcate', {sorts: this.cates.map((c) => {return c._id})}).then(function (res) {
-					self.refresh();
-				})
-			},
-			cancelCate: function () {
-				this.closeModal()
-			},
-			showEditCate: function (cate) {
-				this.cateModal = true;
-				this.selectedCate = cate;
-				document.body.style.overflow = 'hidden';
-			},
-		}
-	})
-</script>
-
-<style>
-	.vhidden {
-		text-decoration: line-through;
-		color: gray;
-	}
-</style>
+				addCate: function (cate) {
+					var self=this;
+					if (!confirm('追加の確認？')) {
+						return;
+					}
+					request.post('<%=config.homeUrl%>api/shop/'+shopid+'/addcate', { cate: cate }).then(function (res) {
+						self.cancelCate();
+						self.refresh();
+					})
+				},
+				saveCate: function (cate) {
+					var self=this;
+					if (!confirm('<%=__('保存')%>の確認？')) {
+						return;
+					}
+					request.post('<%=config.homeUrl%>api/shop/'+shopid+'/savecate', { cate: cate }).then(function (res) {
+						self.cancelCate();
+						self.refresh();
+					})
+				},
+				removeCate: function (cate) {
+					var self=this;
+					if (!confirm("削除の確認？")) {
+						return;
+					};
+					request.post('<%=config.homeUrl%>api/shop/'+shopid+'/removecate', { cate: cate }).then(function (res) {
+						self.cancelCate();
+						self.refresh();
+					})
+				},
+				cateMove: function () {
+					var self=this;
+					request.post('<%=config.homeUrl%>api/shop/'+shopid+'/sortcate', { sorts: this.cates.map((c) => { return c._id }) }).then(function (res) {
+						self.refresh();
+					})
+				},
+				cancelCate: function () {
+					this.closeModal()
+				},
+				showEditCate: function (cate) {
+					this.cateModal=true;
+					this.selectedCate=cate;
+					document.body.style.overflow='hidden';
+				},
+			}
+		})
+	</script>

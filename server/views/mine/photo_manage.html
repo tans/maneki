@@ -1,71 +1,73 @@
-    <div id="app" class="p1" v-cloak>
-        <div class="m1 p1 items-center flex">
-            <div class="mr1">共有 {{photos.length}}枚</div>
-            <div class="btn btn--blue mr1" @click="batchremove">画像削除 {{count()}}</div>
-            <!-- <div class="btn btn--blue">自動クリーニング</div> -->
-        </div>
-        <div class="m1 p1 ">削除画像を選択</div>
-        <div class="m1 p1">
-            <div v-for="photo,i in photos" class="inline-block" @click="toggle(photo)">
-                <img class="border" v-bind:class='{"border--silver":!photo.selected,"border--blue":photo.selected}' v-bind:src="photo.url|thumbnail" style="width: 80px; height: 80px;" />
-            </div>
+<div id="app" class="p-4" v-cloak>
+    <div class="flex items-center mb-4">
+        <div class="mr-4">共有 {{photos.length}}枚</div>
+        <button class="btn btn-primary btn-sm mr-4" @click="batchremove">画像削除 {{count()}}</button>
+        <!-- <button class="btn btn-primary btn-sm">自動クリーニング</button> -->
+    </div>
+    <div class="mb-4">削除画像を選択</div>
+    <div class="grid grid-cols-6 gap-4">
+        <div v-for="photo,i in photos" class="cursor-pointer" @click="toggle(photo)">
+            <img class="w-20 h-20 object-cover rounded"
+                v-bind:class="{'border-2 border-base-300':!photo.selected,'border-2 border-primary':photo.selected}"
+                v-bind:src="photo.url|thumbnail" />
         </div>
     </div>
+</div>
 
-    <script>
-        var app = new Vue({
-            el:"#app",
-            data: function(){
-                return {
-                    photos:[]
-                }
-            },
-            created: function(){
-                this.load();
-            },
-            filters: {
-                thumbnail: function(url){
-                    if(!url){
-                        return ''
-                    }
-                    url = url+'?w=100&h=100&c=true&q=70';
-                    if(!url.startsWith('http')){
-                        url = '<%=config.cdnUrl%>'+ url
-                    }
-                    return url;
-                },
-            },
-            methods: {
-
-                count: function(){
-                    return this.photos.filter((i)=> i.selected).length;
-                },
-                load:function(){
-                    var that = this;
-                    request.get('<%=config.homeUrl%>api/shop/<%=shop._id%>/photos').then(function(data){
-                        data.content.photos.forEach(function(p){
-                            p.selected = false;
-                        })
-                        that.photos  = data.content.photos;
-                    })
-                },
-                batchremove:function(photo){
-                    if(!confirm("削除の確認？")){
-                        return;
-                    };
-                    var that = this;
-                    request.post('<%=config.homeUrl%>api/photo/batchremove', {
-                        photoids: this.photos.filter((i)=>i.selected).map((i)=>i._id)
-                    }).then(function(){
-                        that.load();
-                        toast.success({
-                            message:"削除しました"
-                        })
-                    });
-                },
-                toggle: function(photo){
-                    photo.selected = !photo.selected
-                }
+<script>
+    var app=new Vue({
+        el: "#app",
+        data: function () {
+            return {
+                photos: []
             }
-        })
-    </script>
+        },
+        created: function () {
+            this.load();
+        },
+        filters: {
+            thumbnail: function (url) {
+                if (!url) {
+                    return ''
+                }
+                url=url+'?w=100&h=100&c=true&q=70';
+                if (!url.startsWith('http')) {
+                    url='<%=config.cdnUrl%>'+url
+                }
+                return url;
+            },
+        },
+        methods: {
+
+            count: function () {
+                return this.photos.filter((i) => i.selected).length;
+            },
+            load: function () {
+                var that=this;
+                request.get('<%=config.homeUrl%>api/shop/<%=shop._id%>/photos').then(function (data) {
+                    data.content.photos.forEach(function (p) {
+                        p.selected=false;
+                    })
+                    that.photos=data.content.photos;
+                })
+            },
+            batchremove: function (photo) {
+                if (!confirm("削除の確認？")) {
+                    return;
+                };
+                var that=this;
+                request.post('<%=config.homeUrl%>api/photo/batchremove', {
+                    photoids: this.photos.filter((i) => i.selected).map((i) => i._id)
+                }).then(function () {
+                    that.load();
+                    toast.success({
+                        message: "削除しました"
+                    })
+                });
+            },
+            toggle: function (photo) {
+                photo.selected=!photo.selected
+            }
+        }
+    })
+</script>

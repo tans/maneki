@@ -1,108 +1,79 @@
 <%- include('../includes/photo_selector'); -%> <%- include('../includes/item_selector'); -%>
 		<script src="<%=config.homeUrl%>js/Sortable.min.js"></script>
-		<!-- CDNJS :: Vue.Draggable (https://cdnjs.com/) -->
 		<script src="<%=config.homeUrl%>js/vuedraggable.umd.min.js"></script>
+
 		<div id="app" class="max-w-full" v-cloak>
-			<div class="flex p1 justify-end items-center">
-				<a v-if="shop.stockStatus==1" class="bold underline mx1"
+			<div class="flex justify-end items-center p-2">
+				<a v-if="shop.stockStatus==1" class="font-bold underline mx-2"
 					href="<%=config.homeUrl%>mine/items_stock">在庫を同期</a>
-				<a class="bold underline" href="<%=config.homeUrl%>mine/items_csv">インポート/エクスポート</a>
+				<a class="font-bold underline" href="<%=config.homeUrl%>mine/items_csv">インポート/エクスポート</a>
 			</div>
 
-			<div class="flex p1">
-				<div style="flex: 1">
-					<a class="btn btn-primary btn-sm mr1" href="cates">
-						カテゴリ管理
-					</a>
-					<a v-if="cates.length" class="btn btn-primary btn-sm mr1" href="<%=config.homeUrl%>mine/item/new">
+			<div class="flex p-2">
+				<div class="flex-1">
+					<a class="btn btn-primary btn-sm mr-2" href="cates">カテゴリ管理</a>
+					<a v-if="cates.length" class="btn btn-primary btn-sm mr-4" href="<%=config.homeUrl%>mine/item/new">
 						<%=__('添加商品')%>
 					</a>
-					<!--<div v-if="cates.length" class="btn btn-accent  btn-sm mr1" @click="showSearchItem">
-						商品を検索
-					</div>-->
-					<a class="btn btn-accent btn-sm mr1" href="item_define">商品仕様</a>
-					<a class="btn btn-accent btn-sm mr1" href="items_adjust_order">順序を調整する</a>
+					<a class="btn btn-accent btn-sm mr-2" href="item_define">商品仕様</a>
+					<a class="btn btn-accent btn-sm mr-2" href="items_adjust_order">順序を調整する</a>
 				</div>
 			</div>
 
-			<div class="flex p1 items-center">
-				<select class="mr-2 mr select select-bordered select-sm" v-model="searchCateid">
+			<div class="flex p-2 items-center">
+				<select class="select select-bordered select-sm mr-2" v-model="searchCateid">
 					<option value="">すべて</option>
-					<option v-bind:value="cate._id" v-for="cate in cates">
-						{{cate.name}}
-					</option>
+					<option v-bind:value="cate._id" v-for="cate in cates">{{cate.name}}</option>
 				</select>
-				<input class="ml  input input-sm " type="text" style="height:2em;margin-left:10px;" placeholder="商品を検索"
-					v-model="searchWord" />
+				<input class="input input-sm ml-2" type="text" placeholder="商品を検索" v-model="searchWord" />
 			</div>
+
 			<div class="overflow-x-auto" v-if="cates.length">
 				<table class="table table-zebra table-xs table-pin-rows">
 					<thead>
 						<tr>
 							<th></th>
-							<th v-if=" item_attrs[attr.id].enable && item_attrs[attr.id].list" v-for="attr in attrs">
+							<th v-if="item_attrs[attr.id].enable && item_attrs[attr.id].list" v-for="attr in attrs">
 								{{item_attrs[attr.id].name}}
 							</th>
 						</tr>
 					</thead>
 					<tbody>
-						<tr v-for="item , i in items"
-							v-if="(!searchCateid || (item.cateid == searchCateid )) && (!searchWord || (item.name.indexOf(searchWord)>0 || item.jan?.indexOf(searchWord)>0 || item.desc?.indexOf(searchWord)>0))">
+						<tr v-for="item, i in items"
+							v-if="(!searchCateid || (item.cateid == searchCateid)) && (!searchWord || (item.name.indexOf(searchWord)>0 || item.jan?.indexOf(searchWord)>0 || item.desc?.indexOf(searchWord)>0))">
 							<td class="w-8">
-								<span class="text-black">{{i+1}} </span>
+								<span class="text-black">{{i+1}}</span>
 							</td>
 							<td v-if="item_attrs[attr.id].enable && item_attrs[attr.id].list" v-for="attr in attrs">
 								<div v-if="attr.id == 'cateid'">
-									{{cate_obj[item.cateid]? cate_obj[item.cateid].name:
-									''}}
+									{{cate_obj[item.cateid]? cate_obj[item.cateid].name: ''}}
 								</div>
 								<div v-else-if="attr.id == 'name'">
-									<a v-bind:href="'item/'+item._id" target="_blank" class="link">{{item.name}}</a>
+									<a v-bind:href="'item/'+item._id" target="_blank"
+										class="text-blue-600 hover:text-blue-800 underline">{{item.name}}</a>
 								</div>
 								<div v-else-if="attr.id == 'photo'">
-									<img style="width: 32px; height: 32px" v-lazy="thumbnail(item.photo)" />
+									<img class="w-8 h-8" v-lazy="thumbnail(item.photo)" />
 								</div>
 								<div v-else>{{item[attr.id]}}</div>
 							</td>
 						</tr>
 					</tbody>
 				</table>
-				<!--
-					<div style="flex:1">
-						<%=__('商品')%>
-							<%=__('名称')%>
-					</div>
-					<div>
-						<%=__('税抜き価格')%>
-					</div>
-				<draggable v-model="items" handle=".handle" @change="itemMove()">
-					<div @click="showEditItem(item)" :class="{vhidden: item.status == 0}" v-for="(item,index) in items"
-						v-if="!item.hide" class="dim flex items-center">
-						<img src="<%=config.homeUrl%>img/feather/list.svg" style="width: 14px;" class="p1 handle" />
-						<div class="p1" v-if="item.photo">
-							<img v-lazy="thumbnail(item.photo)" style="width:60px;height:60px" />
-						</div>
-						<div class="bold p1" style="flex:1">
-							<div style="flex:1">{{index+1}}. {{item.name}}</div>
-							<div class="font-12 gray">{{ {'1':'在庫あり', '0': '在庫切れ', '-1': '表示しない'}[item.status]}}
-								<span class="green">{{item.role?"キャラ "+item.role: ''}}</span>
-							</div>
-							<div class="font-12 gray">{{item.desc}}</div>
-						</div>
-						<div class="p1">¥{{item.price}}</div>
-					</div>
-				</draggable>-->
 			</div>
 		</div>
+
 		<script src="<%=config.homeUrl%>js/vue-lazyload.js"></script>
 		<script>
 			Vue.use(VueLazyload);
+
 			Vue.filter('cdn', function (url) {
 				if (!url.startsWith('http')) {
 					url='<%=config.cdnUrl%>'+url
 				}
 				return url;
 			})
+
 			var shopid='<%=shop._id%>';
 			var app=new Vue({
 				el: "#app",
@@ -119,7 +90,6 @@
 					};
 				},
 				created: async function () {
-					console.log(this)
 					let self=this;
 					this.item_attrs=this.shop.item_attrs||this.item_attrs;
 
@@ -132,9 +102,7 @@
 				},
 				filters: {
 					thumbnail: function (url) {
-						if (!url) {
-							return ''
-						}
+						if (!url) return '';
 						url=url+'?w=100&h=100&c=true&q=70';
 						if (!url.startsWith('http')) {
 							url='<%=config.cdnUrl%>'+url
@@ -164,37 +132,24 @@
 							}
 							if (cate.items) {
 								cate.items.forEach(function (item) {
-									if (!self.searchWord) {
-										return item.hide=false
-									}
+									if (!self.searchWord) return item.hide=false;
 									item.hide=true;
-									if (item.name&&item.name.indexOf(self.searchWord)>=0) {
-										item.hide=false
-									}
-									if (item.name&&item.name.indexOf(toFullWidth(self.searchWord))>=0) {
-										item.hide=false
-									}
-									if (item.name&&item.name.indexOf(toHalfWidth(self.searchWord))>=0) {
-										item.hide=false
-									}
-									if (item.desc&&item.desc.indexOf(self.searchWord)>=0) {
-										item.hide=false
-									}
+									if (item.name&&item.name.indexOf(self.searchWord)>=0) item.hide=false;
+									if (item.name&&item.name.indexOf(toFullWidth(self.searchWord))>=0) item.hide=false;
+									if (item.name&&item.name.indexOf(toHalfWidth(self.searchWord))>=0) item.hide=false;
+									if (item.desc&&item.desc.indexOf(self.searchWord)>=0) item.hide=false;
 								})
 							}
 						})
 					},
 					thumbnail: function (url) {
-						if (!url) {
-							return ''
-						}
+						if (!url) return '';
 						url=url+'?w=100&h=100&c=true&q=70';
 						if (!url.startsWith('http')) {
 							url='<%=config.cdnUrl%>'+url
 						}
 						return url;
 					},
-
 					refresh: async function (cate) {
 						var self=this;
 						NProgress.start()
@@ -218,9 +173,7 @@
 					},
 					removeItem: function (item) {
 						var self=this;
-						if (!confirm("削除の確認？")) {
-							return;
-						};
+						if (!confirm("削除の確認？")) return;
 						request.post('<%=config.homeUrl%>api/shop/'+shopid+'/removeitem', { item: { _id: item._id } }).then(function (res) {
 							self.cancelItem();
 							self.refresh();
@@ -228,42 +181,32 @@
 					},
 					copyItem: function (item) {
 						var self=this;
-						if (!confirm("["+item.name+"] コピーの確認？")) {
-							return;
-						}
-						request
-							.post("<%=config.homeUrl%>api/shop/"+shopid+"/copyitem", {
-								itemid: item._id,
-							})
-							.then(function (res) {
-								self.cancelItem();
-								self.refresh();
-							});
+						if (!confirm("["+item.name+"] コピーの確認？")) return;
+						request.post("<%=config.homeUrl%>api/shop/"+shopid+"/copyitem", {
+							itemid: item._id,
+						}).then(function (res) {
+							self.cancelItem();
+							self.refresh();
+						});
 					},
 					itemMove: function () {
 						var self=this;
 						let cate=this.selectedCate;
-						request.post('<%=config.homeUrl%>api/shop/'+shopid+'/sortitem', { cateid: cate._id, sorts: this.items.map((c) => { return c._id }) }).then(function (res) {
+						request.post('<%=config.homeUrl%>api/shop/'+shopid+'/sortitem', {
+							cateid: cate._id,
+							sorts: this.items.map((c) => c._id)
+						}).then(function (res) {
 							self.refresh();
 						})
 					},
-
 					showSearchItem: function () {
 						let self=this;
 						itemSelectorVm.showFlag=true
 						itemSelectorVm.callback=(item) => {
 							itemSelectorVm.showFlag=false;
 							location.href='item/'+item._id
-							// self.showEditItem(item);
 						}
 					}
 				}
 			});
 		</script>
-
-		<style>
-			.vhidden {
-				text-decoration: line-through;
-				color: gray;
-			}
-		</style>

@@ -1,42 +1,44 @@
 <script src="<%=config.homeUrl%>js/Sortable.min.js"></script>
 <script src="<%=config.homeUrl%>js/vuedraggable.umd.min.js"></script>
-<div id="app" class="max-w-full" v-cloak>
-  <div class="flex p1" v-if="menu.length">
-    <div class="m1 p1" style="width:220px">
-      <draggable class="my1 p1 border rounded" v-model="menu" handle=".handle" @change="cateMove()">
-        <div v-for="(cate,index) in menu" :class="{vhidden: cate.status == 0}" class="dim bold flex items-center"
-          @click="selectCate(cate)">
-          <img src="<%=config.homeUrl%>img/feather/list.svg" style="width: 16px;" class="mx1 handle" />{{index+1}}.
-          {{cate.name}} [{{cate.items?cate.items.length:0}}]
+<div id="app" class="container mx-auto p-4" v-cloak>
+  <div class="flex gap-4" v-if="menu.length">
+    <div class="w-64">
+      <draggable class="space-y-2 p-4 border rounded-lg bg-base-100" v-model="menu" handle=".handle"
+        @change="cateMove()">
+        <div v-for="(cate,index) in menu" :class="{'hidden': cate.status == 0}"
+          class="flex items-center p-2 hover:bg-base-200 rounded cursor-pointer" @click="selectCate(cate)">
+          <img src="<%=config.homeUrl%>img/feather/list.svg" class="w-4 h-4 mr-2 handle" />
+          <span class="font-medium">{{index+1}}. {{cate.name}} [{{cate.items?cate.items.length:0}}]</span>
         </div>
       </draggable>
     </div>
 
-    <div class="m1 p1" style="flex:1">
-      <div v-if="selectedCate" class="mt1">
-        <div class="border rounded p1 flex items-center">
-          <div class="bold font-13 gray mr1">選択カテゴリー:</div>
-          <div class="bold font-13">{{selectedCate.name}}</div>
-          <button class="btn btn-sm ml-auto" @click="selectCate(null)" title="選択解除">
-            <img src="<%=config.homeUrl%>img/feather/x.svg" style="width:14px">
+    <div class="flex-1">
+      <div v-if="selectedCate" class="mb-4">
+        <div class="flex items-center p-4 bg-base-100 rounded-lg">
+          <span class="text-gray-500 font-medium mr-2">選択カテゴリー:</span>
+          <span class="font-medium">{{selectedCate.name}}</span>
+          <button class="btn btn-sm btn-ghost ml-auto" @click="selectCate(null)" title="選択解除">
+            <img src="<%=config.homeUrl%>img/feather/x.svg" class="w-4 h-4">
           </button>
         </div>
       </div>
-      <div v-if="selectedCate ? selectedCate._id == cate._id : cate.items" class="border rounded mt1 p2"
+
+      <div v-if="selectedCate ? selectedCate._id == cate._id : cate.items" class="p-4 mb-4 bg-base-100 rounded-lg"
         v-for="(cate, cindex) in menu">
-        <div class="px1 my1 bold font-13 gray">{{cate.name}}</div>
+        <div class="text-gray-500 font-medium mb-4">{{cate.name}}</div>
         <draggable v-model="cate.items" handle=".handle" @change="itemMove(cate)">
-          <div :class="{vhidden: item.status == 0}" v-for="(item,index) in cate.items" v-if="!item.hide"
-            class="dim flex items-center">
-            <img src="<%=config.homeUrl%>img/feather/list.svg" style="width: 16px;" class="handle" />
-            <div class="p1" v-if="item.photo">
-              <img v-lazy="thumbnail(item.photo)" style="width:60px;height:60px" />
+          <div :class="{'hidden': item.status == 0}" v-for="(item,index) in cate.items" v-if="!item.hide"
+            class="flex items-center p-2 hover:bg-base-200 rounded">
+            <img src="<%=config.homeUrl%>img/feather/list.svg" class="w-4 h-4 mr-2 handle" />
+            <div class="mr-4" v-if="item.photo">
+              <img v-lazy="thumbnail(item.photo)" class="w-16 h-16 object-cover rounded" />
             </div>
-            <div class="bold p1" style="flex:1">
-              <div style="flex:1">{{index+1}}. {{item.name}}</div>
-              <div class="font-12 gray">{{item.desc}}</div>
+            <div class="flex-1">
+              <div class="font-medium">{{index+1}}. {{item.name}}</div>
+              <div class="text-sm text-gray-500">{{item.desc}}</div>
             </div>
-            <div class="p1">¥{{item.price}}</div>
+            <div class="font-medium">¥{{item.price}}</div>
           </div>
         </draggable>
       </div>

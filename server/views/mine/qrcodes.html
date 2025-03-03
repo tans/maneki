@@ -1,86 +1,85 @@
-<div class="p1 m1" id="app" v-cloak>
-	<div class="md-flex p1">
-		<div style="flex: 1">
-			<div v-if="!isEditMode" class="btn btn-primary btn-sm mr1" @click="showEdit">
+<div class="container mx-auto p-4" id="app" v-cloak>
+	<div class="flex items-center justify-between mb-4">
+		<div>
+			<button v-if="!isEditMode" class="btn btn-primary btn-sm mr-2" @click="showEdit">
 				得意先を追加
-			</div>
-			<div v-if="isEditMode" class="btn btn-primary btn-sm mr1" @click="hideEdit">
+			</button>
+			<button v-if="isEditMode" class="btn btn-primary btn-sm mr-2" @click="hideEdit">
 				戻る
-			</div>
-			<a v-if="!isEditMode" class="btn btn-primary btn-sm mr1" href="qrcode/action/export">
+			</button>
+			<a v-if="!isEditMode" class="btn btn-primary btn-sm" href="qrcode/action/export">
 				エクスポート
 			</a>
 		</div>
-		<div v-if="!isEditMode" class="right-align">
-			<input type="text" class="input input-sm" v-model="searchstring" name="" placeholder="検索" />
+		<div v-if="!isEditMode">
+			<input type="text" class="input input-sm" v-model="searchstring" placeholder="検索" />
 		</div>
 	</div>
 
-	<div class="flex p1 items-center">
-		<div class="mr1">並び替え : </div>
-		<div>
-			<select class="select select-sm w-80" @change="sortQrCodes">
-				<option value="1">最近登録</option>
-				<option value="2">注文数</option>
-			</select>
-		</div>
+	<div class="flex items-center mb-4">
+		<div class="mr-2">並び替え : </div>
+		<select class="select select-sm w-80" @change="sortQrCodes">
+			<option value="1">最近登録</option>
+			<option value="2">注文数</option>
+		</select>
 	</div>
+
 	<div v-if="!isEditMode">
-		<div class="flex m1 p1 bg-silver bold">
-			<div style="width: 80px">ID</div>
-			<div style="flex: 1">得意先</div>
-			<div style="width: 50px">割引</div>
-			<div style="width: 150px" class="right-align">操作</div>
+		<div class="grid grid-cols-12 gap-4 bg-base-200 p-4 font-bold mb-2">
+			<div class="col-span-1">ID</div>
+			<div class="col-span-8">得意先</div>
+			<div class="col-span-1">割引</div>
+			<div class="col-span-2 text-right">操作</div>
 		</div>
-		<div style="background-color: #f9fafa" v-for="qrcode in qrcodes" class="flex items-center m1 p1"
-			v-bind:class="{bold: qrcode.isActive}"
-			v-if="!searchstring ||(searchstring && (qrcode.name.indexOf(searchstring)>=0  ))">
-			<div style="width: 80px">
+
+		<div v-for="qrcode in qrcodes" class="grid grid-cols-12 gap-4 bg-base-100 p-4 border mb-2 items-center"
+			v-bind:class="{'font-bold': qrcode.isActive}"
+			v-if="!searchstring ||(searchstring && (qrcode.name.indexOf(searchstring)>=0))">
+
+			<div class="col-span-1">
 				<a v-bind:href="'<%=config.homeUrl%>client/shop/'+qrcode.shopid+'?qrNo='+qrcode.qrNo"
-					class="weui-link mr1">
+					class="link mb-1 block">
 					{{qrcode.qrNo}}
 				</a>
-				<div class="gray">{{qrcode.createTime}}</div>
+				<div class="text-gray-500 text-sm">{{qrcode.createTime}}</div>
 			</div>
-			<div style="flex: 1">
-				<div class="bold">{{qrcode.name}}様
-					<span class="weui-badge weui-badge_primary" v-if="qrcode.waiting==1">承認待ち</span>
-					<span class="weui-badge weui-badge_warn" v-if="qrcode.waiting==2">拒否</span>
+
+			<div class="col-span-8">
+				<div class="font-bold mb-2">{{qrcode.name}}様
+					<span class="badge badge-primary ml-2" v-if="qrcode.waiting==1">承認待ち</span>
+					<span class="badge badge-warning ml-2" v-if="qrcode.waiting==2">拒否</span>
 				</div>
-				<div v-if="qrcode.parentid" class="gray">
+				<div v-if="qrcode.parentid" class="text-gray-500 mb-1">
 					<%=__('上位')%> : {{qrcode.parentid|qrname}}
 				</div>
-				<div v-if="qrcode.dandang" class="gray">
+				<div v-if="qrcode.dandang" class="text-gray-500 mb-1">
 					<%=__('営業担当')%> : {{qrcode.dandang}}
 				</div>
-				<div v-if="qrcode.email" class="gray">
+				<div v-if="qrcode.email" class="text-gray-500 mb-1">
 					<%=__('メール')%> : {{qrcode.email}}
 				</div>
-				<div v-if="qrcode.address" class="gray">
+				<div v-if="qrcode.address" class="text-gray-500 mb-1">
 					<%=__('住所')%> : {{qrcode.address}}
 				</div>
-				<div v-if="qrcode.tel" class="gray">
+				<div v-if="qrcode.tel" class="text-gray-500 mb-1">
 					<%=__('TEL')%> : {{qrcode.tel}}
 				</div>
-				<div v-if="qrcode.fax" class="gray">
+				<div v-if="qrcode.fax" class="text-gray-500 mb-1">
 					<%=__('FAX')%> : {{qrcode.fax}}
 				</div>
-				<div v-if="qrcode.role" class="gray">
+				<div v-if="qrcode.role" class="text-gray-500 mb-1">
 					<%=__('キャラ')%> : {{qrcode.role}}
 				</div>
-				<div v-if="qrcode.code" class="gray">
+				<div v-if="qrcode.code" class="text-gray-500 mb-1">
 					<%=__('コード')%> : {{qrcode.code}}
 				</div>
-				<!-- <div v-if="qrcode.discount" class="gray">
-				<%=__('割引')%> : {{qrcode.discount}}%
-			</div> -->
 			</div>
-			<div style="width: 50px">{{qrcode.discount}}</div>
-			<!-- <div style="width: 50px">{{qrcode.sales}}</div> -->
-			<div class="flex justify-end" style="width: 150px">
 
-				<div class="weui-link mr1" @click="showEdit(qrcode)">編集</div>
-				<a target="_blank" class="weui-link"
+			<div class="col-span-1">{{qrcode.discount}}</div>
+
+			<div class="col-span-2 flex justify-end gap-2">
+				<button class="btn btn-link" @click="showEdit(qrcode)">編集</button>
+				<a target="_blank" class="btn btn-link"
 					v-bind:href="'orders?qrNo='+qrcode.qrNo+'&startDate=-1&endDate=-1'">
 					注文[{{qrcode.sales}}]
 				</a>
@@ -88,139 +87,134 @@
 		</div>
 	</div>
 
+	<div v-if="isEditMode" class="max-w-2xl mx-auto">
+		<div class="text-2xl font-bold text-center mb-8">得意先情報</div>
 
-	<div v-if="isEditMode">
-		<div>
-			<div class="h4 mb3 center">得意先情報</div>
-
-		</div>
-		<div>
-			<div class="weui-cells">
-				<div class="weui-cell">
-					<div class="weui-cell__hd"><label class="weui-label">番号<span
-								class="weui-cell__tips">*</span></label>
-					</div>
-					<div class="weui-cell__bd">
-						<div v-if="currentQRCode._id">{{currentQRCode.qrNo}}</div>
-						<input v-else class="weui-input" type="text" name="qrNo" v-model="currentQRCode.qrNo" />
-					</div>
-				</div>
-				<div class="weui-cell">
-					<div class="weui-cell__hd"><label class="weui-label">得意先名<span
-								class="weui-cell__tips">*</span></label>
-					</div>
-					<div class="weui-cell__bd">
-						<input class="weui-input" type="text" name="name" v-model="currentQRCode.name" />
-					</div>
-					<div class="weui-cell__ft">様</div>
-				</div>
-				<div class="weui-cell">
-					<div class="weui-cell__hd"><label class="weui-label">
-							<%=__('営業担当')%>
-						</label></div>
-					<div class="weui-cell__bd">
-						<input class="weui-input" type="text" name="dandang" v-model="currentQRCode.dandang" />
-					</div>
-				</div>
-				<div class="weui-cell">
-					<div class="weui-cell__hd"><label class="weui-label">
-							<%=__('メール')%>
-						</label></div>
-					<div class="weui-cell__bd">
-						<input class="weui-input" type="text" name="email" v-model="currentQRCode.email" />
-					</div>
-				</div>
-				<div class="weui-cell">
-					<div class="weui-cell__hd"><label class="weui-label">
-							<%=__('コード')%>
-						</label></div>
-					<div class="weui-cell__bd">
-						<input class="weui-input" type="text" name="code" v-model="currentQRCode.code" />
-					</div>
-				</div>
-				<div class="weui-cell">
-					<div class="weui-cell__hd"><label class="weui-label">郵便番号</label></div>
-					<div class="weui-cell__bd">
-						<input class="weui-input" type="text" name="postcode" v-model="currentQRCode.postcode" />
-					</div>
-				</div>
-				<div class="weui-cell">
-					<div class="weui-cell__hd"><label class="weui-label">
-							<%=__('住所')%>
-						</label></div>
-					<div class="weui-cell__bd">
-						<input class="weui-input" type="text" name="address" v-model="currentQRCode.address" />
-					</div>
-				</div>
-				<div class="weui-cell">
-					<div class="weui-cell__hd"><label class="weui-label">
-							<%=__('TEL')%>
-						</label></div>
-					<div class="weui-cell__bd">
-						<input class="weui-input" type="text" name="tel" v-model="currentQRCode.tel" />
-					</div>
-				</div>
-				<div class="weui-cell">
-					<div class="weui-cell__hd"><label class="weui-label">
-							<%=__('FAX')%>
-						</label></div>
-					<div class="weui-cell__bd">
-						<input class="weui-input" type="text" name="fax" v-model="currentQRCode.fax" />
-					</div>
-				</div>
-				<div class="weui-cell">
-					<div class="weui-cell__hd"><label class="weui-label">
-							<%=__('キャラ')%>
-						</label></div>
-					<div class="weui-cell__bd">
-						<input class="weui-input" type="text" name="role" v-model="currentQRCode.role" />
-					</div>
-				</div>
-				<div class="weui-cell">
-					<div class="weui-cell__hd"><label class="weui-label">上位</label></div>
-					<div class="weui-cell__bd">
-						<select class="weui-select" @v-model="currentQRCode.parentid">
-							<option value="">空</option>
-							<option v-for="qrcode in qrcodes" v-bind:value="qrcode._id">{{qrcode.name}}</option>
-						</select>
-					</div>
-				</div>
-				<div class="weui-cell">
-					<div class="weui-cell__hd"><label class="weui-label">
-							<%=__('割引')%>
-						</label></div>
-					<div class="weui-cell__bd">
-						<input class="weui-input" type="text" name="discount" v-model="currentQRCode.discount" />
-					</div>
-					<div class="weui-cell__ft">%</div>
-				</div>
-
+		<div class="space-y-4">
+			<div class="form-control">
+				<label class="label">
+					<span class="label-text">番号<span class="text-error">*</span></span>
+				</label>
+				<div v-if="currentQRCode._id">{{currentQRCode.qrNo}}</div>
+				<input v-else class="input input-bordered w-full" type="text" v-model="currentQRCode.qrNo" />
 			</div>
-		</div>
-		<div class="center mt2">
-			<div class="weui-flex">
-				<div class="weui-flex__item" v-if="currentQRCode._id">
-					<a class="weui-btn weui-btn_mini weui-btn_warn" @click="deleteQRCode">
-						<%=__('删除')%>
-					</a>
-				</div>
-				<div class="weui-flex__item" v-if="currentQRCode.waiting">
-					<a class="weui-btn weui-btn_mini weui-btn_primary" @click="approveQRCode">
-						<%=__('承認')%>
-					</a>
-				</div>
-				<div class="weui-flex__item" v-if="!currentQRCode.waiting">
-					<a class="weui-btn weui-btn_mini weui-btn_warn" @click="rejectQRCode">
-						<%=__('拒否')%>
-					</a>
-				</div>
 
-				<div class="weui-flex__item">
-					<a class="weui-btn weui-btn_mini weui-btn_primary" @click="saveQRCode">
-						<%=__('保存')%>
-					</a>
+			<div class="form-control">
+				<label class="label">
+					<span class="label-text">得意先名<span class="text-error">*</span></span>
+				</label>
+				<div class="flex items-center gap-2">
+					<input class="input input-bordered w-full" type="text" v-model="currentQRCode.name" />
+					<span>様</span>
 				</div>
 			</div>
+
+			<div class="form-control">
+				<label class="label">
+					<span class="label-text">
+						<%=__('営業担当')%>
+					</span>
+				</label>
+				<input class="input input-bordered w-full" type="text" v-model="currentQRCode.dandang" />
+			</div>
+
+			<div class="form-control">
+				<label class="label">
+					<span class="label-text">
+						<%=__('メール')%>
+					</span>
+				</label>
+				<input class="input input-bordered w-full" type="text" v-model="currentQRCode.email" />
+			</div>
+
+			<div class="form-control">
+				<label class="label">
+					<span class="label-text">
+						<%=__('コード')%>
+					</span>
+				</label>
+				<input class="input input-bordered w-full" type="text" v-model="currentQRCode.code" />
+			</div>
+
+			<div class="form-control">
+				<label class="label">
+					<span class="label-text">郵便番号</span>
+				</label>
+				<input class="input input-bordered w-full" type="text" v-model="currentQRCode.postcode" />
+			</div>
+
+			<div class="form-control">
+				<label class="label">
+					<span class="label-text">
+						<%=__('住所')%>
+					</span>
+				</label>
+				<input class="input input-bordered w-full" type="text" v-model="currentQRCode.address" />
+			</div>
+
+			<div class="form-control">
+				<label class="label">
+					<span class="label-text">
+						<%=__('TEL')%>
+					</span>
+				</label>
+				<input class="input input-bordered w-full" type="text" v-model="currentQRCode.tel" />
+			</div>
+
+			<div class="form-control">
+				<label class="label">
+					<span class="label-text">
+						<%=__('FAX')%>
+					</span>
+				</label>
+				<input class="input input-bordered w-full" type="text" v-model="currentQRCode.fax" />
+			</div>
+
+			<div class="form-control">
+				<label class="label">
+					<span class="label-text">
+						<%=__('キャラ')%>
+					</span>
+				</label>
+				<input class="input input-bordered w-full" type="text" v-model="currentQRCode.role" />
+			</div>
+
+			<div class="form-control">
+				<label class="label">
+					<span class="label-text">上位</span>
+				</label>
+				<select class="select select-bordered w-full" @v-model="currentQRCode.parentid">
+					<option value="">空</option>
+					<option v-for="qrcode in qrcodes" v-bind:value="qrcode._id">{{qrcode.name}}</option>
+				</select>
+			</div>
+
+			<div class="form-control">
+				<label class="label">
+					<span class="label-text">
+						<%=__('割引')%>
+					</span>
+				</label>
+				<div class="flex items-center gap-2">
+					<input class="input input-bordered w-full" type="text" v-model="currentQRCode.discount" />
+					<span>%</span>
+				</div>
+			</div>
+		</div>
+
+		<div class="flex justify-center gap-4 mt-8">
+			<button v-if="currentQRCode._id" class="btn btn-error btn-sm" @click="deleteQRCode">
+				<%=__('删除')%>
+			</button>
+			<button v-if="currentQRCode.waiting" class="btn btn-primary btn-sm" @click="approveQRCode">
+				<%=__('承認')%>
+			</button>
+			<button v-if="!currentQRCode.waiting" class="btn btn-warning btn-sm" @click="rejectQRCode">
+				<%=__('拒否')%>
+			</button>
+			<button class="btn btn-primary btn-sm" @click="saveQRCode">
+				<%=__('保存')%>
+			</button>
 		</div>
 	</div>
 </div>
@@ -252,7 +246,6 @@
 			showEdit: function (qrcode) {
 				this.currentQRCode=qrcode||{};
 				this.isEditMode=true;
-
 			},
 			sortQrCodes: function (e) {
 				this.qrcodes.sort((a, b) => {
@@ -275,16 +268,15 @@
 					location.reload();
 				});
 			},
-
 			hideEdit: function () {
 				this.isEditMode=false;
 			},
 			saveQRCode: function () {
 				if (!this.currentQRCode.name) {
-					return weui.topTips("得意先名が必要です%>");
+					return alert("得意先名が必要です");
 				}
 				if (!this.currentQRCode.qrNo) {
-					return weui.topTips("番号が必要です%>");
+					return alert("番号が必要です");
 				}
 				request.post('<%=config.homeUrl%>api/shop/<%=shop._id%>/qrcode', {
 					qrcode: this.currentQRCode

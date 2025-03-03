@@ -2,12 +2,12 @@
 	<script src="<%=config.homeUrl%>js/Sortable.min.js"></script>
 	<!-- CDNJS :: Vue.Draggable (https://cdnjs.com/) -->
 	<script src="<%=config.homeUrl%>js/vuedraggable.umd.min.js"></script>
-	<div id="app" v-cloak>
-		<div class="p1 m1 bold h3 gray">
+	<div id="app" class="text-sm" v-cloak>
+		<div class="p-2 m-2 bold text-lg gray">
 			<%=__('営業管理')%>
 		</div>
-		<div class="p1 m1 bold">
-			<div class="flex p1">
+		<div class="p-2 m-2 bold">
+			<div class="flex p-2">
 				<div style="width: 120px;">
 					<%=__('営業')%> :
 				</div>
@@ -21,7 +21,7 @@
 				</select>
 			</div>
 
-			<div class="flex p1">
+			<div class="flex p-2">
 				<div style="width: 120px;">
 					<%=__('在庫')%> :
 				</div>
@@ -36,7 +36,7 @@
 			</div>
 
 
-			<div class="flex p1">
+			<div class="flex p-2">
 				<div style="width: 120px;">
 					<%=__('文字サイズ')%> :
 				</div>
@@ -56,7 +56,7 @@
 				</select>
 			</div>
 
-			<div class="flex p1">
+			<div class="flex p-2">
 				<div style="width: 120px;">
 					<%=__('カテゴリーカラー')%> :
 				</div>
@@ -67,7 +67,7 @@
 
 
 
-			<div class="flex p1">
+			<div class="flex p-2">
 				<div style="width: 120px;">
 					<%=__('基本情報')%> :
 				</div>
@@ -80,26 +80,26 @@
 					</option>
 				</select>
 			</div>
-			<div class="flex p1">
+			<div class="flex p-2">
 				<div style="width: 120px;">ページ:</div>
-				<div class="mr2">
+				<div class="mr-2">
 					<div class="flex items-center">
 						<a target="_black" class="navy" href="<%=config.homeUrl%>short/<%=shop.short%>">
 							<%=config.homeUrl%>short/<%=shop.short%>
 						</a>
-						<button class="btn btn-sm ml1" @click="copyUrl">
+						<button class="btn btn-sm ml-" @click="copyUrl">
 							<img src="/img/feather/copy.svg" style="width: 13px;" />
 						</button>
 					</div>
 				</div>
-				<!-- <div class="mr2" v-if="shop.stockStatus==1">
+				<!-- <div class="mr-2" v-if="shop.stockStatus==1">
 					<a target="_black" class="navy"
 						href="<%=config.homeUrl%>client/shop/<%=shop._id%>/stock/input">在庫入力</a>
 				</div> -->
 			</div>
 
 
-			<!-- <div class="p1 flex items-center">
+			<!-- <div class="p-2 flex items-center">
 			<div style="width: 80px;">得意先登録:</div>
 			<div>
 				<div
@@ -119,7 +119,7 @@
 				</div>
 			</div>
 		</div> -->
-			<div class="flex p1">
+			<div class="flex p-2">
 				<div class="bold" style="width: 120px;">
 					<%=__('打印机')%>:
 				</div>
@@ -135,12 +135,13 @@
 					</div>
 				</div>
 			</div>
-			<div class="flex p1 items-center">
+			<div class="flex p-2 items-center">
 				<div class="bold" style=" width: 120px;">
 					<%=__('消費税')%> :
 				</div>
 				<div>
-					<input type="text" v-model="shop.tax" @change="changeStatus" />
+					<input class="input input-bordered input-sm" type="text" v-model="shop.tax"
+						@change="changeStatus" />
 				</div>
 				<div>%</div>
 			</div>
@@ -152,18 +153,18 @@
 		<div v-if="isQrModal || newPrinterModal" @click="closeModal"
 			class="fixed bottom-0 top-0 right-0 left-0 z1 bg-black" style="opacity: 0.5;"></div>
 		<div v-if="isQrModal" class="fixed bottom-0 left-0 right-0 z2 bg-white">
-			<div class="mx-auto border-box p1" style="min-height: 100%; max-width: 720px;">
-				<div class="p1">
-					<div class="bold py1">得意先情報</div>
+			<div class="mx-auto border-box p-2" style="min-height: 100%; max-width: 720px;">
+				<div class="p-2">
+					<div class="bold py-2">得意先情報</div>
 					<div class="p2"></div>
-					<div class="flex items-center p1">
+					<div class="flex items-center p-2">
 						<span style="width: 80px;" class="px1 right-align">番号 :
 						</span>
 						<div v-if="currentQRCode._id">
 							{{currentQRCode.qrNo}}
 
 							<a v-bind:href="'<%=config.homeUrl%>qr/'+currentQRCode.qrNo" v-if="currentQRCode._id"
-								class="btn btn--blue ml1">
+								class="btn btn-primary ml-2">
 								<%=__('访问')%>
 							</a>
 
@@ -171,71 +172,80 @@
 
 						<input v-else name="qrNo" style="flex: 1;" v-model="currentQRCode.qrNo" />
 					</div>
-					<div class="flex items-center p1">
+					<div class="flex items-center p-2">
 						<span style="width: 80px;" class="px1 right-align">
 							<%=__('得意先名')%> :
 						</span>
-						<input name="name" style="flex: 1;" v-model="currentQRCode.name" />
-						<span class="p1">様</span>
+						<input class="input input-bordered input-sm" name="name" style="flex: 1;"
+							v-model="currentQRCode.name" />
+						<span class="p-2">様</span>
 					</div>
-					<div class="flex items-center p1">
+					<div class="flex items-center p-2">
 						<span style="width: 80px;" class="px1 right-align">
 							<%=__('営業担当')%> :
 						</span>
-						<input type="text" name="dandang" style="flex: 1;" v-model="currentQRCode.dandang" />
+						<input class="input input-bordered input-sm" type="text" name="dandang" style="flex: 1;"
+							v-model="currentQRCode.dandang" />
 					</div>
-					<div class="flex items-center p1">
+					<div class="flex items-center p-2">
 						<span style="width: 80px;" class="px1 right-align">
 							<%=__('メール')%> :
 						</span>
-						<input type="text" name="email" style="flex: 1;" v-model="currentQRCode.email" />
+						<input class="input input-bordered input-sm" type="text" name="email" style="flex: 1;"
+							v-model="currentQRCode.email" />
 					</div>
-					<div class="flex items-center p1">
+					<div class="flex items-center p-2">
 						<span style="width: 80px;" class="px1 right-align">
 							<%=__('得意先コード')%> :
 						</span>
-						<input name="code" style="flex: 1;" v-model="currentQRCode.code" />
+						<input class="input input-bordered input-sm" name="code" style="flex: 1;"
+							v-model="currentQRCode.code" />
 					</div>
 
-					<div class="flex items-center p1">
+					<div class="flex items-center p-2">
 						<span style="width: 80px;" class="px1 right-align">
 							<%=__('住所')%> :
 						</span>
-						<input name="address" style="flex: 1;" v-model="currentQRCode.address" />
+						<input class="input input-bordered input-sm" name="address" style="flex: 1;"
+							v-model="currentQRCode.address" />
 					</div>
-					<div class="flex items-center p1">
+					<div class="flex items-center p-2">
 						<span style="width: 80px;" class="px1 right-align">
 							<%=__('TEL')%> :
 						</span>
-						<input name="tel" style="flex: 1;" v-model="currentQRCode.tel" />
+						<input class="input input-bordered input-sm" name="tel" style="flex: 1;"
+							v-model="currentQRCode.tel" />
 					</div>
 
-					<div class="flex items-center p1">
+					<div class="flex items-center p-2">
 						<span style="width: 80px;" class="px1 right-align">
 							<%=__('FAX')%> :
 						</span>
-						<input name="fax" style="flex: 1;" v-model="currentQRCode.fax" />
+						<input class="input input-bordered input-sm" name="fax" style="flex: 1;"
+							v-model="currentQRCode.fax" />
 					</div>
 
 
 
-					<div class="flex items-center p1">
+					<div class="flex items-center p-2">
 						<span style="width: 80px;" class="px1 right-align">
 							<%=__('キャラ')%> :
 						</span>
-						<input name="role" style="flex: 1;" v-model="currentQRCode.role" />
+						<input class="input input-bordered input-sm" name="role" style="flex: 1;"
+							v-model="currentQRCode.role" />
 					</div>
 
 
-					<div class="flex items-center p1">
+					<div class="flex items-center p-2">
 						<span style="width: 80px;" class="px1 right-align">
 							<%=__('割引')%> :
 						</span>
-						<input name="discount" style="flex: 1;" v-model="currentQRCode.discount" />
-						<span class="p1">%</span>
+						<input class="input input-bordered input-sm" name="discount" style="flex: 1;"
+							v-model="currentQRCode.discount" />
+						<span class="p-2">%</span>
 					</div>
 
-					<!-- <div class="flex items-start p1">
+					<!-- <div class="flex items-start p-2">
 					<span style="width: 80px;" class="px1 right-align"
 						>得意先<%=__('备注')%> :
 					</span>
@@ -247,17 +257,17 @@
 					></textarea>
 				</div> -->
 
-					<div class="flex p1">
+					<div class="flex p-2">
 						<div style="flex: 1;">
-							<div v-if="currentQRCode._id" class="btn btn--black ml1" @click="deleteQRCode">
+							<div v-if="currentQRCode._id" class="btn btn--black ml-" @click="deleteQRCode">
 								<%=__('删除')%>
 							</div>
 
 						</div>
-						<div class="btn btn--blue ml1" @click="saveQRCode">
+						<div class="btn btn--blue ml-" @click="saveQRCode">
 							<%=__('保存')%>
 						</div>
-						<div class="btn btn--white ml1" @click="closeModal">
+						<div class="btn btn--white ml-" @click="closeModal">
 							<%=__('取消')%>
 						</div>
 					</div>
@@ -266,40 +276,43 @@
 		</div>
 
 		<div v-if="newPrinterModal" class="fixed bottom-0 left-0 right-0 z2 bg-white">
-			<div class="mx-auto border-box p1" style="min-height: 100%; max-width: 720px;">
-				<div class="p1">
-					<div class="bold py1">
+			<div class="mx-auto border-box p-2" style="min-height: 100%; max-width: 720px;">
+				<div class="p-2">
+					<div class="bold py-2">
 						<%=__('打印机')%>
 					</div>
-					<div class="flex items-start p1">
+					<div class="flex items-start p-2">
 
 						<span style="width: 100px;" class="px1 right-align">
 							<%=__('打印机')%> SN:
 						</span>
-						<input type="text" name="sn" style="flex: 1;" v-model="currentPrinter.sn" />
+						<input class="input input-bordered input-sm" type="text" name="sn" style="flex: 1;"
+							v-model="currentPrinter.sn" />
 					</div>
-					<div class="flex items-start p1">
+					<div class="flex items-start p-2">
 						<span style="width: 100px;" class="px1 right-align">
 							<%=__('打印机')%> KEY:
 						</span>
-						<input type="text" name="key" style="flex: 1;" v-model="currentPrinter.key" />
+						<input class="input input-bordered input-sm" type="text" name="key" style="flex: 1;"
+							v-model="currentPrinter.key" />
 					</div>
-					<div class="flex items-start p1">
+					<div class="flex items-start p-2">
 						<span style="width: 100px;" class="px1 right-align">
 							<%=__('プリント枚数')%> :
 						</span>
-						<input name="times" style="flex: 1;" v-model="currentPrinter.times" />
+						<input class="input input-bordered input-sm" name="times" style="flex: 1;"
+							v-model="currentPrinter.times" />
 					</div>
 					<div class="flex justify-end p2">
 						<div style="flex:1" v-if="currentPrinter._id">
-							<div v-if="currentPrinter._id" class="btn btn--black ml1" @click="deletePrinter">
+							<div v-if="currentPrinter._id" class="btn btn--black ml-" @click="deletePrinter">
 								<%=__('删除')%>
 							</div>
 						</div>
-						<div class="btn btn-primary ml1" @click="savePrinter">
+						<div class="btn btn-primary ml-" @click="savePrinter">
 							<%=__('保存')%>
 						</div>
-						<div class="btn btn--white ml1" @click="closeModal">
+						<div class="btn btn--white ml-" @click="closeModal">
 							<%=__('取消')%>
 						</div>
 					</div>
@@ -307,35 +320,36 @@
 			</div>
 		</div>
 
-		<div class="p1 m1 bold h3 gray" style="border-top: 2px dashed #ddd;">
+		<div class="p-2 m-2 bold text-lg gray" style="border-top: 2px dashed #ddd;">
 			<%=__('基础信息')%>
 		</div>
-		<div style="max-width:720px " class="px1 mx1 bold">
-			<div class="flex py1 items-center">
-				<span style="width:120px;" class="border-box px1">
+		<div style="max-width:720px " class="px-1 mx-1 bold">
+			<div class="flex py-2 items-center">
+				<span style="width:120px;" class="border-box px-1">
 					<%=__('店舗名')%>:
 				</span>
-				<input type="text" name="name" style="flex:1" v-model="shop.name" />
+				<input class="input input-bordered input-sm" type="text" name="name" style="flex:1"
+					v-model="shop.name" />
 			</div>
-			<div class="flex py1 items-start">
-				<span style="width:120px;" class="border-box px1">LOGO: </span>
+			<div class="flex py-2 items-start">
+				<span style="width:120px;" class="border-box px-1">LOGO: </span>
 				<div class=" "><img v-bind:src="shop.logo    || '/img/plus.png'" @click="selectLogo()"
 						style="width:60px;height:60px" /></div>
 			</div>
 
-			<div class="flex items-start py1">
-				<span style="width:120px;" class="border-box px1">
+			<div class="flex items-start py-2">
+				<span style="width:120px;" class="border-box px-1">
 					Banner&Ad:
 				</span>
-				<div class="py1">
+				<div class="py-2">
 
 					<draggable v-if="shop.banners" v-model="shop.banners" handle=".handle" @change="bannerMove()">
 
-						<div v-for="banner, i in shop.banners" class="border p1 mb1 rounded border--silver">
+						<div v-for="banner, i in shop.banners" class="border p-2 mb1 rounded border--silver">
 							<div class="relative">
 								<img style="top:-16px;left:-16px;padding: 0;line-height: 0; width: 18px;"
 									src="<%=config.homeUrl%>img/feather/move.svg"
-									class="border circle  absolute p1 handle" />
+									class="border circle  absolute p-2 handle" />
 								<img @click="addBanner(banner, i)" v-bind:src="banner.photo | thumbnail"
 									style=" height:60px;margin-left: 60px;" />
 								<div @click="removeBanner(banner,i)" class="border circle absolute"
@@ -360,84 +374,91 @@
 			</div>
 
 
-			<div class="flex py1 items-center">
-				<span style="width:120px;" class="border-box px1">
+			<div class="flex py-2 items-center">
+				<span style="width:120px;" class="border-box px-1">
 					<%=__('联系电话')%>:
 				</span>
-				<input type="text" name="tel" style="flex:1" v-model="shop.tel" />
+				<input class="input input-bordered input-sm" type="text" name="tel" style="flex:1" v-model="shop.tel" />
 			</div>
-			<div class="flex py1 items-center">
-				<span style="width:120px;" class="border-box px1">郵便番号: </span>
-				<input type="text" name="post" style="flex:1" v-model="shop.postcode" />
+			<div class="flex py-2 items-center">
+				<span style="width:120px;" class="border-box px-1">郵便番号: </span>
+				<input class="input input-bordered input-sm" type="text" name="post" style="flex:1"
+					v-model="shop.postcode" />
 			</div>
-			<div class="flex py1 items-center">
-				<span style="width:120px;" class="border-box px1">
+			<div class="flex py-2 items-center">
+				<span style="width:120px;" class="border-box px-1">
 					<%=__('FAX')%>:
 				</span>
-				<input type="text" name="fax" style="flex:1" v-model="shop.fax" />
+				<input class="input input-bordered input-sm" type="text" name="fax" style="flex:1" v-model="shop.fax" />
 			</div>
 
-			<div class="flex py1 items-center">
-				<span style="width:120px;" class="border-box px1">
+			<div class="flex py-2 items-center">
+				<span style="width:120px;" class="border-box px-1">
 					<%=__('店铺地址')%>:
 				</span>
-				<input type="text" name="address" style="flex:1" v-model="shop.address" />
+				<input class="input input-bordered input-sm" type="text" name="address" style="flex:1"
+					v-model="shop.address" />
 			</div>
 
 
-			<div class="flex py1 items-center">
-				<span style="width:120px;" class="border-box px1">
+			<div class="flex py-2 items-center">
+				<span style="width:120px;" class="border-box px-1">
 					<%=__('担当')%>:
 				</span>
-				<input type="text" name="dandang" style="flex:1" v-model="shop.dandang" />
+				<input class="input input-bordered input-sm" type="text" name="dandang" style="flex:1"
+					v-model="shop.dandang" />
 			</div>
-			<!-- <div class="flex py1 items-center">
+			<!-- <div class="flex py-2 items-center">
 				<span style="width:120px;" class="border-box px1">
 					<%=__('送料')%>:
 				</span>
 				<input name="shipping" style="flex:1" v-model="shop.shipping" />
 			</div> -->
 
-			<div class="flex py1 items-start">
-				<span style="width:120px;" class="border-box px1">
+			<div class="flex py-2 items-start">
+				<span style="width:120px;" class="border-box px-1">
 					<%=__('公告')%>:
 				</span>
-				<textarea class="border-box p1" name="desc" rows="5" style="flex:1;height:auto"
+				<textarea class="border-box textarea textarea-sm p-2" name="desc" rows="5" style="flex:1;height:auto"
 					v-model="shop.desc"></textarea>
 			</div>
 
-			<div class="flex py1 items-center">
-				<span style="width:120px;" class="border-box px1">
+			<div class="flex py-2 items-center">
+				<span style="width:120px;" class="border-box px-1">
 					<%=__('FACEBOOK')%>:
 				</span>
-				<input type="text" name="facebook" style="flex:1" v-model="shop.facebook" />
+				<input class="input input-bordered input-sm" type="text" name="facebook" style="flex:1"
+					v-model="shop.facebook" />
 			</div>
 
-			<div class="flex py1 items-center">
-				<span style="width:120px;" class="border-box px1">
+			<div class="flex py-2 items-center">
+				<span style="width:120px;" class="border-box px-1">
 					<%=__('Instagram')%>:
 				</span>
-				<input type="text" name="instagram" style="flex:1" v-model="shop.instagram" />
+				<input class="input input-bordered input-sm" type="text" name="instagram" style="flex:1"
+					v-model="shop.instagram" />
 			</div>
 
-			<div class="flex py1 items-center">
-				<span style="width:120px;" class="border-box px1">
+			<div class="flex py-2 items-center">
+				<span style="width:120px;" class="border-box px-1">
 					<%=__('Twitter')%>:
 				</span>
-				<input type="text" name="twitter" style="flex:1" v-model="shop.twitter" />
+				<input class="input input-bordered input-sm" type="text" name="twitter" style="flex:1"
+					v-model="shop.twitter" />
 			</div>
 
-			<div class="flex py1 items-center">
-				<span style="width:120px;" class="border-box px1">
+			<div class="flex py-2 items-center">
+				<span style="width:120px;" class="border-box px-1">
 					<%=__('Site')%>:
 				</span>
-				<input type="text" name="site" style="flex:1" v-model="shop.site" />
+				<input class="input input-bordered input-sm" type="text" name="site" style="flex:1"
+					v-model="shop.site" />
 			</div>
 
 
-			<!-- <div class="flex py1 items-start p1">
+			<!-- <div class="flex py-2 items-start p-2">
             <span style="width:120px;" class="border-box px1">注文メッセージ: </span>
-            <textarea placeholder="<%=__('订单补充信息')%>: <%=__('联系方式')%> ..."  class="border-box p1" name="tips" rows="8" style="flex:1;height:auto" v-model="shop.tips" >
+            <textarea placeholder="<%=__('订单补充信息')%>: <%=__('联系方式')%> ..."  class="border-box p-2" name="tips" rows="8" style="flex:1;height:auto" v-model="shop.tips" >
 
             </textarea>
         </div> -->
@@ -446,28 +467,29 @@
 
 
 		</div>
-		<div class="p1 m1 bold h3 gray" style="border-top: 2px dashed #ddd;">メールアドレス設定</div>
-		<div style="max-width:720px " class="px1 mx1 bold">
-			<div class="flex py1 items-center">
+		<div class="p-2 m-2 bold text-lg gray" style="border-top: 2px dashed #ddd;">メールアドレス設定</div>
+		<div style="max-width:720px " class="px-2 mx-2 bold">
+			<div class="flex py-2 items-center">
 				<span style="width:120px;" class="border-box px1">受注受信メール: </span>
 				<input type="text" name="mail" style="flex:1" v-model="shop.mail" />
 			</div>
 
 
-			<div class="flex py1 items-start">
+			<div class="flex py-2 items-start">
 				<span style="width:120px;" class="border-box px1">お客様受信内容: </span>
-				<textarea style="flex:1;height:auto;min-height: 80px;" v-model="shop.maildesc"></textarea>
+				<textarea class="border-box textarea textarea-sm p-2" style="flex:1;height:auto;min-height: 80px;"
+					v-model="shop.maildesc"></textarea>
 			</div>
 
 
 
-			<div class="md-flex py1 items-center">
-				<div style="flex:1" class="flex mb2">
+			<div class="flex py-2 items-center">
+				<div style="flex:1" class="flex mb-2">
 					<span style="width:120px;" class="border-box px1"></span>
 					<div class="btn btn-md btn-primary" @click="save">保存</div>
 				</div>
-				<a class="mr1 btn btn-sm" href="<%=config.homeUrl%>mine/password">パスワード変更</a>
-				<a class="mr1 btn btn-sm" href="<%=config.homeUrl%>api/logout">ログアウト</a>
+				<a class="mr-2 btn btn-sm" href="<%=config.homeUrl%>mine/password">パスワード変更</a>
+				<a class="mr-2 btn btn-sm" href="<%=config.homeUrl%>api/logout">ログアウト</a>
 			</div>
 		</div>
 

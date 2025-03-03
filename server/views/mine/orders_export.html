@@ -1,45 +1,42 @@
-<div id="app">
-    <div class="p1 m1 bold font-14">注文 エクスポート ルール</div>
+<div id="app" class="container mx-auto p-4">
+    <div class="text-lg font-bold mb-4">注文 エクスポート ルール</div>
 
-    <div class="p1 m1 md-flex items-center">
-        <div style="width:120px" class="gray">时间:</div>
-        <div class="gray">
-            <div @click="changeTime(1)" class="pr1 inline-block" v-bind:class="{black: rule.timerule ==1}">今日</div>
-            <div @click="changeTime(2)" class="pr1 inline-block" v-bind:class="{black: rule.timerule ==2}">昨日</div>
-            <div @click="changeTime(3)" class="pr1 inline-block" v-bind:class="{black: rule.timerule ==3}">1週間</div>
-            <div @click="changeTime(4)" class="pr1 inline-block" v-bind:class="{black: rule.timerule ==4}">1月前</div>
+    <div class="mb-4 flex items-center">
+        <div class="w-32 text-gray-500">时间:</div>
+        <div class="text-gray-500">
+            <div @click="changeTime(1)" class="mr-4 inline-block cursor-pointer"
+                :class="{'text-black': rule.timerule == 1}">今日</div>
+            <div @click="changeTime(2)" class="mr-4 inline-block cursor-pointer"
+                :class="{'text-black': rule.timerule == 2}">昨日</div>
+            <div @click="changeTime(3)" class="mr-4 inline-block cursor-pointer"
+                :class="{'text-black': rule.timerule == 3}">1週間</div>
+            <div @click="changeTime(4)" class="mr-4 inline-block cursor-pointer"
+                :class="{'text-black': rule.timerule == 4}">1月前</div>
         </div>
     </div>
 
-    <div class="p1 m1 md-flex items-center">
-        <div style="width:120px" class="gray">期間:</div>
+    <div class="mb-4 flex items-center">
+        <div class="w-32 text-gray-500">期間:</div>
         <div>
-            <input type="text" v-model="rule.time" style="width: 240px;">
+            <input type="text" v-model="rule.time" class="input input-bordered w-60">
         </div>
     </div>
 
-    <div class="p1 m1 md-flex items-center">
-        <div style="width:120px" class="gray">得意先:</div>
+    <div class="mb-4 flex items-center">
+        <div class="w-32 text-gray-500">得意先:</div>
         <div>
-            <select v-model="rule.qrNo">
+            <select v-model="rule.qrNo" class="select select-bordered">
                 <option value="-1">ALL</option>
                 <option v-for="item in qrs" v-bind:value="item.qrNo">{{item.name}}</option>
             </select>
         </div>
     </div>
 
-    <!-- <div class="p1 m1 md-flex items-center">
-        <div style="width:120px" class="gray"></div>
-        <div>
-            注文数量: {{sum}}
-        </div>
-    </div> -->
-
-    <div class="p1 m1 md-flex items-center">
-        <div style="width:120px" class="gray"></div>
+    <div class="mb-4 flex items-center">
+        <div class="w-32"></div>
         <div>
             <a v-bind:href="'<%=config.homeUrl%>mine/order/action/export?rule='+JSON.stringify(rule)"
-                class="btn btn--blue">エクスポート</a>
+                class="btn btn-primary">エクスポート</a>
         </div>
     </div>
 </div>
@@ -52,7 +49,7 @@
                 time: '',
                 qrNo: -1,
             },
-            qrs: <%& JSON.stringify(qrs) %>,
+            qrs: <%&JSON.stringify(qrs)%>,
             // sum:0
         },
         created: function () {
@@ -60,19 +57,19 @@
         },
         methods: {
             changeTime: function (r) {
-                this.rule.timerule = r
-                var self = this;
-                if (r == 1) {
-                    this.rule.time = dayjs().format('YYYY-MM-DD') + ' ~ ' + dayjs().format('YYYY-MM-DD')
+                this.rule.timerule=r
+                var self=this;
+                if (r==1) {
+                    this.rule.time=dayjs().format('YYYY-MM-DD')+' ~ '+dayjs().format('YYYY-MM-DD')
                 }
-                if (r == 2) {
-                    this.rule.time = dayjs().add(-1, 'day').format('YYYY-MM-DD') + ' ~ ' + dayjs().add(-1, 'day').format('YYYY-MM-DD')
+                if (r==2) {
+                    this.rule.time=dayjs().add(-1, 'day').format('YYYY-MM-DD')+' ~ '+dayjs().add(-1, 'day').format('YYYY-MM-DD')
                 }
-                if (r == 3) {
-                    this.rule.time = dayjs().add(-7, 'day').format('YYYY-MM-DD') + ' ~ ' + dayjs().format('YYYY-MM-DD')
+                if (r==3) {
+                    this.rule.time=dayjs().add(-7, 'day').format('YYYY-MM-DD')+' ~ '+dayjs().format('YYYY-MM-DD')
                 }
-                if (r == 4) {
-                    this.rule.time = dayjs().add(-1, 'Month').startOf('Month').format('YYYY-MM-DD') + ' ~ ' + dayjs().add(-1, 'Month').endOf('Month').format('YYYY-MM-DD')
+                if (r==4) {
+                    this.rule.time=dayjs().add(-1, 'Month').startOf('Month').format('YYYY-MM-DD')+' ~ '+dayjs().add(-1, 'Month').endOf('Month').format('YYYY-MM-DD')
                 }
 
                 // request.post('/api/order/action/sum' , {rule: this.rule}).then(function(res){

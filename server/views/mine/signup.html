@@ -1,71 +1,82 @@
 <%- include('../includes/empty_navs'); -%>
 
-    <style>
-    </style>
+    <div id="app" class="container mx-auto max-w-xl p-4">
+        <div class="text-2xl font-bold text-center my-8">新規加入</div>
 
-    <div id="app" class="p1 bold">
-
-        <div class="p1 center font-16 bold">新規加入</div>
-        <div style="max-width: 720px;" class="p1  border-box  mx-auto m1">
-            <div class="md-flex items-end mt2 font-13">
-
-                <div style="width:140px;" class="">EMAIL: </div>
-                <input type="text" name="email" style="flex:1;width:100%" v-model="form.email"
-                    placeholder="<%=__('邮箱')%>" />
-            </div>
-            <div class="md-flex items-end mt2 font-13">
-                <div style="width:140px;" class="">
-                    <%=__('密码')%>:
+        <div class="card bg-base-100 shadow-xl">
+            <div class="card-body">
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text">EMAIL:</span>
+                    </label>
+                    <input type="text" class="input input-bordered w-full" name="email" v-model="form.email"
+                        placeholder="<%=__('邮箱')%>" />
                 </div>
-                <input name="password" style="flex:1;width:100%" type="password" v-model="form.password" />
-            </div>
-            <div class="md-flex items-end mt2 font-13">
-                <div style="width:140px;" class="">
-                    <%=__('确认密码')%>:
-                </div>
-                <input name="password2" style="flex:1;width:100%" type="password" v-model="form.password2" />
-            </div>
 
-            <div class="md-flex items-end mt2 font-13">
-                <div style="width:140px;" class="">会社名: </div>
-                <input type="text" name="name" style="flex:1;width:100%" v-model="form.name" placeholder="会社名または店舗名" />
-            </div>
-
-            <div class="md-flex items-end mt2 font-13">
-                <div style="width:140px;" class="">電話番号: </div>
-                <input type="text" name="tel" style="flex:1;width:100%" v-model="form.tel" />
-            </div>
-
-
-            <div class="md-flex items-end mt2 font-13">
-                <div style="width:140px;" class="">
-                    <%=__('住所')%>:
-                </div>
-                <input type="text" name="address" style="flex:1;width:100%" v-model="form.address" />
-            </div>
-
-
-            <div class="md-flex items-end mt2 font-13">
-                <div style="width:140px;" class="">
-                    <%=__('担当')%>:
-                </div>
-                <input type="text" name="concat" style="flex:1;width:100%" v-model="form.concat" />
-            </div>
-
-            <div class="md-flex items-end mt2 font-13">
-                <div style="width:140px;" class=""></div>
-                <div class="flex">
-                    <label>
-                        <input type="checkbox" v-model="agree" />
-                        <span class="pl1 " href="/ソフトウェア使用許諾約款.html">
-                            同意 <a href="/ソフトウェア使用許諾約款.html" class="bold underline">使用許諾約款</a>
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text">
+                            <%=__('密码')%>:
                         </span>
                     </label>
+                    <input name="password" class="input input-bordered w-full" type="password"
+                        v-model="form.password" />
                 </div>
-            </div>
-            <div class="py2 font-13 right-align">
-                <div class="btn btn--blue btn--s inline-block right-align" @click="signup">
-                    <%=__('注册')%>
+
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text">
+                            <%=__('确认密码')%>:
+                        </span>
+                    </label>
+                    <input name="password2" class="input input-bordered w-full" type="password"
+                        v-model="form.password2" />
+                </div>
+
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text">会社名:</span>
+                    </label>
+                    <input type="text" class="input input-bordered w-full" name="name" v-model="form.name"
+                        placeholder="会社名または店舗名" />
+                </div>
+
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text">電話番号:</span>
+                    </label>
+                    <input type="text" class="input input-bordered w-full" name="tel" v-model="form.tel" />
+                </div>
+
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text">
+                            <%=__('住所')%>:
+                        </span>
+                    </label>
+                    <input type="text" class="input input-bordered w-full" name="address" v-model="form.address" />
+                </div>
+
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text">
+                            <%=__('担当')%>:
+                        </span>
+                    </label>
+                    <input type="text" class="input input-bordered w-full" name="concat" v-model="form.concat" />
+                </div>
+
+                <div class="form-control mt-4">
+                    <label class="label cursor-pointer justify-start gap-4">
+                        <input type="checkbox" class="checkbox" v-model="agree" />
+                        <span>同意 <a href="/ソフトウェア使用許諾約款.html" class="link link-primary">使用許諾約款</a></span>
+                    </label>
+                </div>
+
+                <div class="card-actions justify-end mt-4">
+                    <button class="btn btn-primary" @click="signup">
+                        <%=__('注册')%>
+                    </button>
                 </div>
             </div>
         </div>
@@ -74,7 +85,7 @@
     <script src="<%=config.cdnUrl%>/js/store.modern.min.js"></script>
 
     <script>
-        var app = new Vue({
+        var app=new Vue({
             el: "#app",
             data: {
                 form: {},
@@ -82,13 +93,13 @@
             },
             methods: {
                 signup: function () {
-                    let that = this;
+                    let that=this;
                     if (!this.agree) {
                         return toast.error({
                             message: '使用許諾約款に同意してください'
                         });
                     }
-                    if (this.form.password2 !== this.form.password) {
+                    if (this.form.password2!==this.form.password) {
                         return toast.error({
                             message: 'パスワードが一致しません'
                         });
@@ -135,7 +146,7 @@
                                 title: "OK",
                                 message: "<%=__('成功')%>"
                             });
-                            return (location.href = "<%=config.homeUrl%>mine");
+                            return (location.href="<%=config.homeUrl%>mine");
                         }
                         toast.error({
                             message: res.data.content

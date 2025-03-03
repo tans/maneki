@@ -1,16 +1,10 @@
 <!DOCTYPE html>
-<html class="bg-yellow-50" data-theme="lemonade">
+<html data-theme="lofi">
 
 <head>
 	<title>MANEKI</title>
 	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" />
 	<link rel="icon" type="image/x-icon" href="/favicon.ico">
-	<link rel="stylesheet" href="<%=config.cdnUrl%>/css/colors.css" />
-	<!--<link rel="stylesheet" href="<%=config.cdnUrl%>/css/btns.css" />-->
-	<link rel="stylesheet" href="<%=config.cdnUrl%>/css/font.css" />
-	<link rel="stylesheet" href="<%=config.homeUrl%>css/jtl.css" />
-	<link rel="stylesheet" href="<%=config.cdnUrl%>/css/basscss.css?v=1" />
-	<link rel="stylesheet" href="<%=config.cdnUrl%>/css/weui.min.css" />
 	<link rel="stylesheet" href="<%=config.cdnUrl%>/css/tailwind.css" />
 	<link rel="stylesheet" href="<%=config.cdnUrl%>/css/iziToast.min.css" />
 
@@ -36,122 +30,75 @@
 				<script src="<%=config.cdnUrl%>/js/numeral.local.js"></script>
 				<script src="<%=config.cdnUrl%>/js/nprogress.js"></script>
 				<script src="<%=config.cdnUrl%>/js/dayjs.min.js"></script>
-				<script src="<%=config.cdnUrl%>/js/weui.min.js"></script>
-				<!-- <script src="https://js.fundebug.cn/fundebug.2.0.0.min.js" apikey="3a92232c821ae48b67461717c6b5d54e9f6e6aabb2d4a0818fa95cc807f0adab" crossorigin="anonymous"></script> -->
 				<link rel="stylesheet" href="<%=config.cdnUrl%>/css/nprogress.css">
-				</script>
-				<style>
-					body {
-						margin: 0;
-						font-size: 14px !important;
-					}
-
-					#nprogress .bar {
-						background: RGB(19, 170, 82);
-						position: fixed;
-						z-index: 1031;
-						top: 0;
-						left: 0;
-						width: 100%;
-						height: 3px
-					}
-
-					.mine-main {
-						box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.06);
-						background: #fff;
-					}
-				</style>
 				<script defer src="https://umami.minapp.xin/script.js"
 					data-website-id="ca000f4c-a387-430d-a360-cb02bd0d02ea"></script>
 
-<body data-weui-theme="light">
-	<div class="max-w-screen-xl" style="margin:0 auto;">
-		<!-- <div class="clearfix md-flex items-center p1 bg-white mb1">
-			<div class="sm-col" style="flex:1">
-				<div class="flex items-center bold">
-					<div style="flex:1">
-						<a href="<%=config.homeUrl%>">
-							<%=shop.name%>
+<body>
+	<div class="container mx-auto">
+		<div class="navbar bg-base-200 mb-4 lg:hidden">
+			<div class="text-xl mr-4 font-bold">
+				MANEKI
+			</div>
+			<div>
+				<a href="<%=config.homeUrl%>mine/settings" class="btn btn-ghost">
+					<%=__('设置')%>
+				</a>
+			</div>
+			<div>
+				<a href="<%=config.homeUrl%>mine/items" class="btn btn-ghost">商品管理</a>
+			</div>
+			<div>
+				<a href="<%=config.homeUrl%>mine/orders" class="btn btn-ghost">
+					<%=__('订单')%>履歴
+				</a>
+				<a href="<%=config.homeUrl%>mine/qrcodes" class="btn btn-ghost">卸売</a>
+			</div>
+		</div>
+		<div class="flex">
+			<div class="hidden lg:block ">
+				<div class="text-lg font-bold mb-4 p-4">MANEKI</div>
+				<ul class="menu menu-vertical bg-base-200 rounded-box">
+					<li>
+						<a href="<%=config.homeUrl%>mine/settings">
+							<img src="<%=config.homeUrl%>img/feather/settings.svg" class="w-5 h-5" />
+							<%=__('设置')%>
 						</a>
+					</li>
+					<li>
+						<a href="<%=config.homeUrl%>mine/items">
+							<img src="<%=config.homeUrl%>img/feather/menu.svg" class="w-5 h-5" />
+							商品管理
+						</a>
+					</li>
+					<li>
+						<a href="<%=config.homeUrl%>mine/cates">
+							<img src="<%=config.homeUrl%>img/feather/archive.svg" class="w-5 h-5" />
+							カテゴリ
+						</a>
+					</li>
+					<li>
+						<a href="<%=config.homeUrl%>mine/orders">
+							<img src="<%=config.homeUrl%>img/feather/shopping-cart.svg" class="w-5 h-5" />
+							<%=__('订单')%>
+						</a>
+					</li>
+					<li>
+						<a href="<%=config.homeUrl%>mine/qrcodes">
+							<img src="<%=config.homeUrl%>img/feather/users.svg" class="w-5 h-5" />
+							卸売
+						</a>
+					</li>
+
+				</ul>
+			</div>
+			<div class="flex-1">
+				<div class="card bg-base-100 border shadow-xl m-4">
+					<div class="card-body">
+						<%- body %>
 					</div>
 				</div>
 			</div>
-		</div> -->
-
-		<div class="display-none xs-show sm-show p1">
-			<div class="flex items-center bold">
-
-				<a href="<%=config.homeUrl%>mine/settings" style="flex:1" class=" p1 center underline navy">
-					<%=__('设置')%>
-				</a>
-				<a href="<%=config.homeUrl%>mine/items" style="flex:1" class=" p1 center underline navy">
-					商品管理
-				</a>
-				<a href="<%=config.homeUrl%>mine/orders" style="flex:1" class=" p1 center underline navy">
-					<%=__('订单')%>履歴
-				</a>
-				<!--<%if(shop.stockStatus==1){%>
-					<a href="<%=config.homeUrl%>mine/stockchange" style="flex:1" class=" p1 center underline navy">
-						ストック
-					</a>
-					<%}%>-->
-				<a href="<%=config.homeUrl%>mine/qrcodes" style="flex:1" class=" p1 center underline navy">
-					卸売
-				</a>
-			</div>
-		</div>
-
-		<div class="flex items-start">
-			<div class="sm-col  xs-hide sm-hide bold px2 font-14">
-				<!-- <a href="/mine" class="navy p1 ">
-						<div class="flex items-center px1 m1">
-							<img src="/img/feather/home.svg" style="width:18px" class="px1"/><%=__('首页')%>
-						</div></a
-					> -->
-
-				<a href="<%=config.homeUrl%>mine/settings" class="navy p1 ">
-					<div class="flex items-center  px1 m1">
-						<img src="<%=config.homeUrl%>img/feather/settings.svg" style="width:18px" class="px1" />
-						<%=__('设置')%>
-					</div>
-				</a>
-				<a href="<%=config.homeUrl%>mine/items" class="navy p1 ">
-					<div class="flex items-center  px1 m1">
-						<img src="<%=config.homeUrl%>img/feather/menu.svg" style="width:18px" class="px1" />
-						商品管理
-					</div>
-				</a>
-				<a href="<%=config.homeUrl%>mine/orders" class="navy p1 ">
-					<div class="flex items-center  px1 m1">
-						<img src="<%=config.homeUrl%>img/feather/shopping-cart.svg" style="width:18px" class="px1" />
-						<%=__('订单')%>
-					</div>
-				</a>
-
-
-				<!--<%if(shop.stockStatus==1){%>
-					<a href="<%=config.homeUrl%>mine/stockchange" class="navy p1 ">
-						<div class="flex items-center  px1 m1">
-							<img src="<%=config.homeUrl%>img/feather/inbox.svg" style="width:18px" class="px1" />
-							<%=__('ストック')%>
-						</div>
-					</a>
-					<%}%>-->
-				<a href="<%=config.homeUrl%>mine/qrcodes" class="navy p1 ">
-					<div class="flex items-center  px1 m1">
-						<img src="<%=config.homeUrl%>img/feather/users.svg" style="width:18px" class="px1" />
-						卸売
-					</div>
-				</a>
-
-			</div>
-			<div style="flex:1" class="mine-main p-2 m-2 mt-8">
-				<%- body %>
-			</div>
-		</div>
-
-		<div class="m4 center  font-12 bold">
-			<!-- <a class="gray" href="<%=config.homeUrl%>">© MANEKI</a> -->
 		</div>
 	</div>
 	<script>
