@@ -275,7 +275,6 @@
 				},
 				refresh: function (cate) {
 					var self=this;
-					NProgress.start();
 					request.get('<%=config.homeUrl%>api/shop/'+shopid+'/cates').then(function (data) {
 						console.log(data.content.cates)
 						self.cates=data.content.cates;
@@ -286,7 +285,6 @@
 							self.selectedItem=data.content.item;
 
 							self.$forceUpdate();
-							NProgress.done();
 						})
 					}
 				},

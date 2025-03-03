@@ -786,7 +786,6 @@
 				this.shop.desc=this.shop.desc.replace(/\n/g, '<br/>')
 			}
 			this.getOrders();
-			NProgress.start();
 			this.refresh();
 			this.clearCart();
 			let that=this;
@@ -898,7 +897,6 @@
 			},
 			refresh: function () {
 				// var self = this;
-				// NProgress.start();
 				// this.loading = true;
 				// axios.post('/client/shop/<%=shop._id%>/data', {
 				//     searchBand: this.searchBand,
@@ -911,7 +909,6 @@
 				//     var total = res.data.content.total;
 				//     self.$set(self, 'items', items);
 				//     self.total = total;
-				//     NProgress.done();
 				// })
 			},
 			// loadmore: function(nextid){
@@ -935,7 +932,6 @@
 			//         items = self.items.concat(items);
 			//         self.$set(self, 'items',  items);
 			//         // self.total = total;
-			//         NProgress.done();
 			//     })
 			// },
 			clearCart: function () {
@@ -982,15 +978,12 @@
 			//     var self = this;
 
 			//     axios.get('/client/shop/<%=shop._id%>/data?nextid='+this.items[this.items.length-1]._id+'&qrNo=<%=qrNo%>').then(function(res){
-			//         NProgress.trickle()
 			//         var items = res.data.content.items
 
-			//         NProgress.done();
 
 			//         // if(items.length >0){
 			//         //     self.$set(self, 'items', self.items.concat(items) );
 			//         //     setTimeout(function(){
-			//         //         NProgress.trickle()
 			//         //         self.getItems();
 			//         //     }, 500);
 			//         // }else{
@@ -1007,7 +1000,6 @@
 			//         //     });
 			//         // }, 200)
 			//         // setTimeout(function(){
-			//         //     NProgress.done();
 			//         // }, 1000)
 			//     })
 			// },

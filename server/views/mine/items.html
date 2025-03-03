@@ -152,7 +152,6 @@
 					},
 					refresh: async function (cate) {
 						var self=this;
-						NProgress.start()
 						request.get('<%=config.homeUrl%>api/shop/'+shopid+'/cates').then(function (data) {
 							self.cates=data.content.cates;
 							for (let cate of self.cates) {
@@ -162,7 +161,6 @@
 						let { content: { items } }=await request.post('<%=config.homeUrl%>api/shop/'+shopid+'/items')
 						self.items=items;
 						self.$forceUpdate();
-						NProgress.done();
 					},
 					selectItemPhoto: function () {
 						var that=this;

@@ -199,11 +199,9 @@
 				},
 				refresh: function () {
 					var self=this;
-					NProgress.start();
 					request.get('<%=config.homeUrl%>api/shop/'+shopid+'/cates').then(function (data) {
 						self.cates=data.content.cates;
 						window.cates=data.content.cates;
-						NProgress.done();
 					})
 
 				},

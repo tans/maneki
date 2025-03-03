@@ -102,11 +102,8 @@
       },
       refresh: async function (cate) {
         var self=this;
-        NProgress.start();
         request.get('<%=config.homeUrl%>api/shop/'+shopid+'/allitems').then(function (data) {
           self.menu=data.content.menu;
-
-          NProgress.done();
         })
       },
       itemMove: function (cate) {
