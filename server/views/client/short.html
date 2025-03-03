@@ -1,144 +1,154 @@
 <style>
     .label {
         width: 120px;
-        display: inline-block;
-        text-align: right;
-        margin-right: 10px;
+
     }
 
     .input {
         flex: 1;
     }
 </style>
-
 <div id="app">
-    <div class="p2 bg-white m2 border-box rounded">
-        <div class="center">
-            <img src="<%=shop.logo%>" alt="<%=shop.name%>" style="width: 100px" class="rounded-full" />
-            <div class="h3">
+    <div class="card bg-base-100 shadow-xl m-4">
+        <div class="card-body items-center">
+            <img src="<%=shop.logo%>" alt="<%=shop.name%>" class="w-24 rounded-full" />
+            <h2 class="card-title">
                 <%=shop.name%>
-            </div>
-        </div>
-        <div class="p2">
-            <div v-html="shop.desc.replace(/\n/g, '<br />')"></div>
+            </h2>
+            <div class="prose" v-html="shop.desc.replace(/\n/g, '<br />')"></div>
         </div>
     </div>
 
     <div v-if="waiting">
-        <div class="p2 bg-white m2 border-box rounded">
-            <div class="h4 p2 center">承認待ち</div>
-            <div class="p2 center gray">
-                承認待ちのため、ログインできません。
-            </div>
-            <div class="center">TEL: {{shop.tel}}</div>
-            <div class="center mt3">
-                <div class="btn btn--blue" @click="logout">ログアウト</div>
+        <div class="card bg-base-100 shadow-xl m-4">
+            <div class="card-body items-center">
+                <h3 class="card-title">承認待ち</h3>
+                <p class="text-gray-500">承認待ちのため、ログインできません。</p>
+                <p>TEL: {{shop.tel}}</p>
+                <div class="card-actions mt-4">
+                    <button class="btn btn-primary" @click="logout">ログアウト</button>
+                </div>
             </div>
         </div>
     </div>
-    <div class="max-width-3 mx-auto p2" v-if="!waiting">
-        <div class="h3 p2 center">得意先受注システム</div>
-        <div class="flex justify-center p2  ">
-            <div class="mx2">
-                <button class="btn " :class="{'btn--blue': type=='signin'}" @click="type='signin'">ログイン</button>
-            </div>
-            <div class="mx2">
-                <button class="btn " :class="{'btn--blue': type=='signup'}" @click="type='signup'">新規加入</button>
-            </div>
+
+    <div class="container mx-auto px-4" v-if="!waiting">
+        <h2 class="text-2xl font-bold text-center py-4">得意先受注システム</h2>
+
+        <div class="flex justify-center gap-4 py-4">
+            <button class="btn" :class="{'btn-primary': type=='signin'}" @click="type='signin'">ログイン</button>
+            <button class="btn" :class="{'btn-primary': type=='signup'}" @click="type='signup'">新規加入</button>
         </div>
 
-        <div v-if="type=='signin'" class="bg-white rounded p3 shadow">
-            <div class="h4 mb3 center">ログイン</div>
-            <div class="mb3 flex items-center">
-                <label class="label">メールアドレス:</label>
-                <input type="text" class="input" v-model="form.email" placeholder="メールアドレスを入力" />
-            </div>
-            <div class="flex items-center">
-                <label class="label">パスワード:</label>
-                <input :type="showPassword ? 'text' : 'password'" class="input" v-model="form.password"
-                    placeholder="パスワードを入力" />
-                <img style="width: 14px; cursor: pointer;" class="ml1"
-                    :src="!showPassword ? '/img/feather/eye-off.svg' : '/img/feather/eye.svg'"
-                    @click="showPassword = !showPassword" />
-            </div>
-            <div class="mb3 flex items-center">
-                <label class="label"></label>
-                <div class="gray">未設定のパスワードは入力不要です</div>
-            </div>
-            <div class="center">
-                <button class="btn btn--blue btn--large" @click="signin">ログイン</button>
-            </div>
-        </div>
+        <div v-if="type=='signin'" class="card bg-base-100 border shadow-xl">
+            <div class="card-body">
+                <h3 class="card-title justify-center mb-6">ログイン</h3>
 
-        <div v-if="type=='signup'" class="bg-white rounded p3 shadow">
-            <div class="h4 mb3 center">新規加入</div>
+                <div class="form-control w-full">
+                    <label class="label">
+                        <span class="label-text">メールアドレス:</span>
+                    </label>
+                    <input type="text" class="input input-bordered w-full" v-model="form.email"
+                        placeholder="メールアドレスを入力" />
+                </div>
 
-            <div class="mb3 flex items-center">
-                <label class="label">メール[必須]:</label>
-                <input type="text" class="input" v-model="form.email" placeholder="メールアドレスを入力" />
-            </div>
+                <div class="form-control w-full">
+                    <label class="label">
+                        <span class="label-text">パスワード:</span>
+                    </label>
+                    <div class="join w-full">
+                        <input :type="showPassword ? 'text' : 'password'" class="input input-bordered join-item w-full"
+                            v-model="form.password" placeholder="パスワードを入力" />
+                        <button class="btn join-item" @click="showPassword = !showPassword">
+                            <img class="w-4"
+                                :src="!showPassword ? '/img/feather/eye-off.svg' : '/img/feather/eye.svg'" />
+                        </button>
+                    </div>
+                    <label class="label">
+                        <span class="label-text-alt text-gray-500">未設定のパスワードは入力不要です</span>
+                    </label>
+                </div>
 
-            <div class="mb3 flex items-center">
-                <label class="label">パスワード:</label>
-                <input :type="showPassword ? 'text' : 'password'" class="input" v-model="form.password"
-                    placeholder="パスワードを入力" />
-                <img style="width: 14px; cursor: pointer;" class="ml1"
-                    :src="!showPassword ? '/img/feather/eye-off.svg' : '/img/feather/eye.svg'"
-                    @click="showPassword = !showPassword" />
-            </div>
-
-            <div class="mb3 flex items-center">
-                <label class="label">得意先名[必須]:</label>
-                <div class="flex" style="flex: 1">
-                    <input name="name" type="text" class="input" style="flex: 1" v-model="form.name"
-                        placeholder="得意先名を入力" />
-                    <span class="p1">様</span>
+                <div class="card-actions justify-center mt-4">
+                    <button class="btn btn-primary btn-wide" @click="signin">ログイン</button>
                 </div>
             </div>
+        </div>
 
-            <!-- <div class="mb3 flex items-center">
-                <label class="label">
-                    営業担当:
-                </label>
-                <input name="dandang" type="text" class="input" v-model="form.dandang" placeholder="営業担当者名を入力" />
-            </div> -->
+        <div v-if="type=='signup'" class="card bg-base-100 border shadow-xl">
+            <div class="card-body">
+                <h3 class="card-title justify-center mb-6">新規加入</h3>
 
-            <!-- <div class="mb3">
-                <label class="label">
-                    コード:
-                </label>
-                <input name="code" type="text" class="input" v-model="form.code" placeholder="コードを入力" />
-            </div> -->
+                <div class="form-control w-full">
+                    <label class="label">
+                        <span class="label-text">メール[必須]:</span>
+                    </label>
+                    <input type="text" class="input input-bordered w-full" v-model="form.email"
+                        placeholder="メールアドレスを入力" />
+                </div>
 
-            <div class="mb3 flex items-center">
-                <label class="label">郵便番号[必須]:</label>
-                <input name="postcode" type="text" class="input" v-model="form.postcode" placeholder="郵便番号を入力" />
-            </div>
+                <div class="form-control w-full">
+                    <label class="label">
+                        <span class="label-text">パスワード:</span>
+                    </label>
+                    <div class="join w-full">
+                        <input :type="showPassword ? 'text' : 'password'" class="input input-bordered join-item w-full"
+                            v-model="form.password" placeholder="パスワードを入力" />
+                        <button class="btn join-item" @click="showPassword = !showPassword">
+                            <img class="w-4"
+                                :src="!showPassword ? '/img/feather/eye-off.svg' : '/img/feather/eye.svg'" />
+                        </button>
+                    </div>
+                </div>
 
-            <div class="mb3 flex items-center">
-                <label class="label">住所[必須]:</label>
-                <input name="address" type="text" class="input" v-model="form.address" placeholder="住所を入力" />
-            </div>
+                <div class="form-control w-full">
+                    <label class="label">
+                        <span class="label-text">得意先名[必須]:</span>
+                    </label>
+                    <div class="join w-full">
+                        <input type="text" class="input input-bordered join-item w-full" v-model="form.name"
+                            placeholder="得意先名を入力" />
+                        <span class="join-item btn btn-disabled">様</span>
+                    </div>
+                </div>
 
-            <div class="mb3 flex items-center">
-                <label class="label">TEL[必須]:</label>
-                <input name="tel" type="text" class="input" v-model="form.tel" placeholder="電話番号を入力" />
-            </div>
+                <div class="form-control w-full">
+                    <label class="label">
+                        <span class="label-text">郵便番号[必須]:</span>
+                    </label>
+                    <input type="text" class="input input-bordered w-full" v-model="form.postcode"
+                        placeholder="郵便番号を入力" />
+                </div>
 
-            <div class="mb3 flex items-center">
-                <label class="label">
-                    FAX:
-                </label>
-                <input name="fax" type="text" class="input" v-model="form.fax" placeholder="FAX番号を入力" />
-            </div>
+                <div class="form-control w-full">
+                    <label class="label">
+                        <span class="label-text">住所[必須]:</span>
+                    </label>
+                    <input type="text" class="input input-bordered w-full" v-model="form.address" placeholder="住所を入力" />
+                </div>
 
-            <div class="center">
-                <button class="btn btn--blue btn--large" @click="signup">新規加入</button>
+                <div class="form-control w-full">
+                    <label class="label">
+                        <span class="label-text">TEL[必須]:</span>
+                    </label>
+                    <input type="text" class="input input-bordered w-full" v-model="form.tel" placeholder="電話番号を入力" />
+                </div>
+
+                <div class="form-control w-full">
+                    <label class="label">
+                        <span class="label-text">FAX:</span>
+                    </label>
+                    <input type="text" class="input input-bordered w-full" v-model="form.fax" placeholder="FAX番号を入力" />
+                </div>
+
+                <div class="card-actions justify-center mt-4">
+                    <button class="btn btn-primary btn-wide" @click="signup">新規加入</button>
+                </div>
             </div>
         </div>
     </div>
 </div>
-
+<br />
 <script>
     new Vue({
         el: "#app",
