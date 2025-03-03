@@ -3112,6 +3112,16 @@
       }
     }
   }
+  .lg\:ml-24 {
+    @media (width >= 64rem) {
+      margin-left: calc(var(--spacing) * 24);
+    }
+  }
+  .lg\:ml-48 {
+    @media (width >= 64rem) {
+      margin-left: calc(var(--spacing) * 48);
+    }
+  }
   .lg\:block {
     @media (width >= 64rem) {
       display: block;
