@@ -5,7 +5,7 @@
 	<title>MANEKI</title>
 	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" />
 	<link rel="icon" type="image/x-icon" href="/favicon.ico">
-	<link rel="stylesheet" href="<%=config.cdnUrl%>/css/tailwind.css?v=2025030203" />
+	<link rel="stylesheet" href="<%=config.cdnUrl%>/css/tailwind.css?v=2025030204" />
 	<link rel="stylesheet" href="<%=config.cdnUrl%>/css/iziToast.min.css" />
 
 	<script>
@@ -34,9 +34,6 @@
 <body>
 	<div class="container mx-auto">
 		<div class="navbar bg-base-200 mb-4 lg:hidden z-10">
-			<div class="text-xl mr-4 font-bold">
-				MANEKI
-			</div>
 			<div>
 				<a href="<%=config.homeUrl%>mine/settings" class="btn btn-ghost">
 					<%=__('设置')%>
@@ -90,8 +87,8 @@
 				</ul>
 			</div>
 			<div class="flex-1 lg:ml-48">
-				<div class="card bg-base-100 border shadow-xl m-4">
-					<div class="card-body">
+				<div class="card card-xs bg-base-100 border shadow-xl m-2">
+					<div class="card-body ">
 						<%- body %>
 					</div>
 				</div>
