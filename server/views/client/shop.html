@@ -355,25 +355,23 @@
 				<button @click="hideItem" class="btn btn-outline">戻る</button>
 			</div>
 			<div class="overflow-auto mx-auto" v-bind:style="{maxHeight:modalHeight+'px',maxWidth: '720px'}">
-				<div class="flex items-start p-4">
+				<div class="flex items-start p-2">
 					<div class="mr-4 main-photo" v-if="selectedItem.photo">
 						<a v-bind:href="selectedItem.photo |cdn">
 							<img v-bind:src="selectedItem.photo | thumbnail" class="w-24 h-24 object-cover rounded" />
 						</a>
 					</div>
 					<div class="flex-1">
-						<h3 class="font-bold">{{selectedItem|itemname}}</h3>
-						<p class="text-gray-500 text-sm">{{selectedItem.desc}}</p>
-						<div class="text-error font-bold text-sm" v-if="selectedItem.status<=0">
-							売り切れ
-						</div>
+						<h3 class="font-bold">{{selectedItem.name}}</h3>
+						<div class="text-gray-500 text-sm" v-if="selectedItem.jan">{{selectedItem.jan}}</div>
+						<!-- <div class="text-error font-bold text-sm" v-if="selectedItem.status<=0"> 売り切れ </div> -->
 					</div>
 					<div class="text-gray-500">
 						{{selectedItem.price | currency}}
 					</div>
 				</div>
 
-				<div class="p-4" v-if="selectedItem.photos">
+				<div class="p-2" v-if="selectedItem.photos">
 					<div class="mb-2">商品画像:</div>
 					<div class="gallery flex gap-2">
 						<a v-for="photo in selectedItem.photos" v-bind:href="photo|cdn">
@@ -382,8 +380,8 @@
 					</div>
 				</div>
 
-				<div class="space-y-2 p-4">
-					<div class="flex">
+				<div class="space-y-2 p-2 text-sm">
+					<div class="flex" v-if="selectedItem.code">
 						<span class="text-gray-500 w-24">商品コード:</span>
 						<span class="font-bold">{{selectedItem.code}}</span>
 					</div>
@@ -393,12 +391,12 @@
 						<span class="font-bold">{{selectedItem.stock}}</span>
 					</div>
 
-					<div class="flex">
+					<div class="flex" v-if="selectedItem.size">
 						<span class="text-gray-500 w-24">サイズ:</span>
 						<span class="font-bold">{{selectedItem.size}}</span>
 					</div>
 
-					<div class="flex">
+					<div class="flex" v-if="selectedItem.desc">
 						<span class="text-gray-500 w-24">商品説明:</span>
 						<span class="font-bold">{{selectedItem.desc}}</span>
 					</div>
@@ -418,7 +416,7 @@
 				</div>
 
 				<div v-if="selectedItem.batchs && selectedItem.batchs.length>0" class="p-2">
-					<div class="flex items-start gap-4">
+					<div class="flex items-start gap-2">
 						<div class="text-gray-500">バッチ</div>
 						<div class="flex flex-wrap gap-2">
 							<button v-key="batch.name" v-for="batch, i in selectedItem.batchs"
@@ -430,7 +428,7 @@
 					</div>
 				</div>
 
-				<div class="p-4 space-y-4 ">
+				<div class="p-2 space-y-2 ">
 					<div class=" font-bold text-primary">カートに入れる🛒</div>
 					<div class=" mx-auto flex w-full items-center gap-2"
 						v-if="shop.stockStatus<1 || selectedItem.stock>0">
