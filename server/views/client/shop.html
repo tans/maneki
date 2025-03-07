@@ -35,7 +35,7 @@
 	}
 </style>
 <div id="app" class="pb-16" v-cloak>
-	<div class="fixed top-0 left-0 right-0 flex items-center z-50 px-4 bg-color flex-wrap ">
+	<div class="fixed top-0 left-0 right-0 flex items-center z-10 px-4 bg-color flex-wrap ">
 		<div class="flex items-center flex-1 overflow-hidden">
 			<div v-if="qrcode.name" class="p-2 text-xs font-bold">
 				<%=qrcode.name%>様
@@ -404,36 +404,38 @@
 					</div>
 				</div>
 
-				<div v-if="selectedItem.colors" class="p-4">
-					<div class="flex items-start gap-4">
+				<div v-if="selectedItem.colors && selectedItem.colors.length>0" class="p-2">
+					<div class="flex items-start gap-2">
 						<div class="text-gray-500">カラー</div>
 						<div class="flex flex-wrap gap-2">
-							<button v-for="color, i in selectedItem.colors" @click="selectColor(color, i)"
-								class="btn btn-sm" v-bind:class="color.selected ? 'btn-primary' : 'btn-outline'">
+							<button v-key="color.name" v-for="color, i in selectedItem.colors"
+								@click="selectColor(color, i)" class="btn btn-sm"
+								v-bind:class="color.selected ? 'btn-primary' : 'btn-outline'">
 								{{color.name}}
 							</button>
 						</div>
 					</div>
 				</div>
 
-				<div v-if="selectedItem.batchs" class="p-4">
+				<div v-if="selectedItem.batchs && selectedItem.batchs.length>0" class="p-2">
 					<div class="flex items-start gap-4">
 						<div class="text-gray-500">バッチ</div>
 						<div class="flex flex-wrap gap-2">
-							<button v-for="batch, i in selectedItem.batchs" @click="selectBatch(batch, i)"
-								class="btn btn-sm" v-bind:class="batch.selected ? 'btn-primary' : 'btn-outline'">
+							<button v-key="batch.name" v-for="batch, i in selectedItem.batchs"
+								@click="selectBatch(batch, i)" class="btn btn-sm"
+								v-bind:class="batch.selected ? 'btn-primary' : 'btn-outline'">
 								{{batch.name}}
 							</button>
 						</div>
 					</div>
 				</div>
 
-				<div class="p-4 space-y-4 text-center">
-					<div class="text-center font-bold text-primary">カートに入れる🛒</div>
-					<div class="text-center mx-auto flex w-full items-center gap-2"
+				<div class="p-4 space-y-4 ">
+					<div class=" font-bold text-primary">カートに入れる🛒</div>
+					<div class=" mx-auto flex w-full items-center gap-2"
 						v-if="shop.stockStatus<1 || selectedItem.stock>0">
-						<input type="number" class="input input-bordered  text-center"
-							v-model.lazy.number="selectedItem.cnt" v-on:keyup.enter="confirmItem" placeholder="数量を入力" />
+						<input type="number" class="input input-bordered " v-model.lazy.number="selectedItem.cnt"
+							v-on:keyup.enter="confirmItem" placeholder="数量を入力" />
 						<button class="btn btn-primary" @click="confirmItem()">
 							確認
 						</button>
@@ -461,7 +463,7 @@
 
 	<!-- 底部菜单 -->
 	<div v-show="!selected && !isShowConfirm && isOrderable && qrNo && cart.items && cart.items.length>0"
-		class="fixed bottom-0 left-0 right-0 z-50 bg-base-100 shadow-lg">
+		class="fixed bottom-0 left-0 right-0 z-50 bg-base-200 shadow-lg border-t border-double border-t-2 border-base-300">
 		<div class="flex items-center">
 			<div class="flex-1 p-4 cursor-pointer" @click="showConfirm">
 				<div class="flex items-center gap-2">
@@ -524,10 +526,14 @@
 	<div v-show="isShowConfirm" @click="hideConfirm" class="fixed inset-0 z-10 bg-black bg-opacity-50"></div>
 	<div v-show="isShowConfirm" class="fixed left-0 right-0 bottom-0 z-20 bg-white max-h-screen overflow-y-auto">
 		<div class="container mx-auto p-4 min-h-full max-w-2xl">
-			<div class="space-y-4">
-				<h3 class="text-center font-bold text-lg">
-					<%=__('订单详情')%>
-				</h3>
+			<div class="space-y-2">
+				<div class="border-b border-base-300 py-2 flex items-center justify-between">
+					<button @click="hideConfirm" class="btn btn-sm btn-outline">戻る</button>
+					<h3 class="font-bold text-lg">
+						<%=__('订单详情')%>
+					</h3>
+					<button @click="clearCart" class="btn btn-sm btn-outline">カートを空にする</button>
+				</div>
 
 				<div v-for="item, i in cart.items" class="space-y-2">
 					<div class="flex items-center gap-2">
@@ -553,89 +559,89 @@
 
 				<div v-if="cart.totalCnt==0" class="text-center text-gray-600 font-bold p-6">カートは空です</div>
 
-				<div class="space-y-4">
+				<div class="space-y-2">
 					<h4 class="font-medium">お届け先</h4>
-					<div class="form-control">
-						<label class="label">
+					<div class="form-control flex items-center gap-2">
+						<label class="label w-12">
 							<span class="label-text">TEL</span>
 						</label>
 						<input type="text" class="input input-bordered w-full" v-model="cart.to.tel" />
 					</div>
 
-					<div class="form-control">
-						<label class="label">
+					<div class="form-control flex items-center gap-2">
+						<label class="label w-12">
 							<span class="label-text">〒</span>
 						</label>
 						<input type="text" class="input input-bordered w-full topost" v-model="cart.to.postcode" />
 					</div>
 
-					<div class="form-control">
-						<label class="label">
+					<div class="form-control flex items-center gap-2">
+						<label class="label w-12">
 							<span class="label-text">住所</span>
 						</label>
 						<input type="text" class="input input-bordered w-full" v-model="cart.to.address" />
 					</div>
 
-					<div class="form-control">
-						<label class="label">
+					<div class="form-control flex items-center gap-2">
+						<label class="label w-12">
 							<span class="label-text">会社名</span>
 						</label>
 						<input type="text" class="input input-bordered w-full" v-model="cart.to.name" />
 					</div>
 
-					<div class="form-control">
-						<label class="label">
+					<div class="form-control flex items-center gap-2">
+						<label class="label w-12">
 							<span class="label-text">担当</span>
 						</label>
 						<input type="text" class="input input-bordered w-full" v-model="cart.to.dandang" />
 					</div>
 				</div>
 
-				<div class="space-y-4">
+				<div class="space-y-2">
 					<h4 class="font-medium">送り主</h4>
-					<div class="form-control">
-						<label class="label">
+					<div class="form-control flex items-center gap-2">
+						<label class="label w-12">
 							<span class="label-text">TEL</span>
 						</label>
 						<input type="text" class="input input-bordered w-full frompost" v-model="cart.from.tel" />
 					</div>
 
-					<div class="form-control">
-						<label class="label">
+					<div class="form-control flex items-center gap-2">
+						<label class="label w-12">
 							<span class="label-text">〒</span>
 						</label>
 						<input type="text" class="input input-bordered w-full" v-model="cart.from.postcode" />
 					</div>
 
-					<div class="form-control">
-						<label class="label">
+					<div class="form-control flex items-center gap-2">
+						<label class="label w-12">
 							<span class="label-text">住所</span>
 						</label>
 						<input type="text" class="input input-bordered w-full" v-model="cart.from.address" />
 					</div>
 
-					<div class="form-control">
-						<label class="label">
+					<div class="form-control flex items-center gap-2">
+						<label class="label w-12">
 							<span class="label-text">会社名</span>
 						</label>
 						<input type="text" class="input input-bordered w-full" v-model="cart.from.name" />
 					</div>
 
-					<div class="form-control">
-						<label class="label">
+					<div class="form-control flex items-center gap-2">
+						<label class="label w-12">
 							<span class="label-text">担当</span>
 						</label>
 						<input type="text" class="input input-bordered w-full" v-model="cart.from.dandang" />
 					</div>
 				</div>
 
-				<div class="text-center space-y-4">
+				<div class="text-center space-y-2">
 					<p>{{shop.tips}}</p>
 					<textarea v-model="cart.message" placeholder="<%=__('留言')%>"
 						class="textarea textarea-bordered w-full" rows="2"></textarea>
 
 					<div class="flex gap-4">
-						<button @click="hideConfirm" class="btn btn-ghost flex-1">戻る</button>
+						<button @click="hideConfirm" class="btn btn-outline flex-1">戻る</button>
 						<button @click="submitOrder" class="btn btn-primary flex-1">
 							<%=__('确认下单')%>
 						</button>
@@ -651,8 +657,7 @@
         </div>
     </div> -->
 	<div v-show="isShowOrders" @click="hideOrders" class="fixed inset-0 z-10 bg-black opacity-50"></div>
-	<div v-if="isShowOrders"
-		class="fixed inset-x-2 inset-y-2 z-20 pt-16 bg-base-100 rounded-lg shadow-lg overflow-auto">
+	<div v-if="isShowOrders" class="fixed inset-x-2 inset-y-2 z-20  bg-base-100 rounded-lg shadow-lg overflow-auto">
 		<div class="p-4 flex items-center justify-between border-b">
 			<h3 class="text-lg font-bold">注文履歴</h3>
 			<button @click="hideOrders" class="btn btn-sm btn-outline">戻る</button>
@@ -748,6 +753,18 @@
 	var app=new Vue({
 		el: "#app",
 		data: function () {
+			let cart=localStorage.getItem('cart');
+			if (cart) {
+				cart=JSON.parse(cart);
+			} else {
+				cart={
+					items: [],
+					shopid: '<%=shop._id%>',
+					total: 0,
+					init: false,
+				}
+			}
+
 			return {
 				childrens: false,
 				imageWidth: (Math.min(window.innerWidth, 780)-45)/3+'px',
@@ -777,7 +794,7 @@
 				isShowOrders: false,
 				isShowQr: false,
 				isShowIntro: false,
-				cart: { from: {}, to: {} },
+				cart: cart,
 				nomore: false,
 			}
 		},
@@ -934,29 +951,33 @@
 			//         // self.total = total;
 			//     })
 			// },
-			clearCart: function () {
+			clearCart: function (force) {
 				let that=this;
-				this.cart={
-					items: [],
-					shopid: '<%=shop._id%>',
-					total: 0,
-					totalCnt: 0,
-					message: '',
-					from: {
-						tel: that.shop.tel,
-						postcode: that.shop.postcode,
-						address: that.shop.address,
-						name: that.shop.name,
-						dandang: that.shop.dandang,
+				if (!this.cart.init||force) {
+					this.cart={
+						items: [],
+						shopid: '<%=shop._id%>',
+						total: 0,
+						totalCnt: 0,
+						message: '',
+						from: {
+							tel: that.shop.tel,
+							postcode: that.shop.postcode,
+							address: that.shop.address,
+							name: that.shop.name,
+							dandang: that.shop.dandang,
 
-					},
-					to: {
-						tel: that.qrcode.tel,
-						postcode: that.qrcode.postcode,
-						address: that.qrcode.address,
-						name: that.qrcode.name,
-						dandang: that.qrcode.dandang,
+						},
+						to: {
+							tel: that.qrcode.tel,
+							postcode: that.qrcode.postcode,
+							address: that.qrcode.address,
+							name: that.qrcode.name,
+							dandang: that.qrcode.dandang,
+						},
+						init: true,
 					}
+					localStorage.setItem('cart', '');
 				}
 				// this.items.forEach(function(i){
 				//     i.cnt = 0;
@@ -1017,6 +1038,8 @@
 				this.selected=true;
 				this.selectedItem=item;
 				if (this.selectedItem.colors&&this.selectedItem.colors[0]) {
+					this.selectedItem.colors[0].selected=true;
+					this.selectedItem.color=this.selectedItem.colors[0];
 					this.selectColor(this.selectedItem.colors[0], 0)
 				}
 
@@ -1037,7 +1060,8 @@
 					}
 				}
 				this.$set(this.selectedItem.colors[index], 'selected', true)
-				// color.selected = true;
+				color.selected=true;
+				this.$forceUpdate()
 			},
 
 			selectBatch: function (batch, index) {
@@ -1053,6 +1077,7 @@
 
 				this.$set(this.selectedItem.batchs[index], 'selected', true)
 				batch.selected=true;
+				this.$forceUpdate()
 			},
 			hideItem: function () {
 				this.selected=false;
@@ -1092,6 +1117,7 @@
 					this.cart.totalCnt+=item.cnt*1;
 					this.cart.total+=item.price*item.cnt;
 				}
+				localStorage.setItem('cart', JSON.stringify(this.cart));
 				this.hideItem();
 			},
 
