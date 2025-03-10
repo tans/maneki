@@ -1,148 +1,105 @@
-<div id="app">
+<div id="app" class="p-4">
 
-    <a class="mt2 btn" href="javascript:history.go(-1)">戻る</a>
-	<div class="my2 border-top border-bottom" style="border-width: 2px;">
-		<div class="bold p1 flex items-center">
-            <div class="h5" style="flex: 1;">
-                NO: {{order.no}}  
+    <a class="mt-2 btn btn-primary" href="javascript:history.go(-1)">戻る</a>
+    <div class="my-2 border-2 border-gray-300">
+        <div class="font-bold p-2 flex items-center">
+            <div class="text-lg flex-1">
+                NO: {{order.no}}
             </div>
-            <div>{{order.createTime |timestr}}</div> 
+            <div>{{order.createTime | timestr}}</div>
         </div>
         <div>
-            <!-- <div class="flex px1 border-top border-bottom">
-                <div style="flex: 2;"><%=__('商品')%></div>
-                <div style="flex: 1;">数量</div>
-                <div style="flex: 1;" class="right-align"><%=__('价格')%></div>
-            </div> -->
-            <div v-for="item,itemindex in order.items" class="px1">
+            <div v-for="item, itemindex in order.items" class="px-2">
                 <div class="flex items-center">
-                    <div style="flex: 2;">
+                    <div class="flex-2">
                         {{item.name}}
                         <div>{{item.jan}}</div>
                         <div>{{item.desc}}</div>
                     </div>
-                    <div style="flex: 1" class="flex items-center center">
-                        <img
-                            @click="editOrderItem(order, item, -1, itemindex)"
-                            src="/img/feather/minus.svg"
-                            style="width: 16px;"
-                        />
-                        <span class="px1">{{item.cnt}}</span>
-                        <img
-                            @click="editOrderItem(order, item, 1, itemindex)"
-                            src="/img/feather/plus.svg"
-                            style="width: 16px;"
-                        />
-
+                    <div class="flex-1 flex items-center justify-center">
+                        <img @click="editOrderItem(order, item, -1, itemindex)" src="/img/feather/minus.svg"
+                            class="w-4 cursor-pointer" />
+                        <span class="px-2">{{item.cnt}}</span>
+                        <img @click="editOrderItem(order, item, 1, itemindex)" src="/img/feather/plus.svg"
+                            class="w-4 cursor-pointer" />
                     </div>
-                    <div style="flex: 1;" class="right-align">
-                        {{item.price|currency}}
+                    <div class="flex-1 text-right">
+                        {{item.price | currency}}
                     </div>
                 </div>
-                <div v-if="item.message" class="gray">{{item.message}}</div>
-            </div> 
-            
-            <div class="flex items-center p1" v-if="order.total">
-                <div style="flex: 1;" class="bold">合計:</div>
+                <div v-if="item.message" class="text-gray-500">{{item.message}}</div>
+            </div>
+
+            <div class="flex items-center p-2" v-if="order.total">
+                <div class="flex-1 font-bold">合計:</div>
                 <div>{{order.total | currency}}</div>
             </div>
         </div>
     </div>
-    <div class="p1 flex items-center">
-        <!-- <div>操作</div> -->
-        <!-- <div class="btn mx1 btn--blue" @click="print">プリント</div> -->
-        <div v-if="order.status==-1" >キャンセルしました</div>
-        <div v-else class="btn mx1 btn--danger" @click="cancelOrder">キャンセル</div>
+    <div class="p-2 flex items-center">
+        <div v-if="order.status == -1" class="text-red-500">キャンセルしました</div>
+        <div v-else class="btn btn-danger mx-1" @click="cancelOrder">キャンセル</div>
     </div>
-    <!-- <div class="p1">
-        <div>記録</div>
-        <div>
-            <div v-for="log in order.logs" class="flex border-bottom p1 my1 border--silver">
-                <div>
-                    {{types[log.type] || log.type}}
-                    {{log.type}}
-                    {{log.message}}
-                </div>
-                <div class="gray mx1">
-                    {{log.time | timestr}}
-                </div>
-                <div class="gray mx1">
-                    {{log.uuid}}
-                </div>
-
-            </div>
-        </div>
-    </div> -->
 </div>
 
 <script>
 
     new Vue({
-        el: "#app", 
-        data:function(){
+        el: "#app",
+        data: function () {
             return {
                 order: <%-JSON.stringify(order)%>,
-                types:{
+                types: {
                     'charged': 'チェックアウト',
                     'submit': ''
                 }
             }
         },
-        filters:{
-            timestr: function(str){
-                var d = new Date(str)
-                if(d && d.toLocaleString){
+        filters: {
+            timestr: function (str) {
+                var d=new Date(str)
+                if (d&&d.toLocaleString) {
                     return d.toLocaleString()
                 }
             },
-            currency: function(num){
-                if(!num){
+            currency: function (num) {
+                if (!num) {
                     return ''
                 }
                 return numeral(num).format('0,0[.]00');
             },
-
         },
         methods: {
-            cancelOrder:function(orderid){
-                if(confirm('sure to cancel order? [商品状態復元]')){
-                    axios.post('/api/order/'+this.order._id+'/cancel').then(function(){
-                        notice.success({message:'キャンセル 完了しました'})
+            cancelOrder: function (orderid) {
+                if (confirm('sure to cancel order? [商品状態復元]')) {
+                    axios.post('/api/order/'+this.order._id+'/cancel').then(function () {
+                        notice.success({ message: 'キャンセル 完了しました' })
                     })
                 }
             },
-            editOrderItem:function(order,item,opcnt, itemindex){
-            var self = this;
-            request.post('/api/edit/order/itemcnt', {
-                orderid: order._id,
-                item: item,
-                opcnt: opcnt,
-                itemindex: itemindex,
-                // itemcnt: item.cnt,
-                itemprice: item.price
-            }).then(function(data){
-                location.reload();
-            })
-        },
-            remove:function(){
-                if(!confirm("削除の確認？")){
-					return;
-				};
-                request.post('/api/order/'+this.order._id+'/remove').then(function(){
+            editOrderItem: function (order, item, opcnt, itemindex) {
+                var self=this;
+                request.post('/api/edit/order/itemcnt', {
+                    orderid: order._id,
+                    item: item,
+                    opcnt: opcnt,
+                    itemindex: itemindex,
+                    itemprice: item.price
+                }).then(function (data) {
+                    location.reload();
+                })
+            },
+            remove: function () {
+                if (!confirm("削除の確認？")) {
+                    return;
+                };
+                request.post('/api/order/'+this.order._id+'/remove').then(function () {
                     toast.success({
                         message: "<%=__('删除')%> SUCCESS"
                     })
-
-                    location.href = '/mine/orders';
+                    location.href='/mine/orders';
                 })
             },
-            // print:function(){
-            //     request.post('/api/order/'+this.order._id+'/print').then(function(){
-            //         toast.success({
-            //             message: 'プリント SUCCESS'
-            //         })
-            //     })
-            // }
         }
     })
 </script>

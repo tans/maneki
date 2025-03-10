@@ -1,98 +1,75 @@
-<div id="app">
-    <div class="p1 my2">
-        <a href="javascript:history.back()" class="btn">返回</a>
+<div id="app" class="p-4">
+    <div class="my-2">
+        <a href="javascript:history.back()" class="btn btn-primary">返回</a>
     </div>
-    <div class="my2 border-top border-bottom" style="border-width: 2px;">
-        <div class="bold p1 flex items-center">
-            <div class="h5" style="flex: 1;">
+    <div class="my-2 border">
+        <div class="font-bold p-2 flex items-center">
+            <div class="text-lg flex-1">
                 NO: {{order.no}}
             </div>
-            <div>{{order.createTime |timestr}}</div>
+            <div>{{order.createTime | timestr}}</div>
         </div>
         <div>
-            <div class="flex px1 border-top border-bottom">
-                <div style="flex: 2;">
+            <div class="flex border-t border-b p-2">
+                <div class="flex-2">
                     <%=__('商品')%>
                 </div>
-                <div style="flex: 1;">数量</div>
-                <div style="flex: 1;" class="right-align">
+                <div class="flex-1">数量</div>
+                <div class="flex-1 text-right">
                     <%=__('価格')%>
                 </div>
             </div>
-            <div v-for="item, itemindex in order.items" class="px1">
+            <div v-for="item, itemindex in order.items" class="px-2">
                 <div class="flex items-center">
-                    <div style="flex: 2;">{{item.name}}
+                    <div class="flex-2">{{item.name}}
                         <div>{{item.desc}}</div>
                     </div>
-                    <div style="flex: 1" class="flex items-center center">
+                    <div class="flex-1 flex items-center justify-center">
                         <img @click="editOrderItem(order, item, -1, itemindex)" src="/img/feather/minus.svg"
-                            style="width: 16px;" />
-                        <span class="px1">{{item.cnt}}</span>
+                            class="w-4 cursor-pointer" />
+                        <span class="px-2">{{item.cnt}}</span>
                         <img @click="editOrderItem(order, item, 1, itemindex)" src="/img/feather/plus.svg"
-                            style="width: 16px;" />
+                            class="w-4 cursor-pointer" />
                     </div>
-                    <div style="flex: 1;" class="right-align">
-                        {{item.price|currency}} <img @click="changeOrderPrice(itemindex)" src="/img/feather/edit-2.svg"
-                            style="width: 16px;" />
+                    <div class="flex-1 text-right flex items-center">
+                        {{item.price | currency}} <img @click="changeOrderPrice(itemindex)"
+                            src="/img/feather/edit-2.svg" class="w-4 cursor-pointer" />
                     </div>
                 </div>
-                <div v-if="item.message" class="gray">{{item.message}}</div>
+                <div v-if="item.message" class="text-gray-500">{{item.message}}</div>
             </div>
-            <div v-if="order.message" class="p1 bold navy">
+            <div v-if="order.message" class="p-2 font-bold text-blue-600">
                 <%=__('订单')%>
                     <%=__('メッセージ')%>: {{order.message}}
             </div>
 
-
-            <div class="flex items-center p1 gray" v-if="order.shipping">
-                <div style="flex:1">送料</div>
+            <div class="flex items-center p-2 text-gray-500" v-if="order.shipping">
+                <div class="flex-1">送料</div>
                 <div>{{order.shipping | currency}}</div>
             </div>
 
-            <div class="flex items-center p1 gray" v-if="order.tax">
-                <div style="flex:1">消費税({{order.tax}}%)</div>
-                <div>{{order.tax*order.total/100 | currency}}</div>
+            <div class="flex items-center p-2 text-gray-500" v-if="order.tax">
+                <div class="flex-1">消費税({{order.tax}}%)</div>
+                <div>{{order.tax * order.total / 100 | currency}}</div>
             </div>
-            <div class="flex items-center p1" v-if="order.total">
-                <div style="flex: 1;" class="bold">合計:</div>
+            <div class="flex items-center p-2" v-if="order.total">
+                <div class="flex-1 font-bold">合計:</div>
                 <div>{{order.total | currency}}</div>
             </div>
         </div>
     </div>
-    <div class="my1 flex items-center justify-end">
-        <!-- <div>操作</div> -->
-        <!-- <div class="btn mx1 btn--blue" @click="print">プリント</div> -->
-        <div v-if="order.status==-1">キャンセルしました</div>
-        <div v-else class="btn mx1 btn--danger" @click="cancelOrder">キャンセル</div>
+    <div class="my-1 flex items-center justify-end">
+        <div v-if="order.status == -1" class="text-red-500">キャンセルしました</div>
+        <div v-else class="btn btn-outline mx-1" @click="cancelOrder">キャンセル</div>
     </div>
-    <!-- <div class="p1">
-        <div>記録</div>
-        <div>
-            <div v-for="log in order.logs" class="flex border-bottom p1 my1 border--silver">
-                <div>
-                    {{types[log.type] || log.type}}
-                    {{log.type}}
-                    {{log.message}}
-                </div>
-                <div class="gray mx1">
-                    {{log.time | timestr}}
-                </div>
-                <div class="gray mx1">
-                    {{log.uuid}}
-                </div>
-
-            </div>
-        </div>
-    </div> -->
 </div>
 
 <script>
-
     new Vue({
         el: "#app",
         data: function () {
             return {
-                order: <%& JSON.stringify(order) %>,
+                order: <%&JSON.stringify(order)%>,
                 types: {
                     'charged': 'チェックアウト',
                     'submit': ''
@@ -101,8 +78,8 @@
         },
         filters: {
             timestr: function (str) {
-                var d = new Date(str)
-                if (d && d.toLocaleString) {
+                var d=new Date(str)
+                if (d&&d.toLocaleString) {
                     return d.toLocaleString()
                 }
             },
@@ -112,18 +89,18 @@
                 }
                 return numeral(num).format('0,0[.]00');
             },
-
         },
         methods: {
             cancelOrder: function (orderid) {
                 if (confirm('注文を取り消しますか？[商品状態復元]')) {
-                    axios.post('<%=config.homeUrl%>api/order/' + this.order._id + '/cancel').then(function () {
+                    axios.post('<%=config.homeUrl%>api/order/'+this.order._id+'/cancel').then(function () {
                         notice.success({ message: 'キャンセル 完了しました' })
+                        location.reload();
                     })
                 }
             },
             editOrderItem: function (order, item, opcnt, itemindex) {
-                var self = this;
+                var self=this;
 
                 if (!confirm("注文情報の変更を確認しますか?")) {
                     return
@@ -134,10 +111,9 @@
                     item: item,
                     opcnt: opcnt,
                     itemindex: itemindex,
-                    // itemcnt: item.cnt,
                     itemprice: item.price
                 }).then(function (res) {
-                    let data = res.data;
+                    let data=res.data;
                     if (data.status) {
                         toast.success({
                             message: "<%=__('成功')%>"
@@ -145,7 +121,6 @@
                         setTimeout(() => {
                             location.reload();
                         }, 1000);
-
                     } else {
                         toast.error({
                             message: data.content
@@ -155,8 +130,8 @@
             },
 
             changeOrderPrice: function (itemindex) {
-                var self = this;
-                let newprice = prompt("新しい価格を入力してください");
+                var self=this;
+                let newprice=prompt("新しい価格を入力してください");
 
                 if (!newprice) {
                     return
@@ -166,7 +141,7 @@
                     itemindex: itemindex,
                     newprice: newprice
                 }).then(function (res) {
-                    let data = res.data;
+                    let data=res.data;
                     if (data.status) {
                         toast.success({
                             message: "<%=__('成功')%>"
@@ -185,21 +160,13 @@
                 if (!confirm("削除の確認？")) {
                     return;
                 };
-                request.post('<%=config.homeUrl%>api/order/' + this.order._id + '/remove').then(function () {
+                request.post('<%=config.homeUrl%>api/order/'+this.order._id+'/remove').then(function () {
                     toast.success({
                         message: "<%=__('删除')%> SUCCESS"
                     })
-
-                    location.href = '../orders';
+                    location.href='../orders';
                 })
             },
-            // print:function(){
-            //     request.post('/api/order/'+this.order._id+'/print').then(function(){
-            //         toast.success({
-            //             message: 'プリント SUCCESS'
-            //         })
-            //     })
-            // }
         }
     })
 </script>
