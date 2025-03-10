@@ -263,16 +263,16 @@ router.get("/shop/:shopid/nocates", checkLogin, async (ctx) => {
     catesObj[cate._id.toString()]=cate;
   });
 
-  items.forEach((item) => {
-    item.cateids=item.cateids||[];
-    item.cateids.forEach((cateid) => {
-      cate=catesObj[cateid.toString()];
-      if (cate) {
-        cate.items=cate.items||[];
-        cate.items.push(item);
-      }
-    });
-  });
+  // items.forEach((item) => {
+  //   item.cateids=item.cateids||[];
+  //   item.cateids.((cateid) => {
+  //     cate=catesObj[cateid.toString()];
+  //     if (cate) {
+  //       cate.items=cate.items||[];
+  //       cate.items.push(item);
+  //     }
+  //   });
+  // });
   return ctx.success({ items });
 });
 
