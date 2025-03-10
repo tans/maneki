@@ -22,3 +22,5 @@ for (let item of items) {
     }
     await db.collection("z03_item").updateOne({ _id: item._id }, { $set: { cateids } });
 }
+
+await client.close();
