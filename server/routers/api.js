@@ -264,7 +264,8 @@ router.get("/shop/:shopid/nocates", checkLogin, async (ctx) => {
   });
 
   items.forEach((item) => {
-    item.cateids?.forEach((cateid) => {
+    item.cateids=item.cateids||[];
+    item.cateids.forEach((cateid) => {
       cate=catesObj[cateid.toString()];
       if (cate) {
         cate.items=cate.items||[];

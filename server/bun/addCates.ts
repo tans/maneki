@@ -6,7 +6,7 @@ console.log(config.dbUrl);
 async function main() {
     const client = new MongoClient("mongodb://" + config.dbUrl);
     await client.connect();
-    const db = client.db("nihon");
+    const db = client.db();
 
 
     let items = await db.collection("z03_item").find({}).toArray();
