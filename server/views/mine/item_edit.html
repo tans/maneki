@@ -116,6 +116,27 @@
 					</select>
 				</div>
 
+
+				<div class="form-control">
+					<label class="label">
+						<span class="label-text">
+							<%=__('カテゴリ')%><span class="text-error">*</span>
+						</span>
+					</label>
+					<div class="flex items-center flex-wrap gap-2">
+						<div v-for="id in selectedItem.cateids" class="indicator badge badge-outline">
+							<span>{{cateNames[id]}}</span>
+							<div class="indicator-item" @click="removeCate(id)">
+								<img src="/img/feather/x.svg" class="w-4 h-4" />
+							</div>
+						</div>
+						<select class="select select-bordered" @change="addCate($event.target.value)">
+							<option value="">追加</option>
+							<option v-for="cate in cates" v-key="cate._id" v-bind:value="cate._id">{{cate.name}}
+							</option>
+						</select>
+					</div>
+				</div>
 				<div class="form-control">
 					<label class="label">
 						<span class="label-text">
@@ -236,10 +257,10 @@
 						colors: [],
 						batchs: []
 					},
+					cateNames: {}
 				}
 			},
 			created: function () {
-				console.log('app start')
 				this.refresh()
 			},
 
@@ -276,19 +297,39 @@
 				refresh: function (cate) {
 					var self=this;
 					request.get('<%=config.homeUrl%>api/shop/'+shopid+'/cates').then(function (data) {
-						console.log(data.content.cates)
 						self.cates=data.content.cates;
+						for (let cate of self.cates) {
+							self.cateNames[cate._id]=cate.name;
+						}
 					})
 
 					if (itemid) {
 						request.get('<%=config.homeUrl%>api/shop/'+shopid+'/item/'+itemid).then(function (data) {
 							self.selectedItem=data.content.item;
-
 							self.$forceUpdate();
 						})
 					}
 				},
 
+				addCate: function (id) {
+					if (!id) {
+						return;
+					}
+					var self=this;
+					if (!self.selectedItem.cateids) {
+						self.selectedItem.cateids=[];
+					}
+					if (self.selectedItem.cateids.indexOf(id)>=0) {
+						return;
+					}
+					self.selectedItem.cateids.push(id);
+					self.$forceUpdate();
+				},
+				removeCate: function (id) {
+					var self=this;
+					self.selectedItem.cateids.splice(self.selectedItem.cateids.indexOf(id), 1);
+					self.$forceUpdate();
+				},
 				selectItemPhoto: function () {
 					var that=this;
 					photoSelectorVm.show()
@@ -330,7 +371,13 @@
 				},
 
 				saveCheck: function (item) {
-					if (!item.cateid) {
+					// if (!item.cateid) {
+					// 	toast.error({
+					// 		message: '商品の分類を选択して下さい'
+					// 	})
+					// 	return false
+					// }
+					if (!(item.cateids&&item.cateids.length>0)) {
 						toast.error({
 							message: '商品の分類を选択して下さい'
 						})
@@ -338,14 +385,14 @@
 					}
 					if (typeof (item.price)=='undefined') {
 						toast.error({
-							message: '<%=__('単価')%>が必要です'
+							message: '単価が必要です'
 						});
 						return false
 					}
 
 					if (!item.name) {
 						toast.error({
-							message: '<%=__('商品名')%>が必要です'
+							message: '商品名が必要です'
 						})
 						return false
 					}

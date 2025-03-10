@@ -45,8 +45,8 @@
 								<span class="text-black">{{i+1}}</span>
 							</td>
 							<td v-if="item_attrs[attr.id].enable && item_attrs[attr.id].list" v-for="attr in attrs">
-								<div v-if="attr.id == 'cateid'">
-									{{cate_obj[item.cateid]? cate_obj[item.cateid].name: ''}}
+								<div v-if="attr.id == 'cateids'">
+									{{item.cateids.map((cateid) => { return cate_obj[cateid]?.name }).join(', ')}}
 								</div>
 								<div v-else-if="attr.id == 'name'">
 									<a v-bind:href="'item/'+item._id" target="_blank"

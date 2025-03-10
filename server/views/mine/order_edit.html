@@ -39,7 +39,8 @@
 				<span style="width:80px;" class="px1 right-align">
 					<%=__('状態')%>:
 				</span>
-				<select class="select select-bordered select-sm" @name="status" style="flex:1" v-model="selectedItem.status">
+				<select class="select select-bordered select-sm" @name="status" style="flex:1"
+					v-model="selectedItem.status">
 					<option value="1">在庫あり</option>
 					<option value="0">在庫切れ</option>
 					<option value="-1">表示しない</option>
@@ -50,7 +51,8 @@
 					<%=__('写真')%>:
 				</span>
 				<div class="mr1 col relative" v-if="selectedItem.photo">
-					<img @click="selectItemPhoto()" v-bind:src="selectedItem.photo|thumbnail" style="width:60px;height:60px;" />
+					<img @click="selectItemPhoto()" v-bind:src="selectedItem.photo|thumbnail"
+						style="width:60px;height:60px;" />
 					<div @click="removeItemPhoto( )" class="bg-white border circle absolute"
 						style="top:-8px;right:-8px;padding: 0;line-height: 0;"><img src="/img/feather/x.svg"
 							style="width:18px;height:18px;margin:0;" /></div>
@@ -63,7 +65,8 @@
 				</span>
 				<div class="clearfix">
 					<div class="mr1 col relative" v-for="photo, i in selectedItem.photos">
-						<img @click="addItemPhoto(photo, i)" v-bind:src="photo | thumbnail" style="width:60px;height:60px;" />
+						<img @click="addItemPhoto(photo, i)" v-bind:src="photo | thumbnail"
+							style="width:60px;height:60px;" />
 						<div @click="removeItemPhotos(photo,i)" class="border circle absolute"
 							style="top:-8px;right:-8px;padding: 0;line-height: 0;"><img src="/img/feather/x.svg"
 								style="width:18px;height:18px;margin:0;" /></div>
@@ -75,11 +78,11 @@
 				<span style="width:80px;" class="px1 right-align">
 					<%=__('分类')%><span class="red">*</span>:
 				</span>
-				<select v-model="selectedItem.cateid">
+				<!-- <select v-model="selectedItem.cateid">
 					<option v-for="cate in cates" v-bind:value="cate._id">
 						{{cate.name}}
 					</option>
-				</select>
+				</select> -->
 			</div>
 			<div class="flex items-start p1">
 				<span style="width: 80px;" class="px1 right-align"></span>
@@ -108,21 +111,24 @@
 				</span>
 				<div>
 					<draggable v-model="selectedItem.colors" handle=".handle">
-						<div class="flex items-start p1" v-for="color, idx in selectedItem.colors" v-if="selectedItem.colors">
+						<div class="flex items-start p1" v-for="color, idx in selectedItem.colors"
+							v-if="selectedItem.colors">
 							<div style="width: 80px;" class="px1 right-align">
 								<img src="/img/feather/list.svg" style="width: 14px;" class="p1 handle" />
 							</div>
 
 
 
-							<input type="text" name="desc" style="width: 80px;" v-model="color.name" placeholder="カラー" class="mr1" />
-							<input type="text" name="desc" class="ml1" style="width: 80px;" v-model="color.jan" placeholder="商品JAN" />
+							<input type="text" name="desc" style="width: 80px;" v-model="color.name" placeholder="カラー"
+								class="mr1" />
+							<input type="text" name="desc" class="ml1" style="width: 80px;" v-model="color.jan"
+								placeholder="商品JAN" />
 							<input type="text" name="desc" class="ml1" style="width: 80px;" v-model="color.code"
 								placeholder="商品コード" />
 							<input v-if="shop.stockStatus==1" type="text" name="desc" class="ml1" style="width: 80px;"
 								v-model="color.stock" placeholder="在庫数" />
-							<img src="/img/feather/x.svg" class="dim p1 border border--silver rounded ml1" style="width: 16px;"
-								@click="subItemColor(selectedItem , idx)" />
+							<img src="/img/feather/x.svg" class="dim p1 border border--silver rounded ml1"
+								style="width: 16px;" @click="subItemColor(selectedItem , idx)" />
 						</div>
 					</draggable>
 					<div class="flex blue bold items-start p1" @click="addItemColor(selectedItem)">
@@ -138,19 +144,20 @@
 				</span>
 				<div>
 					<draggable v-model="selectedItem.batchs" handle=".handle">
-						<div class="flex items-start p1" v-for="batch, idx in selectedItem.batchs" v-if="selectedItem.batchs">
+						<div class="flex items-start p1" v-for="batch, idx in selectedItem.batchs"
+							v-if="selectedItem.batchs">
 							<div style="width: 80px;" class="px1 right-align">
 								<img src="/img/feather/list.svg" style="width: 14px;" class="p1 handle" />
 							</div>
 
-							<input type="text" name="desc" style="width: 80px;" v-model="batch.name" placeholder="バッチ<%=__('名称')%>"
-								class="mr1" />
+							<input type="text" name="desc" style="width: 80px;" v-model="batch.name"
+								placeholder="バッチ<%=__('名称')%>" class="mr1" />
 							<input type="text" name="desc" class="ml1" style="width: 80px;" v-model="batch.number"
 								placeholder="バッチ<%=__('数量')%>" />
 							<input type="text" name="desc" class="ml1" style="width: 80px;" v-model="batch.price"
 								placeholder="バッチ<%=__('価格')%>" />
-							<img src="/img/feather/x.svg" class="dim p1 border border--silver rounded ml1" style="width: 16px;"
-								@click="subItemBatch(selectedItem , idx)" />
+							<img src="/img/feather/x.svg" class="dim p1 border border--silver rounded ml1"
+								style="width: 16px;" @click="subItemBatch(selectedItem , idx)" />
 						</div>
 					</draggable>
 

@@ -143,14 +143,12 @@ router.post("/shop/:shopid/status", async (ctx) => {
 });
 
 router.get("/shop/:shopid/allitems", async (ctx) => {
-  const storeid=ctx.query.storeid;
   const cates=await db.CATE.find(
     { shopid: monk.id(ctx.params.shopid), deleted: { $ne: true } },
     { sort: { priority: -1 } },
   );
   const query={
     shopid: monk.id(ctx.params.shopid),
-    cateid: { $in: cates.map((cate) => cate._id) },
     deleted: { $ne: true },
   };
 
@@ -161,11 +159,13 @@ router.get("/shop/:shopid/allitems", async (ctx) => {
   });
 
   items.forEach((item) => {
-    cate=catesObj[item.cateid.toString()];
-    if (cate) {
-      cate.items=cate.items||[];
-      cate.items.push(item);
-    }
+    item.cateids.forEach((cateid) => {
+      cate=catesObj[cateid.toString()];
+      if (cate) {
+        cate.items=cate.items||[];
+        cate.items.push(item);
+      }
+    });
   });
   return ctx.success({ menu: cates });
 });
@@ -248,7 +248,6 @@ router.get("/shop/:shopid/nocates", checkLogin, async (ctx) => {
   );
   const query={
     shopid: monk.id(ctx.params.shopid),
-    cateid: { $nin: cates.map((cate) => cate._id) },
     deleted: { $ne: true },
   };
   if (storeid) {
@@ -265,18 +264,20 @@ router.get("/shop/:shopid/nocates", checkLogin, async (ctx) => {
   });
 
   items.forEach((item) => {
-    cate=catesObj[item.cateid.toString()];
-    if (cate) {
-      cate.items=cate.items||[];
-      cate.items.push(item);
-    }
+    item.cateids?.forEach((cateid) => {
+      cate=catesObj[cateid.toString()];
+      if (cate) {
+        cate.items=cate.items||[];
+        cate.items.push(item);
+      }
+    });
   });
   return ctx.success({ items });
 });
 
 router.post("/shop/:shopid/additem", checkLogin, async (ctx) => {
   const { item }=ctx.request.body;
-  item.cateid=monk.id(item.cateid);
+  item.cateids=item.cateids.map((cateid) => monk.id(cateid));
   item.shopid=monk.id(ctx.params.shopid);
   item.priority=numeral(item.priority).value();
   item.price=numeral(item.price).value();
@@ -288,7 +289,7 @@ router.post("/shop/:shopid/additem", checkLogin, async (ctx) => {
 });
 router.post("/shop/:shopid/saveitem", checkLogin, async (ctx) => {
   const { item }=ctx.request.body;
-  item.cateid=monk.id(item.cateid);
+  item.cateids=item.cateids.map((cateid) => monk.id(cateid));
   item.priority=numeral(item.priority).value();
   item.price=numeral(item.price).value();
   item.stock=numeral(item.stock).value();
@@ -304,9 +305,9 @@ router.post("/shop/:shopid/saveitem", checkLogin, async (ctx) => {
     },
   );
 
-  setTimeout(function () {
-    db.CATE.statItemCnt({ cateid: item.cateid }).then();
-  }, 10);
+  item.cateids.forEach((cateid) => {
+    db.CATE.statItemCnt({ cateid: cateid }).then();
+  });
 
   return ctx.success({ item: updated });
 });
@@ -468,10 +469,8 @@ router.post("/stock/change", checkLogin, async (ctx) => {
       stock: number*1,
     },
   });
-  const cate=await ctx.db.CATE.findOne(item.cateid);
   await db.STOCK.insert({
     itemName: item.name,
-    cateName: cate.name,
     itemid: itemid,
     shopid: item.shopid,
     number: number*1,
@@ -697,15 +696,10 @@ router.get("/recent/items", checkLogin, async (ctx) => {
   );
   let cateTemp={};
   for (item of items) {
-    let cate=cateTemp[item.cateid.toString()];
-    if (cate) {
-      item.cate=cate;
-    } else {
-      cateTemp[item.cateid.toString()]=await ctx.db.CATE.findOne(
-        item.cateid,
-      );
-    }
-
+    let cates=await ctx.db.CATE.find({
+      _id: { $in: item.cateids },
+    });
+    item.cates=cates;
     item.createTime=item._id.getTimestamp();
   }
   ctx.success({ items });
@@ -806,32 +800,18 @@ router.get("/items/export", checkLogin, async (ctx) => {
     }
     return '"'+name+'"';
   };
-  let cates=await ctx.db.CATE.find({
-    shopid: ctx.state.shop._id,
-    delete: { $ne: true },
-  });
+
   let items=await ctx.db.ITEM.find({
     shopid: ctx.state.shop._id,
     deleted: { $ne: true },
-    cateid: {
-      $in: cates.map((c) => {
-        return c._id;
-      }),
-    },
   });
 
-  catesObj={};
 
-  cates.forEach((cate) => {
-    catesObj[cate._id.toString()]=cate;
-  });
 
   let batchsCnt=0;
   let colorsCnt=0;
 
   items.forEach((item) => {
-    item.catename=catesObj[item.cateid.toString()].name||"";
-    // item.storename = conf.store[item.storeid] || "";
     if (item.colors&&item.colors.length>colorsCnt) {
       colorsCnt=item.colors.length;
     }
@@ -845,7 +825,6 @@ router.get("/items/export", checkLogin, async (ctx) => {
   let csv=items
     .map((item) => {
       let arr=[
-        addMaohao(item.catename),
         addMaohao(item.jan),
         addMaohao(item.code),
         addMaohao(item.role),
@@ -909,7 +888,7 @@ router.get("/items/export", checkLogin, async (ctx) => {
     .join("\n");
 
   header=
-    "カテゴリー, JAN, 商品コード, キャラ, 商品名, サイズ, 単価, 在庫数, 説明";
+    "JAN, 商品コード, キャラ, 商品名, サイズ, 単価, 在庫数, 説明";
 
   for (let i=0; i<batchsCnt; i++) {
     header+=",バッチ";
@@ -926,9 +905,9 @@ router.get("/items/export", checkLogin, async (ctx) => {
 });
 
 router.post("/items/import", checkLogin, async (ctx) => {
+
   let { items }=ctx.request.body;
   let columns={
-    カテゴリー: [],
     JAN: [],
     商品コード: [],
     商品名: [],
@@ -967,7 +946,6 @@ router.post("/items/import", checkLogin, async (ctx) => {
         status: 1,
       };
 
-      maped.catename=trim(i[columns["カテゴリー"][0]]);
       maped.jan=trim(i[columns["JAN"][0]]);
       maped.code=trim(i[columns["商品コード"][0]]);
       maped.name=trim(i[columns["商品名"][0]]);
@@ -976,10 +954,6 @@ router.post("/items/import", checkLogin, async (ctx) => {
       maped.size=numeral(trim(i[columns["サイズ"][0]])).value();
       maped.desc=i[columns["説明"][0]];
       maped.stock=numeral(i[columns["在庫数"][0]]).value();
-
-      if (!maped.catename) {
-        return;
-      }
 
       if (columns["バッチ"].length>0) {
         maped.batchs=[];
@@ -1015,35 +989,23 @@ router.post("/items/import", checkLogin, async (ctx) => {
     })
     .filter((i) => i);
 
-  let cates=await ctx.db.CATE.find({
-    shopid: ctx.state.shop._id,
-    delete: { $ne: true },
-  });
-  catesObj={};
-  cates.forEach((cate) => {
-    catesObj[cate.name]=cate._id;
-  });
 
   for (item of items) {
-    item.cateid=catesObj[item.catename];
-
-    if (!item.cateid) {
-      let inserted=await ctx.db.CATE.insert({
-        name: item.catename,
-        shopid: ctx.state.shop._id,
-        status: 1,
-      });
-
-      catesObj[item.catename]=inserted._id;
-      item.cateid=inserted._id;
-    }
-    if (!(item.cateid&&item.jan)) {
+    if (!(item.jan)) {
       console.log("continue");
       continue;
     }
     let exists=await ctx.db.ITEM.findOne(
       { jan: item.jan, shopid: ctx.state.shop._id },
       { fields: ["jan"] },
+    );
+    if (exists) {
+      console.log("exists");
+      continue;
+    }
+    exists=await ctx.db.ITEM.findOne(
+      { code: item.code, shopid: ctx.state.shop._id },
+      { fields: ["code"] },
     );
     if (exists) {
       console.log("exists");

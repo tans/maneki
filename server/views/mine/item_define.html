@@ -9,7 +9,7 @@
         <th>使用</th>
         <th>顧客見せる</th>
         <th>リスト表示</th>
-       <!-- <th>印刷</th>-->
+        <!-- <th>印刷</th>-->
       </tr>
     </thead>
     <tbody>
@@ -28,23 +28,23 @@
 </div>
 
 <script>
-  const shopid = '<%=shop._id%>'
-  let app = new Vue({
+  const shopid='<%=shop._id%>'
+  let app=new Vue({
     el: '#app',
     data: function () {
       return {
         attrs: GLOBAL.attrs,
         item_attrs: {},
-        shop: <%& JSON.stringify(shop) %>,
+        shop: <%&JSON.stringify(shop)%>,
       }
     },
     async created() {
-      let self = this;
-      this.item_attrs = this.shop.item_attrs || this.item_attrs;
+      let self=this;
+      this.item_attrs=this.shop.item_attrs||this.item_attrs;
 
       this.attrs.forEach((attr) => {
         if (!self.item_attrs[attr.id]) {
-          self.item_attrs[attr.id] = attr;
+          self.item_attrs[attr.id]=attr;
         }
       })
       console.log(self.item_attrs)
@@ -56,9 +56,10 @@
 
       },
       save: async function () {
-        await request.post('<%=config.homeUrl%>api/shop/' + shopid + '/item_attrs', {
+        await request.post('<%=config.homeUrl%>api/shop/'+shopid+'/item_attrs', {
           item_attrs: this.item_attrs
         })
+        alert('保存しました')
         // location.href = "items"
       }
     }

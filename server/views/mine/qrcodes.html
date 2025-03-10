@@ -37,7 +37,7 @@
 			v-if="!searchstring ||(searchstring && (qrcode.name.indexOf(searchstring)>=0))">
 
 			<div class="col-span-1">
-				<a v-bind:href="'<%=config.homeUrl%>client/shop/'+qrcode.shopid+'?qrNo='+qrcode.qrNo"
+				<a v-bind:href="'<%=config.homeUrl%>client/shop/'+qrcode.shopid+'?qrNo='+qrcode.qrNo" target="_blank"
 					class="link mb-1 block">
 					{{qrcode.qrNo}}
 				</a>

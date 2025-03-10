@@ -1,13 +1,13 @@
 [
   {
-    "id": "cateid",
+    "id": "cateids",
     "name": "カテゴリー",
     "enable": true,
     "list": true,
     "show": true,
     "print": false
   },
-{
+  {
     "id": "photo",
     "name": "写真",
     "enable": true,
@@ -15,7 +15,6 @@
     "show": true,
     "print": false
   },
-
   {
     "id": "name",
     "name": "名前",
@@ -96,7 +95,7 @@
     "show": true,
     "print": false
   },
-    {
+  {
     "id": "photos",
     "name": "他の写真",
     "enable": true,

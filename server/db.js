@@ -30,7 +30,7 @@ const STOCK=DB.get("z03_stock");
 CATE.statItemCnt=async function (options) {
 	if (options.cateid) {
 		let cateid=monk.id(options.cateid);
-		let cnt=await ITEM.count({ cateid: cateid });
+		let cnt=await ITEM.count({ cateids: { $in: [cateid] } });
 		await CATE.findOneAndUpdate(
 			{ _id: cateid },
 			{
@@ -46,7 +46,7 @@ CATE.statItemCnt=async function (options) {
 		console.log(shopid);
 		let cates=await CATE.find({ shopid: shopid });
 		for (let cate of cates) {
-			let cnt=await ITEM.count({ cateid: cate._id });
+			let cnt=await ITEM.count({ cateids: { $in: [cate._id] } });
 			console.log(cnt);
 			await CATE.findOneAndUpdate(
 				{ _id: cate._id },
@@ -63,7 +63,7 @@ CATE.statItemCnt=async function (options) {
 CATE.syncPhoto=async (options) => {
 	if (options.cateid) {
 		let cateid=monk.id(options.cateid);
-		let item=await ITEM.find({ cateid: cateid, photo: { $exists: true } });
+		let item=await ITEM.find({ cateids: { $in: [cateid] }, photo: { $exists: true } });
 
 		await CATE.findOneAndUpdate(
 			{
@@ -83,7 +83,7 @@ CATE.syncPhoto=async (options) => {
 		let cates=await CATE.find({ shopid: shopid });
 		for (let cate of cates) {
 			let item=await ITEM.findOne({
-				cateid: cate._id,
+				cateids: { $in: [cate._id] },
 				photo: { $exists: true },
 			});
 
