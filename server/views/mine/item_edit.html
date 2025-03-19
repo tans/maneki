@@ -93,7 +93,7 @@
 						</span>
 					</label>
 					<div class="flex flex-wrap gap-4">
-						<div class="relative" v-for="photo, i in selectedItem.photos">
+						<div class="relative" v-for="photo, i in selectedItem.photos" :key="photo">
 							<img @click="addItemPhoto(photo, i)" v-bind:src="photo | thumbnail"
 								class="w-16 h-16 object-cover rounded" />
 							<button @click="removeItemPhotos(photo,i)"
@@ -124,7 +124,7 @@
 						</span>
 					</label>
 					<div class="flex items-center flex-wrap gap-2">
-						<div v-for="id in selectedItem.cateids" class="indicator badge badge-outline">
+						<div v-for="id in selectedItem.cateids" :key="id" class="indicator badge badge-outline">
 							<span>{{cateNames[id]}}</span>
 							<div class="indicator-item" @click="removeCate(id)">
 								<img src="/img/feather/x.svg" class="w-4 h-4" />
@@ -132,7 +132,7 @@
 						</div>
 						<select class="select select-bordered" @change="addCate($event.target.value)">
 							<option value="">追加</option>
-							<option v-for="cate in cates" v-key="cate._id" v-bind:value="cate._id">{{cate.name}}
+							<option v-for="cate in cates" :key="cate._id" v-bind:value="cate._id">{{cate.name}}
 							</option>
 						</select>
 					</div>
@@ -167,7 +167,7 @@
 					<div class="space-y-4">
 						<draggable v-if="selectedItem.colors" v-model="selectedItem.colors" handle=".handle">
 							<div class="flex items-center gap-4" v-for="color, idx in selectedItem.colors"
-								v-if="selectedItem.colors">
+								v-if="selectedItem.colors" :key="idx">
 								<img src="/img/feather/list.svg" class="w-4 cursor-move handle" />
 								<input type="text" class="input input-bordered w-24" v-model="color.name"
 									placeholder="カラー" />
@@ -194,7 +194,7 @@
 					<div class="space-y-4">
 						<draggable v-model="selectedItem.batchs" v-if="selectedItem.batchs" handle=".handle">
 							<div class="flex items-center gap-4" v-for="batch, idx in selectedItem.batchs"
-								v-if="selectedItem.batchs">
+								v-if="selectedItem.batchs" :key="idx">
 								<img src="/img/feather/list.svg" class="w-4 cursor-move handle" />
 								<input type="text" class="input input-bordered w-24" v-model="batch.name"
 									placeholder="バッチ<%=__('名称')%>" />
@@ -437,8 +437,10 @@
 						return;
 					}
 					request.post('<%=config.homeUrl%>api/shop/'+shopid+'/saveitem', { item: item }).then(function (res) {
-						self.cancelItem();
 						self.refresh();
+						toast.success({
+							message: '保存しました'
+						})
 					})
 				},
 				addItemBatch: function (item) {

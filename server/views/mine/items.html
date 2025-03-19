@@ -23,7 +23,7 @@
 			<div class="flex p-2 items-center">
 				<select class="select select-bordered select-sm mr-2" v-model="searchCateid">
 					<option value="">すべて</option>
-					<option v-bind:value="cate._id" v-for="cate in cates">{{cate.name}}</option>
+					<option v-bind:value="cate._id" v-for="cate in cates" :key="cate._id">{{cate.name}}</option>
 				</select>
 				<input class="input input-sm ml-2" type="text" placeholder="商品を検索" v-model="searchWord" />
 			</div>
@@ -40,7 +40,7 @@
 					</thead>
 					<tbody>
 						<tr v-for="item, i in items"
-							v-if="(!searchCateid || (item.cateid == searchCateid)) && (!searchWord || (item.name.indexOf(searchWord)>0 || item.jan?.indexOf(searchWord)>0 || item.desc?.indexOf(searchWord)>0))">
+							v-if="(!searchCateid || (item.cateids.includes(searchCateid))) && (!searchWord || (item.name.indexOf(searchWord)>0 || item.jan?.indexOf(searchWord)>0 || item.desc?.indexOf(searchWord)>0))">
 							<td class="w-8">
 								<span class="text-black">{{i+1}}</span>
 							</td>
