@@ -39,7 +39,7 @@
 		<div class="flex items-center flex-1 overflow-hidden">
 
 			<div v-if="searchFlag" class=" text-sm font-bold ">
-				<button @click="searchFlag=false" class="btn btn-primary">
+				<button @click="searchFlag=false" class="btn btn-outline bg-white btn-sm">
 					<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
 						stroke="currentColor">
 						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
@@ -49,7 +49,7 @@
 			</div>
 
 			<div v-if="cate && !searchFlag" v-bind:id="'cate'+cate._id" class=" text-sm font-bold ">
-				<button @click="toParent()" class="btn btn-primary">
+				<button @click="toParent()" class="btn btn-outline bg-white btn-sm">
 					<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
 						stroke="currentColor">
 						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
@@ -66,8 +66,7 @@
 			<input type="text" class="input input-bordered input-sm w-24" placeholder="品番・品名" v-model="searchWord" />
 			<button class="btn btn-sm btn-primary" @click="search">検索</button>
 		</div>
-		<div v-if="qrcode.name" @click="showOrders"
-			class="p-1 font-bold underline cursor-pointer hover:text-primary-focus border border-primary m-1">
+		<div v-if="qrcode.name" @click="showOrders" class="btn btn-outline bg-white btn-sm m-1">
 			<img src="/img/feather/inbox.svg" class="w-4 h-4" />
 		</div>
 	</div>
@@ -481,7 +480,7 @@
 					</span>
 				</div>
 			</div>
-			<button @click="showConfirm" class="btn btn-primary h-full px-8">
+			<button @click="showConfirm" class="btn btn-primary   px-4 mr-2">
 				確認
 			</button>
 		</div>
