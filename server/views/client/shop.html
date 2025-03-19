@@ -225,13 +225,13 @@
 	</div>
 
 	<div v-if="!searchFlag && cate && cate.items && cate.items.length>0"
-		class="flex items-center mt-4 bg-base-100 rounded-lg shadow-md mx-2">
+		class="flex items-center mt-4 bg-base-200 rounded-lg shadow-md  mx-2">
 		<div class="flex-1 flex items-center p-2 font-bold text-xs">
 			{{cate.name}}
 		</div>
-		<div class="p-2 text-gray-500 font-bold">レイアウト</div>
-		<div class="p-2" :class="{'text-gray-500': displayMode!=0}" @click="displayMode=0">
-			<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+		<div class="p-1 text-xs text-gray-500 font-bold">レイアウト</div>
+		<div class="p-1" :class="{'text-gray-500': displayMode!=0}" @click="displayMode=0">
+			<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
 				stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
 				class="feather feather-list">
 				<line x1="8" y1="6" x2="21" y2="6"></line>
@@ -243,8 +243,8 @@
 			</svg>
 		</div>
 
-		<div class="p-4" :class="{'text-gray-500': displayMode!=1}" @click="displayMode=1">
-			<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+		<div class="p-1" :class="{'text-gray-500': displayMode!=1}" @click="displayMode=1">
+			<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
 				stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
 				class="feather feather-grid">
 				<rect x="3" y="3" width="7" height="7"></rect>
@@ -254,8 +254,8 @@
 			</svg>
 		</div>
 
-		<div class="p-4" :class="{'text-gray-500': displayMode!=2}" @click="displayMode=2">
-			<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+		<div class="p-1" :class="{'text-gray-500': displayMode!=2}" @click="displayMode=2">
+			<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
 				stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
 				class="feather feather-type">
 				<polyline points="4 7 4 4 20 4 20 7"></polyline>
