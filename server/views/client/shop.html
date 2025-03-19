@@ -225,12 +225,12 @@
 	</div>
 
 	<div v-if="!searchFlag && cate && cate.items && cate.items.length>0"
-		class="flex items-center mt-4 bg-base-100 rounded-lg shadow-md mx-4">
-		<div class="flex-1 flex items-center p-4 font-bold">
+		class="flex items-center mt-4 bg-base-100 rounded-lg shadow-md mx-2">
+		<div class="flex-1 flex items-center p-2 font-bold text-xs">
 			{{cate.name}}
 		</div>
-		<div class="p-4 text-gray-500 font-bold">レイアウト</div>
-		<div class="p-4" :class="{'text-gray-500': displayMode!=0}" @click="displayMode=0">
+		<div class="p-2 text-gray-500 font-bold">レイアウト</div>
+		<div class="p-2" :class="{'text-gray-500': displayMode!=0}" @click="displayMode=0">
 			<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
 				stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
 				class="feather feather-list">
