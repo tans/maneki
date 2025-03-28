@@ -98,17 +98,19 @@
 						</div>
 			</div>
 
-			<div v-if="qrcode.name" class="p-2 text-xs font-bold">
-				得意先: <%=qrcode.name%>様
-			</div>
-
-
 			<ul v-if="shop._id=='60b1e2615c64cd20dc682cae'"
 				class="menu menu-horizontal menu-sm rounded-box bg-base-200 border ml-2">
 				<li><a href="https://shinki-corporation.com/news/" target="_blank">お知らせ</a></li>
 				<li><a href="https://shinki-corporation.com/catalog/" target="_blank">カタログ</a></li>
 				<li><a href="https://shinki-corporation.com/contact/" target="_blank">お問い合わせ</a></li>
 			</ul>
+
+			<div v-if="qrcode.name" class="p-2 text-xs font-bold">
+				得意先: <%=qrcode.name%>様
+			</div>
+
+
+
 
 			<div class="z-10 bg-base-100">
 				<div class="p-2 font-bold">
