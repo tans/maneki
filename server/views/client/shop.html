@@ -71,10 +71,10 @@
 
 	<div v-if="-1==shop.showInfo" style="margin-top: 40px"></div>
 	<div class="mt-[45px]" v-else>
-		<div v-if="!isShowConfirm" class="bg-base-100 mx-4 rounded-lg shadow-md">
-			<div class="p-4 flex items-center font-bold text-sm">
+		<div v-if="!isShowConfirm" class="bg-base-100 mx-2 rounded-lg shadow-md">
+			<div class="p-2 flex items-center font-bold text-sm">
 				<%if(shop.logo){%>
-					<img class="mr-4 rounded-lg w-[100px] h-[100px]" src="<%=shop.logo%>" />
+					<img class="mr-4 rounded-lg w-[80px] h-[80px]" src="<%=shop.logo%>" />
 					<%}%>
 						<div class="flex-1">
 							<%=shop.name%>
@@ -98,31 +98,54 @@
 						</div>
 			</div>
 
-			<div v-if="qrcode.name" class="p-4 text-xs font-bold">
-				<%=qrcode.name%>様
+			<div v-if="qrcode.name" class="p-2 text-xs font-bold">
+				得意先: <%=qrcode.name%>様
 			</div>
 
 
 			<ul v-if="shop._id=='60b1e2615c64cd20dc682cae'"
-				class="menu menu-horizontal menu-sm rounded-box bg-base-200 border ml-4">
+				class="menu menu-horizontal menu-sm rounded-box bg-base-200 border ml-2">
 				<li><a href="https://shinki-corporation.com/news/" target="_blank">お知らせ</a></li>
 				<li><a href="https://shinki-corporation.com/catalog/" target="_blank">カタログ</a></li>
 				<li><a href="https://shinki-corporation.com/contact/" target="_blank">お問い合わせ</a></li>
 			</ul>
 
 			<div class="z-10 bg-base-100">
-				<div class="p-4 font-bold">
-					<div v-if="shop.tel" class="text-xs pt-4 font-bold">
+				<div class="p-2 font-bold">
+					<div v-if="shop.tel" class="text-xs pt-2 font-bold">
 						<%=__('联系电话')%> :<%=shop.tel%>
 					</div>
-					<div v-if="shop.fax" class="text-xs pt-4 font-bold">
+					<div v-if="shop.fax" class="text-xs pt-2 font-bold">
 						<%=__('FAX')%>: <%=shop.fax%>
 					</div>
-					<div v-if="shop.address" class="text-xs pt-4 font-bold">
+					<div v-if="shop.address" class="text-xs pt-2 font-bold">
 						<%=__('店铺地址')%>: <%=shop.address%>
 					</div>
-					<div v-if="shop.desc" class="text-xs pt-4 font-bold flex">
-						<div v-html="shop.desc"></div>
+					<div v-if="shop.desc" class="text-xs pt-4 font-bold">
+						<div
+							class="flex items-center gap-2 border border-base-300 rounded-lg p-1 bg-base-200 cursor-pointer ">
+							<label class="btn btn-circle swap swap-rotate">
+								<!-- this hidden checkbox controls the state -->
+								<input type="checkbox" :checked="showDesc" v-model="showDesc" />
+
+								<!-- hamburger icon -->
+								<svg class="swap-off w-6 h-6 fill-current" xmlns="http://www.w3.org/2000/svg"
+									viewBox="0 0 512 512">
+									<path d="M64,384H448V341.33H64Zm0-106.67H448V234.67H64ZM64,128v42.67H448V128Z" />
+								</svg>
+
+								<!-- close icon -->
+								<svg class="swap-on w-6 h-6 fill-current" xmlns="http://www.w3.org/2000/svg"
+									viewBox="0 0 512 512">
+									<polygon
+										points="400 145.49 366.51 112 256 222.51 145.49 112 112 145.49 222.51 256 112 366.51 145.49 400 256 289.49 366.51 400 400 366.51 289.49 256 400 145.49" />
+								</svg>
+							</label>
+							<div class="text-xs flex-1" @click="showDesc=!showDesc">
+								ご注文時の注意事項
+							</div>
+						</div>
+						<div v-if="showDesc" class="p-2" v-html="shop.desc"></div>
 					</div>
 				</div>
 			</div>
@@ -767,6 +790,7 @@
 
 			return {
 				childrens: false,
+				showDesc: true,
 				imageWidth: (Math.min(window.innerWidth, 780)-45)/3+'px',
 				selectedCate: false,
 				searchFlag: false,
