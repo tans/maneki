@@ -37,7 +37,6 @@
 <div id="app" class="pb-16" v-cloak>
 	<div class="fixed top-0 left-0 right-0 flex items-center z-10 px-2 bg-color flex-wrap ">
 		<div class="flex items-center flex-1 overflow-hidden">
-
 			<div v-if="searchFlag" class=" text-sm font-bold ">
 				<button @click="searchFlag=false" class="btn btn-outline bg-white btn-sm">
 					<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
@@ -47,7 +46,6 @@
 					戻る
 				</button>
 			</div>
-
 			<div v-if="cate && !searchFlag" v-bind:id="'cate'+cate._id" class=" text-sm font-bold ">
 				<button @click="toParent()" class="btn btn-outline bg-white btn-sm">
 					<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
@@ -84,18 +82,18 @@
 						<div class="p-4 text-error font-bold text-sm">
 							{{shop.status==-1?'休業中':''}}
 						</div>
-						<div class="flex items-center justify-end">
-							<a v-if="shop.facebook" v-bind:href="shop.facebook" class="p-4">
-								<img src="<%=config.cdnUrl%>/img/socail/facebook.png" class="w-5" />
+						<div class="flex items-center justify-end gap-2">
+							<a v-if="shop.facebook" v-bind:href="shop.facebook">
+								<img src="<%=config.cdnUrl%>/img/socail/facebook.png" class="w-6" />
 							</a>
-							<a v-if="shop.instagram" v-bind:href="shop.instagram" class="p-4">
-								<img src="<%=config.cdnUrl%>/img/socail/instagram.webp" class="w-5" />
+							<a v-if="shop.instagram" v-bind:href="shop.instagram">
+								<img src="<%=config.cdnUrl%>/img/socail/instagram.webp" class="w-6" />
 							</a>
-							<a v-if="shop.twitter" v-bind:href="shop.twitter" class="p-4">
-								<img src="<%=config.cdnUrl%>/img/socail/twitter.png" class="w-5" />
+							<a v-if="shop.twitter" v-bind:href="shop.twitter">
+								<img src="<%=config.cdnUrl%>/img/socail/twitter.png" class="w-6" />
 							</a>
-							<a v-if="shop.site" v-bind:href="shop.site" class="p-4">
-								<img src="<%=config.cdnUrl%>/img/socail/web.png" class="w-5" />
+							<a v-if="shop.site" v-bind:href="shop.site">
+								<img src="<%=config.cdnUrl%>/img/socail/web.png" class="w-6" />
 							</a>
 						</div>
 			</div>
