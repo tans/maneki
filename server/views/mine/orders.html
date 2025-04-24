@@ -1,14 +1,14 @@
 <div id="app" v-cloak>
   <div class="max-w-2xl mx-4 p-4">
     <div class="font-bold py-4 flex">
-      <div class="flex-1">注文履歴:</div>
+      <div class="flex-1 text-base">注文履歴:</div>
       <div>
         <a class="btn btn-primary" href="<%=config.homeUrl%>mine/orders/export">エクスポート</a>
       </div>
     </div>
     <div class="font-bold flex pt-4">
-      <div class="flex items-center w-full">
-        <div class="mr-4 w-24">得意先: </div>
+      <div class="flex gap-2 items-center w-full">
+        <div class="w-20">得意先: </div>
         <select class="select select-bordered select-sm" @v-model="query.qrNo">
           <option value="-1">すべて</option>
           <option v-for="item in qrs" v-bind:value="item.qrNo">{{item.name}}</option>
@@ -16,15 +16,17 @@
       </div>
     </div>
     <div class="font-bold flex pt-4">
-      <div class="flex items-center w-full">
-        <div class="mr-4 w-24">期間: </div>
-        <input type="date" class="input input-bordered input-sm" v-model="query.startDate">
-        <span class="mx-2"> - </span>
-        <input type="date" class="input input-bordered input-sm" v-model="query.endDate">
+      <div class="flex gap-2 items-center w-full">
+        <div class="w-20">期間: </div>
+        <div class="flex items-center gap-2">
+          <input type="date" class="input input-bordered input-sm" v-model="query.startDate">
+          <span class="mx-2"> - </span>
+          <input type="date" class="input input-bordered input-sm" v-model="query.endDate">
+        </div>
       </div>
     </div>
-    <div class="font-bold flex pt-4">
-      <div class="mr-4 w-24"></div>
+    <div class="font-bold flex gap-2 pt-4">
+      <div class="w-20"></div>
       <div class="flex items-center"><button class="btn btn-primary" @click="search">検索</button></div>
     </div>
 
@@ -92,14 +94,14 @@
   </div>
 </div>
 <script>
-  var app=new Vue({
+  var app = new Vue({
     el: '#app',
     data: function () {
       return {
-        orders: <%&JSON.stringify(orders)%>,
-        qrs: <%&JSON.stringify(qrs)%>,
+        orders: <%& JSON.stringify(orders) %>,
+        qrs: <%& JSON.stringify(qrs) %>,
         query: {
-          qrNo: <%=qrNo?qrNo: -1%>,
+          qrNo: <%=qrNo?qrNo: -1 %>,
           startDate: "<%=startDate?startDate:-1%>",
           endDate: "<%=endDate?endDate:-1%>",
         }
@@ -110,8 +112,8 @@
         return numeral(num).format('0,0[.]00')
       },
       timestr: function (str) {
-        var d=new Date(str)
-        if (d&&d.toLocaleString) {
+        var d = new Date(str)
+        if (d && d.toLocaleString) {
           return d.toLocaleString()
         }
       },
@@ -119,22 +121,22 @@
     },
     methods: {
       search: function () {
-        location.href='<%=config.homeUrl%>mine/orders?qrNo='+this.query.qrNo+'&startDate='+this.query.startDate+'&endDate='+this.query.endDate;
+        location.href = '<%=config.homeUrl%>mine/orders?qrNo=' + this.query.qrNo + '&startDate=' + this.query.startDate + '&endDate=' + this.query.endDate;
       },
       printOrder: function (orderid) {
         console.log(orderid)
         if (confirm('プリントの確認？')) {
-          axios.post('<%=config.homeUrl%>api/order/'+orderid+'/print').then(function () {
+          axios.post('<%=config.homeUrl%>api/order/' + orderid + '/print').then(function () {
             notice.success({ message: 'ok' })
           })
         }
       },
       editOrder: function (orderid) {
-        location.href="<%=config.homeUrl%>mine/order/"+orderid
+        location.href = "<%=config.homeUrl%>mine/order/" + orderid
       },
       cancelOrder: function (orderid) {
         if (confirm('注文を取り消しますか？ [商品状態復元]')) {
-          axios.post('<%=config.homeUrl%>api/order/'+orderid+'/cancel').then(function () {
+          axios.post('<%=config.homeUrl%>api/order/' + orderid + '/cancel').then(function () {
             notice.success({ message: 'キャンセル 完了しました' })
             location.reload()
           })

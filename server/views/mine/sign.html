@@ -52,7 +52,6 @@
 						.post("<%=config.homeUrl%>api/signin", this.form)
 						.then(function (res) {
 							if (res.data.status) {
-
 								store.set('sell-email', that.form.email);
 								toast.success({
 									title: "OK",
@@ -65,6 +64,7 @@
 							});
 						})
 						.catch(function (err) {
+							console.error(err);
 							toast.error({
 								message: err.message,
 							});

@@ -96,7 +96,6 @@ router.get("/qr/:qrNo", (ctx) => {
 
 
 router.get("/:short", async (ctx) => {
-
 	let shop=await ctx.db.SHOP.findOne({ short: ctx.params.short });
 
 	let qrNo=ctx.session['qrcode_'+shop._id.toString()];

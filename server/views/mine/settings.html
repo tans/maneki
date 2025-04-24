@@ -3,11 +3,11 @@
 	<!-- CDNJS :: Vue.Draggable (https://cdnjs.com/) -->
 	<script src="<%=config.homeUrl%>js/vuedraggable.umd.min.js"></script>
 	<div id="app" class="text-sm" v-cloak>
-		<div class="p-2 m-2 bold text-lg gray">
+		<div class="p-1  bold text-lg gray">
 			<%=__('営業管理')%>
 		</div>
-		<div class="p-2 m-2 bold">
-			<div class="flex p-2">
+		<div class="p-1 bold">
+			<div class="flex p-1">
 				<div style="width: 120px;">
 					<%=__('営業')%> :
 				</div>
@@ -21,7 +21,7 @@
 				</select>
 			</div>
 
-			<div class="flex p-2">
+			<div class="flex p-1">
 				<div style="width: 120px;">
 					<%=__('在庫')%> :
 				</div>
@@ -35,8 +35,7 @@
 				</select>
 			</div>
 
-
-			<div class="flex p-2">
+			<div class="flex p-1">
 				<div style="width: 120px;">
 					<%=__('文字サイズ')%> :
 				</div>
@@ -56,7 +55,7 @@
 				</select>
 			</div>
 
-			<div class="flex p-2">
+			<div class="flex p-1">
 				<div style="width: 120px;">
 					<%=__('カテゴリーカラー')%> :
 				</div>
@@ -67,7 +66,7 @@
 
 
 
-			<div class="flex p-2">
+			<div class="flex p-1">
 				<div style="width: 120px;">
 					<%=__('基本情報')%> :
 				</div>
@@ -80,7 +79,7 @@
 					</option>
 				</select>
 			</div>
-			<div class="flex p-2">
+			<div class="flex p-1">
 				<div style="width: 120px;">ページ:</div>
 				<div class="mr-2">
 					<div class="flex items-center">
@@ -119,7 +118,7 @@
 				</div>
 			</div>
 		</div> -->
-			<div class="flex p-2">
+			<div class="flex p-1">
 				<div class="bold" style="width: 120px;">
 					<%=__('打印机')%>:
 				</div>
@@ -135,7 +134,7 @@
 					</div>
 				</div>
 			</div>
-			<div class="flex p-2 items-center">
+			<div class="flex p-1 items-center">
 				<div class="bold" style=" width: 120px;">
 					<%=__('消費税')%> :
 				</div>
@@ -153,8 +152,8 @@
 		<div v-if="isQrModal || newPrinterModal" @click="closeModal"
 			class="fixed bottom-0 top-0 right-0 left-0 z1 bg-black" style="opacity: 0.5;"></div>
 		<div v-if="isQrModal" class="fixed bottom-0 left-0 right-0 z2 bg-white">
-			<div class="mx-auto border-box p-2" style="min-height: 100%; max-width: 720px;">
-				<div class="p-2">
+			<div class="mx-auto border-box p-1" style="min-height: 100%; max-width: 720px;">
+				<div class="p-1">
 					<div class="bold py-2">得意先情報</div>
 					<div class="p2"></div>
 					<div class="flex items-center p-2">
@@ -320,31 +319,29 @@
 			</div>
 		</div>
 
-		<div class="p-2 m-2 bold text-lg gray" style="border-top: 2px dashed #ddd;">
+		<div class="p-1 my-2 bold text-lg gray" style="border-top: 2px dashed #ddd;">
 			<%=__('基础信息')%>
 		</div>
 		<div style="max-width:720px " class="px-1 mx-1 bold">
-			<div class="flex py-2 items-center">
+			<div class="flex py-1 items-center">
 				<span style="width:120px;" class="border-box px-1">
 					<%=__('店舗名')%>:
 				</span>
 				<input class="input input-bordered input-sm" type="text" name="name" style="flex:1"
 					v-model="shop.name" />
 			</div>
-			<div class="flex py-2 items-start">
+			<div class="flex py-1 items-start">
 				<span style="width:120px;" class="border-box px-1">LOGO: </span>
 				<div class=" "><img v-bind:src="shop.logo    || '/img/plus.png'" @click="selectLogo()"
 						style="width:60px;height:60px" /></div>
 			</div>
 
-			<div class="flex items-start py-2">
+			<div class="flex items-start py-1">
 				<span style="width:120px;" class="border-box px-1">
 					Banner&Ad:
 				</span>
-				<div class="py-2">
-
+				<div class="py-1">
 					<draggable v-if="shop.banners" v-model="shop.banners" handle=".handle" @change="bannerMove()">
-
 						<div v-for="banner, i in shop.banners" class="border p-2 mb1 rounded border--silver">
 							<div class="relative">
 								<img style="top:-16px;left:-16px;padding: 0;line-height: 0; width: 18px;"
@@ -374,25 +371,25 @@
 			</div>
 
 
-			<div class="flex py-2 items-center">
+			<div class="flex py-1 items-center">
 				<span style="width:120px;" class="border-box px-1">
 					<%=__('联系电话')%>:
 				</span>
 				<input class="input input-bordered input-sm" type="text" name="tel" style="flex:1" v-model="shop.tel" />
 			</div>
-			<div class="flex py-2 items-center">
+			<div class="flex py-1 items-center">
 				<span style="width:120px;" class="border-box px-1">郵便番号: </span>
 				<input class="input input-bordered input-sm" type="text" name="post" style="flex:1"
 					v-model="shop.postcode" />
 			</div>
-			<div class="flex py-2 items-center">
+			<div class="flex py-1 items-center">
 				<span style="width:120px;" class="border-box px-1">
 					<%=__('FAX')%>:
 				</span>
 				<input class="input input-bordered input-sm" type="text" name="fax" style="flex:1" v-model="shop.fax" />
 			</div>
 
-			<div class="flex py-2 items-center">
+			<div class="flex py-1 items-center">
 				<span style="width:120px;" class="border-box px-1">
 					<%=__('店铺地址')%>:
 				</span>
@@ -401,7 +398,7 @@
 			</div>
 
 
-			<div class="flex py-2 items-center">
+			<div class="flex py-1 items-center">
 				<span style="width:120px;" class="border-box px-1">
 					<%=__('担当')%>:
 				</span>
@@ -415,7 +412,7 @@
 				<input name="shipping" style="flex:1" v-model="shop.shipping" />
 			</div> -->
 
-			<div class="flex py-2 items-start">
+			<div class="flex py-1 items-start">
 				<span style="width:120px;" class="border-box px-1">
 					<%=__('公告')%>:
 				</span>
@@ -423,7 +420,7 @@
 					v-model="shop.desc"></textarea>
 			</div>
 
-			<div class="flex py-2 items-center">
+			<div class="flex py-1 items-center">
 				<span style="width:120px;" class="border-box px-1">
 					<%=__('FACEBOOK')%>:
 				</span>
@@ -431,7 +428,7 @@
 					v-model="shop.facebook" />
 			</div>
 
-			<div class="flex py-2 items-center">
+			<div class="flex py-1 items-center">
 				<span style="width:120px;" class="border-box px-1">
 					<%=__('Instagram')%>:
 				</span>
@@ -439,7 +436,7 @@
 					v-model="shop.instagram" />
 			</div>
 
-			<div class="flex py-2 items-center">
+			<div class="flex py-1 items-center">
 				<span style="width:120px;" class="border-box px-1">
 					<%=__('Twitter')%>:
 				</span>
@@ -447,7 +444,7 @@
 					v-model="shop.twitter" />
 			</div>
 
-			<div class="flex py-2 items-center">
+			<div class="flex py-1 items-center">
 				<span style="width:120px;" class="border-box px-1">
 					<%=__('Site')%>:
 				</span>
@@ -463,19 +460,16 @@
             </textarea>
         </div> -->
 
-
-
-
 		</div>
-		<div class="p-2 m-2 bold text-lg gray" style="border-top: 2px dashed #ddd;">メールアドレス設定</div>
-		<div style="max-width:720px " class="px-2 mx-2 bold">
-			<div class="flex py-2 items-center">
+		<div class="m-2 bold text-lg gray" style="border-top: 2px dashed #ddd;">メールアドレス設定</div>
+		<div style="max-width:720px " class="px-1 mx-1 bold">
+			<div class="flex py-1 items-center">
 				<span style="width:120px;" class="border-box px1">受注受信メール: </span>
 				<input type="text" name="mail" style="flex:1" v-model="shop.mail" />
 			</div>
 
 
-			<div class="flex py-2 items-start">
+			<div class="flex py-1 items-start">
 				<span style="width:120px;" class="border-box px1">お客様受信内容: </span>
 				<textarea class="border-box textarea textarea-sm p-2" style="flex:1;height:auto;min-height: 80px;"
 					v-model="shop.maildesc"></textarea>
@@ -483,7 +477,7 @@
 
 
 
-			<div class="flex py-2 items-center">
+			<div class="flex py-1 items-center">
 				<div style="flex:1" class="flex mb-2">
 					<span style="width:120px;" class="border-box px1"></span>
 					<div class="btn btn-md btn-primary" @click="save">保存</div>
@@ -498,15 +492,15 @@
 
 
 	<script>
-		var app=new Vue({
+		var app = new Vue({
 			el: '#app',
 			data: function () {
 				return {
-					shop: <%&JSON.stringify(shop)%> ,
+					shop: <%& JSON.stringify(shop) %> ,
 					currentPrinter: {},
 					currentQRCode: {},
-					printers: <%&JSON.stringify(printers)%> ,
-					qrcodes: <%&JSON.stringify(qrcodes)%> ,
+					printers: <%& JSON.stringify(printers) %> ,
+					qrcodes: <%& JSON.stringify(qrcodes) %> ,
 					newPrinterModal: false,
 					isQrModal: false
 				}
@@ -519,8 +513,8 @@
 				},
 				selectLogo: function () {
 					photoSelectorVm.show();
-					var that=this;
-					photoSelectorVm.callback=function (photo) {
+					var that = this;
+					photoSelectorVm.callback = function (photo) {
 						that.$set(that.shop, 'logo', photo.url);
 					}
 				},
@@ -543,8 +537,8 @@
 					})
 				},
 				closeModal: function () {
-					this.isQrModal=false;
-					this.newPrinterModal=false;
+					this.isQrModal = false;
+					this.newPrinterModal = false;
 				},
 				savePrinter: function () {
 					request.post('<%=config.homeUrl%>api/shop/<%=shop._id%>/printer', {
@@ -558,12 +552,12 @@
 					});
 				},
 				showQrModal: function (qrcode) {
-					this.currentQRCode=qrcode||{};
-					this.isQrModal=true;
+					this.currentQRCode = qrcode || {};
+					this.isQrModal = true;
 
 				},
 				hideQrModal: function () {
-					this.isQrModal=false;
+					this.isQrModal = false;
 				},
 				saveQRCode: function () {
 					request.post('<%=config.homeUrl%>api/shop/<%=shop._id%>/qrcode', {
@@ -602,32 +596,32 @@
 					})
 				},
 				showNewPrinterModal: function (printer) {
-					this.currentPrinter=printer||{}
-					this.newPrinterModal=true;
+					this.currentPrinter = printer || {}
+					this.newPrinterModal = true;
 				},
 				hideNewPrinterModal: function () {
-					this.newPrinterModal=false;
+					this.newPrinterModal = false;
 				},
 
 				addBanner: function (photo, index) {
-					var that=this;
+					var that = this;
 					photoSelectorVm.show();
-					photoSelectorVm.callback=function (photo) {
-						if (index>=0) {
-							var banners=that.shop.banners? that.shop.banners:[]
+					photoSelectorVm.callback = function (photo) {
+						if (index >= 0) {
+							var banners = that.shop.banners ? that.shop.banners : []
 							banners.splice(index, 1, { photo: photo.url, href: '' })
 							that.$set(that.shop, "banners", banners);
 						} else {
-							var banners=that.shop.banners? that.shop.banners:[];
-							banners=banners.concat([{ photo: photo.url, href: '' }]);
+							var banners = that.shop.banners ? that.shop.banners : [];
+							banners = banners.concat([{ photo: photo.url, href: '' }]);
 							that.$set(that.shop, "banners", banners);
 						}
 					};
 
 				},
 				removeBanner: function (photo, index) {
-					var that=this;
-					var banners=that.shop.banners? that.shop.banners:[];
+					var that = this;
+					var banners = that.shop.banners ? that.shop.banners : [];
 					banners.splice(index, 1)
 					that.$set(that.shop, "banners", banners);
 
