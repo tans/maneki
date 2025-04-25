@@ -82,13 +82,20 @@
 			<div class="flex p-1">
 				<div style="width: 120px;">ページ:</div>
 				<div class="mr-2">
-					<div class="flex items-center">
-						<a target="_black" class="navy" href="<%=config.homeUrl%>short/<%=shop.short%>">
-							<%=config.homeUrl%>short/<%=shop.short%>
+					
+					<div v-if="shop.shortname" class="flex items-center">
+						<a target="_black" class="navy" href="<%=config.homeUrl%><%=shop.shortname%>">
+							<%=config.homeUrl%><%=shop.shortname%>
 						</a>
-						<button class="btn btn-sm ml-" @click="copyUrl">
+						<button class="btn btn-sm ml-1" @click="copyUrl">
 							<img src="/img/feather/copy.svg" style="width: 13px;" />
 						</button>
+					</div>
+					<div v-else>
+						<a target="_black" class="navy"
+							href="<%=config.homeUrl%><%=shop.short%>">
+							<%=config.homeUrl%><%=shop.short%>
+						</a>
 					</div>
 				</div>
 				<!-- <div class="mr-2" v-if="shop.stockStatus==1">

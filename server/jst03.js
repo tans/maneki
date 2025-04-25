@@ -99,7 +99,7 @@ router.get('/', async (ctx) => {
 })
 
 router.get("/:short", async (ctx) => {
-	let shop = await ctx.db.SHOP.findOne({ $or: [{ short: ctx.params.short, shortname: ctx.params.short }] });
+	let shop = await ctx.db.SHOP.findOne({ $or: [{ short: ctx.params.short }, { shortname: ctx.params.short }] });
 
 	let qrNo = ctx.session['qrcode_' + shop._id.toString()];
 	let qrcode = null
