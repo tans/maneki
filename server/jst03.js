@@ -1,20 +1,20 @@
-process.env.TZ="Asia/Tokyo";
-const koa=require("koa");
-const path=require("path");
-const config=require("./config");
-const Router=require("koa-router");
-const koaBody=require("koa-body");
-const serve=require("koa-static");
-const _=require("lodash");
-const __=require("./languages").translate;
-const render=require("koa-ejs2");
-const cache=require("./cache");
-const db=require("./db");
-const mount=require("koa-mount");
-const app=new koa();
-const session=require("koa-session");
-const attrs=require('./attrs');
-app.keys=["maneki-miaodan"];
+process.env.TZ = "Asia/Tokyo";
+const koa = require("koa");
+const path = require("path");
+const config = require("./config");
+const Router = require("koa-router");
+const koaBody = require("koa-body");
+const serve = require("koa-static");
+const _ = require("lodash");
+const __ = require("./languages").translate;
+const render = require("koa-ejs2");
+const cache = require("./cache");
+const db = require("./db");
+const mount = require("koa-mount");
+const app = new koa();
+const session = require("koa-session");
+const attrs = require('./attrs');
+app.keys = ["maneki-miaodan"];
 
 render(app, {
 	root: path.join(__dirname, "views"),
@@ -27,22 +27,22 @@ render(app, {
 
 app.use(async (ctx, next) => {
 	console.log(ctx.path);
-	if (ctx.path=="/") {
+	if (ctx.path == "/") {
 		return ctx.redirect("/client");
 	}
-	ctx.db=db;
-	ctx.cache=cache;
-	ctx.state.__=__;
-	ctx.state.attrs=attrs;
-	ctx.state.config=config;
-	ctx.error=(message) => {
-		ctx.body={
+	ctx.db = db;
+	ctx.cache = cache;
+	ctx.state.__ = __;
+	ctx.state.attrs = attrs;
+	ctx.state.config = config;
+	ctx.error = (message) => {
+		ctx.body = {
 			status: false,
 			content: message,
 		};
 	};
-	ctx.success=(data) => {
-		ctx.body={
+	ctx.success = (data) => {
+		ctx.body = {
 			status: true,
 			content: data,
 		};
@@ -51,8 +51,8 @@ app.use(async (ctx, next) => {
 		await next();
 	} catch (err) {
 		console.log(err);
-		if (ctx.path.indexOf("/api")==0) {
-			return (ctx.body={
+		if (ctx.path.indexOf("/api") == 0) {
+			return (ctx.body = {
 				status: false,
 				content: err.message,
 			});
@@ -61,8 +61,8 @@ app.use(async (ctx, next) => {
 	}
 });
 
-let { SESSION }=db;
-const store={
+let { SESSION } = db;
+const store = {
 	async get(key) {
 		return await SESSION.findOne({ key });
 	},
@@ -78,7 +78,7 @@ const store={
 
 
 app.use(
-	session({ key: "sessid", maxAge: 1000*60*60*24*30, renew: true, store: store }, app)
+	session({ key: "sessid", maxAge: 1000 * 60 * 60 * 24 * 30, renew: true, store: store }, app)
 );
 app.use(koaBody({ multipart: true }));
 app.use(serve(path.join(__dirname, "public"), { maxage: 604800000 }));
@@ -88,20 +88,20 @@ app.use(require("./routers/mine").routes());
 app.use(require("./routers/api").routes());
 app.use(require("./routers/pos").routes());
 
-const router=new Router();
+const router = new Router();
 
 router.get("/qr/:qrNo", (ctx) => {
-	ctx.redirect("/v2/client"+ctx.path);
+	ctx.redirect("/v2/client" + ctx.path);
 });
 
 
 router.get("/:short", async (ctx) => {
-	let shop=await ctx.db.SHOP.findOne({ short: ctx.params.short });
+	let shop = await ctx.db.SHOP.findOne({ $or: [{ short: ctx.params.short, shortname: ctx.params.short }] });
 
-	let qrNo=ctx.session['qrcode_'+shop._id.toString()];
-	let qrcode=null
+	let qrNo = ctx.session['qrcode_' + shop._id.toString()];
+	let qrcode = null
 	if (qrNo) {
-		qrcode=await ctx.db.QRCODE.findOne({ qrNo });
+		qrcode = await ctx.db.QRCODE.findOne({ qrNo });
 	}
 	await ctx.render("client/short", {
 		shop,

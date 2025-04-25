@@ -342,7 +342,7 @@
 				</span>
 				<div class="py-1">
 					<draggable v-if="shop.banners" v-model="shop.banners" handle=".handle" @change="bannerMove()">
-						<div v-for="banner, i in shop.banners" class="border p-2 mb1 rounded border--silver">
+						<div v-for="banner, i in shop.banners" class="border p-2 mb1 rounded">
 							<div class="relative">
 								<img style="top:-16px;left:-16px;padding: 0;line-height: 0; width: 18px;"
 									src="<%=config.homeUrl%>img/feather/move.svg"
@@ -353,20 +353,20 @@
 									style="top:-16px;right:-16px;padding: 0;line-height: 0;"><img
 										src="/img/feather/x.svg" style="width:18px;height:18px;margin:0;" /></div>
 							</div>
-							<div class="flex items-center my1">
+							<div class="flex items-center my-1">
 								<div style="width: 60px;">url:</div>
-								<input placehoder="url" v-model="banner.href" />
+								<input class="input input-sm" placehoder="url" v-model="banner.href" />
 							</div>
 							<div class="flex items-center">
 								<div style="width: 60px;">位置:</div>
-								<select v-model="banner.position">
+								<select class="select select-sm" v-model="banner.position">
 									<option value="1">上</option>
 									<option value="2">下</option>
 								</select>
 							</div>
 						</div>
 					</draggable>
-					<img src='/img/plus.png' @click="addBanner('', -1)" style="width:60px;height:60px;" />
+					<img src='/img/plus.png' @click="addBanner('', -1)" class="mt-1" style="width:60px;height:60px;" />
 				</div>
 			</div>
 
