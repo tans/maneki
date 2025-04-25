@@ -1,8 +1,8 @@
 {
 	"dbUrl": "maneki:maneki_miaodan@yanhua.caidan2.com/nihon?authSource=admin",
 	"language": "ja",
-	"homeUrl": "https://maneki.cc/v2/",
-	"cdnUrl": "https://cdn.maneki.cc/v2",
-	"dev": true,
+	"homeUrl": "https://maneki.cc/",
+	"cdnUrl": "https://cdn.maneki.cc",
+	"dev": false,
 	"photoDir": "/data/photo/"
 }
