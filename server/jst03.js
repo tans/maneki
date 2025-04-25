@@ -27,9 +27,9 @@ render(app, {
 
 app.use(async (ctx, next) => {
 	console.log(ctx.path);
-	if (ctx.path == "/") {
-		return ctx.redirect("/client");
-	}
+	// if (ctx.path == "/") {
+	// 	return ctx.redirect("/client");
+	// }
 	ctx.db = db;
 	ctx.cache = cache;
 	ctx.state.__ = __;
@@ -94,6 +94,9 @@ router.get("/qr/:qrNo", (ctx) => {
 	ctx.redirect("/v2/client" + ctx.path);
 });
 
+router.get('/', async (ctx) => {
+	await ctx.render("index");
+})
 
 router.get("/:short", async (ctx) => {
 	let shop = await ctx.db.SHOP.findOne({ $or: [{ short: ctx.params.short, shortname: ctx.params.short }] });
