@@ -79,12 +79,24 @@
 			var app=new Vue({
 				el: "#app",
 				data: function () {
+					let items = localStorage.getItem(shopid+'.items');
+
+					if (items) {
+						try {
+							items=JSON.parse(items);
+						} catch (e) {
+							items=[];
+							console.log(e);
+						}
+					} else {
+						items=[];
+					}
 					return {
 						attrs: GLOBAL.attrs,
 						item_attrs: {},
 						cates: [],
 						cate_obj: {},
-						items: [],
+						items: items,
 						shop: <%&JSON.stringify(shop)%>,
 						searchWord: '',
 						searchCateid: '',
@@ -153,14 +165,18 @@
 					},
 					refresh: async function (cate) {
 						var self=this;
+
 						request.get('<%=config.homeUrl%>api/shop/'+shopid+'/cates').then(function (data) {
 							self.cates=data.content.cates;
 							for (let cate of self.cates) {
 								self.cate_obj[cate._id]=cate;
 							}
 						});
+
 						let { content: { items } }=await request.post('<%=config.homeUrl%>api/shop/'+shopid+'/items')
+
 						self.items=items;
+						localStorage.setItem(shopid+'.items', JSON.stringify(items));
 						self.$forceUpdate();
 					},
 					selectItemPhoto: function () {
