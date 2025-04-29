@@ -9,25 +9,25 @@
 	<link rel="stylesheet" href="[%=config.cdnUrl%]/css/iziToast.min.css" />
 
 	<script>
-		let GLOBAL={
-			attrs: [%-JSON.stringify(attrs)%],
+		let GLOBAL = {
+			attrs: [% -JSON.stringify(attrs) %],
 		}
 	</script>
 	[%if(config.dev){%]
-		<script src="[%=config.cdnUrl%]/js/vue.js"></script>
-		[%}else{%]
-			<script src="[%=config.cdnUrl%]/js/vue.min.js"></script>
-			[%}%]
-				<script src="[%=config.cdnUrl%]/js/axios.min.js"></script>
-				<script src="[%=config.cdnUrl%]/js/numeral.min.js"></script>
-				<script src="[%=config.cdnUrl%]/js/clipboard.min.js"></script>
-				<script src="[%=config.cdnUrl%]/js/lodash.min.js"></script>
-				<script src="[%=config.cdnUrl%]/js/iziToast.min.js"></script>
-				<script src="[%=config.cdnUrl%]/js/request.js?v=20250425"></script>
-				<script src="[%=config.cdnUrl%]/js/numeral.local.js"></script>
-				<script src="[%=config.cdnUrl%]/js/dayjs.min.js"></script>
-				<script defer src="https://umami.minapp.xin/script.js"
-					data-website-id="ca000f4c-a387-430d-a360-cb02bd0d02ea"></script>
+	<script src="[%=config.cdnUrl%]/js/vue.js"></script>
+	[%}else{%]
+	<script src="[%=config.cdnUrl%]/js/vue.min.js"></script>
+	[%}%]
+	<script src="[%=config.cdnUrl%]/js/axios.min.js"></script>
+	<script src="[%=config.cdnUrl%]/js/numeral.min.js"></script>
+	<script src="[%=config.cdnUrl%]/js/clipboard.min.js"></script>
+	<script src="[%=config.cdnUrl%]/js/lodash.min.js"></script>
+	<script src="[%=config.cdnUrl%]/js/iziToast.min.js"></script>
+	<script src="[%=config.cdnUrl%]/js/request.js?v=20250425"></script>
+	<script src="[%=config.cdnUrl%]/js/numeral.local.js"></script>
+	<script src="[%=config.cdnUrl%]/js/dayjs.min.js"></script>
+	<script defer src="https://umami.minapp.xin/script.js"
+		data-website-id="ca000f4c-a387-430d-a360-cb02bd0d02ea"></script>
 
 <body>
 	<div class="container mx-auto">
@@ -94,7 +94,7 @@
 		</div>
 	</div>
 	<script>
-		var toast=iziToast;
+		var toast = iziToast;
 	</script>
 </body>
 

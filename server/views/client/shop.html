@@ -74,28 +74,28 @@
 		<div v-if="!isShowConfirm" class="bg-base-100 mx-2 rounded-lg shadow-md">
 			<div class="p-2 flex items-center font-bold text-sm">
 				[%if(shop.logo){%]
-					<img class="mr-4 rounded-lg w-[80px] h-[80px]" src="[%=shop.logo%]" />
-					[%}%]
-						<div class="flex-1">
-							[%=shop.name%]
-						</div>
-						<div class="p-4 text-error font-bold text-sm">
-							{{shop.status==-1?'休業中':''}}
-						</div>
-						<div class="flex items-center justify-end gap-2">
-							<a v-if="shop.facebook" v-bind:href="shop.facebook">
-								<img src="[%=config.cdnUrl%]/img/socail/facebook.png" class="w-6" />
-							</a>
-							<a v-if="shop.instagram" v-bind:href="shop.instagram">
-								<img src="[%=config.cdnUrl%]/img/socail/instagram.webp" class="w-6" />
-							</a>
-							<a v-if="shop.twitter" v-bind:href="shop.twitter">
-								<img src="[%=config.cdnUrl%]/img/socail/twitter.png" class="w-6" />
-							</a>
-							<a v-if="shop.site" v-bind:href="shop.site">
-								<img src="[%=config.cdnUrl%]/img/socail/web.png" class="w-6" />
-							</a>
-						</div>
+				<img class="mr-4 rounded-lg w-[80px] h-[80px]" src="[%=shop.logo%]" />
+				[%}%]
+				<div class="flex-1">
+					[%=shop.name%]
+				</div>
+				<div class="p-4 text-error font-bold text-sm">
+					{{shop.status==-1?'休業中':''}}
+				</div>
+				<div class="flex items-center justify-end gap-2">
+					<a v-if="shop.facebook" v-bind:href="shop.facebook">
+						<img src="[%=config.cdnUrl%]/img/socail/facebook.png" class="w-6" />
+					</a>
+					<a v-if="shop.instagram" v-bind:href="shop.instagram">
+						<img src="[%=config.cdnUrl%]/img/socail/instagram.webp" class="w-6" />
+					</a>
+					<a v-if="shop.twitter" v-bind:href="shop.twitter">
+						<img src="[%=config.cdnUrl%]/img/socail/twitter.png" class="w-6" />
+					</a>
+					<a v-if="shop.site" v-bind:href="shop.site">
+						<img src="[%=config.cdnUrl%]/img/socail/web.png" class="w-6" />
+					</a>
+				</div>
 			</div>
 
 			<ul v-if="shop._id=='60b1e2615c64cd20dc682cae'"
@@ -751,14 +751,14 @@
 <script type="text/javascript" src="https://unpkg.com/jquery@3.6.0/dist/jquery.min.js"></script>
 <script type="module">
 	import KenAll from "https://unpkg.com/ken-all@0.4.0/esm/index.js";
-	window.KenAll=KenAll;
-	let getItemName=function (item) {
-		let name=item.name;
+	window.KenAll = KenAll;
+	let getItemName = function (item) {
+		let name = item.name;
 		if (item.color) {
-			name+=" "+item.color.name
+			name += " " + item.color.name
 		}
 		if (item.batch) {
-			name+=" "+item.batch.name
+			name += " " + item.batch.name
 		}
 		return name
 	}
@@ -766,23 +766,23 @@
 	Vue.use(VueLazyload);
 
 	Vue.filter('cdn', function (url) {
-		url+='?w=480'
+		url += '?w=480'
 		if (!url.startsWith('http')) {
-			url='[%=config.cdnUrl%]'+url
+			url = '[%=config.cdnUrl%]' + url
 		}
 		return url.replace('/photo/', '/photo/');
 	})
-	var shopid='[%=shop._id%]';
+	var shopid = '[%=shop._id%]';
 	numeral.locale('ja');
 
-	var app=new Vue({
+	var app = new Vue({
 		el: "#app",
 		data: function () {
-			let cart=localStorage.getItem('cart');
+			let cart = localStorage.getItem('cart');
 			if (cart) {
-				cart=JSON.parse(cart);
+				cart = JSON.parse(cart);
 			} else {
-				cart={
+				cart = {
 					items: [],
 					shopid: '[%=shop._id%]',
 					total: 0,
@@ -793,7 +793,7 @@
 			return {
 				childrens: false,
 				showDesc: true,
-				imageWidth: (Math.min(window.innerWidth, 780)-45)/3+'px',
+				imageWidth: (Math.min(window.innerWidth, 780) - 45) / 3 + 'px',
 				selectedCate: false,
 				searchFlag: false,
 				searchWord: '',
@@ -802,15 +802,15 @@
 				searchKind: false,
 				displayMode: 0,
 				total: 0,
-				modalHeight: window.innerHeight-100,
-				shop: [%&JSON.stringify(shop)%] ,
-				cates: [%&JSON.stringify(cates)%],
+				modalHeight: window.innerHeight - 100,
+				shop: [%& JSON.stringify(shop) %],
+				cates: [%& JSON.stringify(cates) %],
 				cate: "",
 				items: [],
 				searchItems: [],
-				qrcode: [%&JSON.stringify(qrcode)%],
+				qrcode: [%& JSON.stringify(qrcode) %],
 				qrNo: '[%-JSON.stringify(qrNo)%]',
-				t: [%&JSON.stringify(t)%],
+				t: [%& JSON.stringify(t) %],
 				orders: [],
 				selected: false,
 				isShowCart: false,
@@ -826,26 +826,26 @@
 		},
 		created: function () {
 			if (this.shop.desc) {
-				this.shop.desc=this.shop.desc.replace(/\n/g, '<br/>')
+				this.shop.desc = this.shop.desc.replace(/\n/g, '<br/>')
 			}
 			this.getOrders();
 			this.refresh();
 			this.clearCart();
-			let that=this;
+			let that = this;
 			$('body').delegate('.topost', 'input', function (e) {
-				let postCode=$('.topost').val()
+				let postCode = $('.topost').val()
 				KenAll(postCode).then(function (res) {
-					if (res.length>0) {
-						that.cart.to.address=res[0].join('');
+					if (res.length > 0) {
+						that.cart.to.address = res[0].join('');
 					}
 				})
 			})
 
 			$('body').delegate('.frompost', 'input', function (e) {
-				let postCode=$('.frompost').val()
+				let postCode = $('.frompost').val()
 				KenAll(postCode).then(function (res) {
-					if (res.length>0) {
-						that.cart.from.address=res[0].join('');
+					if (res.length > 0) {
+						that.cart.from.address = res[0].join('');
 					}
 				})
 			})
@@ -882,38 +882,38 @@
 			// },
 
 			search: function () {
-				let that=this;
-				that.searchItems=[];
-				that.cate='';
-				that.searchFlag=true;
+				let that = this;
+				that.searchItems = [];
+				that.cate = '';
+				that.searchFlag = true;
 
 				request.post('[%=config.homeUrl%]client/shop/[%=shop._id%]/search', {
 					qrNo: '[%=qrNo%]',
 					searchWord: this.searchWord
 				}).then(function (res) {
-					that.searchItems=res.content.items
-					if (res.content.items.length==0) {
+					that.searchItems = res.content.items
+					if (res.content.items.length == 0) {
 						alert('検索結果がありません');
 					}
 					that.$forceUpdate()
 				})
 			},
 			chooseCate: function (cate) {
-				this.cate=cate;
-				let that=this;
-				let childrens=[];
+				this.cate = cate;
+				let that = this;
+				let childrens = [];
 				for (let c of this.cates) {
-					if (c.parentid==cate._id) {
+					if (c.parentid == cate._id) {
 						childrens.push(c);
 					}
 				}
 
-				this.childrens=childrens;
-				that.loading=true;
-				request.post('[%=config.homeUrl%]client/shop/[%=shop._id%]/cate/'+cate._id+'/items', { qrNo: '[%=qrNo%]' }).then(function (res) {
-					that.cate.items=res.content.items
+				this.childrens = childrens;
+				that.loading = true;
+				request.post('[%=config.homeUrl%]client/shop/[%=shop._id%]/cate/' + cate._id + '/items', { qrNo: '[%=qrNo%]' }).then(function (res) {
+					that.cate.items = res.content.items
 					that.$forceUpdate()
-					that.loading=false;
+					that.loading = false;
 				})
 			},
 
@@ -921,22 +921,22 @@
 				if (!url) {
 					return '/img/not-found.png'
 				}
-				url=url+'?w=100&h=100&c=true&q=70';
+				url = url + '?w=100&h=100&c=true&q=70';
 				if (!url.startsWith('http')) {
-					url='[%=config.cdnUrl%]'+url
+					url = '[%=config.cdnUrl%]' + url
 				}
 				return url;
 			},
 			toParent: function () {
 				if (this.cate.parentid) {
-					let parent=this.cates.find(c => c._id==this.cate.parentid);
+					let parent = this.cates.find(c => c._id == this.cate.parentid);
 					this.chooseCate(parent);
 				} else {
-					this.cate='';
+					this.cate = '';
 				}
 			},
 			quickNav: function () {
-				location.href="#cate"+this.selectedCate;
+				location.href = "#cate" + this.selectedCate;
 			},
 			refresh: function () {
 				// var self = this;
@@ -978,9 +978,9 @@
 			//     })
 			// },
 			clearCart: function (force) {
-				let that=this;
-				if (!this.cart.init||force) {
-					this.cart={
+				let that = this;
+				if (!this.cart.init || force) {
+					this.cart = {
 						items: [],
 						shopid: '[%=shop._id%]',
 						total: 0,
@@ -1016,7 +1016,7 @@
 				// });
 			},
 			getOrders: function () {
-				var self=this;
+				var self = this;
 				request.post('[%=config.homeUrl%]api/order/qr/recent', { shopid: shopid, qrNo: '[%=qrNo%]' }).then(function (res) {
 					self.$set(self, 'orders', res.content.orders)
 				})
@@ -1060,60 +1060,60 @@
 				this.hideItem();
 			},
 			showItem: function (item) {
-				document.body.style.overflow='hidden;'
-				this.selected=true;
-				this.selectedItem=item;
-				if (this.selectedItem.colors&&this.selectedItem.colors[0]) {
-					this.selectedItem.colors[0].selected=true;
-					this.selectedItem.color=this.selectedItem.colors[0];
+				document.body.style.overflow = 'hidden;'
+				this.selected = true;
+				this.selectedItem = item;
+				if (this.selectedItem.colors && this.selectedItem.colors[0]) {
+					this.selectedItem.colors[0].selected = true;
+					this.selectedItem.color = this.selectedItem.colors[0];
 					this.selectColor(this.selectedItem.colors[0], 0)
 				}
 
-				if (this.selectedItem.batchs&&this.selectedItem.batchs[0]) {
-					this.selectedItem.batchs[0].selected=true
-					this.selectedItem.batch=this.selectedItem.batchs[0]
+				if (this.selectedItem.batchs && this.selectedItem.batchs[0]) {
+					this.selectedItem.batchs[0].selected = true
+					this.selectedItem.batch = this.selectedItem.batchs[0]
 					this.selectBatch(this.selectedItem.batchs[0], 0)
 				}
 			},
 			selectColor: function (color, index) {
-				this.selectedItem.color=color;
-				this.selectedItem.jan=color.jan;
-				this.selectedItem.code=color.code;
-				this.selectedItem.stock=color.stock;
-				for (let i=0; i<this.selectedItem.colors.length; i++) {
-					if (i!=index) {
-						this.selectedItem.colors[i].selected=false
+				this.selectedItem.color = color;
+				this.selectedItem.jan = color.jan;
+				this.selectedItem.code = color.code;
+				this.selectedItem.stock = color.stock;
+				for (let i = 0; i < this.selectedItem.colors.length; i++) {
+					if (i != index) {
+						this.selectedItem.colors[i].selected = false
 					}
 				}
 				this.$set(this.selectedItem.colors[index], 'selected', true)
-				color.selected=true;
+				color.selected = true;
 				this.$forceUpdate()
 			},
 
 			selectBatch: function (batch, index) {
-				this.selectedItem.batch=batch;
-				this.selectedItem.price=batch.price;
-				this.selectedItem.batchstock=batch.number;
+				this.selectedItem.batch = batch;
+				this.selectedItem.price = batch.price;
+				this.selectedItem.batchstock = batch.number;
 
-				for (let i=0; i<this.selectedItem.batchs.length; i++) {
-					if (i!=index) {
-						this.selectedItem.batchs[i].selected=false
+				for (let i = 0; i < this.selectedItem.batchs.length; i++) {
+					if (i != index) {
+						this.selectedItem.batchs[i].selected = false
 					}
 				}
 
 				this.$set(this.selectedItem.batchs[index], 'selected', true)
-				batch.selected=true;
+				batch.selected = true;
 				this.$forceUpdate()
 			},
 			hideItem: function () {
-				this.selected=false;
-				document.body.style.overflow='auto;'
-				this.selectedItem={ cnt: 0 };
+				this.selected = false;
+				document.body.style.overflow = 'auto;'
+				this.selectedItem = { cnt: 0 };
 			},
 
 			confirmItem: function () {
-				let item=this.selectedItem;
-				let cnt=this.selectedItem.cnt;
+				let item = this.selectedItem;
+				let cnt = this.selectedItem.cnt;
 
 				if (!cnt) {
 					return
@@ -1125,23 +1125,23 @@
 					color: item.color,
 					priority: item.priority,
 					price: item.price,
-					batchstock: item.batchstock||1,
+					batchstock: item.batchstock || 1,
 					cnt: cnt
 				})
 
 				if (this.shop.tax) {
-					this.cart.tax=parseFloat(this.shop.tax)
+					this.cart.tax = parseFloat(this.shop.tax)
 				}
-				if (this.shop.shipping&&this.cart.total<10000) {
-					this.cart.shipping=this.shop.shipping
+				if (this.shop.shipping && this.cart.total < 10000) {
+					this.cart.shipping = this.shop.shipping
 				} else {
-					this.cart.shipping=0
+					this.cart.shipping = 0
 				}
-				this.cart.totalCnt=0
-				this.cart.total=0
+				this.cart.totalCnt = 0
+				this.cart.total = 0
 				for (let item of this.cart.items) {
-					this.cart.totalCnt+=item.cnt*1;
-					this.cart.total+=item.price*item.cnt;
+					this.cart.totalCnt += item.cnt * 1;
+					this.cart.total += item.price * item.cnt;
 				}
 				localStorage.setItem('cart', JSON.stringify(this.cart));
 				this.hideItem();
@@ -1149,16 +1149,16 @@
 
 			reorder: function (order) {
 
-				this.cart=order
+				this.cart = order
 				delete this.cart._id;
 				this.hideOrders();
 				this.showConfirm();
 			},
 			addItem: function (item) {
-				this.selectedItem.cnt? this.selectedItem.cnt++:this.selectedItem.cnt=1;
+				this.selectedItem.cnt ? this.selectedItem.cnt++ : this.selectedItem.cnt = 1;
 
-				let cartItem=_.find(this.cart.items, function (i) {
-					return (item._id==i._id)&&!i.sku;
+				let cartItem = _.find(this.cart.items, function (i) {
+					return (item._id == i._id) && !i.sku;
 				});
 				if (cartItem) {
 					cartItem.cnt++
@@ -1172,25 +1172,25 @@
 						cnt: 1
 					})
 				}
-				this.cart.total+=item.price*1;
+				this.cart.total += item.price * 1;
 
 				if (this.shop.tax) {
-					this.cart.tax=this.shop.tax
+					this.cart.tax = this.shop.tax
 				}
-				if (this.shop.shipping&&this.cart.total<10000) {
-					this.cart.shipping=this.shop.shipping
+				if (this.shop.shipping && this.cart.total < 10000) {
+					this.cart.shipping = this.shop.shipping
 				} else {
-					this.cart.shipping=0
+					this.cart.shipping = 0
 				}
 				this.cart.totalCnt++;
 			},
 			addCartItem: function (item, i) {
-				if (item.type!=1&&item.sku) {
+				if (item.type != 1 && item.sku) {
 					this.cates.forEach(function (cate) {
-						cate.items&&cate.items.forEach(function (i) {
-							if (i._id==item._id) {
-								i.skus&&i.skus.forEach(function (sku) {
-									if (sku.sku==item.sku) {
+						cate.items && cate.items.forEach(function (i) {
+							if (i._id == item._id) {
+								i.skus && i.skus.forEach(function (sku) {
+									if (sku.sku == item.sku) {
 										sku.cnt++
 									}
 								})
@@ -1198,81 +1198,81 @@
 						})
 					})
 				}
-				if (item.type!=1&&!item.sku) {
+				if (item.type != 1 && !item.sku) {
 					this.cates.forEach(function (cate) {
-						cate.items&&cate.items.forEach(function (i) {
-							if (i._id==item._id) {
+						cate.items && cate.items.forEach(function (i) {
+							if (i._id == item._id) {
 								i.cnt++
 							}
 						})
 					})
 				}
 
-				if (item.type==1) {
+				if (item.type == 1) {
 					this.cates.forEach(function (cate) {
-						cate.items&&cate.items.forEach(function (i) {
-							if (i._id==item._id) {
+						cate.items && cate.items.forEach(function (i) {
+							if (i._id == item._id) {
 								i.type1Cnt++
 							}
 						})
 					})
 				}
-				let cartItem=this.cart.items[i];
+				let cartItem = this.cart.items[i];
 				if (cartItem) {
 					cartItem.cnt++
 				}
-				this.cart.total+=item.price*1;
-				if (this.shop.shipping&&this.cart.total<10000) {
-					this.cart.shipping=this.shop.shipping
+				this.cart.total += item.price * 1;
+				if (this.shop.shipping && this.cart.total < 10000) {
+					this.cart.shipping = this.shop.shipping
 				} else {
-					this.cart.shipping=0
+					this.cart.shipping = 0
 				}
 				this.cart.totalCnt++;
 			},
 
 
 			subItem: function (item) {
-				if (this.selectedItem.cnt==0) {
+				if (this.selectedItem.cnt == 0) {
 					return
 				}
 				this.selectedItem.cnt--;
-				let cartItem=_.find(this.cart.items, function (i) {
-					return item._id==i._id&&!i.sku;
+				let cartItem = _.find(this.cart.items, function (i) {
+					return item._id == i._id && !i.sku;
 				});
 				if (cartItem) {
 					cartItem.cnt--
 				}
-				this.cart.items=this.cart.items.filter((i) => i.cnt>0);
-				this.cart.total-=item.price
-				if (this.shop.shipping&&this.cart.total<10000) {
-					this.cart.shipping=this.shop.shipping
+				this.cart.items = this.cart.items.filter((i) => i.cnt > 0);
+				this.cart.total -= item.price
+				if (this.shop.shipping && this.cart.total < 10000) {
+					this.cart.shipping = this.shop.shipping
 				} else {
-					this.cart.shipping=0
+					this.cart.shipping = 0
 				}
 				this.cart.totalCnt--;
 			},
 			changeCartItem: function () {
-				this.cart.items=this.cart.items.filter((i) => i.cnt>0);
-				this.cart.totalCnt=0
-				this.cart.total=0
+				this.cart.items = this.cart.items.filter((i) => i.cnt > 0);
+				this.cart.totalCnt = 0
+				this.cart.total = 0
 				for (let item of this.cart.items) {
-					this.cart.totalCnt+=item.cnt*1;
-					this.cart.total+=item.price*item.cnt;
+					this.cart.totalCnt += item.cnt * 1;
+					this.cart.total += item.price * item.cnt;
 				}
 
-				if (this.shop.shipping&&this.cart.total<10000) {
-					this.cart.shipping=this.shop.shipping
+				if (this.shop.shipping && this.cart.total < 10000) {
+					this.cart.shipping = this.shop.shipping
 				} else {
-					this.cart.shipping=0
+					this.cart.shipping = 0
 				}
 			},
 			subCartItem: function (item, i) {
-				if (item.type!=1&&item.sku) {
+				if (item.type != 1 && item.sku) {
 					this.cates.forEach(function (cate) {
-						cate.items&&cate.items.forEach(function (i) {
-							if (i._id==item._id) {
-								i.skus&&i.skus.forEach(function (sku) {
-									if (sku.sku==item.sku) {
+						cate.items && cate.items.forEach(function (i) {
+							if (i._id == item._id) {
+								i.skus && i.skus.forEach(function (sku) {
+									if (sku.sku == item.sku) {
 										sku.cnt--
 									}
 								})
@@ -1280,34 +1280,34 @@
 						})
 					})
 				}
-				if (item.type!=1&&!item.sku) {
+				if (item.type != 1 && !item.sku) {
 					this.cates.forEach(function (cate) {
-						cate.items&&cate.items.forEach(function (i) {
-							if (i._id==item._id) {
+						cate.items && cate.items.forEach(function (i) {
+							if (i._id == item._id) {
 								i.cnt--
 							}
 						})
 					})
 				}
-				if (item.type==1) {
+				if (item.type == 1) {
 					this.cates.forEach(function (cate) {
-						cate.items&&cate.items.forEach(function (i) {
-							if (i._id==item._id) {
+						cate.items && cate.items.forEach(function (i) {
+							if (i._id == item._id) {
 								i.type1Cnt--
 							}
 						})
 					})
 				}
-				let cartItem=this.cart.items[i];
+				let cartItem = this.cart.items[i];
 				if (cartItem) {
 					cartItem.cnt--
 				}
-				this.cart.items=this.cart.items.filter((i) => i.cnt>0);
-				this.cart.total-=item.price
-				if (this.shop.shipping&&this.cart.total<10000) {
-					this.cart.shipping=this.shop.shipping
+				this.cart.items = this.cart.items.filter((i) => i.cnt > 0);
+				this.cart.total -= item.price
+				if (this.shop.shipping && this.cart.total < 10000) {
+					this.cart.shipping = this.shop.shipping
 				} else {
-					this.cart.shipping=0
+					this.cart.shipping = 0
 				}
 				this.cart.totalCnt--;
 			},
@@ -1316,36 +1316,36 @@
 			},
 			showCart: function () {
 				if (this.isShowCart) {
-					return this.isShowCart=false;
+					return this.isShowCart = false;
 				}
-				this.selected=false;
+				this.selected = false;
 
-				this.isShowCart=true;
+				this.isShowCart = true;
 			},
 			hideCart: function () {
-				this.isShowCart=false;
+				this.isShowCart = false;
 			},
 			showConfirm: function () {
-				this.isShowConfirm=true;
-				this.selected=false;
-				this.isShowCart=false;
+				this.isShowConfirm = true;
+				this.selected = false;
+				this.isShowCart = false;
 			},
 			hideConfirm: function () {
-				this.isShowConfirm=false;
+				this.isShowConfirm = false;
 			},
 			changeItemMessage: function (e) {
-				var self=this;
-				var cartItem=_.find(this.cart.items, function (i) {
-					return i._id==self.selectedItem._id;
+				var self = this;
+				var cartItem = _.find(this.cart.items, function (i) {
+					return i._id == self.selectedItem._id;
 				});
 				if (cartItem) {
-					cartItem.message=e.target.value;
+					cartItem.message = e.target.value;
 				}
 			},
 			submitOrder: function () {
-				var self=this;
+				var self = this;
 				if (this.qrcode) {
-					this.cart.qrNo=this.qrcode.qrNo;
+					this.cart.qrNo = this.qrcode.qrNo;
 				}
 				if (!confirm('確認して注文する')) {
 					return;
@@ -1357,50 +1357,50 @@
 						})
 					}
 					self.clearCart();
-					self.isShowConfirm=false;
+					self.isShowConfirm = false;
 					toast.success({ message: '[%=__("成功")%]' });
 					// self.getOrders()
-					location.href=location.href+'&'+new Date().getTime()+'=1';
+					location.href = location.href + '&' + new Date().getTime() + '=1';
 
 				})
 			},
 			showOrders: function () {
-				this.isShowOrders=!this.isShowOrders;
+				this.isShowOrders = !this.isShowOrders;
 			},
 			hideOrders: function () {
-				this.isShowOrders=false;
+				this.isShowOrders = false;
 			},
 			showQr: function () {
-				this.isShowQr=!this.isShowQr;
+				this.isShowQr = !this.isShowQr;
 			},
 			hideQr: function () {
-				this.isShowQr=false;
+				this.isShowQr = false;
 			},
 
 			showIntro: function () {
-				this.isShowIntro=!this.isShowIntro;
+				this.isShowIntro = !this.isShowIntro;
 			},
 			hideIntro: function () {
-				this.isShowIntro=false;
+				this.isShowIntro = false;
 			},
 			countItem: function (item) {
 				// console.log(item);
-				var sum=item.cnt||0;
+				var sum = item.cnt || 0;
 				if (!item.skus) {
 					console.log(sum)
 					return sum
 				}
 
 				item.skus.forEach((sku) => {
-					if (sku.cnt) sum+=sku.cnt||0
+					if (sku.cnt) sum += sku.cnt || 0
 				})
 				return sum;
 			},
 			showSearch: function () {
-				this.searchFlag=true;
+				this.searchFlag = true;
 			},
 			cancelSearch: function () {
-				this.searchFlag=false;
+				this.searchFlag = false;
 			}
 		},
 		filters: {
@@ -1411,9 +1411,9 @@
 				if (!url) {
 					return ''
 				}
-				url=url+'?w=100&h=100&c=true&q=70';
+				url = url + '?w=100&h=100&c=true&q=70';
 				if (!url.startsWith('http')) {
-					url='[%=config.cdnUrl%]'+url
+					url = '[%=config.cdnUrl%]' + url
 				}
 				return url;
 			},
@@ -1421,8 +1421,8 @@
 				return html.replace(/\n/g, '<br/>')
 			},
 			currency: function (num) {
-				if (typeof (num)=='string') {
-					num=num.replace(',', '')
+				if (typeof (num) == 'string') {
+					num = num.replace(',', '')
 				}
 				if (isNaN(num)) {
 					return '';
@@ -1430,9 +1430,9 @@
 				return numeral(num).format('$0,0[.]00')
 			},
 			ordersSum: function (orders) {
-				var sum=0;
+				var sum = 0;
 				orders.forEach(function (order) {
-					sum+=order.total;
+					sum += order.total;
 				})
 				return sum;
 			},
@@ -1440,20 +1440,20 @@
 				return text.replace(/\n/g, '<br/>');
 			},
 			timestr: function (str) {
-				var d=new Date(str)
-				if (d&&d.toLocaleString) {
+				var d = new Date(str)
+				if (d && d.toLocaleString) {
 					return d.toLocaleString()
 				}
 			},
 			itemcnt: function (item) {
-				var sum=item.cnt||0;
+				var sum = item.cnt || 0;
 				if (!item.skus) {
 					return sum
 				}
 
 				item.skus.forEach((sku) => {
 
-					if (sku.cnt) sum+=sku.cnt||0
+					if (sku.cnt) sum += sku.cnt || 0
 				})
 				return sum;
 			},
