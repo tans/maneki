@@ -37,7 +37,7 @@
 			v-if="!searchstring ||(searchstring && (qrcode.name.indexOf(searchstring)>=0))">
 
 			<div class="col-span-1">
-				<a v-bind:href="'<%=config.homeUrl%>client/shop/'+qrcode.shopid+'?qrNo='+qrcode.qrNo" target="_blank"
+				<a v-bind:href="'[%=config.homeUrl%]client/shop/'+qrcode.shopid+'?qrNo='+qrcode.qrNo" target="_blank"
 					class="link mb-1 block">
 					{{qrcode.qrNo}}
 				</a>
@@ -50,28 +50,28 @@
 					<span class="badge badge-warning ml-2" v-if="qrcode.waiting==2">拒否</span>
 				</div>
 				<div v-if="qrcode.parentid" class="text-gray-500 mb-1">
-					<%=__('上位')%> : {{qrcode.parentid|qrname}}
+					[%=__('上位')%] : {{qrcode.parentid|qrname}}
 				</div>
 				<div v-if="qrcode.dandang" class="text-gray-500 mb-1">
-					<%=__('営業担当')%> : {{qrcode.dandang}}
+					[%=__('営業担当')%] : {{qrcode.dandang}}
 				</div>
 				<div v-if="qrcode.email" class="text-gray-500 mb-1">
-					<%=__('メール')%> : {{qrcode.email}}
+					[%=__('メール')%] : {{qrcode.email}}
 				</div>
 				<div v-if="qrcode.address" class="text-gray-500 mb-1">
-					<%=__('住所')%> : {{qrcode.address}}
+					[%=__('住所')%] : {{qrcode.address}}
 				</div>
 				<div v-if="qrcode.tel" class="text-gray-500 mb-1">
-					<%=__('TEL')%> : {{qrcode.tel}}
+					[%=__('TEL')%] : {{qrcode.tel}}
 				</div>
 				<div v-if="qrcode.fax" class="text-gray-500 mb-1">
-					<%=__('FAX')%> : {{qrcode.fax}}
+					[%=__('FAX')%] : {{qrcode.fax}}
 				</div>
 				<div v-if="qrcode.role" class="text-gray-500 mb-1">
-					<%=__('キャラ')%> : {{qrcode.role}}
+					[%=__('キャラ')%] : {{qrcode.role}}
 				</div>
 				<div v-if="qrcode.code" class="text-gray-500 mb-1">
-					<%=__('コード')%> : {{qrcode.code}}
+					[%=__('コード')%] : {{qrcode.code}}
 				</div>
 			</div>
 
@@ -112,7 +112,7 @@
 			<div class="form-control">
 				<label class="label">
 					<span class="label-text">
-						<%=__('営業担当')%>
+						[%=__('営業担当')%]
 					</span>
 				</label>
 				<input class="input input-bordered w-full" type="text" v-model="currentQRCode.dandang" />
@@ -121,7 +121,7 @@
 			<div class="form-control">
 				<label class="label">
 					<span class="label-text">
-						<%=__('メール')%>
+						[%=__('メール')%]
 					</span>
 				</label>
 				<input class="input input-bordered w-full" type="text" v-model="currentQRCode.email" />
@@ -130,7 +130,7 @@
 			<div class="form-control">
 				<label class="label">
 					<span class="label-text">
-						<%=__('コード')%>
+						[%=__('コード')%]
 					</span>
 				</label>
 				<input class="input input-bordered w-full" type="text" v-model="currentQRCode.code" />
@@ -146,7 +146,7 @@
 			<div class="form-control">
 				<label class="label">
 					<span class="label-text">
-						<%=__('住所')%>
+						[%=__('住所')%]
 					</span>
 				</label>
 				<input class="input input-bordered w-full" type="text" v-model="currentQRCode.address" />
@@ -155,7 +155,7 @@
 			<div class="form-control">
 				<label class="label">
 					<span class="label-text">
-						<%=__('TEL')%>
+						[%=__('TEL')%]
 					</span>
 				</label>
 				<input class="input input-bordered w-full" type="text" v-model="currentQRCode.tel" />
@@ -164,7 +164,7 @@
 			<div class="form-control">
 				<label class="label">
 					<span class="label-text">
-						<%=__('FAX')%>
+						[%=__('FAX')%]
 					</span>
 				</label>
 				<input class="input input-bordered w-full" type="text" v-model="currentQRCode.fax" />
@@ -173,7 +173,7 @@
 			<div class="form-control">
 				<label class="label">
 					<span class="label-text">
-						<%=__('キャラ')%>
+						[%=__('キャラ')%]
 					</span>
 				</label>
 				<input class="input input-bordered w-full" type="text" v-model="currentQRCode.role" />
@@ -192,7 +192,7 @@
 			<div class="form-control">
 				<label class="label">
 					<span class="label-text">
-						<%=__('割引')%>
+						[%=__('割引')%]
 					</span>
 				</label>
 				<div class="flex items-center gap-2">
@@ -204,28 +204,28 @@
 
 		<div class="flex justify-center gap-4 mt-8">
 			<button v-if="currentQRCode._id" class="btn btn-error btn-sm" @click="deleteQRCode">
-				<%=__('删除')%>
+				[%=__('删除')%]
 			</button>
 			<button v-if="currentQRCode.waiting" class="btn btn-primary btn-sm" @click="approveQRCode">
-				<%=__('承認')%>
+				[%=__('承認')%]
 			</button>
 			<button v-if="!currentQRCode.waiting" class="btn btn-warning btn-sm" @click="rejectQRCode">
-				<%=__('拒否')%>
+				[%=__('拒否')%]
 			</button>
 			<button class="btn btn-primary btn-sm" @click="saveQRCode">
-				<%=__('保存')%>
+				[%=__('保存')%]
 			</button>
 		</div>
 	</div>
 </div>
 
 <script>
-	window.qrcodes= <%&JSON.stringify(qrcodes)%>;
+	window.qrcodes= [%&JSON.stringify(qrcodes)%];
 	var app=new Vue({
 		el: '#app',
 		data: function () {
 			return {
-				qrcodes: <%&JSON.stringify(qrcodes)%>,
+				qrcodes: [%&JSON.stringify(qrcodes)%],
 				currentQRCode: {},
 				isEditMode: false,
 				searchstring: ""
@@ -259,11 +259,11 @@
 				if (!confirm("削除の確認？")) {
 					return;
 				};
-				request.post('<%=config.homeUrl%>api/shop/<%=shop._id%>/qrcode/remove', {
+				request.post('[%=config.homeUrl%]api/shop/[%=shop._id%]/qrcode/remove', {
 					qrcode: this.currentQRCode
 				}).then(function () {
 					toast.success({
-						message: "<%=__('成功')%>"
+						message: "[%=__('成功')%]"
 					});
 					location.reload();
 				});
@@ -278,11 +278,11 @@
 				if (!this.currentQRCode.qrNo) {
 					return alert("番号が必要です");
 				}
-				request.post('<%=config.homeUrl%>api/shop/<%=shop._id%>/qrcode', {
+				request.post('[%=config.homeUrl%]api/shop/[%=shop._id%]/qrcode', {
 					qrcode: this.currentQRCode
 				}).then(function () {
 					toast.success({
-						message: "<%=__('成功')%>"
+						message: "[%=__('成功')%]"
 					});
 					location.reload();
 				});

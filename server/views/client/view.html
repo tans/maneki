@@ -18,17 +18,17 @@
 <div id="app" class="pb4">
     <div style="background: #fafafa;border-width: 2px;" class="border-bottom">
         <div class="bold font-20 p1 flex items-center">
-            <%if(shop.logo){%>
-                <img class="mr1"  src="<%=shop.logo%>" style="width:60px;height:60px" />
-            <%}%>
-            <div style="flex:1"><%=shop.name%></div>
-            <div class="font-16"><%=qrcode.name%></div>
+            [%if(shop.logo){%]
+                <img class="mr1"  src="[%=shop.logo%]" style="width:60px;height:60px" />
+            [%}%]
+            <div style="flex:1">[%=shop.name%]</div>
+            <div class="font-16">[%=qrcode.name%]</div>
         </div>
         <div class="p1 bold" >
-            <div v-if="shop.tel" class="font-13 pt1"><%=__('联系电话')%> :<%=shop.tel%></div>
-            <div v-if="shop.address" class="font-13 pt1"><%=__('店铺地址')%>: <%=shop.address%></div>
+            <div v-if="shop.tel" class="font-13 pt1">[%=__('联系电话')%] :[%=shop.tel%]</div>
+            <div v-if="shop.address" class="font-13 pt1">[%=__('店铺地址')%]: [%=shop.address%]</div>
             <div v-if="shop.desc" class="font-13 pt1 flex">
-                <div class="nowrap"><%=__('公告')%> :</div>
+                <div class="nowrap">[%=__('公告')%] :</div>
                 <div v-html="shop.desc"></div>
             </div>
         </div>
@@ -109,16 +109,16 @@
 </div>
 
 <script>
-    var shopid = '<%=shop._id%>';
+    var shopid = '[%=shop._id%]';
     numeral.locale('ja');
     var app = new Vue({
         el: "#app",
         data: function() {
             return {
-                shop: <%-JSON.stringify(shop)%>,
-                menu: <%-JSON.stringify(menu)%>,
-                qrcode: <%-JSON.stringify(qrcode)%>,
-                t: <%-JSON.stringify(t)%>,
+                shop: [%-JSON.stringify(shop)%],
+                menu: [%-JSON.stringify(menu)%],
+                qrcode: [%-JSON.stringify(qrcode)%],
+                t: [%-JSON.stringify(t)%],
                 orders:[],
                 selected: false,
                 isShowCart: false,
@@ -136,7 +136,7 @@
             var that = this;
             setInterval(function(){
                 if(that.shop.mode == 1 && that.qrcode){
-                    axios.post('<%=config.homeUrl%>client/qr/'+that.qrcode.qrNo+'/live', {shopid: shopid,t: that.t}).then(function(res){
+                    axios.post('[%=config.homeUrl%]client/qr/'+that.qrcode.qrNo+'/live', {shopid: shopid,t: that.t}).then(function(res){
                         if(res.data.content.t =='fail'){
                             that.isOrderable = false;
                         }
@@ -151,7 +151,7 @@
             clearCart: function(){
                 this.cart = {
                     items:[],
-                    shopid: '<%=shop._id%>',
+                    shopid: '[%=shop._id%]',
                     total: 0,
                     totalCnt:0,
                     message:''
@@ -173,7 +173,7 @@
             },
             getOrders:function(){
                 var self = this;
-                request.post('<%=config.homeUrl%>api/order/uuid/recent', {shopid: shopid,uuid: '<%=uuid%>'}).then(function(res){
+                request.post('[%=config.homeUrl%]api/order/uuid/recent', {shopid: shopid,uuid: '[%=uuid%]'}).then(function(res){
                     self.orders = res.content.orders
                 })
             },
@@ -304,10 +304,10 @@
 
                     this.cart.qrNo = this.qrcode.qrNo;
                 }
-                request.post('<%=config.homeUrl%>api/order/submit', this.cart).then(function(res){
+                request.post('[%=config.homeUrl%]api/order/submit', this.cart).then(function(res){
                     self.clearCart();
                     self.isShowConfirm = false;
-                    toast.success({message:'<%=__("成功")%>'});
+                    toast.success({message:'[%=__("成功")%]'});
                     self.getOrders()
 
                 })
@@ -334,7 +334,7 @@
             thumbnail: function(url){
                 url = url.replace('.', '_thumbnail.');
                 if(!url.startsWith('http')){
-                    url = '<%=config.cdnUrl%>'+ url
+                    url = '[%=config.cdnUrl%]'+ url
                 }
                 return url;
             },

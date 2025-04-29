@@ -1,19 +1,19 @@
-<%- include('../includes/photo_selector'); -%> <%- include('../includes/item_selector'); -%>
-		<script src="<%=config.homeUrl%>js/Sortable.min.js"></script>
-		<script src="<%=config.homeUrl%>js/vuedraggable.umd.min.js"></script>
+[%- include('../includes/photo_selector'); -%] [%- include('../includes/item_selector'); -%]
+		<script src="[%=config.homeUrl%]js/Sortable.min.js"></script>
+		<script src="[%=config.homeUrl%]js/vuedraggable.umd.min.js"></script>
 
 		<div id="app" class="max-w-full" v-cloak>
 			<div class="flex justify-between items-center p-2">
 				<!-- <a v-if="shop.stockStatus==1" class="font-bold underline mx-2"
-					href="<%=config.homeUrl%>mine/items_stock">在庫を同期</a> -->
+					href="[%=config.homeUrl%]mine/items_stock">在庫を同期</a> -->
 				<div class="text-lg font-bold">アイテム管理</div>
-				<a class="font-bold underline" href="<%=config.homeUrl%>mine/items_csv">インポート/エクスポート</a>
+				<a class="font-bold underline" href="[%=config.homeUrl%]mine/items_csv">インポート/エクスポート</a>
 			</div>
 
 			<div class="flex p-2">
 				<div class="flex-1">
 					<a class="btn btn-primary btn-sm mr-2" href="cates">カテゴリ管理</a>
-					<a v-if="cates.length" class="btn btn-primary btn-sm mr-4" href="<%=config.homeUrl%>mine/item/new">
+					<a v-if="cates.length" class="btn btn-primary btn-sm mr-4" href="[%=config.homeUrl%]mine/item/new">
 						アイテムを追加
 					</a>
 					<a class="btn btn-accent btn-sm mr-2" href="item_define">商品仕様</a>
@@ -64,18 +64,18 @@
 			</div>
 		</div>
 
-		<script src="<%=config.homeUrl%>js/vue-lazyload.js"></script>
+		<script src="[%=config.homeUrl%]js/vue-lazyload.js"></script>
 		<script>
 			Vue.use(VueLazyload);
 
 			Vue.filter('cdn', function (url) {
 				if (!url.startsWith('http')) {
-					url='<%=config.cdnUrl%>'+url
+					url='[%=config.cdnUrl%]'+url
 				}
 				return url;
 			})
 
-			var shopid='<%=shop._id%>';
+			var shopid='[%=shop._id%]';
 			var app=new Vue({
 				el: "#app",
 				data: function () {
@@ -97,7 +97,7 @@
 						cates: [],
 						cate_obj: {},
 						items: items,
-						shop: <%&JSON.stringify(shop)%>,
+						shop: [%&JSON.stringify(shop)%],
 						searchWord: '',
 						searchCateid: '',
 					};
@@ -118,13 +118,13 @@
 						if (!url) return '';
 						url=url+'?w=100&h=100&c=true&q=70';
 						if (!url.startsWith('http')) {
-							url='<%=config.cdnUrl%>'+url
+							url='[%=config.cdnUrl%]'+url
 						}
 						return url;
 					},
 					cdn: function (url) {
 						if (!url.startsWith('http')) {
-							url='<%=config.cdnUrl%>'+url
+							url='[%=config.cdnUrl%]'+url
 						}
 						return url;
 					},
@@ -159,21 +159,21 @@
 						if (!url) return '';
 						url=url+'?w=100&h=100&c=true&q=70';
 						if (!url.startsWith('http')) {
-							url='<%=config.cdnUrl%>'+url
+							url='[%=config.cdnUrl%]'+url
 						}
 						return url;
 					},
 					refresh: async function (cate) {
 						var self=this;
 
-						request.get('<%=config.homeUrl%>api/shop/'+shopid+'/cates').then(function (data) {
+						request.get('[%=config.homeUrl%]api/shop/'+shopid+'/cates').then(function (data) {
 							self.cates=data.content.cates;
 							for (let cate of self.cates) {
 								self.cate_obj[cate._id]=cate;
 							}
 						});
 
-						let { content: { items } }=await request.post('<%=config.homeUrl%>api/shop/'+shopid+'/items')
+						let { content: { items } }=await request.post('[%=config.homeUrl%]api/shop/'+shopid+'/items')
 
 						self.items=items;
 						localStorage.setItem(shopid+'.items', JSON.stringify(items));
@@ -189,7 +189,7 @@
 					removeItem: function (item) {
 						var self=this;
 						if (!confirm("削除の確認？")) return;
-						request.post('<%=config.homeUrl%>api/shop/'+shopid+'/removeitem', { item: { _id: item._id } }).then(function (res) {
+						request.post('[%=config.homeUrl%]api/shop/'+shopid+'/removeitem', { item: { _id: item._id } }).then(function (res) {
 							self.cancelItem();
 							self.refresh();
 						})
@@ -197,7 +197,7 @@
 					copyItem: function (item) {
 						var self=this;
 						if (!confirm("["+item.name+"] コピーの確認？")) return;
-						request.post("<%=config.homeUrl%>api/shop/"+shopid+"/copyitem", {
+						request.post("[%=config.homeUrl%]api/shop/"+shopid+"/copyitem", {
 							itemid: item._id,
 						}).then(function (res) {
 							self.cancelItem();
@@ -207,7 +207,7 @@
 					itemMove: function () {
 						var self=this;
 						let cate=this.selectedCate;
-						request.post('<%=config.homeUrl%>api/shop/'+shopid+'/sortitem', {
+						request.post('[%=config.homeUrl%]api/shop/'+shopid+'/sortitem', {
 							cateid: cate._id,
 							sorts: this.items.map((c) => c._id)
 						}).then(function (res) {

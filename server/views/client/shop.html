@@ -1,6 +1,6 @@
 <style>
 	html {
-		font-size: <%=shop.fontsize||14%>px;
+		font-size: [%=shop.fontsize||14%]px;
 	}
 
 	.disabled {
@@ -14,15 +14,15 @@
 	}
 
 	.color {
-		color: <%=shop.color%>;
+		color: [%=shop.color%];
 	}
 
 	.bg-color {
-		background-color: <%=shop.color || "#777" %>;
+		background-color: [%=shop.color || "#777" %];
 	}
 
 	.border-color {
-		border-color: <%=shop.color%>;
+		border-color: [%=shop.color%];
 	}
 
 	.category-a {
@@ -55,7 +55,7 @@
 					戻る
 				</button>
 			</div>
-			<!--     <div class="pl1"><%=__('分类')%>: </div>
+			<!--     <div class="pl1">[%=__('分类')%]: </div>
             <select class="m1" v-model="selectedCate" @change="quickNav" >
                 <option v-bind:value="cate._id ">{{cate.name}}</option>
             </select> -->
@@ -73,27 +73,27 @@
 	<div class="mt-[45px]" v-else>
 		<div v-if="!isShowConfirm" class="bg-base-100 mx-2 rounded-lg shadow-md">
 			<div class="p-2 flex items-center font-bold text-sm">
-				<%if(shop.logo){%>
-					<img class="mr-4 rounded-lg w-[80px] h-[80px]" src="<%=shop.logo%>" />
-					<%}%>
+				[%if(shop.logo){%]
+					<img class="mr-4 rounded-lg w-[80px] h-[80px]" src="[%=shop.logo%]" />
+					[%}%]
 						<div class="flex-1">
-							<%=shop.name%>
+							[%=shop.name%]
 						</div>
 						<div class="p-4 text-error font-bold text-sm">
 							{{shop.status==-1?'休業中':''}}
 						</div>
 						<div class="flex items-center justify-end gap-2">
 							<a v-if="shop.facebook" v-bind:href="shop.facebook">
-								<img src="<%=config.cdnUrl%>/img/socail/facebook.png" class="w-6" />
+								<img src="[%=config.cdnUrl%]/img/socail/facebook.png" class="w-6" />
 							</a>
 							<a v-if="shop.instagram" v-bind:href="shop.instagram">
-								<img src="<%=config.cdnUrl%>/img/socail/instagram.webp" class="w-6" />
+								<img src="[%=config.cdnUrl%]/img/socail/instagram.webp" class="w-6" />
 							</a>
 							<a v-if="shop.twitter" v-bind:href="shop.twitter">
-								<img src="<%=config.cdnUrl%>/img/socail/twitter.png" class="w-6" />
+								<img src="[%=config.cdnUrl%]/img/socail/twitter.png" class="w-6" />
 							</a>
 							<a v-if="shop.site" v-bind:href="shop.site">
-								<img src="<%=config.cdnUrl%>/img/socail/web.png" class="w-6" />
+								<img src="[%=config.cdnUrl%]/img/socail/web.png" class="w-6" />
 							</a>
 						</div>
 			</div>
@@ -106,7 +106,7 @@
 			</ul>
 
 			<div v-if="qrcode.name" class="p-2 text-xs font-bold">
-				得意先: <%=qrcode.name%>様
+				得意先: [%=qrcode.name%]様
 			</div>
 
 
@@ -115,13 +115,13 @@
 			<div class="z-10 bg-base-100">
 				<div class="p-2 font-bold">
 					<div v-if="shop.tel" class="text-xs pt-2 font-bold">
-						<%=__('联系电话')%> :<%=shop.tel%>
+						[%=__('联系电话')%] :[%=shop.tel%]
 					</div>
 					<div v-if="shop.fax" class="text-xs pt-2 font-bold">
-						<%=__('FAX')%>: <%=shop.fax%>
+						[%=__('FAX')%]: [%=shop.fax%]
 					</div>
 					<div v-if="shop.address" class="text-xs pt-2 font-bold">
-						<%=__('店铺地址')%>: <%=shop.address%>
+						[%=__('店铺地址')%]: [%=shop.address%]
 					</div>
 					<div v-if="shop.desc" class="text-xs pt-4 font-bold">
 						<div
@@ -164,16 +164,16 @@
 	</div>
 	<div v-show="isShowQr" class="fixed left-0 right-0 p-2 z-20 bg-white" style="top: 0px">
 		<div v-if="qrcode.name" class="text-sm pt-2 bold">
-			<%=__('得意先名')%> :<%=qrcode.name%>様
+			[%=__('得意先名')%] :[%=qrcode.name%]様
 		</div>
 		<div v-if="qrcode.email" class="text-sm pt-2 bold">
-			<%=__('メール')%> :<%=qrcode.email%>
+			[%=__('メール')%] :[%=qrcode.email%]
 		</div>
 		<div v-if="qrcode.tel" class="text-sm pt-2 bold">
-			<%=__('TEL')%>: <%=qrcode.tel%>
+			[%=__('TEL')%]: [%=qrcode.tel%]
 		</div>
 		<div v-if="qrcode.fax" class="text-sm pt-2 bold">
-			<%=__('FAX')%>: <%=qrcode.f%>
+			[%=__('FAX')%]: [%=qrcode.f%]
 		</div>
 	</div>
 
@@ -555,7 +555,7 @@
 				<div class="border-b border-base-300 py-2 flex items-center justify-between">
 					<button @click="hideConfirm" class="btn btn-sm btn-outline">戻る</button>
 					<h3 class="font-bold text-lg">
-						<%=__('订单详情')%>
+						[%=__('订单详情')%]
 					</h3>
 					<button @click="clearCart" class="btn btn-sm btn-outline">カートを空にする</button>
 				</div>
@@ -577,7 +577,7 @@
 
 				<div class="flex items-center font-bold">
 					<div class="flex-1 text-right p-2">
-						<%=__('合计')%>:
+						[%=__('合计')%]:
 					</div>
 					<div>{{cart.total*1 + cart.shipping*1 + (cart.tax?cart.total* cart.tax/100:0) | currency}}</div>
 				</div>
@@ -662,13 +662,13 @@
 
 				<div class="text-center space-y-2">
 					<p>{{shop.tips}}</p>
-					<textarea v-model="cart.message" placeholder="<%=__('留言')%>"
+					<textarea v-model="cart.message" placeholder="[%=__('留言')%]"
 						class="textarea textarea-bordered w-full" rows="2"></textarea>
 
 					<div class="flex gap-4">
 						<button @click="hideConfirm" class="btn btn-outline flex-1">戻る</button>
 						<button @click="submitOrder" class="btn btn-primary flex-1">
-							<%=__('确认下单')%>
+							[%=__('确认下单')%]
 						</button>
 					</div>
 				</div>
@@ -678,7 +678,7 @@
 
 	<!-- 我的订单 -->
 	<!-- <div class="fixed z1" style="left:8px; bottom:60px;">
-        <div class="btn btn--white btn--s" @click="showOrders"><%=__('我的订单')%>(<span class="red bold">{{orders.length}}</span>)
+        <div class="btn btn--white btn--s" @click="showOrders">[%=__('我的订单')%](<span class="red bold">{{orders.length}}</span>)
         </div>
     </div> -->
 	<div v-show="isShowOrders" @click="hideOrders" class="fixed inset-0 z-10 bg-black opacity-50"></div>
@@ -699,7 +699,7 @@
 					</button>
 				</div>
 
-				<a v-bind:href="'<%=config.homeUrl%>client/order/'+order._id" v-for="item in order.items"
+				<a v-bind:href="'[%=config.homeUrl%]client/order/'+order._id" v-for="item in order.items"
 					class="block text-gray-600">
 					<div class="flex justify-between">
 						<div>{{item.name}}</div>
@@ -720,7 +720,7 @@
 
 				<div class="flex justify-between font-bold mt-2">
 					<div class="text-right px-2">
-						<%=__('合计')%>:
+						[%=__('合计')%]:
 					</div>
 					<div>
 						{{order.total*1 + (order.shipping||0) + (order.tax?order.tax*order.total/100:0) | currency}}
@@ -732,12 +732,12 @@
 		</div>
 
 		<div v-if="orders.length==0" class="p-4 text-center text-gray-500">
-			<%=__('没有数据')%>
+			[%=__('没有数据')%]
 		</div>
 	</div>
 
 	<div class="my-8 p-4 text-center text-sm text-gray-400">
-		<a href="<%=config.cdnUrl%>/client/page/personal" class="link link-hover">個人情報の取り扱いについて</a>
+		<a href="[%=config.cdnUrl%]/client/page/personal" class="link link-hover">個人情報の取り扱いについて</a>
 	</div>
 
 	<div class="my-8 p-4 text-center text-sm text-gray-400">
@@ -745,9 +745,9 @@
 	</div>
 </div>
 
-<link rel="stylesheet" href="<%=config.cdnUrl%>/lib/gallery/baguetteBox.min.css" />
-<script src="<%=config.cdnUrl%>/lib/gallery/baguetteBox.min.js"></script>
-<script src="<%=config.cdnUrl%>/js/vue-lazyload.js"></script>
+<link rel="stylesheet" href="[%=config.cdnUrl%]/lib/gallery/baguetteBox.min.css" />
+<script src="[%=config.cdnUrl%]/lib/gallery/baguetteBox.min.js"></script>
+<script src="[%=config.cdnUrl%]/js/vue-lazyload.js"></script>
 <script type="text/javascript" src="https://unpkg.com/jquery@3.6.0/dist/jquery.min.js"></script>
 <script type="module">
 	import KenAll from "https://unpkg.com/ken-all@0.4.0/esm/index.js";
@@ -768,11 +768,11 @@
 	Vue.filter('cdn', function (url) {
 		url+='?w=480'
 		if (!url.startsWith('http')) {
-			url='<%=config.cdnUrl%>'+url
+			url='[%=config.cdnUrl%]'+url
 		}
 		return url.replace('/photo/', '/photo/');
 	})
-	var shopid='<%=shop._id%>';
+	var shopid='[%=shop._id%]';
 	numeral.locale('ja');
 
 	var app=new Vue({
@@ -784,7 +784,7 @@
 			} else {
 				cart={
 					items: [],
-					shopid: '<%=shop._id%>',
+					shopid: '[%=shop._id%]',
 					total: 0,
 					init: false,
 				}
@@ -803,14 +803,14 @@
 				displayMode: 0,
 				total: 0,
 				modalHeight: window.innerHeight-100,
-				shop: <%&JSON.stringify(shop)%> ,
-				cates: <%&JSON.stringify(cates)%>,
+				shop: [%&JSON.stringify(shop)%] ,
+				cates: [%&JSON.stringify(cates)%],
 				cate: "",
 				items: [],
 				searchItems: [],
-				qrcode: <%&JSON.stringify(qrcode)%>,
-				qrNo: '<%-JSON.stringify(qrNo)%>',
-				t: <%&JSON.stringify(t)%>,
+				qrcode: [%&JSON.stringify(qrcode)%],
+				qrNo: '[%-JSON.stringify(qrNo)%]',
+				t: [%&JSON.stringify(t)%],
 				orders: [],
 				selected: false,
 				isShowCart: false,
@@ -876,7 +876,7 @@
 			//     }
 			//     url = url.replace('.', '_thumbnail.');
 			//     if(!url.startsWith('http')){
-			//         url = '<%=config.cdnUrl%>'+ url
+			//         url = '[%=config.cdnUrl%]'+ url
 			//     }
 			//     return url;
 			// },
@@ -887,8 +887,8 @@
 				that.cate='';
 				that.searchFlag=true;
 
-				request.post('<%=config.homeUrl%>client/shop/<%=shop._id%>/search', {
-					qrNo: '<%=qrNo%>',
+				request.post('[%=config.homeUrl%]client/shop/[%=shop._id%]/search', {
+					qrNo: '[%=qrNo%]',
 					searchWord: this.searchWord
 				}).then(function (res) {
 					that.searchItems=res.content.items
@@ -910,7 +910,7 @@
 
 				this.childrens=childrens;
 				that.loading=true;
-				request.post('<%=config.homeUrl%>client/shop/<%=shop._id%>/cate/'+cate._id+'/items', { qrNo: '<%=qrNo%>' }).then(function (res) {
+				request.post('[%=config.homeUrl%]client/shop/[%=shop._id%]/cate/'+cate._id+'/items', { qrNo: '[%=qrNo%]' }).then(function (res) {
 					that.cate.items=res.content.items
 					that.$forceUpdate()
 					that.loading=false;
@@ -923,7 +923,7 @@
 				}
 				url=url+'?w=100&h=100&c=true&q=70';
 				if (!url.startsWith('http')) {
-					url='<%=config.cdnUrl%>'+url
+					url='[%=config.cdnUrl%]'+url
 				}
 				return url;
 			},
@@ -941,11 +941,11 @@
 			refresh: function () {
 				// var self = this;
 				// this.loading = true;
-				// axios.post('/client/shop/<%=shop._id%>/data', {
+				// axios.post('/client/shop/[%=shop._id%]/data', {
 				//     searchBand: this.searchBand,
 				//     searchKind: this.searchKind,
 				//     searchWord: this.searchWord,
-				//     qrNo: '<%-JSON.stringify(qrNo)%>',
+				//     qrNo: '[%-JSON.stringify(qrNo)%]',
 				// }).then(function (res) {
 				//     self.loading = false;
 				//     var items = res.data.content.items;
@@ -957,11 +957,11 @@
 			// loadmore: function(nextid){
 			//     var self = this;
 			//     this.loading = true;
-			//     axios.post('/client/shop/<%=shop._id%>/data', {
+			//     axios.post('/client/shop/[%=shop._id%]/data', {
 			//         searchBand:this.searchBand,
 			//         searchKind:this.searchKind,
 			//         searchWord:this.searchWord,
-			//         qrNo: '<%-JSON.stringify(qrNo)%>',
+			//         qrNo: '[%-JSON.stringify(qrNo)%]',
 			//         nextid: nextid
 			//     }).then(function(res){
 			//         self.loading = false;
@@ -982,7 +982,7 @@
 				if (!this.cart.init||force) {
 					this.cart={
 						items: [],
-						shopid: '<%=shop._id%>',
+						shopid: '[%=shop._id%]',
 						total: 0,
 						totalCnt: 0,
 						message: '',
@@ -1017,14 +1017,14 @@
 			},
 			getOrders: function () {
 				var self=this;
-				request.post('<%=config.homeUrl%>api/order/qr/recent', { shopid: shopid, qrNo: '<%=qrNo%>' }).then(function (res) {
+				request.post('[%=config.homeUrl%]api/order/qr/recent', { shopid: shopid, qrNo: '[%=qrNo%]' }).then(function (res) {
 					self.$set(self, 'orders', res.content.orders)
 				})
 			},
 			// getItems:function(){
 			//     var self = this;
 
-			//     axios.get('/client/shop/<%=shop._id%>/data?nextid='+this.items[this.items.length-1]._id+'&qrNo=<%=qrNo%>').then(function(res){
+			//     axios.get('/client/shop/[%=shop._id%]/data?nextid='+this.items[this.items.length-1]._id+'&qrNo=[%=qrNo%]').then(function(res){
 			//         var items = res.data.content.items
 
 
@@ -1350,7 +1350,7 @@
 				if (!confirm('確認して注文する')) {
 					return;
 				}
-				request.post('<%=config.homeUrl%>api/order/submit', this.cart).then(function (data) {
+				request.post('[%=config.homeUrl%]api/order/submit', this.cart).then(function (data) {
 					if (!data.status) {
 						return toast.error({
 							message: data.content
@@ -1358,7 +1358,7 @@
 					}
 					self.clearCart();
 					self.isShowConfirm=false;
-					toast.success({ message: '<%=__("成功")%>' });
+					toast.success({ message: '[%=__("成功")%]' });
 					// self.getOrders()
 					location.href=location.href+'&'+new Date().getTime()+'=1';
 
@@ -1413,7 +1413,7 @@
 				}
 				url=url+'?w=100&h=100&c=true&q=70';
 				if (!url.startsWith('http')) {
-					url='<%=config.cdnUrl%>'+url
+					url='[%=config.cdnUrl%]'+url
 				}
 				return url;
 			},

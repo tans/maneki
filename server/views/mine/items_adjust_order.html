@@ -1,5 +1,5 @@
-<script src="<%=config.homeUrl%>js/Sortable.min.js"></script>
-<script src="<%=config.homeUrl%>js/vuedraggable.umd.min.js"></script>
+<script src="[%=config.homeUrl%]js/Sortable.min.js"></script>
+<script src="[%=config.homeUrl%]js/vuedraggable.umd.min.js"></script>
 <div id="app" class="container mx-auto p-4" v-cloak>
   <div class="flex gap-4" v-if="menu.length">
     <div class="w-64">
@@ -7,7 +7,7 @@
         @change="cateMove()">
         <div v-for="(cate,index) in menu" :class="{'hidden': cate.status == 0}"
           class="flex items-center p-2 hover:bg-base-200 rounded cursor-pointer" @click="selectCate(cate)">
-          <img src="<%=config.homeUrl%>img/feather/list.svg" class="w-4 h-4 mr-2 handle" />
+          <img src="[%=config.homeUrl%]img/feather/list.svg" class="w-4 h-4 mr-2 handle" />
           <span class="font-medium">{{index+1}}. {{cate.name}} [{{cate.items?cate.items.length:0}}]</span>
         </div>
       </draggable>
@@ -19,7 +19,7 @@
           <span class="text-gray-500 font-medium mr-2">選択カテゴリー:</span>
           <span class="font-medium">{{selectedCate.name}}</span>
           <button class="btn btn-sm btn-ghost ml-auto" @click="selectCate(null)" title="選択解除">
-            <img src="<%=config.homeUrl%>img/feather/x.svg" class="w-4 h-4">
+            <img src="[%=config.homeUrl%]img/feather/x.svg" class="w-4 h-4">
           </button>
         </div>
       </div>
@@ -30,7 +30,7 @@
         <draggable v-model="cate.items" handle=".handle" @change="itemMove(cate)">
           <div :class="{'hidden': item.status == 0}" v-for="(item,index) in cate.items" v-if="!item.hide"
             class="flex items-center p-2 hover:bg-base-200 rounded">
-            <img src="<%=config.homeUrl%>img/feather/list.svg" class="w-4 h-4 mr-2 handle" />
+            <img src="[%=config.homeUrl%]img/feather/list.svg" class="w-4 h-4 mr-2 handle" />
             <div class="mr-4" v-if="item.photo">
               <img v-lazy="thumbnail(item.photo)" class="w-16 h-16 object-cover rounded" />
             </div>
@@ -45,23 +45,23 @@
     </div>
   </div>
 </div>
-<script src="<%=config.homeUrl%>js/vue-lazyload.js"></script>
+<script src="[%=config.homeUrl%]js/vue-lazyload.js"></script>
 <script>
   Vue.use(VueLazyload);
   Vue.filter('cdn', function (url) {
     if (!url.startsWith('http')) {
-      url='<%=config.cdnUrl%>'+url
+      url='[%=config.cdnUrl%]'+url
     }
     return url;
   })
-  var shopid='<%=shop._id%>';
+  var shopid='[%=shop._id%]';
   var app=new Vue({
     el: "#app",
     data: function () {
       return {
         menu: [],
         selectedCate: null,
-        shop: <%&JSON.stringify(shop)%>,
+        shop: [%&JSON.stringify(shop)%],
       };
     },
     created: async function () {
@@ -75,13 +75,13 @@
         }
         url=url+'?w=100&h=100&c=true&q=70';
         if (!url.startsWith('http')) {
-          url='<%=config.cdnUrl%>'+url
+          url='[%=config.cdnUrl%]'+url
         }
         return url;
       },
       cdn: function (url) {
         if (!url.startsWith('http')) {
-          url='<%=config.cdnUrl%>'+url
+          url='[%=config.cdnUrl%]'+url
         }
         return url;
       },
@@ -96,25 +96,25 @@
         }
         url=url+'?w=100&h=100&c=true&q=70';
         if (!url.startsWith('http')) {
-          url='<%=config.cdnUrl%>'+url
+          url='[%=config.cdnUrl%]'+url
         }
         return url;
       },
       refresh: async function (cate) {
         var self=this;
-        request.get('<%=config.homeUrl%>api/shop/'+shopid+'/allitems').then(function (data) {
+        request.get('[%=config.homeUrl%]api/shop/'+shopid+'/allitems').then(function (data) {
           self.menu=data.content.menu;
         })
       },
       itemMove: function (cate) {
         var self=this;
-        request.post('<%=config.homeUrl%>api/shop/'+shopid+'/sortitem', { cateid: cate._id, sorts: cate.items.map((c) => { return c._id }) }).then(function (res) {
+        request.post('[%=config.homeUrl%]api/shop/'+shopid+'/sortitem', { cateid: cate._id, sorts: cate.items.map((c) => { return c._id }) }).then(function (res) {
           self.refresh();
         })
       },
       cateMove: function () {
         var self=this;
-        request.post('<%=config.homeUrl%>api/shop/'+shopid+'/sortcate', { sorts: this.menu.map((c) => { return c._id }) }).then(function (res) {
+        request.post('[%=config.homeUrl%]api/shop/'+shopid+'/sortcate', { sorts: this.menu.map((c) => { return c._id }) }).then(function (res) {
           self.refresh();
         })
       }

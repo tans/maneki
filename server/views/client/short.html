@@ -11,9 +11,9 @@
 <div id="app">
     <div class="card bg-base-100 shadow-xl m-4">
         <div class="card-body items-center">
-            <img src="<%=shop.logo%>" alt="<%=shop.name%>" class="w-24 rounded-full" />
+            <img src="[%=shop.logo%]" alt="[%=shop.name%]" class="w-24 rounded-full" />
             <h2 class="card-title">
-                <%=shop.name%>
+                [%=shop.name%]
             </h2>
             <div class="prose" v-html="shop.desc.replace(/\n/g, '<br />')"></div>
         </div>
@@ -153,13 +153,13 @@
     new Vue({
         el: "#app",
         data: {
-            shop: <%-JSON.stringify(shop)%>,
+            shop: [%-JSON.stringify(shop)%],
             type: 'signin',
             showPassword: false,
             form: {
                 email: localStorage.getItem('email')||'',
                 password: localStorage.getItem('password')||'',
-                shopid: '<%=shop._id%>',
+                shopid: '[%=shop._id%]',
             },
             error: null,
             waiting: false,
@@ -170,7 +170,7 @@
             },
             signin: async function () {
                 try {
-                    let res=await axios.post('<%=config.homeUrl%>client/short/signin', this.form);
+                    let res=await axios.post('[%=config.homeUrl%]client/short/signin', this.form);
                     console.log(res.data);
                     if (res.data.status) {
                         localStorage.setItem('email', this.form.email);
@@ -178,7 +178,7 @@
                         if (res.data.content.qrcode.waiting) {
                             this.waiting=true;
                         } else {
-                            location.href='<%=config.homeUrl%>client/shop/'+this.form.shopid+'?qrNo='+res.data.content.qrcode.qrNo;
+                            location.href='[%=config.homeUrl%]client/shop/'+this.form.shopid+'?qrNo='+res.data.content.qrcode.qrNo;
                         }
                     } else {
                         toast.error({ title: res.data.content });
@@ -211,14 +211,14 @@
                         return;
                     }
 
-                    let res=await axios.post('<%=config.homeUrl%>client/short/signup', this.form);
+                    let res=await axios.post('[%=config.homeUrl%]client/short/signup', this.form);
                     if (res.data.status) {
                         localStorage.setItem('email', this.form.email);
                         localStorage.setItem('password', this.form.password);
                         if (res.data.content.qrcode.waiting) {
                             this.waiting=true;
                         } else {
-                            location.href='<%=config.homeUrl%>client/shop/'+this.form.shopid+'?qrNo='+res.data.content.qrcode.qrNo;
+                            location.href='[%=config.homeUrl%]client/shop/'+this.form.shopid+'?qrNo='+res.data.content.qrcode.qrNo;
                         }
                     }
                 } catch (err) {

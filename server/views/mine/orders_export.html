@@ -35,7 +35,7 @@
     <div class="mb-4 flex items-center">
         <div class="w-32"></div>
         <div>
-            <a v-bind:href="'<%=config.homeUrl%>mine/order/action/export?rule='+JSON.stringify(rule)"
+            <a v-bind:href="'[%=config.homeUrl%]mine/order/action/export?rule='+JSON.stringify(rule)"
                 class="btn btn-primary">エクスポート</a>
         </div>
     </div>
@@ -49,7 +49,7 @@
                 time: '',
                 qrNo: -1,
             },
-            qrs: <%&JSON.stringify(qrs)%>,
+            qrs: [%&JSON.stringify(qrs)%],
             // sum:0
         },
         created: function () {

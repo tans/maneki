@@ -32,7 +32,7 @@
                 }
                 url=url+'?w=100&h=100&c=true&q=70';
                 if (!url.startsWith('http')) {
-                    url='<%=config.cdnUrl%>'+url
+                    url='[%=config.cdnUrl%]'+url
                 }
                 return url;
             },
@@ -44,7 +44,7 @@
             },
             load: function () {
                 var that=this;
-                request.get('<%=config.homeUrl%>api/shop/<%=shop._id%>/photos').then(function (data) {
+                request.get('[%=config.homeUrl%]api/shop/[%=shop._id%]/photos').then(function (data) {
                     data.content.photos.forEach(function (p) {
                         p.selected=false;
                     })
@@ -56,7 +56,7 @@
                     return;
                 };
                 var that=this;
-                request.post('<%=config.homeUrl%>api/photo/batchremove', {
+                request.post('[%=config.homeUrl%]api/photo/batchremove', {
                     photoids: this.photos.filter((i) => i.selected).map((i) => i._id)
                 }).then(function () {
                     that.load();

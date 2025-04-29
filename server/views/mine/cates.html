@@ -1,8 +1,8 @@
-<%- include('../includes/photo_selector'); -%>
+[%- include('../includes/photo_selector'); -%]
 
-	<script src="<%=config.homeUrl%>js/Sortable.min.js"></script>
+	<script src="[%=config.homeUrl%]js/Sortable.min.js"></script>
 	<!-- CDNJS :: Vue.Draggable (https://cdnjs.com/) -->
-	<script src="<%=config.homeUrl%>js/vuedraggable.umd.min.js"></script>
+	<script src="[%=config.homeUrl%]js/vuedraggable.umd.min.js"></script>
 
 	<div id="app" v-cloak class="container mx-auto p-2">
 		<div class="flex mb-4 justify-between">
@@ -19,7 +19,7 @@
 					<div :class="{'opacity-50': cate.status == 0}"
 						class="hover:opacity-75 font-bold flex p-2 items-center cursor-pointer"
 						@click="showEditCate(cate)">
-						<img src="<%=config.homeUrl%>img/feather/list.svg" class="w-4 h-4 mr-2 handle" />
+						<img src="[%=config.homeUrl%]img/feather/list.svg" class="w-4 h-4 mr-2 handle" />
 						<div class="mr-2">
 							<img class="rounded-lg w-6 h-6" v-lazy="thumbnail(cate.photo)" />
 						</div>
@@ -34,7 +34,7 @@
 							<div :class="{'opacity-50': subcate.status == 0}"
 								class="hover:opacity-75 font-bold flex p-2 items-center cursor-pointer"
 								@click="showEditCate(subcate)">
-								<img src="<%=config.homeUrl%>img/feather/list.svg" class="w-4 h-4 mr-2 handle" />
+								<img src="[%=config.homeUrl%]img/feather/list.svg" class="w-4 h-4 mr-2 handle" />
 								<div class="mr-2">
 									<img class="rounded-lg w-6 h-6" v-lazy="thumbnail(subcate.photo)" />
 								</div>
@@ -53,7 +53,7 @@
 			<div class="modal-box">
 				<div class="flex justify-between items-center mb-4">
 					<h3 class="font-bold text-lg">
-						<%=__('分类编辑')%>
+						[%=__('分类编辑')%]
 					</h3>
 					<button class="btn btn-sm btn-circle btn-ghost" @click="closeModal">✕</button>
 				</div>
@@ -62,7 +62,7 @@
 					<div class="form-control w-full">
 						<label class="label">
 							<span class="label-text">
-								<%=__('名称')%>
+								[%=__('名称')%]
 							</span>
 						</label>
 						<input type="text" class="input input-bordered w-full" v-model="selectedCate.name" />
@@ -83,7 +83,7 @@
 					<div class="form-control w-full">
 						<label class="label">
 							<span class="label-text">
-								<%=__('写真')%>
+								[%=__('写真')%]
 							</span>
 						</label>
 						<div class="flex items-center gap-2">
@@ -103,7 +103,7 @@
 					<div class="form-control w-full">
 						<label class="label">
 							<span class="label-text">
-								<%=__('状態')%>
+								[%=__('状態')%]
 							</span>
 						</label>
 						<select class="select select-bordered w-full" v-model="selectedCate.status">
@@ -115,13 +115,13 @@
 
 				<div class="modal-action">
 					<button v-if="selectedCate._id" class="btn btn-error" @click="removeCate(selectedCate)">
-						<%=__('删除')%>
+						[%=__('删除')%]
 					</button>
 					<button v-if="!selectedCate._id" class="btn btn-primary" @click="addCate(selectedCate)">
-						<%=__('追加')%>
+						[%=__('追加')%]
 					</button>
 					<button v-if="selectedCate._id" class="btn btn-primary" @click="saveCate(selectedCate)">
-						<%=__('保存')%>
+						[%=__('保存')%]
 					</button>
 				</div>
 			</div>
@@ -132,19 +132,19 @@
 
 		Vue.filter('cdn', function (url) {
 			if (!url.startsWith('http')) {
-				url='<%=config.cdnUrl%>'+url
+				url='[%=config.cdnUrl%]'+url
 			}
 			return url;
 		})
 
 		window.cates=[];
-		var shopid='<%=shop._id%>';
+		var shopid='[%=shop._id%]';
 		var app=new Vue({
 			el: "#app",
 			data: function () {
 				return {
 					cates: [],
-					shop: <%&JSON.stringify(shop)%>,
+					shop: [%&JSON.stringify(shop)%],
 					modalHeight: window.innerHeight-100,
 					cateModal: false,
 					selectedCate: {},
@@ -171,13 +171,13 @@
 					}
 					url=url+'?w=100&h=100&c=true&q=70';
 					if (!url.startsWith('http')) {
-						url='<%=config.cdnUrl%>'+url
+						url='[%=config.cdnUrl%]'+url
 					}
 					return url;
 				},
 				cdn: function (url) {
 					if (!url.startsWith('http')) {
-						url='<%=config.cdnUrl%>'+url
+						url='[%=config.cdnUrl%]'+url
 					}
 					return url;
 				},
@@ -189,13 +189,13 @@
 					}
 					url=url+'?w=100&h=100&c=true&q=70';
 					if (!url.startsWith('http')) {
-						url='<%=config.cdnUrl%>'+url
+						url='[%=config.cdnUrl%]'+url
 					}
 					return url;
 				},
 				refresh: function () {
 					var self=this;
-					request.get('<%=config.homeUrl%>api/shop/'+shopid+'/cates').then(function (data) {
+					request.get('[%=config.homeUrl%]api/shop/'+shopid+'/cates').then(function (data) {
 						self.cates=data.content.cates;
 						window.cates=data.content.cates;
 					})
@@ -229,17 +229,17 @@
 					if (!confirm('追加の確認？')) {
 						return;
 					}
-					request.post('<%=config.homeUrl%>api/shop/'+shopid+'/addcate', { cate: cate }).then(function (res) {
+					request.post('[%=config.homeUrl%]api/shop/'+shopid+'/addcate', { cate: cate }).then(function (res) {
 						self.cancelCate();
 						self.refresh();
 					})
 				},
 				saveCate: function (cate) {
 					var self=this;
-					if (!confirm('<%=__('保存')%>の確認？')) {
+					if (!confirm('[%=__('保存')%]の確認？')) {
 						return;
 					}
-					request.post('<%=config.homeUrl%>api/shop/'+shopid+'/savecate', { cate: cate }).then(function (res) {
+					request.post('[%=config.homeUrl%]api/shop/'+shopid+'/savecate', { cate: cate }).then(function (res) {
 						self.cancelCate();
 						self.refresh();
 					})
@@ -249,14 +249,14 @@
 					if (!confirm("削除の確認？")) {
 						return;
 					};
-					request.post('<%=config.homeUrl%>api/shop/'+shopid+'/removecate', { cate: cate }).then(function (res) {
+					request.post('[%=config.homeUrl%]api/shop/'+shopid+'/removecate', { cate: cate }).then(function (res) {
 						self.cancelCate();
 						self.refresh();
 					})
 				},
 				cateMove: function () {
 					var self=this;
-					request.post('<%=config.homeUrl%>api/shop/'+shopid+'/sortcate', { sorts: this.cates.map((c) => { return c._id }) }).then(function (res) {
+					request.post('[%=config.homeUrl%]api/shop/'+shopid+'/sortcate', { sorts: this.cates.map((c) => { return c._id }) }).then(function (res) {
 						self.refresh();
 					})
 				},

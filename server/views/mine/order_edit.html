@@ -1,28 +1,28 @@
-<%- include('../includes/photo_selector'); -%>
-	<script src="<%=config.homeUrl%>js/Sortable.min.js"></script>
+[%- include('../includes/photo_selector'); -%]
+	<script src="[%=config.homeUrl%]js/Sortable.min.js"></script>
 
 
 	<div id="app" v-cloak>
 
 		<div class="p1 border mx-auto  border--silver rounded">
 			<div class="bold py1">
-				<%=__('商品编辑')%>
+				[%=__('商品编辑')%]
 			</div>
 			<div class="flex items-start p1">
 				<span style="width:80px;" class="px1 right-align">
-					<%=__('JAN')%><span class="red">*</span>:
+					[%=__('JAN')%]<span class="red">*</span>:
 				</span>
 				<input name="name" style="flex:1" v-model="selectedItem.jan" />
 			</div>
 			<div class="flex items-start p1">
 				<span style="width:80px;" class="px1 right-align">
-					<%=__('商品コード')%>:
+					[%=__('商品コード')%]:
 				</span>
 				<input name="name" style="flex:1" v-model="selectedItem.code" />
 			</div>
 			<div class="flex items-start p1">
 				<span style="width:80px;" class="px1 right-align">
-					<%=__('キャラ')%>限定:
+					[%=__('キャラ')%]限定:
 				</span>
 				<input name="name" style="flex:1" v-model="selectedItem.role" />
 			</div>
@@ -31,13 +31,13 @@
 			</div>
 			<div class="flex items-start p1">
 				<span style="width:80px;" class="px1 right-align">
-					<%=__('サイズ')%>:
+					[%=__('サイズ')%]:
 				</span>
 				<input name="name" style="flex:1" v-model="selectedItem.size" />
 			</div>
 			<div class="flex items-center p1">
 				<span style="width:80px;" class="px1 right-align">
-					<%=__('状態')%>:
+					[%=__('状態')%]:
 				</span>
 				<select class="select select-bordered select-sm" @name="status" style="flex:1"
 					v-model="selectedItem.status">
@@ -48,7 +48,7 @@
 			</div>
 			<div class="flex items-start p1">
 				<span style="width:80px;" class="px1 right-align">
-					<%=__('写真')%>:
+					[%=__('写真')%]:
 				</span>
 				<div class="mr1 col relative" v-if="selectedItem.photo">
 					<img @click="selectItemPhoto()" v-bind:src="selectedItem.photo|thumbnail"
@@ -61,7 +61,7 @@
 			</div>
 			<div class="flex items-start p1">
 				<span style="width:80px;" class="px1 right-align">
-					<%=__('他の写真')%>:
+					[%=__('他の写真')%]:
 				</span>
 				<div class="clearfix">
 					<div class="mr1 col relative" v-for="photo, i in selectedItem.photos">
@@ -76,7 +76,7 @@
 			</div>
 			<div class="flex items-start p1">
 				<span style="width:80px;" class="px1 right-align">
-					<%=__('分类')%><span class="red">*</span>:
+					[%=__('分类')%]<span class="red">*</span>:
 				</span>
 				<!-- <select v-model="selectedItem.cateid">
 					<option v-for="cate in cates" v-bind:value="cate._id">
@@ -90,7 +90,7 @@
 
 			<div class="flex items-start p1">
 				<span style="width:80px;" class="px1 right-align">
-					<%=__('単価')%><span class="red">*</span>:
+					[%=__('単価')%]<span class="red">*</span>:
 				</span>
 				<input name="price" style="flex:1" v-model="selectedItem.price" />
 			</div>
@@ -151,11 +151,11 @@
 							</div>
 
 							<input type="text" name="desc" style="width: 80px;" v-model="batch.name"
-								placeholder="バッチ<%=__('名称')%>" class="mr1" />
+								placeholder="バッチ[%=__('名称')%]" class="mr1" />
 							<input type="text" name="desc" class="ml1" style="width: 80px;" v-model="batch.number"
-								placeholder="バッチ<%=__('数量')%>" />
+								placeholder="バッチ[%=__('数量')%]" />
 							<input type="text" name="desc" class="ml1" style="width: 80px;" v-model="batch.price"
-								placeholder="バッチ<%=__('価格')%>" />
+								placeholder="バッチ[%=__('価格')%]" />
 							<img src="/img/feather/x.svg" class="dim p1 border border--silver rounded ml1"
 								style="width: 16px;" @click="subItemBatch(selectedItem , idx)" />
 						</div>
@@ -176,20 +176,20 @@
 	<div class="flex p2 mx-auto" style="max-width: 720px;">
 		<div style="flex: 1;">
 			<div class="btn btn--black ml1" v-if="selectedItem._id" @click="removeItem(selectedItem)">
-				<%=__('删除')%>
+				[%=__('删除')%]
 			</div>
 			<div class="btn  ml1" v-if="selectedItem._id" @click="copyItem(selectedItem)">
-				<%=__('复制')%>
+				[%=__('复制')%]
 			</div>
 		</div>
 		<div class="btn btn--blue ml1" v-if="!selectedItem._id" @click="addItem(selectedItem)">
-			<%=__('追加')%>
+			[%=__('追加')%]
 		</div>
 		<div class="btn btn--blue ml1" v-if="selectedItem._id" @click="saveItem(selectedItem)">
-			<%=__('保存')%>
+			[%=__('保存')%]
 		</div>
 		<div class="btn btn--white ml1" @click="cancelItem">
-			<%=__('取消')%>
+			[%=__('取消')%]
 		</div>
 	</div>
 

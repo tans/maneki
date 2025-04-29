@@ -40,7 +40,7 @@
         methods: {
             fetch:function(){
                 var self = this
-                request.get('<%=config.homeUrl%>api/recent/items').then(function(res){
+                request.get('[%=config.homeUrl%]api/recent/items').then(function(res){
                     self.$set(self, 'items', res.content.items);
                 })
             }

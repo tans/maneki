@@ -29,7 +29,7 @@
 			<a
 				class="btn btn--blue btn--s"
 				target="_blank"
-				v-bind:href="'<%=config.homeUrl%>api/items/export?encode='+exrule.encode"
+				v-bind:href="'[%=config.homeUrl%]api/items/export?encode='+exrule.encode"
 				>エクスポート</a
 			>
 		</div>
@@ -94,7 +94,7 @@
 	</div>
 </div>
 
-<script src="<%=config.homeUrl%>js/papaparse.min.js"></script>
+<script src="[%=config.homeUrl%]js/papaparse.min.js"></script>
 
 <script>
 	var gfile = null;
@@ -141,7 +141,7 @@
 			},
 			importItem:function(e){
 				var that = this;
-				request.post('<%=config.homeUrl%>api/items/import', {items: this.items}).then(function(res){
+				request.post('[%=config.homeUrl%]api/items/import', {items: this.items}).then(function(res){
 					toast.success({
 						message:'import success'
 					})

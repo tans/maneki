@@ -48,7 +48,7 @@
         el: "#app",
         data: function () {
             return {
-                order: <%-JSON.stringify(order)%>,
+                order: [%-JSON.stringify(order)%],
                 types: {
                     'charged': 'チェックアウト',
                     'submit': ''
@@ -95,7 +95,7 @@
                 };
                 request.post('/api/order/'+this.order._id+'/remove').then(function () {
                     toast.success({
-                        message: "<%=__('删除')%> SUCCESS"
+                        message: "[%=__('删除')%] SUCCESS"
                     })
                     location.href='/mine/orders';
                 })

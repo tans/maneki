@@ -1,5 +1,5 @@
 <div class="p1 h3">
-	<%=shop.name%> 在庫入力
+	[%=shop.name%] 在庫入力
 </div>
 
 <div id="app"> 
@@ -31,12 +31,12 @@
 <script type="text/javascript">
 
 
-	var shopid = '<%=shop._id%>';
+	var shopid = '[%=shop._id%]';
 	var app = new Vue({
 		el: "#app",
 		data: function () {
 			return {
-				cates: <%-JSON.stringify(cates) %>,
+				cates: [%-JSON.stringify(cates) %],
 				selectedCate: "",
 				selectedItem: "",
 				number: 1,
@@ -46,7 +46,7 @@
 			stockchange: function() {
 				var self = this;
 				if (confirm(this.selectedItem.name + ' 在庫数量:' + this.selectedItem.stock +" , " + '在庫入力: ' + this.number + " 確認する"  )) { 
-					request.post('<%=config.homeUrl%>api/stock/change', {
+					request.post('[%=config.homeUrl%]api/stock/change', {
 						itemid: this.selectedItem._id,
 						number: this.number
 					}).then(function (res) {

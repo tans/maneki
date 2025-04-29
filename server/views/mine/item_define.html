@@ -28,14 +28,14 @@
 </div>
 
 <script>
-  const shopid='<%=shop._id%>'
+  const shopid='[%=shop._id%]'
   let app=new Vue({
     el: '#app',
     data: function () {
       return {
         attrs: GLOBAL.attrs,
         item_attrs: {},
-        shop: <%&JSON.stringify(shop)%>,
+        shop: [%&JSON.stringify(shop)%],
       }
     },
     async created() {
@@ -56,7 +56,7 @@
 
       },
       save: async function () {
-        await request.post('<%=config.homeUrl%>api/shop/'+shopid+'/item_attrs', {
+        await request.post('[%=config.homeUrl%]api/shop/'+shopid+'/item_attrs', {
           item_attrs: this.item_attrs
         })
         alert('保存しました')

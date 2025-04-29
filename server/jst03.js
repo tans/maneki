@@ -21,6 +21,8 @@ render(app, {
 	layout: "layout",
 	viewExt: "html",
 	map: { html: "ejs" },
+	openDelimiter: "[",
+	closeDelimiter: "]",
 	cache: false,
 	debug: false,
 });

@@ -3,41 +3,41 @@
 	<div class="m-2 bold flex-col">
 		<div class="flex p-2">
 			<div style="width: 80px;">
-				<%=__('営業状态')%> :
+				[%=__('営業状态')%] :
 			</div>
 			<select class="select select-bordered select-sm" @change="changeStatus" v-model="shop.status">
 				<option value="1">
-					<%=__('开启')%>
+					[%=__('开启')%]
 				</option>
 				<option value="-1">
-					<%=__('关闭')%>
+					[%=__('关闭')%]
 				</option>
 			</select>
 		</div>
 
 		<div class="flex p1">
 			<div style="width: 80px;">
-				<%=__('文字サイズ')%> :
+				[%=__('文字サイズ')%] :
 			</div>
 			<select class="select select-bordered select-sm" @change="changeStatus" v-model="shop.fontsize">
 				<option value="13">
-					<%=__('小')%>
+					[%=__('小')%]
 				</option>
 				<option value="14">
-					<%=__('中')%>
+					[%=__('中')%]
 				</option>
 				<option value="16">
-					<%=__('大')%>
+					[%=__('大')%]
 				</option>
 				<option value="18">
-					<%=__('特大')%>
+					[%=__('特大')%]
 				</option>
 			</select>
 		</div>
 
 		<div class="md-flex p1 items-center">
 			<div style="width: 120px;" class="mx1 gray">
-				<%=__('カテゴリーカラー')%> :
+				[%=__('カテゴリーカラー')%] :
 			</div>
 			<div class="mx1">
 				<input type="color" v-model="shop.color" @change="changeStatus" />
@@ -51,7 +51,7 @@
 		<div class="flex p1">
 			<div style="width: 80px;">ページ:</div>
 			<div style="flex: 1;">
-				<a class="navy" href="<%=config.homeUrl%>client/shop/<%=shop._id%>">SHOP 入口</a>
+				<a class="navy" href="[%=config.homeUrl%]client/shop/[%=shop._id%]">SHOP 入口</a>
 			</div>
 		</div>
 
@@ -64,7 +64,7 @@
 					{{qrcode.name || qrcode.qrNo}}
 				</div>
 				<div class="btn btn-sm" style="line-height: 0;" @click="showQrModal">
-					<img src="<%=config.homeUrl%>img/feather/plus.svg" style="width: 13px;" />
+					<img src="[%=config.homeUrl%]img/feather/plus.svg" style="width: 13px;" />
 				</div>
 			</div>
 		</div>
@@ -73,7 +73,7 @@
 	<div class="p1 m1">
 		<div class="flex p1">
 			<div class="bold" style="width: 80px;">
-				<%=__('打印机')%>:
+				[%=__('打印机')%]:
 			</div>
 			<div class="mb1 flex items-center">
 				<!-- <a target="_blank" :href="shop.printers">设置</a></div> -->
@@ -83,7 +83,7 @@
 					{{printer.sn}}
 				</div>
 				<div class="btn btn-sm" style="line-height: 0;" @click="showNewPrinterModal()">
-					<img src="<%=config.homeUrl%>img/feather/plus.svg" style="width: 13px;" />
+					<img src="[%=config.homeUrl%]img/feather/plus.svg" style="width: 13px;" />
 				</div>
 			</div>
 		</div>
@@ -102,9 +102,9 @@
 					<div v-if="currentQRCode._id">
 						{{currentQRCode.qrNo}}
 
-						<a v-bind:href="'<%=config.homeUrl%>qr/'+currentQRCode.qrNo" v-if="currentQRCode._id"
+						<a v-bind:href="'[%=config.homeUrl%]qr/'+currentQRCode.qrNo" v-if="currentQRCode._id"
 							class="btn btn--blue ml1">
-							<%=__('访问')%>
+							[%=__('访问')%]
 						</a>
 
 					</div>
@@ -113,40 +113,40 @@
 				</div>
 				<div class="flex items-start p1">
 					<span style="width: 80px;" class="px1 right-align">
-						<%=__('得意先名')%> :
+						[%=__('得意先名')%] :
 					</span>
 					<input name="name" style="flex: 1;" v-model="currentQRCode.name" />
 				</div>
 				<div class="flex items-start p1">
 					<span style="width: 80px;" class="px1 right-align">
-						<%=__('得意先コード')%> :
+						[%=__('得意先コード')%] :
 					</span>
 					<input name="code" style="flex: 1;" v-model="currentQRCode.code" />
 				</div>
 
 				<div class="flex items-start p1">
 					<span style="width: 80px;" class="px1 right-align">
-						<%=__('住所')%> :
+						[%=__('住所')%] :
 					</span>
 					<input name="address" style="flex: 1;" v-model="currentQRCode.address" />
 				</div>
 				<div class="flex items-start p1">
 					<span style="width: 80px;" class="px1 right-align">
-						<%=__('TEL')%> :
+						[%=__('TEL')%] :
 					</span>
 					<input name="tel" style="flex: 1;" v-model="currentQRCode.tel" />
 				</div>
 
 				<div class="flex items-start p1">
 					<span style="width: 80px;" class="px1 right-align">
-						<%=__('FAX')%> :
+						[%=__('FAX')%] :
 					</span>
 					<input name="fax" style="flex: 1;" v-model="currentQRCode.fax" />
 				</div>
 
 				<!-- <div class="flex items-start p1">
 					<span style="width: 80px;" class="px1 right-align"
-						>得意先<%=__('备注')%> :
+						>得意先[%=__('备注')%] :
 					</span>
 					<textarea
 						name="memo"
@@ -159,15 +159,15 @@
 				<div class="flex p1">
 					<div style="flex: 1;">
 						<div v-if="currentQRCode._id" class="btn btn--black ml1" @click="deleteQRCode">
-							<%=__('删除')%>
+							[%=__('删除')%]
 						</div>
 
 					</div>
 					<div class="btn btn--blue ml1" @click="saveQRCode">
-						<%=__('保存')%>
+						[%=__('保存')%]
 					</div>
 					<div class="btn btn--white ml1" @click="closeModal">
-						<%=__('取消')%>
+						[%=__('取消')%]
 					</div>
 				</div>
 			</div>
@@ -178,38 +178,38 @@
 		<div class="mx-auto border-box p1" style="min-height: 100%; max-width: 720px;">
 			<div class="p1">
 				<div class="bold py1">
-					<%=__('打印机')%>
+					[%=__('打印机')%]
 				</div>
 				<div class="flex items-start p1">
 
 					<span style="width: 100px;" class="px1 right-align">
-						<%=__('打印机')%> SN:
+						[%=__('打印机')%] SN:
 					</span>
 					<input name="sn" style="flex: 1;" v-model="currentPrinter.sn" />
 				</div>
 				<div class="flex items-start p1">
 					<span style="width: 100px;" class="px1 right-align">
-						<%=__('打印机')%> KEY:
+						[%=__('打印机')%] KEY:
 					</span>
 					<input name="key" style="flex: 1;" v-model="currentPrinter.key" />
 				</div>
 				<div class="flex items-start p1">
 					<span style="width: 100px;" class="px1 right-align">
-						<%=__('プリント枚数')%> :
+						[%=__('プリント枚数')%] :
 					</span>
 					<input name="times" style="flex: 1;" v-model="currentPrinter.times" />
 				</div>
 				<div class="flex justify-end p2">
 					<div style="flex:1" v-if="currentPrinter._id">
 						<div v-if="currentPrinter._id" class="btn btn--black ml1" @click="deletePrinter">
-							<%=__('删除')%>
+							[%=__('删除')%]
 						</div>
 					</div>
 					<div class="btn btn--blue ml1" @click="savePrinter">
-						<%=__('保存')%>
+						[%=__('保存')%]
 					</div>
 					<div class="btn btn--white ml1" @click="closeModal">
-						<%=__('取消')%>
+						[%=__('取消')%]
 					</div>
 				</div>
 			</div>
@@ -223,14 +223,14 @@
 		data: function () {
 			return {
 				shop: {
-					status: <%= shop.status||-1%>,
-					mode: <%= shop.mode||-1%>,
-					fontsize: <%= shop.fontsize||-1%>,
+					status: [%= shop.status||-1%],
+					mode: [%= shop.mode||-1%],
+					fontsize: [%= shop.fontsize||-1%],
 				},
 				currentPrinter: {},
 				currentQRCode: {},
-				printers: <%- JSON.stringify(printers)%> ,
-				qrcodes: <%- JSON.stringify(qrcodes)%> ,
+				printers: [%- JSON.stringify(printers)%] ,
+				qrcodes: [%- JSON.stringify(qrcodes)%] ,
 				newPrinterModal: false,
 				isQrModal: false
 			}
@@ -242,7 +242,7 @@
 
 		methods: {
 			changeStatus: function (e) {
-				request.post('<%=config.homeUrl%>api/shop/<%=shop._id%>/status', {
+				request.post('[%=config.homeUrl%]api/shop/[%=shop._id%]/status', {
 					shop: {
 						status: this.shop.status,
 						mode: this.shop.mode,
@@ -259,11 +259,11 @@
 				this.newPrinterModal=false;
 			},
 			savePrinter: function () {
-				request.post('<%=config.homeUrl%>api/shop/<%=shop._id%>/printer', {
+				request.post('[%=config.homeUrl%]api/shop/[%=shop._id%]/printer', {
 					printer: this.currentPrinter
 				}).then(function () {
 					toast.success({
-						message: "<%=__('成功')%>"
+						message: "[%=__('成功')%]"
 
 					})
 					location.reload();
@@ -278,11 +278,11 @@
 				this.isQrModal=false;
 			},
 			saveQRCode: function () {
-				request.post('<%=config.homeUrl%>api/shop/<%=shop._id%>/qrcode', {
+				request.post('[%=config.homeUrl%]api/shop/[%=shop._id%]/qrcode', {
 					qrcode: this.currentQRCode
 				}).then(function () {
 					toast.success({
-						message: "<%=__('成功')%>"
+						message: "[%=__('成功')%]"
 					});
 					location.reload();
 				});
@@ -291,11 +291,11 @@
 				if (!confirm("削除の確認？")) {
 					return;
 				};
-				request.post('<%=config.homeUrl%>api/shop/<%=shop._id%>/qrcode/remove', {
+				request.post('[%=config.homeUrl%]api/shop/[%=shop._id%]/qrcode/remove', {
 					qrcode: this.currentQRCode
 				}).then(function () {
 					toast.success({
-						message: "<%=__('成功')%>"
+						message: "[%=__('成功')%]"
 					});
 					location.reload();
 				});
@@ -304,11 +304,11 @@
 				if (!confirm("削除の確認？")) {
 					return;
 				}
-				request.post('<%=config.homeUrl%>api/shop/<%=shop._id%>/printer/remove', {
+				request.post('[%=config.homeUrl%]api/shop/[%=shop._id%]/printer/remove', {
 					printerid: this.currentPrinter._id
 				}).then(function () {
 					toast.success({
-						message: "<%=__('成功')%>"
+						message: "[%=__('成功')%]"
 					});
 					location.reload();
 				})

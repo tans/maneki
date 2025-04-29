@@ -1,4 +1,4 @@
-<%- include('../includes/empty_navs'); -%>
+[%- include('../includes/empty_navs'); -%]
 
     <div id="app" class="container mx-auto max-w-xl p-4">
         <div class="text-2xl font-bold text-center my-8">新規加入</div>
@@ -10,13 +10,13 @@
                         <span class="label-text">EMAIL:</span>
                     </label>
                     <input type="text" class="input input-bordered w-full" name="email" v-model="form.email"
-                        placeholder="<%=__('邮箱')%>" />
+                        placeholder="[%=__('邮箱')%]" />
                 </div>
 
                 <div class="form-control">
                     <label class="label">
                         <span class="label-text">
-                            <%=__('密码')%>:
+                            [%=__('密码')%]:
                         </span>
                     </label>
                     <input name="password" class="input input-bordered w-full" type="password"
@@ -26,7 +26,7 @@
                 <div class="form-control">
                     <label class="label">
                         <span class="label-text">
-                            <%=__('确认密码')%>:
+                            [%=__('确认密码')%]:
                         </span>
                     </label>
                     <input name="password2" class="input input-bordered w-full" type="password"
@@ -51,7 +51,7 @@
                 <div class="form-control">
                     <label class="label">
                         <span class="label-text">
-                            <%=__('住所')%>:
+                            [%=__('住所')%]:
                         </span>
                     </label>
                     <input type="text" class="input input-bordered w-full" name="address" v-model="form.address" />
@@ -60,7 +60,7 @@
                 <div class="form-control">
                     <label class="label">
                         <span class="label-text">
-                            <%=__('担当')%>:
+                            [%=__('担当')%]:
                         </span>
                     </label>
                     <input type="text" class="input input-bordered w-full" name="concat" v-model="form.concat" />
@@ -75,14 +75,14 @@
 
                 <div class="card-actions justify-end mt-4">
                     <button class="btn btn-primary" @click="signup">
-                        <%=__('注册')%>
+                        [%=__('注册')%]
                     </button>
                 </div>
             </div>
         </div>
     </div>
 
-    <script src="<%=config.cdnUrl%>/js/store.modern.min.js"></script>
+    <script src="[%=config.cdnUrl%]/js/store.modern.min.js"></script>
 
     <script>
         var app=new Vue({
@@ -106,47 +106,47 @@
                     }
                     if (!this.form.email) {
                         return toast.error({
-                            message: '<%=__("邮箱")%>が必要です%>'
+                            message: '[%=__("邮箱")%]が必要です%]'
                         });
                     }
 
                     if (!this.form.password) {
                         return toast.error({
-                            message: "<%=__('密码')%>が必要です%>"
+                            message: "[%=__('密码')%]が必要です%]"
                         });
                     }
 
                     if (!this.form.name) {
                         return toast.error({
-                            message: "会社名が必要です%>"
+                            message: "会社名が必要です%]"
                         });
                     }
 
                     if (!this.form.tel) {
                         return toast.error({
-                            message: "電話番号が必要です%>"
+                            message: "電話番号が必要です%]"
                         });
                     }
 
                     if (!this.form.address) {
                         return toast.error({
-                            message: "<%=__('住所')%>が必要です%>"
+                            message: "[%=__('住所')%]が必要です%]"
                         });
                     }
 
                     if (!this.form.concat) {
                         return toast.error({
-                            message: "<%=__('担当')%>が必要です%>"
+                            message: "[%=__('担当')%]が必要です%]"
                         });
                     }
-                    axios.post("<%=config.homeUrl%>api/signup", this.form).then(function (res) {
+                    axios.post("[%=config.homeUrl%]api/signup", this.form).then(function (res) {
                         if (res.data.status) {
                             store.set('sell-email', that.form.email);
                             toast.success({
                                 title: "OK",
-                                message: "<%=__('成功')%>"
+                                message: "[%=__('成功')%]"
                             });
-                            return (location.href="<%=config.homeUrl%>mine");
+                            return (location.href="[%=config.homeUrl%]mine");
                         }
                         toast.error({
                             message: res.data.content
