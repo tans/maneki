@@ -634,7 +634,7 @@
 
 				},
 				copyUrl: function () {
-					navigator.clipboard.writeText('[%=config.homeUrl%]short/[%=shop.short%]');
+					navigator.clipboard.writeText('[%=config.homeUrl%][%=shop.shortname || shop.short%]');
 					toast.success({ message: 'コピーしました' });
 				}
 			}
