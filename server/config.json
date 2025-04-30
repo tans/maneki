@@ -4,5 +4,5 @@
 	"homeUrl": "https://maneki.cc/",
 	"cdnUrl": "https://cdn.maneki.cc",
 	"dev": false,
-	"photoDir": "/data/photo/"
+	"photoDir": "/data/maneki_photo/"
 }
