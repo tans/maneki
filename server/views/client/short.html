@@ -220,6 +220,8 @@
                         } else {
                             location.href='[%=config.homeUrl%]client/shop/'+this.form.shopid+'?qrNo='+res.data.content.qrcode.qrNo;
                         }
+                    }else{
+                        alert(res.data.content)
                     }
                 } catch (err) {
                     console.error(err);
