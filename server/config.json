@@ -1,5 +1,5 @@
 {
-	"dbUrl": "maneki:maneki_miaodan@yanhua.caidan2.com/nihon?authSource=admin",
+	"dbUrl": "maneki:maneki_miaodan@newdb.caidan2.com/nihon?authSource=admin",
 	"language": "ja",
 	"homeUrl": "https://maneki.cc/",
 	"cdnUrl": "https://cdn.maneki.cc",
