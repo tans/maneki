@@ -10,7 +10,7 @@
 
 	<script>
 		let GLOBAL = {
-			attrs: [% -JSON.stringify(attrs) %],
+			attrs: [%& JSON.stringify(attrs) %],
 		}
 	</script>
 	[%if(config.dev){%]
