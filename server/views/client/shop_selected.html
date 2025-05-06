@@ -1,0 +1,160 @@
+<div
+	v-show="selected"
+	@click="hideItem"
+	class="fixed inset-0 z-10 bg-black opacity-50"></div>
+<div
+	v-show="selected"
+	class="fixed inset-x-0 bottom-0 left-0 right-0 w-full z-20 bg-base-100 rounded-t-lg">
+	<div class="p-2">
+		<div class="border-b border-base-300 py-2">
+			<button @click="hideItem" class="btn btn-outline">戻る</button>
+		</div>
+		<div
+			class="overflow-auto mx-auto"
+			v-bind:style="{maxHeight:modalHeight+'px',maxWidth: '720px'}">
+			<div class="flex items-start p-2">
+				<div class="mr-4 main-photo" v-if="selectedItem.photo">
+					<a v-bind:href="selectedItem.photo |cdn">
+						<img
+							v-bind:src="selectedItem.photo | thumbnail"
+							class="w-24 h-24 object-cover rounded" />
+					</a>
+				</div>
+				<div class="flex-1">
+					<h3 class="font-bold">{{selectedItem.name}}</h3>
+					<div class="text-gray-500 text-sm" v-if="selectedItem.jan">
+						{{selectedItem.jan}}
+					</div>
+					<!-- <div class="text-error font-bold text-sm" v-if="selectedItem.status<=0"> 売り切れ </div> -->
+				</div>
+				<div class="text-gray-500">
+					{{selectedItem.price | currency}}
+				</div>
+			</div>
+
+			<div class="p-2" v-if="selectedItem.photos">
+				<div class="mb-2">商品画像:</div>
+				<div class="gallery flex gap-2">
+					<a
+						v-for="photo in selectedItem.photos"
+						v-bind:href="photo|cdn">
+						<img
+							v-bind:src="photo|thumbnail"
+							class="w-14 h-14 object-cover rounded" />
+					</a>
+				</div>
+			</div>
+
+			<div class="space-y-2 p-2 text-sm">
+				<div class="flex" v-if="selectedItem.code">
+					<span class="text-gray-500 w-24">商品コード:</span>
+					<span class="font-bold">{{selectedItem.code}}</span>
+				</div>
+
+				<div class="flex" v-if="shop.stockStatus==1">
+					<span class="text-gray-500 w-24">在庫数:</span>
+					<span class="font-bold">{{selectedItem.stock}}</span>
+				</div>
+
+				<div class="flex" v-if="selectedItem.size">
+					<span class="text-gray-500 w-24">サイズ:</span>
+					<span class="font-bold">{{selectedItem.size}}</span>
+				</div>
+
+				<div class="flex" v-if="selectedItem.desc">
+					<span class="text-gray-500 w-24">商品説明:</span>
+					<span class="font-bold">{{selectedItem.desc}}</span>
+				</div>
+			</div>
+
+			<div
+				v-if="selectedItem.colors && selectedItem.colors.length>0"
+				class="p-2">
+				<div class="flex items-start gap-2">
+					<div class="text-gray-500">カラー</div>
+					<div class="flex flex-wrap gap-2">
+						<button
+							v-key="color.name"
+							v-for="color, i in selectedItem.colors"
+							@click="selectColor(color, i)"
+							class="btn btn-sm"
+							v-bind:class="color.selected ? 'btn-primary' : 'btn-outline'">
+							{{color.name}}
+						</button>
+					</div>
+				</div>
+			</div>
+
+			<div
+				v-if="selectedItem.batchs && selectedItem.batchs.length>0"
+				class="p-2">
+				<div class="flex items-start gap-2">
+					<div class="text-gray-500">バッチ</div>
+					<div class="flex flex-wrap gap-2">
+						<button
+							v-key="batch.name"
+							v-for="batch, i in selectedItem.batchs"
+							@click="selectBatch(batch, i)"
+							class="btn btn-sm"
+							v-bind:class="batch.selected ? 'btn-primary' : 'btn-outline'">
+							{{batch.name}}
+						</button>
+					</div>
+				</div>
+			</div>
+
+			<div class="p-2 space-y-2">
+				<div class="font-bold text-primary">カートに入れる🛒</div>
+				<div
+					class="mx-auto flex w-full items-center gap-2"
+					v-if="shop.stockStatus<1 || selectedItem.stock>0">
+					<input
+						type="number"
+						class="input input-bordered"
+						v-model.lazy.number="selectedItem.cnt"
+						v-on:keyup.enter="confirmItem"
+						placeholder="数量を入力" />
+					<button class="btn btn-primary" @click="confirmItem()">
+						確認
+					</button>
+				</div>
+				<div v-else class="text-center text-error">は売り切れです</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<!-- 底部菜单 -->
+<!-- <div
+	v-show="!selected && !isShowConfirm && isOrderable && qrNo && cart.items && cart.items.length>0"
+	class="fixed bottom-0 left-0 right-0 z-50 bg-base-200 shadow-lg border-t border-double border-t-2 border-base-300">
+	<div class="flex items-center">
+		<div class="flex-1 p-4 cursor-pointer" @click="showConfirm">
+			<div class="flex items-center gap-2">
+				<svg
+					xmlns="http://www.w3.org/2000/svg"
+					width="24"
+					height="24"
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					class="feather feather-shopping-cart">
+					<circle cx="9" cy="21" r="1"></circle>
+					<circle cx="20" cy="21" r="1"></circle>
+					<path
+						d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+				</svg>
+				<span class="text-lg font-bold">{{cart.totalCnt}}</span>
+				<span class="text-lg font-bold ml-auto">
+					{{cart.total*1 + cart.shipping*1| currency}}
+				</span>
+			</div>
+		</div>
+		<button @click="showConfirm" class="btn btn-primary px-4 mr-2">
+			確認
+		</button>
+	</div>
+</div> -->

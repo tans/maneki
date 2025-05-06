@@ -1,0 +1,715 @@
+<script type="module">
+	import KenAll from "https://unpkg.com/ken-all@0.4.0/esm/index.js";
+	window.KenAll = KenAll;
+	let getItemName = function (item) {
+		let name = item.name;
+		if (item.color) {
+			name += " " + item.color.name
+		}
+		if (item.batch) {
+			name += " " + item.batch.name
+		}
+		return name
+	}
+
+	Vue.use(VueLazyload);
+	Vue.filter('cdn', function (url) {
+		url += '?w=480'
+		if (!url.startsWith('http')) {
+			url = '[%=config.cdnUrl%]' + url
+		}
+		return url.replace('/photo/', '/photo/');
+	})
+	var shopid = '[%=shop._id%]';
+	numeral.locale('ja');
+
+	var app = new Vue({
+		el: "#app",
+		data: function () {
+			let cart = localStorage.getItem('cart');
+			if (cart) {
+				cart = JSON.parse(cart);
+			} else {
+				cart = {
+					items: [],
+					shopid: '[%=shop._id%]',
+					total: 0,
+					init: false,
+				}
+			}
+
+			return {
+			    tab: 0,
+				childrens: false,
+				showDesc: true,
+				imageWidth: (Math.min(window.innerWidth, 780) - 45) / 3 + 'px',
+				selectedCate: false,
+				searchFlag: false,
+				searchWord: '',
+				searchBand: false,
+				loading: true,
+				searchKind: false,
+				displayMode: 0,
+				total: 0,
+				modalHeight: window.innerHeight - 100,
+				shop: [%& JSON.stringify(shop) %],
+				cates: [%& JSON.stringify(cates) %],
+				cate: "",
+				items: [],
+				searchItems: [],
+				qrcode: [%& JSON.stringify(qrcode) %],
+				qrNo: '[%-JSON.stringify(qrNo)%]',
+				t: [%& JSON.stringify(t) %],
+				orders: [],
+				selected: false,
+				isShowCart: false,
+				isShowConfirm: false,
+				isOrderable: true,
+				selectedItem: { cnt: 0, ismessage: false },
+				isShowOrders: false,
+				isShowQr: false,
+				isShowIntro: false,
+				cart: cart,
+				nomore: false,
+			}
+		},
+		created: function () {
+			if (this.shop.desc) {
+				this.shop.desc = this.shop.desc.replace(/\n/g, '<br/>')
+			}
+			this.getOrders();
+			this.refresh();
+			this.clearCart();
+			let that = this;
+			$('body').delegate('.topost', 'input', function (e) {
+				let postCode = $('.topost').val()
+				KenAll(postCode).then(function (res) {
+					if (res.length > 0) {
+						that.cart.to.address = res[0].join('');
+					}
+				})
+			})
+
+			$('body').delegate('.frompost', 'input', function (e) {
+				let postCode = $('.frompost').val()
+				KenAll(postCode).then(function (res) {
+					if (res.length > 0) {
+						that.cart.from.address = res[0].join('');
+					}
+				})
+			})
+
+
+		},
+		watch: {
+			"selectedItem.photos": function () {
+				setTimeout(function () {
+					baguetteBox.run('.gallery')
+
+				}, 200);
+			},
+			"selectedItem.photo": function () {
+				setTimeout(function () {
+					baguetteBox.run('.main-photo')
+
+				}, 200);
+			}
+		},
+		computed: {
+
+		},
+		methods: {
+		    changeTab(tab) {
+		        this.tab = tab;
+		    },
+			// thumbnail:function(url){
+			//     if(!url){
+			//         return ''
+			//     }
+			//     url = url.replace('.', '_thumbnail.');
+			//     if(!url.startsWith('http')){
+			//         url = '[%=config.cdnUrl%]'+ url
+			//     }
+			//     return url;
+			// },
+
+			search: function () {
+				let that = this;
+				that.searchItems = [];
+				that.cate = '';
+				that.searchFlag = true;
+
+				request.post('[%=config.homeUrl%]client/shop/[%=shop._id%]/search', {
+					qrNo: '[%=qrNo%]',
+					searchWord: this.searchWord
+				}).then(function (res) {
+					that.searchItems = res.content.items
+					if (res.content.items.length == 0) {
+						alert('検索結果がありません');
+					}
+					that.$forceUpdate()
+				})
+			},
+			chooseCate: function (cate) {
+				this.cate = cate;
+				let that = this;
+				let childrens = [];
+				for (let c of this.cates) {
+					if (c.parentid == cate._id) {
+						childrens.push(c);
+					}
+				}
+
+				this.childrens = childrens;
+				that.loading = true;
+				request.post('[%=config.homeUrl%]client/shop/[%=shop._id%]/cate/' + cate._id + '/items', { qrNo: '[%=qrNo%]' }).then(function (res) {
+					that.cate.items = res.content.items
+					that.$forceUpdate()
+					that.loading = false;
+				})
+			},
+
+			thumbnail: function (url) {
+				if (!url) {
+					return '/img/not-found.png'
+				}
+				url = url + '?w=100&h=100&c=true&q=70';
+				if (!url.startsWith('http')) {
+					url = '[%=config.cdnUrl%]' + url
+				}
+				return url;
+			},
+			toParent: function () {
+				if (this.cate.parentid) {
+					let parent = this.cates.find(c => c._id == this.cate.parentid);
+					this.chooseCate(parent);
+				} else {
+					this.cate = '';
+				}
+			},
+			quickNav: function () {
+				location.href = "#cate" + this.selectedCate;
+			},
+			refresh: function () {
+				// var self = this;
+				// this.loading = true;
+				// axios.post('/client/shop/[%=shop._id%]/data', {
+				//     searchBand: this.searchBand,
+				//     searchKind: this.searchKind,
+				//     searchWord: this.searchWord,
+				//     qrNo: '[%-JSON.stringify(qrNo)%]',
+				// }).then(function (res) {
+				//     self.loading = false;
+				//     var items = res.data.content.items;
+				//     var total = res.data.content.total;
+				//     self.$set(self, 'items', items);
+				//     self.total = total;
+				// })
+			},
+			// loadmore: function(nextid){
+			//     var self = this;
+			//     this.loading = true;
+			//     axios.post('/client/shop/[%=shop._id%]/data', {
+			//         searchBand:this.searchBand,
+			//         searchKind:this.searchKind,
+			//         searchWord:this.searchWord,
+			//         qrNo: '[%-JSON.stringify(qrNo)%]',
+			//         nextid: nextid
+			//     }).then(function(res){
+			//         self.loading = false;
+			//         var items = res.data.content.items
+			//         var total = res.data.content.total
+			//         if(items.length ==0){
+			//             self.nomore = true;
+			//         }else{
+			//             self.nomore = false;
+			//         }
+			//         items = self.items.concat(items);
+			//         self.$set(self, 'items',  items);
+			//         // self.total = total;
+			//     })
+			// },
+			clearCart: function (force) {
+				let that = this;
+				if (!this.cart.init || force) {
+					this.cart = {
+						items: [],
+						shopid: '[%=shop._id%]',
+						total: 0,
+						totalCnt: 0,
+						message: '',
+						from: {
+							tel: that.shop.tel,
+							postcode: that.shop.postcode,
+							address: that.shop.address,
+							name: that.shop.name,
+							dandang: that.shop.dandang,
+
+						},
+						to: {
+							tel: that.qrcode.tel,
+							postcode: that.qrcode.postcode,
+							address: that.qrcode.address,
+							name: that.qrcode.name,
+							dandang: that.qrcode.dandang,
+						},
+						init: true,
+					}
+					localStorage.setItem('cart', '');
+				}
+				// this.items.forEach(function(i){
+				//     i.cnt = 0;
+				//     i.message =''
+				//     if(i.skus){
+				//         i.skus.forEach((sku)=>{
+				//             sku.cnt = 0
+				//         })
+				//     }
+				// });
+			},
+			getOrders: function () {
+				var self = this;
+				request.post('[%=config.homeUrl%]api/order/qr/recent', { shopid: shopid, qrNo: '[%=qrNo%]' }).then(function (res) {
+					self.$set(self, 'orders', res.content.orders)
+				})
+			},
+			// getItems:function(){
+			//     var self = this;
+
+			//     axios.get('/client/shop/[%=shop._id%]/data?nextid='+this.items[this.items.length-1]._id+'&qrNo=[%=qrNo%]').then(function(res){
+			//         var items = res.data.content.items
+
+
+			//         // if(items.length >0){
+			//         //     self.$set(self, 'items', self.items.concat(items) );
+			//         //     setTimeout(function(){
+			//         //         self.getItems();
+			//         //     }, 500);
+			//         // }else{
+
+			//         // }
+
+			//         // self.$set(self, 'items',  res.content.items)
+
+			//         // setTimeout(function(){
+			//         //     var sidebar = new StickySidebar('#menu', {
+			//         //         containerSelector: '#menu-container',
+			//         //         topSpacing: 20,
+			//         //         bottomSpacing: 20
+			//         //     });
+			//         // }, 200)
+			//         // setTimeout(function(){
+			//         // }, 1000)
+			//     })
+			// },
+			confirmSelect: function () {
+				console.log(this.selectedItem);
+				this.addItem(this.selectedItem);
+				this.hideItem();
+			},
+			cancelSelect: function () {
+				this.subItem(this.selectedItem);
+				this.hideItem();
+			},
+			showItem: function (item) {
+				document.body.style.overflow = 'hidden;'
+				this.selected = true;
+				this.selectedItem = item;
+				if (this.selectedItem.colors && this.selectedItem.colors[0]) {
+					this.selectedItem.colors[0].selected = true;
+					this.selectedItem.color = this.selectedItem.colors[0];
+					this.selectColor(this.selectedItem.colors[0], 0)
+				}
+
+				if (this.selectedItem.batchs && this.selectedItem.batchs[0]) {
+					this.selectedItem.batchs[0].selected = true
+					this.selectedItem.batch = this.selectedItem.batchs[0]
+					this.selectBatch(this.selectedItem.batchs[0], 0)
+				}
+			},
+			selectColor: function (color, index) {
+				this.selectedItem.color = color;
+				this.selectedItem.jan = color.jan;
+				this.selectedItem.code = color.code;
+				this.selectedItem.stock = color.stock;
+				for (let i = 0; i < this.selectedItem.colors.length; i++) {
+					if (i != index) {
+						this.selectedItem.colors[i].selected = false
+					}
+				}
+				this.$set(this.selectedItem.colors[index], 'selected', true)
+				color.selected = true;
+				this.$forceUpdate()
+			},
+
+			selectBatch: function (batch, index) {
+				this.selectedItem.batch = batch;
+				this.selectedItem.price = batch.price;
+				this.selectedItem.batchstock = batch.number;
+
+				for (let i = 0; i < this.selectedItem.batchs.length; i++) {
+					if (i != index) {
+						this.selectedItem.batchs[i].selected = false
+					}
+				}
+
+				this.$set(this.selectedItem.batchs[index], 'selected', true)
+				batch.selected = true;
+				this.$forceUpdate()
+			},
+			hideItem: function () {
+				this.selected = false;
+				document.body.style.overflow = 'auto;'
+				this.selectedItem = { cnt: 0 };
+			},
+
+			confirmItem: function () {
+				let item = this.selectedItem;
+				let cnt = this.selectedItem.cnt;
+
+				if (!cnt) {
+					return
+				}
+				this.cart.items.push({
+					_id: item._id,
+					name: getItemName(item),
+					cateid: item.cateid,
+					color: item.color,
+					priority: item.priority,
+					price: item.price,
+					batchstock: item.batchstock || 1,
+					cnt: cnt
+				})
+
+				if (this.shop.tax) {
+					this.cart.tax = parseFloat(this.shop.tax)
+				}
+				if (this.shop.shipping && this.cart.total < 10000) {
+					this.cart.shipping = this.shop.shipping
+				} else {
+					this.cart.shipping = 0
+				}
+				this.cart.totalCnt = 0
+				this.cart.total = 0
+				for (let item of this.cart.items) {
+					this.cart.totalCnt += item.cnt * 1;
+					this.cart.total += item.price * item.cnt;
+				}
+				localStorage.setItem('cart', JSON.stringify(this.cart));
+				this.hideItem();
+			},
+
+			reorder: function (order) {
+
+				this.cart = order
+				delete this.cart._id;
+				this.hideOrders();
+				this.showConfirm();
+			},
+			addItem: function (item) {
+				this.selectedItem.cnt ? this.selectedItem.cnt++ : this.selectedItem.cnt = 1;
+
+				let cartItem = _.find(this.cart.items, function (i) {
+					return (item._id == i._id) && !i.sku;
+				});
+				if (cartItem) {
+					cartItem.cnt++
+				} else {
+					this.cart.items.push({
+						_id: item._id,
+						name: getItemName(item),
+						cateid: item.cateid,
+						priority: item.priority,
+						price: item.price,
+						cnt: 1
+					})
+				}
+				this.cart.total += item.price * 1;
+
+				if (this.shop.tax) {
+					this.cart.tax = this.shop.tax
+				}
+				if (this.shop.shipping && this.cart.total < 10000) {
+					this.cart.shipping = this.shop.shipping
+				} else {
+					this.cart.shipping = 0
+				}
+				this.cart.totalCnt++;
+			},
+			addCartItem: function (item, i) {
+				if (item.type != 1 && item.sku) {
+					this.cates.forEach(function (cate) {
+						cate.items && cate.items.forEach(function (i) {
+							if (i._id == item._id) {
+								i.skus && i.skus.forEach(function (sku) {
+									if (sku.sku == item.sku) {
+										sku.cnt++
+									}
+								})
+							}
+						})
+					})
+				}
+				if (item.type != 1 && !item.sku) {
+					this.cates.forEach(function (cate) {
+						cate.items && cate.items.forEach(function (i) {
+							if (i._id == item._id) {
+								i.cnt++
+							}
+						})
+					})
+				}
+
+				if (item.type == 1) {
+					this.cates.forEach(function (cate) {
+						cate.items && cate.items.forEach(function (i) {
+							if (i._id == item._id) {
+								i.type1Cnt++
+							}
+						})
+					})
+				}
+				let cartItem = this.cart.items[i];
+				if (cartItem) {
+					cartItem.cnt++
+				}
+				this.cart.total += item.price * 1;
+				if (this.shop.shipping && this.cart.total < 10000) {
+					this.cart.shipping = this.shop.shipping
+				} else {
+					this.cart.shipping = 0
+				}
+				this.cart.totalCnt++;
+			},
+
+
+			subItem: function (item) {
+				if (this.selectedItem.cnt == 0) {
+					return
+				}
+				this.selectedItem.cnt--;
+				let cartItem = _.find(this.cart.items, function (i) {
+					return item._id == i._id && !i.sku;
+				});
+				if (cartItem) {
+					cartItem.cnt--
+				}
+				this.cart.items = this.cart.items.filter((i) => i.cnt > 0);
+				this.cart.total -= item.price
+				if (this.shop.shipping && this.cart.total < 10000) {
+					this.cart.shipping = this.shop.shipping
+				} else {
+					this.cart.shipping = 0
+				}
+				this.cart.totalCnt--;
+			},
+			changeCartItem: function () {
+				this.cart.items = this.cart.items.filter((i) => i.cnt > 0);
+				this.cart.totalCnt = 0
+				this.cart.total = 0
+				for (let item of this.cart.items) {
+					this.cart.totalCnt += item.cnt * 1;
+					this.cart.total += item.price * item.cnt;
+				}
+
+				if (this.shop.shipping && this.cart.total < 10000) {
+					this.cart.shipping = this.shop.shipping
+				} else {
+					this.cart.shipping = 0
+				}
+			},
+			subCartItem: function (item, i) {
+				if (item.type != 1 && item.sku) {
+					this.cates.forEach(function (cate) {
+						cate.items && cate.items.forEach(function (i) {
+							if (i._id == item._id) {
+								i.skus && i.skus.forEach(function (sku) {
+									if (sku.sku == item.sku) {
+										sku.cnt--
+									}
+								})
+							}
+						})
+					})
+				}
+				if (item.type != 1 && !item.sku) {
+					this.cates.forEach(function (cate) {
+						cate.items && cate.items.forEach(function (i) {
+							if (i._id == item._id) {
+								i.cnt--
+							}
+						})
+					})
+				}
+				if (item.type == 1) {
+					this.cates.forEach(function (cate) {
+						cate.items && cate.items.forEach(function (i) {
+							if (i._id == item._id) {
+								i.type1Cnt--
+							}
+						})
+					})
+				}
+				let cartItem = this.cart.items[i];
+				if (cartItem) {
+					cartItem.cnt--
+				}
+				this.cart.items = this.cart.items.filter((i) => i.cnt > 0);
+				this.cart.total -= item.price
+				if (this.shop.shipping && this.cart.total < 10000) {
+					this.cart.shipping = this.shop.shipping
+				} else {
+					this.cart.shipping = 0
+				}
+				this.cart.totalCnt--;
+			},
+			selectedItemMessageToggle: function () {
+				this.$set(this.selectedItem, 'ismessage', !this.selectedItem.ismessage);
+			},
+			showCart: function () {
+				if (this.isShowCart) {
+					return this.isShowCart = false;
+				}
+				this.selected = false;
+
+				this.isShowCart = true;
+			},
+			hideCart: function () {
+				this.isShowCart = false;
+			},
+			showConfirm: function () {
+				this.isShowConfirm = true;
+				this.selected = false;
+				this.isShowCart = false;
+			},
+			hideConfirm: function () {
+				this.isShowConfirm = false;
+			},
+			changeItemMessage: function (e) {
+				var self = this;
+				var cartItem = _.find(this.cart.items, function (i) {
+					return i._id == self.selectedItem._id;
+				});
+				if (cartItem) {
+					cartItem.message = e.target.value;
+				}
+			},
+			submitOrder: function () {
+				var self = this;
+				if (this.qrcode) {
+					this.cart.qrNo = this.qrcode.qrNo;
+				}
+				if (!confirm('確認して注文する')) {
+					return;
+				}
+				request.post('[%=config.homeUrl%]api/order/submit', this.cart).then(function (data) {
+					if (!data.status) {
+						return toast.error({
+							message: data.content
+						})
+					}
+					self.clearCart();
+					self.isShowConfirm = false;
+					toast.success({ message: '[%=__("成功")%]' });
+					// self.getOrders()
+					location.href = location.href + '&' + new Date().getTime() + '=1';
+
+				})
+			},
+			showOrders: function () {
+				this.isShowOrders = !this.isShowOrders;
+			},
+			hideOrders: function () {
+				this.isShowOrders = false;
+			},
+			showQr: function () {
+				this.isShowQr = !this.isShowQr;
+			},
+			hideQr: function () {
+				this.isShowQr = false;
+			},
+
+			showIntro: function () {
+				this.isShowIntro = !this.isShowIntro;
+			},
+			hideIntro: function () {
+				this.isShowIntro = false;
+			},
+			countItem: function (item) {
+				// console.log(item);
+				var sum = item.cnt || 0;
+				if (!item.skus) {
+					console.log(sum)
+					return sum
+				}
+
+				item.skus.forEach((sku) => {
+					if (sku.cnt) sum += sku.cnt || 0
+				})
+				return sum;
+			},
+			showSearch: function () {
+				this.searchFlag = true;
+			},
+			cancelSearch: function () {
+				this.searchFlag = false;
+			}
+		},
+		filters: {
+			itemname: function (item) {
+				return getItemName(item)
+			},
+			thumbnail: function (url) {
+				if (!url) {
+					return ''
+				}
+				url = url + '?w=100&h=100&c=true&q=70';
+				if (!url.startsWith('http')) {
+					url = '[%=config.cdnUrl%]' + url
+				}
+				return url;
+			},
+			brFilter: function (html) {
+				return html.replace(/\n/g, '<br/>')
+			},
+			currency: function (num) {
+				if (typeof (num) == 'string') {
+					num = num.replace(',', '')
+				}
+				if (isNaN(num)) {
+					return '';
+				}
+				return numeral(num).format('$0,0[.]00')
+			},
+			ordersSum: function (orders) {
+				var sum = 0;
+				orders.forEach(function (order) {
+					sum += order.total;
+				})
+				return sum;
+			},
+			linebreak: function (text) {
+				return text.replace(/\n/g, '<br/>');
+			},
+			timestr: function (str) {
+				var d = new Date(str)
+				if (d && d.toLocaleString) {
+					return d.toLocaleString()
+				}
+			},
+			itemcnt: function (item) {
+				var sum = item.cnt || 0;
+				if (!item.skus) {
+					return sum
+				}
+
+				item.skus.forEach((sku) => {
+
+					if (sku.cnt) sum += sku.cnt || 0
+				})
+				return sum;
+			},
+
+		}
+	});
+</script>

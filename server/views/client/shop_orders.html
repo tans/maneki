@@ -1,0 +1,57 @@
+<div>
+	<div class="divide-y">
+		<div
+			v-for="order in orders"
+			class="p-2 border m-2 rounded max-w-2xl mx-auto">
+			<div class="flex justify-between items-center mb-2">
+				<div class="text-sm font-bold">
+					{{order.createTime | timestr}}
+				</div>
+				<button @click="reorder(order)" class="btn btn-sm btn-primary">
+					再オーダー
+				</button>
+			</div>
+
+			<a
+				v-bind:href="'[%=config.homeUrl%]client/order/'+order._id"
+				v-for="item in order.items"
+				class="block text-gray-600">
+				<div class="flex justify-between">
+					<div>{{item.name}}</div>
+					<div>{{item.price|currency}} x {{item.cnt}}</div>
+				</div>
+				<div v-if="item.message" class="text-gray-500 text-sm">
+					{{item.message}}
+				</div>
+			</a>
+
+			<div
+				v-if="order.shipping"
+				class="flex justify-between text-gray-600">
+				<div>送料</div>
+				<div>{{order.shipping | currency}}</div>
+			</div>
+
+			<div v-if="order.tax" class="flex justify-between text-gray-600">
+				<div>消費税({{order.tax}}%)</div>
+				<div>{{order.tax*order.total/100 | currency}}</div>
+			</div>
+
+			<div class="flex justify-between font-bold mt-2">
+				<div class="text-right px-2">[%=__('合计')%]:</div>
+				<div>
+					{{order.total*1 + (order.shipping||0) +
+					(order.tax?order.tax*order.total/100:0) | currency}}
+				</div>
+			</div>
+
+			<div v-if="order.message" class="text-gray-500 mt-2">
+				{{order.message}}
+			</div>
+		</div>
+	</div>
+
+	<div v-if="orders.length==0" class="p-4 text-center text-gray-500">
+		[%=__('没有数据')%]
+	</div>
+</div>

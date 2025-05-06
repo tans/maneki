@@ -1,0 +1,173 @@
+<div class="container mx-auto p-4 min-h-full max-w-2xl">
+	<div class="space-y-2">
+		<div
+			class="border-b border-base-300 py-2 flex items-center justify-between">
+			<div></div>
+			<h3 class="font-bold text-lg">[%=__('订单详情')%]</h3>
+			<button @click="clearCart" class="btn btn-sm btn-outline">
+				カートを空にする
+			</button>
+		</div>
+
+		<div v-for="item, i in cart.items" class="space-y-2">
+			<div class="flex items-center gap-2">
+				<div class="flex-1 text-gray-600">{{item.name}}</div>
+				<div class="text-gray-600">{{item.price | currency}} x</div>
+				<input
+					type="number"
+					class="input input-bordered w-20 text-right"
+					v-model.number.lazy="item.cnt"
+					@change="changeCartItem" />
+			</div>
+			<div v-if="item.message" class="text-gray-600">
+				{{item.message}}
+			</div>
+		</div>
+
+		<div v-if="cart.tax" class="flex items-center pt-2">
+			<div class="flex-1 text-gray-600">消費税({{cart.tax}}%)</div>
+			<div class="text-gray-600">
+				{{cart.total* cart.tax/100 | currency}}
+			</div>
+		</div>
+
+		<div class="flex items-center font-bold">
+			<div class="flex-1 text-right p-2">[%=__('合计')%]:</div>
+			<div>
+				{{cart.total*1 + cart.shipping*1 + (cart.tax?cart.total*
+				cart.tax/100:0) | currency}}
+			</div>
+		</div>
+
+		<div
+			v-if="cart.totalCnt==0"
+			class="text-center text-gray-600 font-bold p-6">
+			カートは空です
+		</div>
+
+		<div class="space-y-2">
+			<h4 class="font-medium">お届け先</h4>
+			<div class="form-control flex items-center gap-2">
+				<label class="label w-12">
+					<span class="label-text">TEL</span>
+				</label>
+				<input
+					type="text"
+					class="input input-bordered w-full"
+					v-model="cart.to.tel" />
+			</div>
+
+			<div class="form-control flex items-center gap-2">
+				<label class="label w-12">
+					<span class="label-text">〒</span>
+				</label>
+				<input
+					type="text"
+					class="input input-bordered w-full topost"
+					v-model="cart.to.postcode" />
+			</div>
+
+			<div class="form-control flex items-center gap-2">
+				<label class="label w-12">
+					<span class="label-text">住所</span>
+				</label>
+				<input
+					type="text"
+					class="input input-bordered w-full"
+					v-model="cart.to.address" />
+			</div>
+
+			<div class="form-control flex items-center gap-2">
+				<label class="label w-12">
+					<span class="label-text">会社名</span>
+				</label>
+				<input
+					type="text"
+					class="input input-bordered w-full"
+					v-model="cart.to.name" />
+			</div>
+
+			<div class="form-control flex items-center gap-2">
+				<label class="label w-12">
+					<span class="label-text">担当</span>
+				</label>
+				<input
+					type="text"
+					class="input input-bordered w-full"
+					v-model="cart.to.dandang" />
+			</div>
+		</div>
+
+		<div class="space-y-2">
+			<h4 class="font-medium">送り主</h4>
+			<div class="form-control flex items-center gap-2">
+				<label class="label w-12">
+					<span class="label-text">TEL</span>
+				</label>
+				<input
+					type="text"
+					class="input input-bordered w-full frompost"
+					v-model="cart.from.tel" />
+			</div>
+
+			<div class="form-control flex items-center gap-2">
+				<label class="label w-12">
+					<span class="label-text">〒</span>
+				</label>
+				<input
+					type="text"
+					class="input input-bordered w-full"
+					v-model="cart.from.postcode" />
+			</div>
+
+			<div class="form-control flex items-center gap-2">
+				<label class="label w-12">
+					<span class="label-text">住所</span>
+				</label>
+				<input
+					type="text"
+					class="input input-bordered w-full"
+					v-model="cart.from.address" />
+			</div>
+
+			<div class="form-control flex items-center gap-2">
+				<label class="label w-12">
+					<span class="label-text">会社名</span>
+				</label>
+				<input
+					type="text"
+					class="input input-bordered w-full"
+					v-model="cart.from.name" />
+			</div>
+
+			<div class="form-control flex items-center gap-2">
+				<label class="label w-12">
+					<span class="label-text">担当</span>
+				</label>
+				<input
+					type="text"
+					class="input input-bordered w-full"
+					v-model="cart.from.dandang" />
+			</div>
+		</div>
+
+		<div class="text-center space-y-2">
+			<p>{{shop.tips}}</p>
+			<textarea
+				v-model="cart.message"
+				placeholder="[%=__('留言')%]"
+				class="textarea textarea-bordered w-full"
+				rows="2"></textarea>
+
+			<div class="flex gap-4">
+				<!-- <button @click="hideConfirm" class="btn btn-outline flex-1">
+					戻る
+				</button> -->
+				<div class="flex-1"></div>
+				<button @click="submitOrder" class="btn btn-primary flex-1">
+					[%=__('确认下单')%]
+				</button>
+			</div>
+		</div>
+	</div>
+</div>

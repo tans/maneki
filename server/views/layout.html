@@ -1,43 +1,47 @@
-<!DOCTYPE html>
+<!doctype html>
 <html>
+	<head>
+		<title>MANEKI.cc - BtoB受発注システム</title>
+		<meta
+			name="viewport"
+			content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" />
+		<link rel="icon" type="image/x-icon" href="/favicon.ico" />
+		<link
+			rel="stylesheet"
+			href="[%=config.cdnUrl%]/css/tailwind.css?v=2025050603" />
+		<link rel="stylesheet" href="[%=config.cdnUrl%]/css/iziToast.min.css" />
 
-<head>
-    <title>MANEKI.cc - BtoB受発注システム</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0">
-    <link rel="icon" type="image/x-icon" href="/favicon.ico">
-    <link rel="stylesheet" href="[%=config.cdnUrl%]/css/tailwind.css?v=2025032701">
-    <link rel="stylesheet" href="[%=config.cdnUrl%]/css/iziToast.min.css" />
+		<script src="[%=config.cdnUrl%]/js/axios.min.js"></script>
+		<script src="[%=config.cdnUrl%]/js/vue.min.js"></script>
+		<script src="[%=config.cdnUrl%]/js/numeral.min.js"></script>
+		<script src="[%=config.cdnUrl%]/js/clipboard.min.js"></script>
+		<script src="[%=config.cdnUrl%]/js/lodash.min.js"></script>
+		<script src="[%=config.cdnUrl%]/js/sticky-sidebar.min.js"></script>
+		<script src="[%=config.cdnUrl%]/js/iziToast.min.js"></script>
+		<script src="[%=config.cdnUrl%]/js/jtl.js"></script>
+		<script src="[%=config.cdnUrl%]/js/numeral.local.js"></script>
+		<script src="[%=config.cdnUrl%]/js/request.js?v=2025042901"></script>
+		<script src="[%=config.cdnUrl%]/js/dayjs.min.js"></script>
+		<style>
+			body {
+				margin: 0;
+			}
+		</style>
+		<script
+			defer
+			src="https://umami.minapp.xin/script.js"
+			data-website-id="ca000f4c-a387-430d-a360-cb02bd0d02ea"></script>
+	</head>
 
-    <script src="[%=config.cdnUrl%]/js/axios.min.js"></script>
-    <script src="[%=config.cdnUrl%]/js/vue.min.js"></script>
-    <script src="[%=config.cdnUrl%]/js/numeral.min.js"></script>
-    <script src="[%=config.cdnUrl%]/js/clipboard.min.js"></script>
-    <script src="[%=config.cdnUrl%]/js/lodash.min.js"></script>
-    <script src="[%=config.cdnUrl%]/js/sticky-sidebar.min.js"></script>
-    <script src="[%=config.cdnUrl%]/js/iziToast.min.js"></script>
-    <script src="[%=config.cdnUrl%]/js/jtl.js"></script>
-    <script src="[%=config.cdnUrl%]/js/numeral.local.js"></script>
-    <script src="[%=config.cdnUrl%]/js/request.js?v=2025042901"></script>
-    <script src="[%=config.cdnUrl%]/js/dayjs.min.js"></script>
-    <style>
-        body {
-            margin: 0;
-        }
-    </style>
-    <script defer src="https://umami.minapp.xin/script.js"
-        data-website-id="ca000f4c-a387-430d-a360-cb02bd0d02ea"></script>
-</head>
-
-<body>
-    <div style="max-width:1280px;margin:0 auto;">
-        [%- body %]
-        <div class="m2 center gray font-12 bold">
-            <!-- <a class="black" href="[%=config.homeUrl%]" >© MANEKI</a> -->
-        </div>
-    </div>
-    <script>
-        var toast = iziToast;
-    </script>
-</body>
-
+	<body>
+		<div style="max-width: 1280px; margin: 0 auto">
+			[%- body %]
+			<div class="m2 center gray font-12 bold">
+				<!-- <a class="black" href="[%=config.homeUrl%]" >© MANEKI</a> -->
+			</div>
+		</div>
+		<script>
+			var toast = iziToast;
+		</script>
+	</body>
 </html>

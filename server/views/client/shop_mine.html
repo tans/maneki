@@ -1,0 +1,13 @@
+{{qrcode}}
+
+<div v-if="qrcode.name" class="p-2 text-xs font-bold">
+	得意先: [%=qrcode.name%]様
+</div>
+
+<!-- <div>[%&include('./shop_orders.html')%]</div> -->
+
+<div class="mt-8 text-center text-sm text-gray-400">
+	<a href="[%=config.cdnUrl%]/client/page/personal" class="link link-hover"
+		>個人情報の取り扱いについて</a
+	>
+</div>
