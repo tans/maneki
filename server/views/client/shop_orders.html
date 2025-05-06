@@ -1,8 +1,6 @@
 <div>
 	<div class="divide-y">
-		<div
-			v-for="order in orders"
-			class="p-2 border m-2 rounded max-w-2xl mx-auto">
+		<div v-for="order in orders" class="p-2 border m-2 rounded mx-auto">
 			<div class="flex justify-between items-center mb-2">
 				<div class="text-sm font-bold">
 					{{order.createTime | timestr}}
