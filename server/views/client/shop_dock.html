@@ -1,9 +1,13 @@
-<div class="dock dock-sm">
+<div class="dock dock-sm bg-gray-100">
 	<button v-bind:class="{'dock-active': tab === 0}" @click="changeTab(0)">
-		<img src="/img/feather/home.svg" class="size-[1.2em]" />
+		<img
+			src="/img/feather/home.svg"
+			v-bind:class="{'size-[1.2em]':true, 'animate-pulse': tab === 0 }" />
 	</button>
 	<button v-bind:class="{'dock-active': tab === 1}" @click="changeTab(1)">
-		<img src="/img/feather/folder.svg" class="size-[1.2em]" />
+		<img
+			src="/img/feather/folder.svg"
+			v-bind:class="{'size-[1.2em]':true, 'animate-pulse': tab === 1 }" />
 	</button>
 	<button
 		v-bind:class="{'dock-active': tab === 2, 'indicator':true}"
@@ -13,9 +17,13 @@
 			v-if="cart.totalCnt&& cart.totalCnt>0"
 			>{{cart.totalCnt}}</span
 		>
-		<img src="/img/feather/shopping-cart.svg" class="size-[1.2em]" />
+		<img
+			src="/img/feather/shopping-cart.svg"
+			v-bind:class="{'size-[1.2em]':true, 'animate-pulse': tab === 2 }" />
 	</button>
 	<button v-bind:class="{'dock-active': tab === 3}" @click="changeTab(3)">
-		<img src="/img/feather/user.svg" class="size-[1.2em]" />
+		<img
+			src="/img/feather/user.svg"
+			v-bind:class="{'size-[1.2em]':true, 'animate-pulse': tab === 3 }" />
 	</button>
 </div>
