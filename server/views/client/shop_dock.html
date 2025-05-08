@@ -3,11 +3,13 @@
 		<img
 			src="/img/feather/home.svg"
 			v-bind:class="{'size-[1.2em]':true, 'animate-pulse': tab === 0 }" />
+		<span class="dock-label">ホーム</span>
 	</button>
 	<button v-bind:class="{'dock-active': tab === 1}" @click="changeTab(1)">
 		<img
 			src="/img/feather/folder.svg"
 			v-bind:class="{'size-[1.2em]':true, 'animate-pulse': tab === 1 }" />
+		<span class="dock-label">アイテム</span>
 	</button>
 	<button
 		v-bind:class="{'dock-active': tab === 2, 'indicator':true}"
@@ -20,10 +22,12 @@
 		<img
 			src="/img/feather/shopping-cart.svg"
 			v-bind:class="{'size-[1.2em]':true, 'animate-pulse': tab === 2 }" />
+		<span class="dock-label">カート</span>
 	</button>
 	<button v-bind:class="{'dock-active': tab === 3}" @click="changeTab(3)">
 		<img
 			src="/img/feather/user.svg"
 			v-bind:class="{'size-[1.2em]':true, 'animate-pulse': tab === 3 }" />
+		<span class="dock-label">設定</span>
 	</button>
 </div>
