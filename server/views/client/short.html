@@ -1,232 +1,304 @@
 <style>
-    .label {
-        width: 120px;
-
-    }
-
-    .input {
-        flex: 1;
-    }
+	.label {
+		width: 120px;
+	}
+	.input {
+		flex: 1;
+	}
 </style>
+
 <div id="app">
-    <div class="card bg-base-100 shadow-xl m-4">
-        <div class="card-body items-center">
-            <img src="[%=shop.logo%]" alt="[%=shop.name%]" class="w-24 rounded-full" />
-            <h2 class="card-title">
-                [%=shop.name%]
-            </h2>
-            <div class="prose" v-html="shop.desc.replace(/\n/g, '<br />')"></div>
-        </div>
-    </div>
+	<div class="card bg-base-100 shadow-xl m-4">
+		<div class="card-body items-center">
+			<img
+				src="[%=shop.logo%]"
+				alt="[%=shop.name%]"
+				class="w-24 rounded-full" />
+			<h2 class="card-title">[%=shop.name%]</h2>
+			<div
+				class="prose"
+				v-html="(showAll ? shop.desc : shop.desc.split(/\n\n/g)[0]).replace(/\n/g, '<br />')"></div>
+			<div
+				class="text-center underline"
+				v-if="!showAll"
+				@click="showAll=true">
+				すべて見る
+			</div>
+		</div>
+	</div>
 
-    <div v-if="waiting">
-        <div class="card bg-base-100 shadow-xl m-4">
-            <div class="card-body items-center">
-                <h3 class="card-title">承認待ち</h3>
-                <p class="text-gray-500">承認待ちのため、ログインできません。</p>
-                <p>TEL: {{shop.tel}}</p>
-                <div class="card-actions mt-4">
-                    <button class="btn btn-primary" @click="logout">ログアウト</button>
-                </div>
-            </div>
-        </div>
-    </div>
+	<div v-if="waiting">
+		<div class="card bg-base-100 shadow-xl m-4">
+			<div class="card-body items-center">
+				<h3 class="card-title">承認待ち</h3>
+				<p class="text-gray-500">
+					承認待ちのため、ログインできません。
+				</p>
+				<p>TEL: {{shop.tel}}</p>
+				<div class="card-actions mt-4">
+					<button class="btn btn-primary" @click="logout">
+						ログアウト
+					</button>
+				</div>
+			</div>
+		</div>
+	</div>
 
-    <div class="container mx-auto px-4" v-if="!waiting">
-        <h2 class="text-2xl font-bold text-center py-4">得意先受注システム</h2>
+	<div class="container mx-auto px-4" v-if="!waiting">
+		<h2 class="text-2xl font-bold text-center py-4">得意先受注システム</h2>
 
-        <div class="flex justify-center gap-4 py-4">
-            <button class="btn" :class="{'btn-primary': type=='signin'}" @click="type='signin'">ログイン</button>
-            <button class="btn" :class="{'btn-primary': type=='signup'}" @click="type='signup'">新規加入</button>
-        </div>
+		<div class="flex justify-center gap-4 py-4">
+			<button
+				class="btn"
+				:class="{'btn-primary': type=='signin'}"
+				@click="type='signin'">
+				ログイン
+			</button>
+			<button
+				class="btn"
+				:class="{'btn-primary': type=='signup'}"
+				@click="type='signup'">
+				新規加入
+			</button>
+		</div>
 
-        <div v-if="type=='signin'" class="card bg-base-100 border shadow-xl">
-            <div class="card-body">
-                <h3 class="card-title justify-center mb-6">ログイン</h3>
+		<div v-if="type=='signin'" class="card bg-base-100 border shadow-xl">
+			<div class="card-body">
+				<h3 class="card-title justify-center mb-6">ログイン</h3>
 
-                <div class="form-control w-full">
-                    <label class="label">
-                        <span class="label-text">メールアドレス:</span>
-                    </label>
-                    <input type="text" class="input input-bordered w-full" v-model="form.email"
-                        placeholder="メールアドレスを入力" />
-                </div>
+				<div class="form-control w-full">
+					<label class="label">
+						<span class="label-text">メールアドレス:</span>
+					</label>
+					<input
+						type="text"
+						class="input input-bordered w-full"
+						v-model="form.email"
+						placeholder="メールアドレスを入力" />
+				</div>
 
-                <div class="form-control w-full">
-                    <label class="label">
-                        <span class="label-text">パスワード:</span>
-                    </label>
-                    <div class="join w-full">
-                        <input :type="showPassword ? 'text' : 'password'" class="input input-bordered join-item w-full"
-                            v-model="form.password" placeholder="パスワードを入力" />
-                        <button class="btn join-item" @click="showPassword = !showPassword">
-                            <img class="w-4"
-                                :src="!showPassword ? '/img/feather/eye-off.svg' : '/img/feather/eye.svg'" />
-                        </button>
-                    </div>
-                    <label class="label">
-                        <span class="label-text-alt text-gray-500">未設定のパスワードは入力不要です</span>
-                    </label>
-                </div>
+				<div class="form-control w-full">
+					<label class="label">
+						<span class="label-text">パスワード:</span>
+					</label>
+					<div class="join w-full">
+						<input
+							:type="showPassword ? 'text' : 'password'"
+							class="input input-bordered join-item w-full"
+							v-model="form.password"
+							placeholder="パスワードを入力" />
+						<button
+							class="btn join-item"
+							@click="showPassword = !showPassword">
+							<img
+								class="w-4"
+								:src="!showPassword ? '/img/feather/eye-off.svg' : '/img/feather/eye.svg'" />
+						</button>
+					</div>
+					<label class="label">
+						<span class="label-text-alt text-gray-500"
+							>未設定のパスワードは入力不要です</span
+						>
+					</label>
+				</div>
 
-                <div class="card-actions justify-center mt-4">
-                    <button class="btn btn-primary btn-wide" @click="signin">ログイン</button>
-                </div>
-            </div>
-        </div>
+				<div class="card-actions justify-center mt-4">
+					<button class="btn btn-primary btn-wide" @click="signin">
+						ログイン
+					</button>
+				</div>
+			</div>
+		</div>
 
-        <div v-if="type=='signup'" class="card bg-base-100 border shadow-xl">
-            <div class="card-body">
-                <h3 class="card-title justify-center mb-6">新規加入</h3>
+		<div v-if="type=='signup'" class="card bg-base-100 border shadow-xl">
+			<div class="card-body">
+				<h3 class="card-title justify-center mb-6">新規加入</h3>
 
-                <div class="form-control w-full">
-                    <label class="label">
-                        <span class="label-text">メール[必須]:</span>
-                    </label>
-                    <input type="text" class="input input-bordered w-full" v-model="form.email"
-                        placeholder="メールアドレスを入力" />
-                </div>
+				<div class="form-control w-full">
+					<label class="label">
+						<span class="label-text">メール[必須]:</span>
+					</label>
+					<input
+						type="text"
+						class="input input-bordered w-full"
+						v-model="form.email"
+						placeholder="メールアドレスを入力" />
+				</div>
 
-                <div class="form-control w-full">
-                    <label class="label">
-                        <span class="label-text">パスワード:</span>
-                    </label>
-                    <div class="join w-full">
-                        <input :type="showPassword ? 'text' : 'password'" class="input input-bordered join-item w-full"
-                            v-model="form.password" placeholder="パスワードを入力" />
-                        <button class="btn join-item" @click="showPassword = !showPassword">
-                            <img class="w-4"
-                                :src="!showPassword ? '/img/feather/eye-off.svg' : '/img/feather/eye.svg'" />
-                        </button>
-                    </div>
-                </div>
+				<div class="form-control w-full">
+					<label class="label">
+						<span class="label-text">パスワード:</span>
+					</label>
+					<div class="join w-full">
+						<input
+							:type="showPassword ? 'text' : 'password'"
+							class="input input-bordered join-item w-full"
+							v-model="form.password"
+							placeholder="パスワードを入力" />
+						<button
+							class="btn join-item"
+							@click="showPassword = !showPassword">
+							<img
+								class="w-4"
+								:src="!showPassword ? '/img/feather/eye-off.svg' : '/img/feather/eye.svg'" />
+						</button>
+					</div>
+				</div>
 
-                <div class="form-control w-full">
-                    <label class="label">
-                        <span class="label-text">得意先名[必須]:</span>
-                    </label>
-                    <div class="join w-full">
-                        <input type="text" class="input input-bordered join-item w-full" v-model="form.name"
-                            placeholder="得意先名を入力" />
-                        <span class="join-item btn btn-disabled">様</span>
-                    </div>
-                </div>
+				<div class="form-control w-full">
+					<label class="label">
+						<span class="label-text">得意先名[必須]:</span>
+					</label>
+					<div class="join w-full">
+						<input
+							type="text"
+							class="input input-bordered join-item w-full"
+							v-model="form.name"
+							placeholder="得意先名を入力" />
+						<span class="join-item btn btn-disabled">様</span>
+					</div>
+				</div>
 
-                <div class="form-control w-full">
-                    <label class="label">
-                        <span class="label-text">郵便番号[必須]:</span>
-                    </label>
-                    <input type="text" class="input input-bordered w-full" v-model="form.postcode"
-                        placeholder="郵便番号を入力" />
-                </div>
+				<div class="form-control w-full">
+					<label class="label">
+						<span class="label-text">郵便番号[必須]:</span>
+					</label>
+					<input
+						type="text"
+						class="input input-bordered w-full"
+						v-model="form.postcode"
+						placeholder="郵便番号を入力" />
+				</div>
 
-                <div class="form-control w-full">
-                    <label class="label">
-                        <span class="label-text">住所[必須]:</span>
-                    </label>
-                    <input type="text" class="input input-bordered w-full" v-model="form.address" placeholder="住所を入力" />
-                </div>
+				<div class="form-control w-full">
+					<label class="label">
+						<span class="label-text">住所[必須]:</span>
+					</label>
+					<input
+						type="text"
+						class="input input-bordered w-full"
+						v-model="form.address"
+						placeholder="住所を入力" />
+				</div>
 
-                <div class="form-control w-full">
-                    <label class="label">
-                        <span class="label-text">TEL[必須]:</span>
-                    </label>
-                    <input type="text" class="input input-bordered w-full" v-model="form.tel" placeholder="電話番号を入力" />
-                </div>
+				<div class="form-control w-full">
+					<label class="label">
+						<span class="label-text">TEL[必須]:</span>
+					</label>
+					<input
+						type="text"
+						class="input input-bordered w-full"
+						v-model="form.tel"
+						placeholder="電話番号を入力" />
+				</div>
 
-                <div class="form-control w-full">
-                    <label class="label">
-                        <span class="label-text">FAX:</span>
-                    </label>
-                    <input type="text" class="input input-bordered w-full" v-model="form.fax" placeholder="FAX番号を入力" />
-                </div>
+				<div class="form-control w-full">
+					<label class="label">
+						<span class="label-text">FAX:</span>
+					</label>
+					<input
+						type="text"
+						class="input input-bordered w-full"
+						v-model="form.fax"
+						placeholder="FAX番号を入力" />
+				</div>
 
-                <div class="card-actions justify-center mt-4">
-                    <button class="btn btn-primary btn-wide" @click="signup">新規加入</button>
-                </div>
-            </div>
-        </div>
-    </div>
+				<div class="card-actions justify-center mt-4">
+					<button class="btn btn-primary btn-wide" @click="signup">
+						新規加入
+					</button>
+				</div>
+			</div>
+		</div>
+	</div>
 </div>
 <br />
 <script>
-    new Vue({
-        el: "#app",
-        data: {
-            shop: [%-JSON.stringify(shop)%],
-            type: 'signin',
-            showPassword: false,
-            form: {
-                email: localStorage.getItem('email')||'',
-                password: localStorage.getItem('password')||'',
-                shopid: '[%=shop._id%]',
-            },
-            error: null,
-            waiting: false,
-        },
-        methods: {
-            logout: function () {
-                this.waiting=false;
-            },
-            signin: async function () {
-                try {
-                    let res=await axios.post('[%=config.homeUrl%]client/short/signin', this.form);
-                    console.log(res.data);
-                    if (res.data.status) {
-                        localStorage.setItem('email', this.form.email);
-                        localStorage.setItem('password', this.form.password);
-                        if (res.data.content.qrcode.waiting) {
-                            this.waiting=true;
-                        } else {
-                            location.href='[%=config.homeUrl%]client/shop/'+this.form.shopid+'?qrNo='+res.data.content.qrcode.qrNo;
-                        }
-                    } else {
-                        toast.error({ title: res.data.content });
-                    }
+	new Vue({
+	    el: "#app",
+	    data: {
+	        shop: [%-JSON.stringify(shop)%],
+	        type: 'signin',
+	        showPassword: false,
+	        form: {
+	            email: localStorage.getItem('email')||'',
+	            password: localStorage.getItem('password')||'',
+	            shopid: '[%=shop._id%]',
+	        },
+	        error: null,
+	        waiting: false,
+			showAll: true,
+	    },
+		created: function(){
+		    console.log(this.shop.desc.split(/\n\n/));
+		    if(this.shop.desc.split(/\n\n/).length>1){
+				this.showAll = false;
+			}
+		},
+	    methods: {
+	        logout: function () {
+	            this.waiting=false;
+	        },
+	        signin: async function () {
+	            try {
+	                let res=await axios.post('[%=config.homeUrl%]client/short/signin', this.form);
+	                console.log(res.data);
+	                if (res.data.status) {
+	                    localStorage.setItem('email', this.form.email);
+	                    localStorage.setItem('password', this.form.password);
+	                    if (res.data.content.qrcode.waiting) {
+	                        this.waiting=true;
+	                    } else {
+	                        location.href='[%=config.homeUrl%]client/shop/'+this.form.shopid+'?qrNo='+res.data.content.qrcode.qrNo;
+	                    }
+	                } else {
+	                    toast.error({ title: res.data.content });
+	                }
 
-                } catch (err) {
-                    console.error(err);
-                }
-            },
-            signup: async function () {
-                try {
-                    if (!this.form.email) {
-                        toast.error({ title: 'メールアドレスは必須です' });
-                        return;
-                    }
-                    if (!this.form.name) {
-                        toast.error({ title: '得意先名は必須です' });
-                        return;
-                    }
-                    if (!this.form.postcode) {
-                        toast.error({ title: '郵便番号は必須です' });
-                        return;
-                    }
-                    if (!this.form.address) {
-                        toast.error({ title: '住所は必須です' });
-                        return;
-                    }
-                    if (!this.form.tel) {
-                        toast.error({ title: 'TELは必須です' });
-                        return;
-                    }
+	            } catch (err) {
+	                console.error(err);
+					toast.error({ title: err.message });
+	            }
+	        },
+	        signup: async function () {
+	            try {
+	                if (!this.form.email) {
+	                    toast.error({ title: 'メールアドレスは必須です' });
+	                    return;
+	                }
+	                if (!this.form.name) {
+	                    toast.error({ title: '得意先名は必須です' });
+	                    return;
+	                }
+	                if (!this.form.postcode) {
+	                    toast.error({ title: '郵便番号は必須です' });
+	                    return;
+	                }
+	                if (!this.form.address) {
+	                    toast.error({ title: '住所は必須です' });
+	                    return;
+	                }
+	                if (!this.form.tel) {
+	                    toast.error({ title: 'TELは必須です' });
+	                    return;
+	                }
 
-                    let res=await axios.post('[%=config.homeUrl%]client/short/signup', this.form);
-                    if (res.data.status) {
-                        localStorage.setItem('email', this.form.email);
-                        localStorage.setItem('password', this.form.password);
-                        if (res.data.content.qrcode.waiting) {
-                            this.waiting=true;
-                        } else {
-                            location.href='[%=config.homeUrl%]client/shop/'+this.form.shopid+'?qrNo='+res.data.content.qrcode.qrNo;
-                        }
-                    }else{
-                        alert(res.data.content)
-                    }
-                } catch (err) {
-                    console.error(err);
-                }
-            }
-        }
-    });
+	                let res=await axios.post('[%=config.homeUrl%]client/short/signup', this.form);
+	                if (res.data.status) {
+	                    localStorage.setItem('email', this.form.email);
+	                    localStorage.setItem('password', this.form.password);
+	                    if (res.data.content.qrcode.waiting) {
+	                        this.waiting=true;
+	                    } else {
+	                        location.href='[%=config.homeUrl%]client/shop/'+this.form.shopid+'?qrNo='+res.data.content.qrcode.qrNo;
+	                    }
+	                }else{
+	                    alert(res.data.content)
+	                }
+	            } catch (err) {
+	                console.error(err);
+	            }
+	        }
+	    }
+	});
 </script>
