@@ -106,7 +106,7 @@ module.exports = {
 			order.to.tel,
 		)} \n`;
 
-		tmpl2 += "送り主:\n";
+		tmpl2 += "\n送り主:\n";
 
 		tmpl2 += `${toStr(order.from.postcode)} ${toStr(
 			order.from.address,
@@ -114,11 +114,13 @@ module.exports = {
 			order.from.tel,
 		)} \n`;
 
-		tmpl2 += `${moment(order.createTime).format("YYYY-MM-DD HH:mm:ss")}`;
+		tmpl2 += `\n${moment(order.createTime).format("YYYY-MM-DD HH:mm:ss")}\n`;
 
 		tmpl2 += "<BR>";
 
 		tmpl2 += "<table >";
+		tmpl2 +=
+			"<thead><tr><th>アイテム</th><td>|</td><th>数量</th><td>|</td><th>単価</th><td>|</td><th>小計</th></tr>";
 		await Promise.all(
 			order.items.map(async function (item) {
 				let item2 = await db.ITEM.findOne(item._id);
@@ -129,8 +131,10 @@ module.exports = {
 						? item.color.code
 						: toStr(item2.code)
 				} ${item.name}`;
-				let xiaoji = Math.round(item.price * item.cnt * 100)/100.toFixed(2)
-				tmpl2 += `<tr><td>${start}</td><td>${item.price}円</td><td>${item.cnt}</td><td>${xiaoji}</td></tr>`;
+				let xiaoji = (
+					Math.round(item.price * item.cnt * 100) / 100
+				).toFixed(2);
+				tmpl2 += `<tr><td>${start} </td><td>|</td><td>${item.cnt} </td><td>|</td><td>${item.price}円 </td><td>|</td><td>${xiaoji}</td></tr>`;
 			}),
 		);
 		tmpl2 += "</table>";
@@ -138,7 +142,7 @@ module.exports = {
 		if (order.tax) {
 			tmpl2 += `<bold>消費税: ${
 				Math.round(order.total * order.tax) / 100
-			}円</bold>`;
+			}円</bold><BR>`;
 			tmpl2 += `<bold>合 計: ${
 				Math.round(order.total * 100 + order.total * order.tax) / 100
 			}円</bold><BR>`;
@@ -168,8 +172,8 @@ module.exports = {
 		let maildesc = shop.maildesc || "";
 		if (qrcode && qrcode.email) {
 			await utils.sendMail({
-				from: qrcode.name + "<support@maneki.cc>", // sender address
-				to: qrcode.email, // list of receivers
+				from: shop.name + "<support@maneki.cc>", // sender address
+				to: qrcode.name + "<" + qrcode.email + ">", // list of receivers
 				subject: "注文詳細 " + qrcode.name + "様", // Subject line
 				text:
 					maildesc +
@@ -179,14 +183,15 @@ module.exports = {
 						.replace(/<RIGHT>/g, "\n")
 						.replace(/<\/RIGHT>/g, ""), // plain text body
 				html:
-				  '<div style="font-size:16px">' +
+					'<div style="font-size:16px">' +
 					maildesc +
 					tmpl2
 						.replace(/\n/g, "<br>")
 						.replace(/<B>/g, "<div>")
 						.replace(/<\/B>/g, "</div>")
 						.replace(/<RIGHT>/g, "<div>")
-						.replace(/<\/RIGHT>/g, "</div>") + '</div>', // html body
+						.replace(/<\/RIGHT>/g, "</div>") +
+					"</div>", // html body
 			});
 		}
 		if (shop.mail) {
