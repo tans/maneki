@@ -59,7 +59,7 @@ module.exports = {
 			order.from.tel,
 		)} \n`;
 
-		tmpl += `${moment(order.createTime).format("YYYY-MM-DD HH:mm:ss")}`;
+		tmpl += `${moment(order.createTime).format("YYYY-MM-DD")}`;
 		tmpl += "<BR>";
 
 		tmpl += "--------------------------------<BR>";
@@ -114,7 +114,7 @@ module.exports = {
 			order.from.tel,
 		)} \n`;
 
-		tmpl2 += `\n${moment(order.createTime).format("YYYY-MM-DD HH:mm:ss")}\n`;
+		// tmpl2 += `\n${moment(order.createTime).format("YYYY-MM-DD HH:mm:ss")}\n`;
 
 		tmpl2 += "<BR>";
 
