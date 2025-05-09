@@ -49,14 +49,14 @@ module.exports = {
 
 		tmpl += "お届け先\n";
 		tmpl += `${toStr(order.to.postcode)} ${toStr(order.to.address)} ${toStr(
-			order.to.name
+			order.to.name,
 		)} ${toStr(order.to.dandang)} ${toStr(order.to.tel)} \n`;
 
 		tmpl += "送り主\n";
 		tmpl += `${toStr(order.from.postcode)} ${toStr(
-			order.from.address
+			order.from.address,
 		)} ${toStr(order.from.name)} ${toStr(order.from.dandang)} ${toStr(
-			order.from.tel
+			order.from.tel,
 		)} \n`;
 
 		tmpl += `${moment(order.createTime).format("YYYY-MM-DD HH:mm:ss")}`;
@@ -75,7 +75,7 @@ module.exports = {
 				} ${item.name}`;
 				tmpl += fixLength(start, 62 - getLength(end)) + end + "<BR>";
 				tmpl += "--------------------------------<BR>";
-			})
+			}),
 		);
 
 		if (order.tax) {
@@ -96,54 +96,47 @@ module.exports = {
 		tmpl += "\n";
 		// console.log(tmpl);
 
-		let tmpl2 = `\n`;
+		let tmpl2 = `\n\n`;
 
-		tmpl2 += "お届け先\n";
+		tmpl2 += "お届け先:\n";
 
 		tmpl2 += `${toStr(order.to.postcode)} ${toStr(
-			order.to.address
+			order.to.address,
 		)} ${toStr(order.to.name)} ${toStr(order.to.dandang)} ${toStr(
-			order.to.tel
+			order.to.tel,
 		)} \n`;
 
-		tmpl2 += "送り主\n";
+		tmpl2 += "送り主:\n";
 
 		tmpl2 += `${toStr(order.from.postcode)} ${toStr(
-			order.from.address
+			order.from.address,
 		)} ${toStr(order.from.name)} ${toStr(order.from.dandang)} ${toStr(
-			order.from.tel
+			order.from.tel,
 		)} \n`;
 
 		tmpl2 += `${moment(order.createTime).format("YYYY-MM-DD HH:mm:ss")}`;
+
 		tmpl2 += "<BR>";
 
-		tmpl2 +=
-			"<div style='font-size:15px;font-weight:bold'>--------------------------------<BR>";
+		tmpl2 += "<table >";
 		await Promise.all(
 			order.items.map(async function (item) {
 				let item2 = await db.ITEM.findOne(item._id);
 
-				let end = `${item.price}円 x ${item.cnt}`;
+				// let end = `${item.price}円`;
 				let start = `${
 					item.color && item.color.code
 						? item.color.code
 						: toStr(item2.code)
 				} ${item.name}`;
-				tmpl2 += start + '<BR>';
-
-				
-				let info = '';
-
-				// if(shop?.item_attrs?['stock']?.enable){
-
-					
-				// }
-				tmpl2 += fixLength(start, 62 - getLength(end)) + end + "<BR>";
-			})
+				let xiaoji = Math.round(item.price * item.cnt * 100)/100.toFixed(2)
+				tmpl2 += `<tr><td>${start}</td><td>${item.price}円</td><td>${item.cnt}</td><td>${xiaoji}</td></tr>`;
+			}),
 		);
-
+		tmpl2 += "</table>";
+		tmpl2 += '<div style="text-align: right">';
 		if (order.tax) {
-			tmpl += `<bold>消費税: ${
+			tmpl2 += `<bold>消費税: ${
 				Math.round(order.total * order.tax) / 100
 			}円</bold>`;
 			tmpl2 += `<bold>合 計: ${
@@ -152,11 +145,11 @@ module.exports = {
 		} else {
 			tmpl2 += `<bold>合 計: ${order.total}円</bold><BR>`;
 		}
-		tmpl2 += "--------------------------------</div><BR>";
+		tmpl2 += "</div>";
+		tmpl2 += "<BR>";
 
 		tmpl2 += `${order.message} \n`;
 
-		console.log("--- print and send");
 		const printers = await db.PRINTER.find({shopid: shop._id});
 		await printers.map(async (printer) => {
 			if (printer.roles) {
@@ -186,13 +179,14 @@ module.exports = {
 						.replace(/<RIGHT>/g, "\n")
 						.replace(/<\/RIGHT>/g, ""), // plain text body
 				html:
+				  '<div style="font-size:16px">' +
 					maildesc +
 					tmpl2
 						.replace(/\n/g, "<br>")
 						.replace(/<B>/g, "<div>")
 						.replace(/<\/B>/g, "</div>")
 						.replace(/<RIGHT>/g, "<div>")
-						.replace(/<\/RIGHT>/g, "</div>"), // html body
+						.replace(/<\/RIGHT>/g, "</div>") + '</div>', // html body
 			});
 		}
 		if (shop.mail) {
@@ -233,7 +227,7 @@ module.exports = {
 				sig: SIG, //签名
 				apiname: "Open_printerAddlist", //不需要修改
 				printerContent: `${sn}#${key}`,
-			})
+			}),
 		);
 		return res.data;
 	},

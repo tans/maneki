@@ -1,39 +1,40 @@
-const crypto=require("crypto");
+const crypto = require("crypto");
 // const monk=require("monk");
-const SALT="daapsin";
-const nodemailer=require("nodemailer");
-module.exports={
+const SALT = "daapsin";
+const nodemailer = require("nodemailer");
+module.exports = {
 	toHalfWidth: (str) => {
 		if (!str) return str;
 		return str.replace(/[\uFF01-\uFF5E]/g, (s) => {
-			return String.fromCharCode(s.charCodeAt(0)-0xFEE0);
+			return String.fromCharCode(s.charCodeAt(0) - 0xfee0);
 		});
 	},
 	toFullWidth: (str) => {
 		if (!str) return str;
 		return str.replace(/[\u0021-\u007E]/g, (s) => {
-			return String.fromCharCode(s.charCodeAt(0)+0xFEE0);
+			return String.fromCharCode(s.charCodeAt(0) + 0xfee0);
 		});
 	},
 	hash: (pwd) => {
-		const hmac=crypto.createHmac("sha256", SALT);
+		const hmac = crypto.createHmac("sha256", SALT);
 		hmac.update(pwd);
 		return hmac.digest("hex");
 	},
 	objectIdWithTimestamp: function (timestamp) {
 		// Convert string date to Date object (otherwise assume timestamp is a date)
-		if (typeof timestamp=="string") {
-			timestamp=new Date(timestamp);
+		if (typeof timestamp == "string") {
+			timestamp = new Date(timestamp);
 		}
 
 		// Convert date object to hex seconds since Unix epoch
-		var hexSeconds=Math.floor(timestamp/1000).toString(16);
+		var hexSeconds = Math.floor(timestamp / 1000).toString(16);
 
 		// Create an ObjectId with that hex timestamp
-		var constructedObjectId=monk.id(hexSeconds+"0000000000000000");
+		var constructedObjectId = monk.id(hexSeconds + "0000000000000000");
 
 		return constructedObjectId;
 	},
+	sendOrderEmail: async function () {},
 	sendMail: async function (options) {
 		if (!options.to) {
 			return;
@@ -53,7 +54,7 @@ module.exports={
 		// create reusable transporter object using the default SMTP transport
 
 		try {
-			let transporter=nodemailer.createTransport({
+			let transporter = nodemailer.createTransport({
 				host: "smtp.zoho.com",
 				port: 465,
 				secure: true, // true for 465, false for other ports
@@ -64,7 +65,7 @@ module.exports={
 			});
 
 			// send mail with defined transport object
-			let info=await transporter.sendMail(options);
+			let info = await transporter.sendMail(options);
 
 			return nodemailer.getTestMessageUrl(info);
 		} catch (error) {
