@@ -1,6 +1,12 @@
 <div class="p-2">
 	<div v-if="qrcode.name" class="text-xs font-bold">
-		得意先: [%=qrcode.name%]様
+		<div>得意先: [%=qrcode.name%]様</div>
+		<div>メールアドレス: {{qrcode.email}}</div>
+		<div v-if="qrcode.password">
+			パスワード: {{qrcode.password.replace(/^(.{2})(.*)(.{2})$/,
+			function(_, start, middle, end) { return start +
+			'*'.repeat(middle.length) + end; })}}
+		</div>
 	</div>
 
 	<div>[%&include('./shop_orders.html')%]</div>

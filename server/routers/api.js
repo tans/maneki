@@ -104,6 +104,7 @@ router.post("/shop/:shopid/settings", async (ctx) => {
 		"dandang",
 		"logo",
 		"banners",
+		"links",
 		"postcode",
 		"printers",
 		"facebook",
