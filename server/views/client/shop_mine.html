@@ -1,26 +1,54 @@
 <div class="p-2">
 	<div v-if="qrcode" class="flex border p-2 items-center bg-gray-100 rounded">
 		<div class="flex-1">{{qrcode.email}}</div>
-		<a
-			v-bind:href=`/mine/sign?email=${qrcode.email}&password=${qrcode.password}`
-			class="btn btn-primary"
-			>私のお店</a
-		>
+		<a v-bind:href=`/mine/sign?email=${qrcode.email}&password=${qrcode.password}` class="btn btn-primary">私のお店</a>
 	</div>
-	<div v-if="qrcode.name" class="text-xs border p-2 rounded mt-4 font-bold">
-		<div>得意先: [%=qrcode.name%]様</div>
-		<div v-if="qrcode.password">
-			パスワード: {{qrcode.password.replace(/^(.{2})(.*)(.{2})$/,
+	<div v-if="qrcode.name" class="border p-2 rounded mt-4 ">
+		<div class="flex items-center">
+			<div class="text-xs w-18 font-bold">
+				得意先名:
+			</div>
+			<div class="flex-1">[%=qrcode.name%]様</div>
+			<div>
+				<a v-bind:href="`/client/qrcode_edit?id=${qrcode._id}`" class="btn btn-primary">
+					編集
+				</a>
+			</div>
+		</div>
+		<div class="flex items-center">
+			<div class="text-xs w-18 font-bold">
+				メール:
+			</div>
+			[%=qrcode.email%]
+		</div>
+		<div v-if="qrcode.password" class="flex items-center">
+			<div class="text-xs w-18 font-bold">
+				パスワード:
+			</div>
+			{{qrcode.password.replace(/^(.{2})(.*)(.{2})$/,
 			function(_, start, middle, end) { return start +
 			'*'.repeat(middle.length) + end; })}}
 		</div>
+		<div class="flex items-center">
+			<div class="text-xs w-18 font-bold">郵便番号:</div>
+			[%=qrcode.postcode%]
+		</div>
+		<div class="flex items-center">
+			<div class="text-xs w-18 font-bold">TEL:</div>
+			[%=qrcode.tel%]
+		</div>
+		<div class="flex items-center">
+			<div class="text-xs w-18 font-bold">FAX:</div>
+			[%=qrcode.fax%]
+		</div>
+		<div class="flex items-center">
+			<div class="text-xs w-18 font-bold">住所:</div>
+			[%=qrcode.address%]
+		</div>
 	</div>
-
 	<div class="mt-4">注文履歴:</div>
 	<div>[%&include('./shop_orders.html')%]</div>
 </div>
 <div class="mt-8 text-center text-sm text-gray-400">
-	<a href="[%=config.cdnUrl%]/client/page/personal" class="link link-hover"
-		>個人情報の取り扱いについて</a
-	>
+	<a href="[%=config.cdnUrl%]/client/page/personal" class="link link-hover">個人情報の取り扱いについて</a>
 </div>

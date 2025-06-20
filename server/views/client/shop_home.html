@@ -44,21 +44,19 @@
 		<div class="z-10 p-2 bg-base-100">
 			<div v-if="shop.desc" class="text-xs font-bold">
 				<div class="p-2 bg-gray-50" v-html="shop.desc"></div>
-
-
 			</div>
 		</div>
 		<div class="z-10 m-2 p-2 bg-gray-100">
-				<div v-if="shop.tel" class="text-xs pt-2 font-bold">
-					[%=__('联系电话')%] :[%=shop.tel%]
-				</div>
-				<div v-if="shop.fax" class="text-xs pt-2 font-bold">
-					[%=__('FAX')%]: [%=shop.fax%]
-				</div>
-				<div v-if="shop.address" class="text-xs pt-2 font-bold">
-					[%=__('店铺地址')%]: [%=shop.address%]
-				</div>
-				</div>
+			<div v-if="shop.tel" class="text-xs pt-2 font-bold">
+				[%=__('联系电话')%] :[%=shop.tel%]
+			</div>
+			<div v-if="shop.fax" class="text-xs pt-2 font-bold">
+				[%=__('FAX')%]: [%=shop.fax%]
+			</div>
+			<div v-if="shop.address" class="text-xs pt-2 font-bold">
+				[%=__('店铺地址')%]: [%=shop.address%]
+			</div>
+		</div>
 	</div>
 </div>
 
