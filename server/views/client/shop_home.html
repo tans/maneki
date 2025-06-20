@@ -1,63 +1,54 @@
 <div class="mt-2">
-	<a
-		v-bind:href="banner.href||'#'"
-		class="p-2 block"
-		v-for="banner in shop.banners"
+	<a v-bind:href="banner.href||'#'" class="p-2 block" v-for="banner in shop.banners"
 		v-if="shop.banners && banner && banner.position==1">
 		<img v-bind:src="banner.photo" style="width: 100%" />
 	</a>
 
-	<div
-		v-if="!isShowConfirm"
-		class="bg-base-100 mx-2 border rounded-lg shadow-md">
-		<div class="p-2 flex items-center font-bold text-sm">
+	<div v-if="!isShowConfirm" class="bg-base-100 mx-2 border rounded-lg shadow-md">
+		<div class="p-2 flex items-start font-bold text-sm">
 			[%if(shop.logo){%]
-			<img
-				class="mr-4 rounded-lg w-[80px] h-[80px]"
-				src="[%=shop.logo%]" />
+			<img class="mr-4 rounded-lg w-[80px] h-[80px]" src="[%=shop.logo%]" />
 			[%}%]
-			<div class="flex-1">[%=shop.name%]</div>
-			<div class="p-4 text-error font-bold text-sm">
-				{{shop.status==-1?'休業中':''}}
+			<div class="flex-1">
+				<div>
+					[%=shop.name%]
+					{{shop.status==-1?' 休業中':''}}
+				</div>
+				<div class="flex items-center justify-start gap-2">
+					<a v-if="shop.facebook" v-bind:href="shop.facebook">
+						<img src="[%=config.cdnUrl%]/img/socail/facebook.png" class="w-6" />
+					</a>
+					<a v-if="shop.instagram" v-bind:href="shop.instagram">
+						<img src="[%=config.cdnUrl%]/img/socail/instagram.webp" class="w-6" />
+					</a>
+					<a v-if="shop.twitter" v-bind:href="shop.twitter">
+						<img src="[%=config.cdnUrl%]/img/socail/twitter.png" class="w-6" />
+					</a>
+					<a v-if="shop.site" v-bind:href="shop.site">
+						<img src="[%=config.cdnUrl%]/img/socail/web.png" class="w-6" />
+					</a>
+				</div>
 			</div>
-			<div class="flex items-center justify-end gap-2">
-				<a v-if="shop.facebook" v-bind:href="shop.facebook">
-					<img
-						src="[%=config.cdnUrl%]/img/socail/facebook.png"
-						class="w-6" />
-				</a>
-				<a v-if="shop.instagram" v-bind:href="shop.instagram">
-					<img
-						src="[%=config.cdnUrl%]/img/socail/instagram.webp"
-						class="w-6" />
-				</a>
-				<a v-if="shop.twitter" v-bind:href="shop.twitter">
-					<img
-						src="[%=config.cdnUrl%]/img/socail/twitter.png"
-						class="w-6" />
-				</a>
-				<a v-if="shop.site" v-bind:href="shop.site">
-					<img
-						src="[%=config.cdnUrl%]/img/socail/web.png"
-						class="w-6" />
-				</a>
+			<div v-if="qrcode.name" class="ext-xs font-bold">
+				[%=qrcode.name%]様
 			</div>
 		</div>
 
-		<ul
-			v-if="shop.links"
-			class="menu border border-gray-100 menu-horizontal w-full menu-sm rounded-box mx-2">
-			<li v-for="link in shop.links" key="link.href">
-				<a v-bind:href="link.href" target="_blank">{{link.text}}</a>
-			</li>
-		</ul>
-
-		<div v-if="qrcode.name" class="p-2 text-xs font-bold">
-			得意先: [%=qrcode.name%]様
+		<div v-if="shop.links" class="px-2">
+			<ul class="menu border border-gray-100 menu-horizontal w-full menu-sm rounded-box">
+				<li v-for="link in shop.links" key="link.href">
+					<a v-bind:href="link.href" target="_blank">{{link.text}}</a>
+				</li>
+			</ul>
 		</div>
+		<div class="z-10 p-2 bg-base-100">
+			<div v-if="shop.desc" class="text-xs font-bold">
+				<div class="p-2 bg-gray-50" v-html="shop.desc"></div>
 
-		<div class="z-10 bg-base-100">
-			<div class="p-2 font-bold">
+
+			</div>
+		</div>
+		<div class="z-10 m-2 p-2 bg-gray-100">
 				<div v-if="shop.tel" class="text-xs pt-2 font-bold">
 					[%=__('联系电话')%] :[%=shop.tel%]
 				</div>
@@ -67,29 +58,16 @@
 				<div v-if="shop.address" class="text-xs pt-2 font-bold">
 					[%=__('店铺地址')%]: [%=shop.address%]
 				</div>
-				<div v-if="shop.desc" class="text-xs pt-4 font-bold">
-					<!-- <div
-						class="flex items-center gap-2 border border-base-300 rounded-lg p-1 bg-base-200 cursor-pointer">
-						<div class="text-xs flex-1">ご注文時の注意事項</div>
-					</div> -->
-					<div class="p-2 bg-gray-50" v-html="shop.desc"></div>
 				</div>
-			</div>
-		</div>
 	</div>
 </div>
 
 <div class="flex justify-center m-4">
-	<button
-		class="btn btn-wide btn-primary animate-pulse"
-		@click="changeTab(1)">
+	<button class="btn btn-wide btn-primary animate-pulse" @click="changeTab(1)">
 		注文する
 	</button>
 </div>
-<a
-	v-bind:href="banner.href||'#'"
-	class="p1 block"
-	v-for="banner in shop.banners"
+<a v-bind:href="banner.href||'#'" class="p1 block" v-for="banner in shop.banners"
 	v-if="shop.banners && banner && banner.position==2">
 	<img v-bind:src="banner.photo" style="width: 100%" />
 </a>
