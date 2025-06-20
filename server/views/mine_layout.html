@@ -38,18 +38,22 @@
 				</a>
 			</div>
 			<div>
-				<a href="[%=config.homeUrl%]mine/items" class="btn btn-ghost">アイテム管理</a>
+				<a href="[%=config.homeUrl%]mine/items" class="btn btn-ghost">アイテム</a>
 			</div>
 			<div>
 				<a href="[%=config.homeUrl%]mine/orders" class="btn btn-ghost">
-					[%=__('订单')%]履歴
+					[%=__('订单')%]
 				</a>
 				<a href="[%=config.homeUrl%]mine/qrcodes" class="btn btn-ghost">卸売</a>
 			</div>
 		</div>
 		<div class="flex">
 			<div class="hidden lg:block fixed w-48 top-0">
-				<div class="text-lg font-bold mb-4 p-4">MANEKI</div>
+				<div class="text-sm  mb-4 p-2">
+				<div class="text-lg font-bold">[%=shop.name%]</div>
+				<a class="underline" target="_blank" href="https://maneki.cc/[%=shop.shortname%]">maneki.cc/[%=shop.shortname%]</a>
+				</div>
+
 				<ul class="menu menu-vertical bg-base-200 w-full rounded-box">
 					<li>
 						<a href="[%=config.homeUrl%]mine/settings">
@@ -60,13 +64,7 @@
 					<li>
 						<a href="[%=config.homeUrl%]mine/items">
 							<img src="[%=config.homeUrl%]img/feather/menu.svg" class="w-5 h-5" />
-							アイテム管理
-						</a>
-					</li>
-					<li>
-						<a href="[%=config.homeUrl%]mine/cates">
-							<img src="[%=config.homeUrl%]img/feather/archive.svg" class="w-5 h-5" />
-							カテゴリ
+							アイテム
 						</a>
 					</li>
 					<li>

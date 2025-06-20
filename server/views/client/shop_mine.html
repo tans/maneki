@@ -1,7 +1,14 @@
 <div class="p-2">
-	<div v-if="qrcode.name" class="text-xs font-bold">
+	<div v-if="qrcode" class="flex border p-2 items-center bg-gray-100 rounded">
+		<div class="flex-1">{{qrcode.email}}</div>
+		<a
+			v-bind:href=`/mine/sign?email=${qrcode.email}&password=${qrcode.password}`
+			class="btn btn-primary"
+			>私のお店</a
+		>
+	</div>
+	<div v-if="qrcode.name" class="text-xs border p-2 rounded mt-4 font-bold">
 		<div>得意先: [%=qrcode.name%]様</div>
-		<div>メールアドレス: {{qrcode.email}}</div>
 		<div v-if="qrcode.password">
 			パスワード: {{qrcode.password.replace(/^(.{2})(.*)(.{2})$/,
 			function(_, start, middle, end) { return start +
@@ -9,6 +16,7 @@
 		</div>
 	</div>
 
+	<div class="mt-4">注文履歴:</div>
 	<div>[%&include('./shop_orders.html')%]</div>
 </div>
 <div class="mt-8 text-center text-sm text-gray-400">

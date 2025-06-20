@@ -55,6 +55,11 @@ router.get("/sign", async (ctx) => {
 			return ctx.redirect(config.homeUrl + "mine/");
 		}
 	}
+
+	if (ctx.request.query.email && ctx.request.query.password) {
+		console.log(ctx.request.query);
+	}
+
 	await ctx.render("mine/sign");
 });
 
