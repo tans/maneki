@@ -2,7 +2,6 @@
     <div class="container">
         <div>
             <a href="/client/qr/[%=qrcode.qrNo%]" class="btn btn-primary btn-sm">
-                <img src="/img/feather/arrow-left.svg" class="w-4 h-4 mr-2" />
                 戻る
             </a>
         </div>
@@ -89,7 +88,7 @@
                     qrcode: this.qrcode
                 }).then(function (data) {
                     toast.success({ message: '保存しました' });
-                    location.reload();
+                    location.href = '/client/qr/' + self.qrcode.qrNo;
                 }).catch(function (err) {
                     toast.error({ message: '保存に失敗しました: ' + err.message });
                 });
