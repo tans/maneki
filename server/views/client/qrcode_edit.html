@@ -1,0 +1,93 @@
+<div id="app">
+    <div class="container">
+        <h1 class="text-lg font-bold my-2">名刺を編集</h1>
+        <div class="form-control mt-2 w-full">
+            <label class="label">
+                <span class="label-text">メール[必須]:</span>
+            </label>
+            <input type="text" class="input input-bordered w-full" v-model="qrcode.email" placeholder="メールアドレスを入力" />
+        </div>
+
+        <div class="form-control mt-2 w-full">
+            <label class="label">
+                <span class="label-text">パスワード:</span>
+            </label>
+            <div class="join w-full">
+                <input :type="showPassword ? 'text' : 'password'" class="input input-bordered join-item w-full"
+                    v-model="qrcode.password" placeholder="パスワードを入力" />
+                <button class="btn join-item" @click="showPassword = !showPassword">
+                    <img class="w-4" :src="!showPassword ? '/img/feather/eye-off.svg' : '/img/feather/eye.svg'" />
+                </button>
+            </div>
+        </div>
+
+        <div class="form-control mt-2 w-full">
+            <label class="label">
+                <span class="label-text">得意先名[必須]:</span>
+            </label>
+            <div class="join w-full">
+                <input type="text" class="input input-bordered join-item w-full" v-model="qrcode.name"
+                    placeholder="得意先名を入力" />
+                <span class="join-item btn btn-disabled">様</span>
+            </div>
+        </div>
+
+        <div class="form-control mt-2 w-full">
+            <label class="label">
+                <span class="label-text">郵便番号[必須]:</span>
+            </label>
+            <input type="text" class="input input-bordered w-full" v-model="qrcode.postcode" placeholder="郵便番号を入力" />
+        </div>
+
+        <div class="form-control mt-2 w-full">
+            <label class="label">
+                <span class="label-text">住所[必須]:</span>
+            </label>
+            <input type="text" class="input input-bordered w-full" v-model="qrcode.address" placeholder="住所を入力" />
+        </div>
+
+        <div class="form-control mt-2 w-full">
+            <label class="label">
+                <span class="label-text">TEL[必須]:</span>
+            </label>
+            <input type="text" class="input input-bordered w-full" v-model="qrcode.tel" placeholder="電話番号を入力" />
+        </div>
+
+        <div class="form-control mt-2 w-full">
+            <label class="label">
+                <span class="label-text">FAX:</span>
+            </label>
+            <input type="text" class="input input-bordered w-full" v-model="qrcode.fax" placeholder="FAX番号を入力" />
+        </div>
+
+        <div class="card-actions justify-center mt-4">
+            <button class="btn btn-primary btn-wide" @click="save">
+                新規加入
+            </button>
+        </div>
+    </div>
+</div>
+<script>
+    new Vue({
+        el: "#app",
+        data: function () {
+            return {
+                showPassword: false,
+                qrcode: [%-JSON.stringify(qrcode) %],
+            };
+        },
+        methods: {
+            save: function () {
+                var self = this;
+                request.post('/api/qrcode/' + this.qrcode._id + '/edit', {
+                    qrcode: this.qrcode
+                }).then(function (data) {
+                    toast.success({ message: '保存しました' });
+                    location.reload();
+                }).catch(function (err) {
+                    toast.error({ message: '保存に失敗しました: ' + err.message });
+                });
+            },
+        }
+    });
+</script>

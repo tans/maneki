@@ -1035,4 +1035,22 @@ router.post("/items/import/stock", checkLogin, async (ctx) => {
 	}
 	ctx.success({results: results});
 });
+
+
+router.post('/qrcode/:id/edit', async(ctx)=>{
+	let qrcode = ctx.request.body.qrcode;
+	await ctx.db.QRCODE.findOneAndUpdate(monk.id(ctx.params.id), {
+		$set: {
+			email: qrcode.email,
+			name: qrcode.name,
+			address: qrcode.address,
+			code: qrcode.code,
+			tel: qrcode.tel,
+			fax: qrcode.fax,
+			email: qrcode.email,
+			postcode: qrcode.postcode,
+		}
+	});
+	ctx.success("ok");
+})
 module.exports = router;

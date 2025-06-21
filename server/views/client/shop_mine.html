@@ -1,9 +1,12 @@
 <div class="p-2">
 	<div v-if="qrcode" class="flex border p-2 items-center bg-gray-100 rounded">
+		<div>
+			<img src="/img/feather/user.svg" class="w-6 h-6 mr-2" />
+		</div>
 		<div class="flex-1">{{qrcode.email}}</div>
 		<a v-bind:href=`/mine/sign?email=${qrcode.email}&password=${qrcode.password}` class="btn btn-primary">私のお店</a>
 	</div>
-	<div v-if="qrcode.name" class="border p-2 rounded mt-4 ">
+	<div v-if="qrcode.name" class="border p-2 text-sm rounded mt-4 ">
 		<div class="flex items-center">
 			<div class="text-xs w-18 font-bold">
 				得意先名:
@@ -11,7 +14,7 @@
 			<div class="flex-1">[%=qrcode.name%]様</div>
 			<div>
 				<a v-bind:href="`/client/qrcode_edit?id=${qrcode._id}`" class="btn btn-primary">
-					編集
+					名刺を編集
 				</a>
 			</div>
 		</div>

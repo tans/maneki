@@ -134,9 +134,22 @@ router.post("/shop/:shopid/data", setUUID, async (ctx) => {
 	await ctx.success({items: items, total});
 });
 
-router.get("/shop/:shopid/cart", setUUID, async (ctx) => {
-	const {qrNo} = ctx.request.query;
+
+router.get("/qrcode_edit", async (ctx)=>{
+	const {id} = ctx.request.query;	
+	if (!id) {
+		return ctx.error("idがありません");
+	}
+	const qrcode = await ctx.db.QRCODE.findOne(monk.id(id));
+	if (!qrcode) {
+		return ctx.error("QRコードが見つかりません");
+	}
+	console.log(qrcode);
+	await ctx.render("client/qrcode_edit", {
+		qrcode: qrcode
+	});
 });
+
 router.get("/shop/:shopid", setUUID, async (ctx) => {
 	const shop = await ctx.db.SHOP.findOne(ctx.params.shopid);
 	ctx.state.shop = await ctx.db.SHOP.findOne(ctx.params.shopid);
