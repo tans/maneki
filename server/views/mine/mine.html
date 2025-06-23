@@ -101,7 +101,6 @@
 					</span>
 					<div v-if="currentQRCode._id">
 						{{currentQRCode.qrNo}}
-
 						<a v-bind:href="'[%=config.homeUrl%]qr/'+currentQRCode.qrNo" v-if="currentQRCode._id"
 							class="btn btn--blue ml1">
 							[%=__('访问')%]
