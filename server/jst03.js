@@ -13,14 +13,14 @@ const db = require("./db");
 const mount = require("koa-mount");
 const app = new koa();
 const session = require("koa-session");
-const attrs = require('./attrs');
+const attrs = require("./attrs");
 app.keys = ["maneki-miaodan"];
 
 render(app, {
 	root: path.join(__dirname, "views"),
 	layout: "layout",
 	viewExt: "html",
-	map: { html: "ejs" },
+	map: {html: "ejs"},
 	openDelimiter: "[",
 	closeDelimiter: "]",
 	cache: false,
@@ -59,35 +59,43 @@ app.use(async (ctx, next) => {
 				content: err.message,
 			});
 		}
-		await ctx.render("500", { message: err.message });
+		await ctx.render("500", {message: err.message});
 	}
 });
 
-let { SESSION } = db;
+let {SESSION} = db;
 const store = {
 	async get(key) {
-		return await SESSION.findOne({ key });
+		return await SESSION.findOne({key});
 	},
 
 	async set(key, value) {
-		await SESSION.update({ key }, { $set: value }, { upsert: true });
+		await SESSION.update({key}, {$set: value}, {upsert: true});
 	},
 
 	async destroy(key) {
-		await SESSION.remove({ key });
+		await SESSION.remove({key});
 	},
 };
 
-
 app.use(
-	session({ key: "sessid", maxAge: 1000 * 60 * 60 * 24 * 30, renew: true, store: store }, app)
+	session(
+		{
+			key: "sessid",
+			maxAge: 1000 * 60 * 60 * 24 * 30,
+			renew: true,
+			store: store,
+		},
+		app,
+	),
 );
-app.use(koaBody({ multipart: true }));
-app.use(serve(path.join(__dirname, "public"), { maxage: 604800000 }));
+app.use(koaBody({multipart: true}));
+app.use(serve(path.join(__dirname, "public"), {maxage: 604800000}));
 app.use(require("./routers/client").routes());
 app.use(require("./routers/mine").routes());
 
 app.use(require("./routers/api").routes());
+app.use(require("./routers/admin").routes());
 app.use(require("./routers/pos").routes());
 
 const router = new Router();
@@ -96,24 +104,25 @@ router.get("/qr/:qrNo", (ctx) => {
 	ctx.redirect("/v2/client" + ctx.path);
 });
 
-router.get('/', async (ctx) => {
+router.get("/", async (ctx) => {
 	await ctx.render("index");
-})
+});
 
 router.get("/:short", async (ctx) => {
-	let shop = await ctx.db.SHOP.findOne({ $or: [{ short: ctx.params.short }, { shortname: ctx.params.short }] });
+	let shop = await ctx.db.SHOP.findOne({
+		$or: [{short: ctx.params.short}, {shortname: ctx.params.short}],
+	});
 
-	let qrNo = ctx.session['qrcode_' + shop._id.toString()];
-	let qrcode = null
+	let qrNo = ctx.session["qrcode_" + shop._id.toString()];
+	let qrcode = null;
 	if (qrNo) {
-		qrcode = await ctx.db.QRCODE.findOne({ qrNo });
+		qrcode = await ctx.db.QRCODE.findOne({qrNo});
 	}
 	await ctx.render("client/short", {
 		shop,
 		qrcode,
 	});
 });
-
 
 app.use(mount("/photo", serve(path.join(__dirname, config.photoDir))));
 app.use(router.routes());
