@@ -38,7 +38,7 @@ router.get("/dashboard", async (ctx) => {
 		latestItems.forEach((item) => {
 			item.createdAt = item._id.getTimestamp();
 		});
-
+		console.log(latestShops);
 		return await ctx.render("admin/index", {
 			shops: latestShops,
 			orders: latestOrders,
