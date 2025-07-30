@@ -1,8 +1,0 @@
-{
-	"dbUrl": "maneki:maneki_miaodan@rgbot.vip/nihon?authSource=admin",
-	"language": "ja",
-	"homeUrl": "https://maneki.cc/",
-	"cdnUrl": "https://cdn.maneki.cc",
-	"dev": false,
-	"photoDir": "/data/photo/"
-}
