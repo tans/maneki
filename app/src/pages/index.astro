@@ -1,13 +1,12 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import { Button } from "../components/ui/button";
+import {Button} from "../components/ui/button";
 import Navbar from "../components/Navbar";
 import Hero from "../components/Index/Hero";
 import Features from "../components/Index/Features";
 import Proof from "../components/Index/Proof";
 import Price from "../components/Index/Price";
 import Gap from "../components/Gap";
-import BotHome from "../components/Bot/BotHome";
 import Footer from "../components/Footer";
 // Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
 // Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
@@ -16,16 +15,14 @@ export const prerender = true;
 ---
 
 <Layout>
-    <Navbar showNav={true} />
-    <Hero client:idle />
-    <Gap />
-    <Features />
-    <Gap />
-    <Proof />
-    <Gap />
-    <Price />
-    <Gap />
-    <BotHome client:idle />
-    <Gap />
-    <Footer />
+	<Navbar showNav={true} />
+	<Gap />
+	<Features />
+	<Gap />
+	<Proof />
+	<Gap />
+	<Price />
+	<Gap />
+	<Gap />
+	<Footer />
 </Layout>
