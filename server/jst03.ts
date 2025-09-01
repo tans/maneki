@@ -1,7 +1,6 @@
 process.env.TZ = "Asia/Tokyo";
 const koa = require("koa");
 const path = require("path");
-const config = require("./config");
 const Router = require("koa-router");
 const koaBody = require("koa-body");
 const serve = require("koa-static");
@@ -14,6 +13,9 @@ const mount = require("koa-mount");
 const app = new koa();
 const session = require("koa-session");
 const attrs = require("./attrs");
+
+import config from "./config";
+console.log(config);
 app.keys = ["maneki-miaodan"];
 
 render(app, {
@@ -112,6 +114,11 @@ router.get("/:short", async (ctx) => {
 	let shop = await ctx.db.SHOP.findOne({
 		$or: [{short: ctx.params.short}, {shortname: ctx.params.short}],
 	});
+
+	if (!shop) {
+		// ctx.next();
+		return;
+	}
 
 	let qrNo = ctx.session["qrcode_" + shop._id.toString()];
 	let qrcode = null;

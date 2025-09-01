@@ -7,3 +7,4 @@ package-lock.json
 server/config.js
 tmp
 .DS_Store
+.env

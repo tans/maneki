@@ -1,6 +1,6 @@
 const Router = require("koa-router");
 const monk = require("monk");
-const config = require("../config");
+const config = require("../config").default;
 const moment = require("moment");
 const _ = require("lodash");
 const utils = require("../utils");
@@ -134,9 +134,8 @@ router.post("/shop/:shopid/data", setUUID, async (ctx) => {
 	await ctx.success({items: items, total});
 });
 
-
-router.get("/qrcode_edit", async (ctx)=>{
-	const {id} = ctx.request.query;	
+router.get("/qrcode_edit", async (ctx) => {
+	const {id} = ctx.request.query;
 	if (!id) {
 		return ctx.error("idがありません");
 	}
@@ -146,7 +145,7 @@ router.get("/qrcode_edit", async (ctx)=>{
 	}
 	console.log(qrcode);
 	await ctx.render("client/qrcode_edit", {
-		qrcode: qrcode
+		qrcode: qrcode,
 	});
 });
 

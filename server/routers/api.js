@@ -9,12 +9,12 @@ const moment = require("moment");
 const numeral = require("numeral");
 const jimp = require("jimp");
 const db = require("../db");
-const conf = require("../config");
+const conf = require("../config").default;
 const utils = require("../utils");
 const Printer = require("../printer");
 const router = new Router({prefix: "/api"});
 const {translate: __} = require("../languages");
-const config = require("../config");
+const config = require("../config").default;
 checkLogin = async (ctx, next) => {
 	if (ctx.session.shop) {
 		ctx.state.shop = ctx.session.shop;
@@ -1036,8 +1036,7 @@ router.post("/items/import/stock", checkLogin, async (ctx) => {
 	ctx.success({results: results});
 });
 
-
-router.post('/qrcode/:id/edit', async(ctx)=>{
+router.post("/qrcode/:id/edit", async (ctx) => {
 	let qrcode = ctx.request.body.qrcode;
 	await ctx.db.QRCODE.findOneAndUpdate(monk.id(ctx.params.id), {
 		$set: {
@@ -1049,8 +1048,8 @@ router.post('/qrcode/:id/edit', async(ctx)=>{
 			fax: qrcode.fax,
 			email: qrcode.email,
 			postcode: qrcode.postcode,
-		}
+		},
 	});
 	ctx.success("ok");
-})
+});
 module.exports = router;
