@@ -26,3 +26,5 @@ pnpm-debug.log*
 /generated/prisma
 
 src/generated
+
+/generated/prisma

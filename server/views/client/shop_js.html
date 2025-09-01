@@ -600,6 +600,11 @@
 				if (this.qrcode) {
 					this.cart.qrNo = this.qrcode.qrNo;
 				}
+				if(this.cart.items.length == 0){
+					return toast.error({
+						message: 'カートに商品がありません'
+					})
+				}
 				if (!confirm('確認して注文する')) {
 					return;
 				}

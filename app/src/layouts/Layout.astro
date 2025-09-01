@@ -1,28 +1,29 @@
 ---
 import "../styles/global.css";
 
-import { Toaster } from "@/components/ui/sonner";
+import {Toaster} from "@/components/ui/sonner";
 ---
 
 <!doctype html>
 <html lang="en">
-    <head>
-        <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width" />
-        <link
-            rel="icon"
-            type="image/svg+xml"
-            href={import.meta.env.BASE_URL + "/favicon.svg"}
-        />
-        <meta name="generator" content={Astro.generator} />
-        <script
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width" />
+		<link
+			rel="icon"
+			type="image/svg+xml"
+			href={import.meta.env.BASE_URL + "/favicon.svg"}
+		/>
+		<meta name="generator" content={Astro.generator} />
+		<!-- <script
             defer
             src="https://umami.minapp.xin/script.js"
             data-website-id="3399bf11-1ead-4167-ac20-5747b7bc2e70"></script>
-        <title>{import.meta.env.PUBLIC_TITLE} 智能销售系统</title>
-    </head>
-    <body>
-        <slot />
-        <Toaster client:only="react" />
-    </body>
+            -->
+		<title>{import.meta.env.PUBLIC_TITLE} MANEKI.cc</title>
+	</head>
+	<body>
+		<slot />
+		<Toaster client:only="react" />
+	</body>
 </html>
