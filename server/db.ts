@@ -1,5 +1,6 @@
 const monk = require("monk");
 const config = require("./config").default;
+console.log(config);
 const _ = require("lodash");
 const DB = monk(config.dbUrl);
 
