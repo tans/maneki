@@ -46,6 +46,7 @@
 				imageWidth: (Math.min(window.innerWidth, 780) - 45) / 3 + 'px',
 				selectedCate: false,
 				searchFlag: false,
+				submitable: true,
 				searchWord: '',
 				searchBand: false,
 				loading: true,
@@ -608,7 +609,10 @@
 				if (!confirm('確認して注文する')) {
 					return;
 				}
+
+				this.submitable = false;
 				request.post('[%=config.homeUrl%]api/order/submit', this.cart).then(function (data) {
+				    this.submitable = true;
 					if (!data.status) {
 						return toast.error({
 							message: data.content
@@ -620,7 +624,12 @@
 					// self.getOrders()
 					location.href = location.href + '&' + new Date().getTime() + '=1';
 
-				})
+				}).catch(function (error) {
+				    this.submitable = true;
+				    toast.error({
+				        message: error.message
+				    });
+				});
 			},
 			showOrders: function () {
 				this.isShowOrders = !this.isShowOrders;
