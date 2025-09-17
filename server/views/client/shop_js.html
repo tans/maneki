@@ -606,6 +606,9 @@
 						message: 'カートに商品がありません'
 					})
 				}
+
+				if(!this.submitable){ return }
+
 				if (!confirm('確認して注文する')) {
 					return;
 				}
