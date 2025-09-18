@@ -615,7 +615,7 @@
 
 				this.submitable = false;
 				request.post('[%=config.homeUrl%]api/order/submit', this.cart).then(function (data) {
-				    this.submitable = true;
+				    self.submitable = true;
 					if (!data.status) {
 						return toast.error({
 							message: data.content
@@ -628,7 +628,7 @@
 					location.href = location.href + '&' + new Date().getTime() + '=1';
 
 				}).catch(function (error) {
-				    this.submitable = true;
+				    self.submitable = true;
 				    toast.error({
 				        message: error.message
 				    });
