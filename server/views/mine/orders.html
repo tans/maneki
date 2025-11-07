@@ -96,6 +96,15 @@
 				<div class="flex-1 font-bold text-sm">送料</div>
 				<div class="text-sm">{{order.shipping| currency}}</div>
 			</div>
+
+			<div class="flex">
+				<div class="flex-1 px-4 font-bold text-gray-400"></div>
+				<div class="px-4 font-bold">
+					[%=__('小 計')%] ¥{{order.total*1 + (order.shipping ||0)*1 |
+					currency}}
+				</div>
+			</div>
+
 			<div class="flex px-4" v-if="order.tax">
 				<div class="flex-1 font-bold text-sm">
 					消費税({{order.tax}}%)
@@ -107,7 +116,8 @@
 			<div class="flex">
 				<div class="flex-1 px-4 font-bold text-gray-400"></div>
 				<div class="px-4 font-bold">
-					[%=__('合计')%] ¥{{order.total*1 + (order.shipping ||0)*1 |
+					[%=__('合 計')%] ¥{{order.total*1 +
+					order.total*order.tax/100 + (order.shipping ||0)*1 |
 					currency}}
 				</div>
 			</div>
@@ -155,7 +165,7 @@
 	  },
 	  filters: {
 	    currency: function (num) {
-	      return numeral(num).format('0,0[.]00')
+	      return numeral(num).format('0,0')
 	    },
 	    timestr: function (str) {
 	      var d = new Date(str)
