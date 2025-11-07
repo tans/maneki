@@ -140,6 +140,7 @@ module.exports = {
 		tmpl2 += "</table>";
 		tmpl2 += '<div style="text-align: right">';
 		if (order.tax) {
+			tmpl2 += `<bold>小 計: ${order.total}円</bold><BR>`;
 			tmpl2 += `<bold>消費税: ${
 				Math.round(order.total * order.tax) / 100
 			}円</bold><BR>`;
