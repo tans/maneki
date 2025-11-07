@@ -141,11 +141,11 @@ module.exports = {
 		tmpl2 += '<div style="text-align: right">';
 		if (order.tax) {
 			tmpl2 += `<bold>小 計: ${order.total}円</bold><BR>`;
-			tmpl2 += `<bold>消費税: ${
-				Math.round(order.total * order.tax) / 100
-			}円</bold><BR>`;
+			tmpl2 += `<bold>消費税: ${Math.round(
+				(order.total * order.tax) / 100,
+			)}円</bold><BR>`;
 			tmpl2 += `<bold>合 計: ${
-				Math.round(order.total * 100 + order.total * order.tax) / 100
+				order.total + Math.round((order.total * order.tax) / 100)
 			}円</bold><BR>`;
 		} else {
 			tmpl2 += `<bold>合 計: ${order.total}円</bold><BR>`;
