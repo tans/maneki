@@ -3,41 +3,41 @@
 	<div class="m-2 bold flex-col">
 		<div class="flex p-2">
 			<div style="width: 80px;">
-				[%=__('営業状态')%] :
+				[%="営業状态"%] :
 			</div>
 			<select class="select select-bordered select-sm" @change="changeStatus" v-model="shop.status">
 				<option value="1">
-					[%=__('开启')%]
+					[%="ON"%]
 				</option>
 				<option value="-1">
-					[%=__('关闭')%]
+					[%="OFF"%]
 				</option>
 			</select>
 		</div>
 
 		<div class="flex p1">
 			<div style="width: 80px;">
-				[%=__('文字サイズ')%] :
+				[%="文字サイズ"%] :
 			</div>
 			<select class="select select-bordered select-sm" @change="changeStatus" v-model="shop.fontsize">
 				<option value="13">
-					[%=__('小')%]
+					[%="小"%]
 				</option>
 				<option value="14">
-					[%=__('中')%]
+					[%="中"%]
 				</option>
 				<option value="16">
-					[%=__('大')%]
+					[%="大"%]
 				</option>
 				<option value="18">
-					[%=__('特大')%]
+					[%="特大"%]
 				</option>
 			</select>
 		</div>
 
 		<div class="md-flex p1 items-center">
 			<div style="width: 120px;" class="mx1 gray">
-				[%=__('カテゴリーカラー')%] :
+				[%="カテゴリーカラー"%] :
 			</div>
 			<div class="mx1">
 				<input type="color" v-model="shop.color" @change="changeStatus" />
@@ -73,10 +73,10 @@
 	<div class="p1 m1">
 		<div class="flex p1">
 			<div class="bold" style="width: 80px;">
-				[%=__('打印机')%]:
+				[%="プリンタ"%]:
 			</div>
 			<div class="mb1 flex items-center">
-				<!-- <a target="_blank" :href="shop.printers">设置</a></div> -->
+				<!-- <a target="_blank" :href="shop.printers">設定</a></div> -->
 
 				<div v-for="printer in printers" style="line-height: 13px;" class="btn btn-sm mr1"
 					@click="showNewPrinterModal(printer)">
@@ -103,7 +103,7 @@
 						{{currentQRCode.qrNo}}
 						<a v-bind:href="'[%=config.homeUrl%]qr/'+currentQRCode.qrNo" v-if="currentQRCode._id"
 							class="btn btn--blue ml1">
-							[%=__('访问')%]
+							[%="アクセス"%]
 						</a>
 
 					</div>
@@ -112,40 +112,40 @@
 				</div>
 				<div class="flex items-start p1">
 					<span style="width: 80px;" class="px1 right-align">
-						[%=__('得意先名')%] :
+						[%="得意先名"%] :
 					</span>
 					<input name="name" style="flex: 1;" v-model="currentQRCode.name" />
 				</div>
 				<div class="flex items-start p1">
 					<span style="width: 80px;" class="px1 right-align">
-						[%=__('得意先コード')%] :
+						[%="得意先コード"%] :
 					</span>
 					<input name="code" style="flex: 1;" v-model="currentQRCode.code" />
 				</div>
 
 				<div class="flex items-start p1">
 					<span style="width: 80px;" class="px1 right-align">
-						[%=__('住所')%] :
+						[%="住所"%] :
 					</span>
 					<input name="address" style="flex: 1;" v-model="currentQRCode.address" />
 				</div>
 				<div class="flex items-start p1">
 					<span style="width: 80px;" class="px1 right-align">
-						[%=__('TEL')%] :
+						[%="TEL"%] :
 					</span>
 					<input name="tel" style="flex: 1;" v-model="currentQRCode.tel" />
 				</div>
 
 				<div class="flex items-start p1">
 					<span style="width: 80px;" class="px1 right-align">
-						[%=__('FAX')%] :
+						[%="FAX"%] :
 					</span>
 					<input name="fax" style="flex: 1;" v-model="currentQRCode.fax" />
 				</div>
 
 				<!-- <div class="flex items-start p1">
 					<span style="width: 80px;" class="px1 right-align"
-						>得意先[%=__('备注')%] :
+						>得意先[%="メモ"%] :
 					</span>
 					<textarea
 						name="memo"
@@ -158,15 +158,15 @@
 				<div class="flex p1">
 					<div style="flex: 1;">
 						<div v-if="currentQRCode._id" class="btn btn--black ml1" @click="deleteQRCode">
-							[%=__('删除')%]
+							[%="削除"%]
 						</div>
 
 					</div>
 					<div class="btn btn--blue ml1" @click="saveQRCode">
-						[%=__('保存')%]
+						[%="保存"%]
 					</div>
 					<div class="btn btn--white ml1" @click="closeModal">
-						[%=__('取消')%]
+						[%="キャンセル"%]
 					</div>
 				</div>
 			</div>
@@ -177,38 +177,38 @@
 		<div class="mx-auto border-box p1" style="min-height: 100%; max-width: 720px;">
 			<div class="p1">
 				<div class="bold py1">
-					[%=__('打印机')%]
+					[%="プリンタ"%]
 				</div>
 				<div class="flex items-start p1">
 
 					<span style="width: 100px;" class="px1 right-align">
-						[%=__('打印机')%] SN:
+						[%="プリンタ"%] SN:
 					</span>
 					<input name="sn" style="flex: 1;" v-model="currentPrinter.sn" />
 				</div>
 				<div class="flex items-start p1">
 					<span style="width: 100px;" class="px1 right-align">
-						[%=__('打印机')%] KEY:
+						[%="プリンタ"%] KEY:
 					</span>
 					<input name="key" style="flex: 1;" v-model="currentPrinter.key" />
 				</div>
 				<div class="flex items-start p1">
 					<span style="width: 100px;" class="px1 right-align">
-						[%=__('プリント枚数')%] :
+						[%="プリント枚数"%] :
 					</span>
 					<input name="times" style="flex: 1;" v-model="currentPrinter.times" />
 				</div>
 				<div class="flex justify-end p2">
 					<div style="flex:1" v-if="currentPrinter._id">
 						<div v-if="currentPrinter._id" class="btn btn--black ml1" @click="deletePrinter">
-							[%=__('删除')%]
+							[%="削除"%]
 						</div>
 					</div>
 					<div class="btn btn--blue ml1" @click="savePrinter">
-						[%=__('保存')%]
+						[%="保存"%]
 					</div>
 					<div class="btn btn--white ml1" @click="closeModal">
-						[%=__('取消')%]
+						[%="キャンセル"%]
 					</div>
 				</div>
 			</div>
@@ -249,7 +249,7 @@
 					}
 				}).then(function (res) {
 					toast.success({
-						message: "成功"
+						message: "成功しました"
 					});
 				})
 			},
@@ -262,7 +262,7 @@
 					printer: this.currentPrinter
 				}).then(function () {
 					toast.success({
-						message: "[%=__('成功')%]"
+						message: "[%="成功しました"%]"
 
 					})
 					location.reload();
@@ -281,7 +281,7 @@
 					qrcode: this.currentQRCode
 				}).then(function () {
 					toast.success({
-						message: "[%=__('成功')%]"
+						message: "[%="成功しました"%]"
 					});
 					location.reload();
 				});
@@ -294,7 +294,7 @@
 					qrcode: this.currentQRCode
 				}).then(function () {
 					toast.success({
-						message: "[%=__('成功')%]"
+						message: "[%="成功しました"%]"
 					});
 					location.reload();
 				});
@@ -307,7 +307,7 @@
 					printerid: this.currentPrinter._id
 				}).then(function () {
 					toast.success({
-						message: "[%=__('成功')%]"
+						message: "[%="成功しました"%]"
 					});
 					location.reload();
 				})

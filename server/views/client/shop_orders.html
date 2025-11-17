@@ -38,7 +38,7 @@
 			</div>
 
 			<div class="flex justify-between font-bold mt-2">
-				<div class="text-right px-2">[%=__('合计')%]:</div>
+				<div class="text-right px-2">[%="合計"%]:</div>
 				<div>
 					{{order.total*1 + (order.shipping||0) +
 					(order.tax?order.tax*order.total/100:0) | currency}}
@@ -52,6 +52,6 @@
 	</div>
 
 	<div v-if="orders.length==0" class="p-4 text-center text-gray-500">
-		[%=__('没有数据')%]
+		[%="データなし"%]
 	</div>
 </div>

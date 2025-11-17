@@ -46,7 +46,7 @@
             </table>
 		</div>
 		<div v-if="items.length>1"  class="p1">
-			<div class="btn btn--blue" @click="importItem">[%=__('确定')%]</div>
+			<div class="btn btn--blue" @click="importItem">[%="OK"%]</div>
 		</div>
 
         <div class="p1 bg-green white" v-if="results.length>0" >
@@ -102,7 +102,7 @@
 				request.post('[%=config.homeUrl%]api/items/import/stock', {items: this.items}).then(function(res){
                     that.results = res.content.results;
 					toast.success({
-						message:'変更成功'
+						message:'変更成功しました'
 					});
                     that.items = [];
 				})

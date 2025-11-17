@@ -1,6 +1,6 @@
 <div id="app" class="p-4">
 	<div class="my-2">
-		<a href="javascript:history.back()" class="btn btn-primary">返回</a>
+		<a href="javascript:history.back()" class="btn btn-primary">戻る</a>
 	</div>
 	<div class="my-2 border">
 		<div class="font-bold p-2 flex items-center">
@@ -9,9 +9,9 @@
 		</div>
 		<div>
 			<div class="flex border-t border-b p-2">
-				<div class="flex-2">[%=__('商品')%]</div>
+				<div class="flex-2">[%="商品"%]</div>
 				<div class="flex-1">数量</div>
-				<div class="flex-1 text-right">[%=__('価格')%]</div>
+				<div class="flex-1 text-right">[%="価格"%]</div>
 			</div>
 			<div v-for="item, itemindex in order.items" class="px-2">
 				<div class="flex items-center">
@@ -43,7 +43,7 @@
 				</div>
 			</div>
 			<div v-if="order.message" class="p-2 font-bold text-blue-600">
-				[%=__('订单')%] [%=__('メッセージ')%]: {{order.message}}
+				[%="注文"%] [%="メッセージ"%]: {{order.message}}
 			</div>
 
 			<div
@@ -125,7 +125,7 @@
 	                let data=res.data;
 	                if (data.status) {
 	                    toast.success({
-	                        message: "[%=__('成功')%]"
+	                        message: "[%="成功しました"%]"
 	                    });
 	                    setTimeout(() => {
 	                        location.reload();
@@ -153,7 +153,7 @@
 	                let data=res.data;
 	                if (data.status) {
 	                    toast.success({
-	                        message: "[%=__('成功')%]"
+	                        message: "[%="成功しました"%]"
 	                    });
 	                    setTimeout(() => {
 	                        location.reload();
@@ -171,7 +171,7 @@
 	            };
 	            request.post('[%=config.homeUrl%]api/order/'+this.order._id+'/remove').then(function () {
 	                toast.success({
-	                    message: "[%=__('删除')%] SUCCESS"
+	                    message: "[%="削除"%] SUCCESS"
 	                })
 	                location.href='../orders';
 	            })

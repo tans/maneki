@@ -13,7 +13,7 @@
         <div class="flex p1 border-top border-bottom">
             <div style="flex:2">商品</div>
             <div style="flex:1">数量</div>
-            <div style="flex:1" class="right-align">价格</div>
+            <div style="flex:1" class="right-align">価格</div>
         </div>
         <div v-if="selectedOrders.length>0" class="border-bottom" style="border-width: 2px;">
             <div v-for="order in selectedOrders" class="border-bottom border--silver">
@@ -62,7 +62,7 @@
                 <div class="btn btn--black" >追加</div>
             </div> -->
             <div style="flex:1"  class="right-align px2 bold font-16">
-                合计: {{total|currency}}
+                合計: {{total|currency}}
             </div>
             <div class="right-align">
                 <div class="btn btn--blue" @click="submit">レジに進む</div>
@@ -71,13 +71,13 @@
     </div>
     <div v-if="pannels['level3']">
         <div class="p1 m1">
-            <div class="btn" @click="goToPanel(2)">返回</div>
+            <div class="btn" @click="goToPanel(2)">戻る</div>
             <div>追加商品</div>
         </div>
     </div>
     <div v-if="pannels['level4']">
         <div class="p1 m1">
-            <div class="btn" @click="goToPanel(3)">返回</div>
+            <div class="btn" @click="goToPanel(3)">戻る</div>
         </div>
         <div class="p1 m1">
             <div  v-for="cate in menu">

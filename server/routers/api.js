@@ -13,7 +13,6 @@ const conf = require("../config").default;
 const utils = require("../utils");
 const Printer = require("../printer");
 const router = new Router({prefix: "/api"});
-const {translate: __} = require("../languages");
 const config = require("../config").default;
 checkLogin = async (ctx, next) => {
 	if (ctx.session.shop) {
@@ -28,12 +27,12 @@ router.post("/signin", async (ctx) => {
 	const {email, password} = ctx.request.body;
 
 	if (!email || !password) {
-		return ctx.error(__("参数不正确"));
+		return ctx.error("パラメータが不正です");
 	}
 
 	const cnt = await db.SHOP.count({email: email});
 	if (cnt == 0) {
-		return ctx.error(__("邮箱未注册"));
+		return ctx.error("郵箱未註冊");
 	}
 
 	const encrypted = utils.hash(password);
@@ -43,12 +42,12 @@ router.post("/signin", async (ctx) => {
 		shop = await db.SHOP.findOne({email: email});
 	}
 	if (!shop) {
-		return ctx.error(__("密码错误"));
+		return ctx.error("間違ったパスワード");
 	}
 
 	ctx.session.shop = shop;
 
-	return ctx.success(__("成功"));
+	return ctx.success("成功しました");
 });
 
 router.post("/password", async (ctx) => {
@@ -58,18 +57,18 @@ router.post("/password", async (ctx) => {
 		{_id: ctx.session.shop._id},
 		{$set: {password: encrypted}},
 	);
-	ctx.success("保存成功");
+	ctx.success("保存成功しました");
 });
 
 router.post("/signup", async (ctx) => {
 	const {email, password} = ctx.request.body;
 	const body = ctx.request.body;
 	if (!email || !password) {
-		return ctx.error(__("参数不正确"));
+		return ctx.error("パラメータが不正です");
 	}
 	const cnt = await db.SHOP.count({email: email});
 	if (cnt > 0) {
-		return ctx.error(__("邮箱已注册"));
+		return ctx.error("メール登録済み");
 	}
 
 	const encrypted = utils.hash(password);
@@ -82,7 +81,7 @@ router.post("/signup", async (ctx) => {
 
 	ctx.session.shop = shop;
 
-	return ctx.success("成功");
+	return ctx.success("成功しました");
 });
 
 router.get("/logout", (ctx) => {
@@ -336,7 +335,7 @@ router.post("/shop/:shopid/addcate", checkLogin, async (ctx) => {
 	cate.shopid = monk.id(ctx.params.shopid);
 	cate.priority = numeral(cate.priority).value();
 	if (!cate.name) {
-		return ctx.error(__("名称") + __("不正确"));
+		return ctx.error("名前" + "無效");
 	}
 	let inserted = await db.CATE.insert(cate);
 	return ctx.success({cate: inserted});
@@ -396,7 +395,7 @@ router.post("/shop/:shopid/printer/remove", checkLogin, async (ctx) => {
 		_id: printerid,
 		shopid: ctx.state.shop._id,
 	});
-	return ctx.success(__("成功"));
+	return ctx.success("成功しました");
 });
 router.post("/shop/:shopid/qrcode", checkLogin, async (ctx) => {
 	const shopid = monk.id(ctx.params.shopid);
@@ -405,7 +404,7 @@ router.post("/shop/:shopid/qrcode", checkLogin, async (ctx) => {
 	const existQr = await db.QRCODE.findOne({qrNo: qrNo});
 
 	if (!existQr) {
-		return ctx.error(__("没有数据"));
+		return ctx.error("データなし");
 	}
 	// if (existQr.shopid && existQr.shopid.toString() !== ctx.params.shopid) {
 	// 	return ctx.error("既に使用されています");
@@ -434,7 +433,7 @@ router.post("/shop/:shopid/qrcode", checkLogin, async (ctx) => {
 		},
 	);
 
-	return ctx.success(__("成功"));
+	return ctx.success("成功しました");
 });
 
 router.post("/shop/:shopid/qrcode/remove", checkLogin, async (ctx) => {
@@ -447,7 +446,7 @@ router.post("/shop/:shopid/qrcode/remove", checkLogin, async (ctx) => {
 		},
 		{$unset: {shopid: ""}},
 	);
-	return ctx.success(__("成功"));
+	return ctx.success("成功しました");
 });
 
 router.post("/stock/change", checkLogin, async (ctx) => {

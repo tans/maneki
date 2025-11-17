@@ -50,28 +50,28 @@
 					<span class="badge badge-warning ml-2" v-if="qrcode.waiting==2">拒否</span>
 				</div>
 				<div v-if="qrcode.parentid" class="text-gray-500 mb-1">
-					[%=__('上位')%] : {{qrcode.parentid|qrname}}
+					[%="上位"%] : {{qrcode.parentid|qrname}}
 				</div>
 				<div v-if="qrcode.dandang" class="text-gray-500 mb-1">
-					[%=__('営業担当')%] : {{qrcode.dandang}}
+					[%="営業担当"%] : {{qrcode.dandang}}
 				</div>
 				<div v-if="qrcode.email" class="text-gray-500 mb-1">
-					[%=__('メール')%] : {{qrcode.email}}
+					[%="メール"%] : {{qrcode.email}}
 				</div>
 				<div v-if="qrcode.address" class="text-gray-500 mb-1">
-					[%=__('住所')%] : {{qrcode.address}}
+					[%="住所"%] : {{qrcode.address}}
 				</div>
 				<div v-if="qrcode.tel" class="text-gray-500 mb-1">
-					[%=__('TEL')%] : {{qrcode.tel}}
+					[%="TEL"%] : {{qrcode.tel}}
 				</div>
 				<div v-if="qrcode.fax" class="text-gray-500 mb-1">
-					[%=__('FAX')%] : {{qrcode.fax}}
+					[%="FAX"%] : {{qrcode.fax}}
 				</div>
 				<div v-if="qrcode.role" class="text-gray-500 mb-1">
-					[%=__('キャラ')%] : {{qrcode.role}}
+					[%="キャラ"%] : {{qrcode.role}}
 				</div>
 				<div v-if="qrcode.code" class="text-gray-500 mb-1">
-					[%=__('コード')%] : {{qrcode.code}}
+					[%="コード"%] : {{qrcode.code}}
 				</div>
 			</div>
 
@@ -112,7 +112,7 @@
 			<div class="form-control">
 				<label class="label">
 					<span class="label-text">
-						[%=__('営業担当')%]
+						[%="営業担当"%]
 					</span>
 				</label>
 				<input class="input input-bordered w-full" type="text" v-model="currentQRCode.dandang" />
@@ -121,7 +121,7 @@
 			<div class="form-control">
 				<label class="label">
 					<span class="label-text">
-						[%=__('メール')%]
+						[%="メール"%]
 					</span>
 				</label>
 				<input class="input input-bordered w-full" type="text" v-model="currentQRCode.email" />
@@ -130,7 +130,7 @@
 			<div class="form-control">
 				<label class="label">
 					<span class="label-text">
-						[%=__('コード')%]
+						[%="コード"%]
 					</span>
 				</label>
 				<input class="input input-bordered w-full" type="text" v-model="currentQRCode.code" />
@@ -146,7 +146,7 @@
 			<div class="form-control">
 				<label class="label">
 					<span class="label-text">
-						[%=__('住所')%]
+						[%="住所"%]
 					</span>
 				</label>
 				<input class="input input-bordered w-full" type="text" v-model="currentQRCode.address" />
@@ -155,7 +155,7 @@
 			<div class="form-control">
 				<label class="label">
 					<span class="label-text">
-						[%=__('TEL')%]
+						[%="TEL"%]
 					</span>
 				</label>
 				<input class="input input-bordered w-full" type="text" v-model="currentQRCode.tel" />
@@ -164,7 +164,7 @@
 			<div class="form-control">
 				<label class="label">
 					<span class="label-text">
-						[%=__('FAX')%]
+						[%="FAX"%]
 					</span>
 				</label>
 				<input class="input input-bordered w-full" type="text" v-model="currentQRCode.fax" />
@@ -173,7 +173,7 @@
 			<div class="form-control">
 				<label class="label">
 					<span class="label-text">
-						[%=__('キャラ')%]
+						[%="キャラ"%]
 					</span>
 				</label>
 				<input class="input input-bordered w-full" type="text" v-model="currentQRCode.role" />
@@ -192,7 +192,7 @@
 			<div class="form-control">
 				<label class="label">
 					<span class="label-text">
-						[%=__('割引')%]
+						[%="割引"%]
 					</span>
 				</label>
 				<div class="flex items-center gap-2">
@@ -204,16 +204,16 @@
 
 		<div class="flex justify-center gap-4 mt-8">
 			<button v-if="currentQRCode._id" class="btn btn-error btn-sm" @click="deleteQRCode">
-				[%=__('删除')%]
+				[%="削除"%]
 			</button>
 			<button v-if="currentQRCode.waiting" class="btn btn-primary btn-sm" @click="approveQRCode">
-				[%=__('承認')%]
+				[%="承認"%]
 			</button>
 			<button v-if="!currentQRCode.waiting" class="btn btn-warning btn-sm" @click="rejectQRCode">
-				[%=__('拒否')%]
+				[%="拒否"%]
 			</button>
 			<button class="btn btn-primary btn-sm" @click="saveQRCode">
-				[%=__('保存')%]
+				[%="保存"%]
 			</button>
 		</div>
 	</div>
@@ -263,7 +263,7 @@
 					qrcode: this.currentQRCode
 				}).then(function () {
 					toast.success({
-						message: "[%=__('成功')%]"
+						message: "[%="成功しました"%]"
 					});
 					location.reload();
 				});
@@ -282,7 +282,7 @@
 					qrcode: this.currentQRCode
 				}).then(function () {
 					toast.success({
-						message: "[%=__('成功')%]"
+						message: "[%="成功しました"%]"
 					});
 					location.reload();
 				});

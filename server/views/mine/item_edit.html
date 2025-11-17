@@ -7,19 +7,19 @@
 	<div id="app" v-cloak class="container mx-auto p-4">
 		<div class="mb-4">
 			<a class="btn btn-sm" href="../items">
-				[%=__('返回')%]
+				[%="戻る"%]
 			</a>
 		</div>
 		<div class="card bg-base-100 shadow-xl">
 			<div class="card-body">
 				<h2 class="card-title">
-					[%=__('商品編集')%]
+					[%="商品編集"%]
 				</h2>
 
 				<div class="form-control">
 					<label class="label">
 						<span class="label-text">
-							[%=__('JAN')%]<span class="text-error">*</span>
+							[%="JAN"%]<span class="text-error">*</span>
 						</span>
 					</label>
 					<input type="text" class="input input-bordered w-full" v-model="selectedItem.jan" />
@@ -28,7 +28,7 @@
 				<div class="form-control">
 					<label class="label">
 						<span class="label-text">
-							[%=__('名称')%]<span class="text-error">*</span>
+							[%="名前"%]<span class="text-error">*</span>
 						</span>
 					</label>
 					<input type="text" class="input input-bordered w-full" v-model="selectedItem.name" />
@@ -37,7 +37,7 @@
 				<div class="form-control">
 					<label class="label">
 						<span class="label-text">
-							[%=__('商品コード')%]
+							[%="商品コード"%]
 						</span>
 					</label>
 					<input type="text" class="input input-bordered w-full" v-model="selectedItem.code" />
@@ -46,7 +46,7 @@
 				<div class="form-control">
 					<label class="label">
 						<span class="label-text">
-							[%=__('キャラ')%]限定
+							[%="キャラ"%]限定
 						</span>
 					</label>
 					<input type="text" class="input input-bordered w-full" v-model="selectedItem.role" />
@@ -89,7 +89,7 @@
 				<div class="form-control">
 					<label class="label">
 						<span class="label-text">
-							[%=__('他の写真')%]
+							[%="他の写真"%]
 						</span>
 					</label>
 					<div class="flex flex-wrap gap-4">
@@ -108,7 +108,7 @@
 				<!-- <div class="form-control">
 					<label class="label">
 						<span class="label-text">
-							[%=__('分类')%]<span class="text-error">*</span>
+							[%="カテゴリー"%]<span class="text-error">*</span>
 						</span>
 					</label>
 					<select class="select select-bordered w-full" v-model="selectedItem.cateid">
@@ -120,7 +120,7 @@
 				<div class="form-control">
 					<label class="label">
 						<span class="label-text">
-							[%=__('カテゴリ')%]<span class="text-error">*</span>
+							[%="カテゴリ"%]<span class="text-error">*</span>
 						</span>
 					</label>
 					<div class="flex items-center flex-wrap gap-2">
@@ -140,7 +140,7 @@
 				<div class="form-control">
 					<label class="label">
 						<span class="label-text">
-							[%=__('単価')%]<span class="text-error">*</span>
+							[%="単価"%]<span class="text-error">*</span>
 						</span>
 					</label>
 					<input type="text" class="input input-bordered w-full" v-model="selectedItem.price" />
@@ -197,11 +197,11 @@
 								v-if="selectedItem.batchs" :key="idx">
 								<img src="/img/feather/list.svg" class="w-4 cursor-move handle" />
 								<input type="text" class="input input-bordered w-24" v-model="batch.name"
-									placeholder="バッチ[%=__('名称')%]" />
+									placeholder="バッチ[%="名前"%]" />
 								<input type="text" class="input input-bordered w-24" v-model="batch.number"
-									placeholder="バッチ[%=__('数量')%]" />
+									placeholder="バッチ[%="数量"%]" />
 								<input type="text" class="input input-bordered w-24" v-model="batch.price"
-									placeholder="バッチ[%=__('価格')%]" />
+									placeholder="バッチ[%="価格"%]" />
 								<button class="btn btn-square btn-sm" @click="subItemBatch(selectedItem, idx)">
 									<img src="/img/feather/x.svg" class="w-4 h-4" />
 								</button>
@@ -219,16 +219,16 @@
 					<div class="flex justify-between  space-x-8">
 						<div class="space-x-4">
 							<button class="btn btn-primary" v-if="!selectedItem._id" @click="addItem(selectedItem)">
-								[%=__('追加')%]
+								[%="追加"%]
 							</button>
 							<button class="btn btn-primary" v-if="selectedItem._id" @click="saveItem(selectedItem)">
-								[%=__('保存')%]
+								[%="保存"%]
 							</button>
 							<button class="btn btn-primary" v-if="selectedItem._id"
 								@click="copyItem(selectedItem)">コピー</button>
 						</div>
 						<button class="btn btn-error" v-if="selectedItem._id" @click="removeItem(selectedItem)">
-							[%=__('删除')%]
+							[%="削除"%]
 						</button>
 					</div>
 				</div>
@@ -433,7 +433,7 @@
 					if (!this.saveCheck(item)) {
 						return
 					}
-					if (!confirm('[%=__('保存')%]の確認？')) {
+					if (!confirm('[%="保存"%]の確認？')) {
 						return;
 					}
 					request.post('[%=config.homeUrl%]api/shop/'+shopid+'/saveitem', { item: item }).then(function (res) {

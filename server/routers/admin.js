@@ -4,7 +4,7 @@ const db = require("../db");
 
 const router = new Router({prefix: "/admin"});
 
-// 查询最新的店铺、订单、商品信息
+// 查询最新的店铺、注文、商品信息
 router.get("/dashboard", async (ctx) => {
 	try {
 		let shopsMap = {};

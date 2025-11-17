@@ -18,7 +18,7 @@
             <div class="rounded border my1 border--silver flex items-center" v-if="files.length>0">
                 <img class="m1 dim" v-for="file in files" style="width:40px;height:40px;" v-bind:src="file" />
                 <button style="" class="mx1 btn btn-sm btn-primary relative" @click="confirmUpload">
-                    [%=__('确定')%]
+                    [%="OK"%]
                 </button>
             </div>
             <img @click="select(photo)" v-for="photo in photos" v-lazy="thumbnail(photo.url)" class="inline-block m1 dim"

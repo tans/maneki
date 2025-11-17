@@ -10,13 +10,13 @@
                         <span class="label-text">EMAIL:</span>
                     </label>
                     <input type="text" class="input input-bordered w-full" name="email" v-model="form.email"
-                        placeholder="[%=__('邮箱')%]" />
+                        placeholder="[%="メールアドレス"%]" />
                 </div>
 
                 <div class="form-control">
                     <label class="label">
                         <span class="label-text">
-                            [%=__('密码')%]:
+                            [%="パスワード"%]:
                         </span>
                     </label>
                     <input name="password" class="input input-bordered w-full" type="password"
@@ -26,7 +26,7 @@
                 <div class="form-control">
                     <label class="label">
                         <span class="label-text">
-                            [%=__('确认密码')%]:
+                            [%="パスワードを確認"%]:
                         </span>
                     </label>
                     <input name="password2" class="input input-bordered w-full" type="password"
@@ -51,7 +51,7 @@
                 <div class="form-control">
                     <label class="label">
                         <span class="label-text">
-                            [%=__('住所')%]:
+                            [%="住所"%]:
                         </span>
                     </label>
                     <input type="text" class="input input-bordered w-full" name="address" v-model="form.address" />
@@ -60,7 +60,7 @@
                 <div class="form-control">
                     <label class="label">
                         <span class="label-text">
-                            [%=__('担当')%]:
+                            [%="担当"%]:
                         </span>
                     </label>
                     <input type="text" class="input input-bordered w-full" name="concat" v-model="form.concat" />
@@ -75,7 +75,7 @@
 
                 <div class="card-actions justify-end mt-4">
                     <button class="btn btn-primary" @click="signup">
-                        [%=__('注册')%]
+                        [%="サインアップ"%]
                     </button>
                 </div>
             </div>
@@ -106,13 +106,13 @@
                     }
                     if (!this.form.email) {
                         return toast.error({
-                            message: '[%=__("邮箱")%]が必要です%]'
+                            message: '[%="メールアドレス"%]が必要です%]'
                         });
                     }
 
                     if (!this.form.password) {
                         return toast.error({
-                            message: "[%=__('密码')%]が必要です%]"
+                            message: "[%="パスワード"%]が必要です%]"
                         });
                     }
 
@@ -130,13 +130,13 @@
 
                     if (!this.form.address) {
                         return toast.error({
-                            message: "[%=__('住所')%]が必要です%]"
+                            message: "[%="住所"%]が必要です%]"
                         });
                     }
 
                     if (!this.form.concat) {
                         return toast.error({
-                            message: "[%=__('担当')%]が必要です%]"
+                            message: "[%="担当"%]が必要です%]"
                         });
                     }
                     axios.post("[%=config.homeUrl%]api/signup", this.form).then(function (res) {
@@ -144,7 +144,7 @@
                             store.set('sell-email', that.form.email);
                             toast.success({
                                 title: "OK",
-                                message: "[%=__('成功')%]"
+                                message: "[%="成功しました"%]"
                             });
                             return (location.href="[%=config.homeUrl%]mine");
                         }

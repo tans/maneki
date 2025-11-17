@@ -5,7 +5,6 @@ const Router = require("koa-router");
 const koaBody = require("koa-body");
 const serve = require("koa-static");
 const _ = require("lodash");
-const __ = require("./languages").translate;
 const render = require("koa-ejs2");
 const cache = require("./cache");
 const db = require("./db");
@@ -36,7 +35,6 @@ app.use(async (ctx, next) => {
 	// }
 	ctx.db = db;
 	ctx.cache = cache;
-	ctx.state.__ = __;
 	ctx.state.attrs = attrs;
 	ctx.state.config = config;
 	ctx.error = (message) => {

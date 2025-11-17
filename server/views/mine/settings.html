@@ -3,45 +3,45 @@
 <!-- CDNJS :: Vue.Draggable (https://cdnjs.com/) -->
 <script src="[%=config.homeUrl%]js/vuedraggable.umd.min.js"></script>
 <div id="app" class="text-sm" v-cloak>
-	<div class="p-1 bold text-lg gray">[%=__('営業管理')%]</div>
+	<div class="p-1 bold text-lg gray">[%="営業管理"%]</div>
 	<div class="p-1 bold">
 		<div class="flex p-1">
-			<div style="width: 120px">[%=__('営業')%] :</div>
+			<div style="width: 120px">[%="営業"%] :</div>
 			<select
 				class="select select-bordered select-sm"
 				@change="changeStatus"
 				v-model="shop.status">
-				<option value="1">[%=__('开启')%]</option>
-				<option value="-1">[%=__('关闭')%]</option>
+				<option value="1">[%="ON"%]</option>
+				<option value="-1">[%="OFF"%]</option>
 			</select>
 		</div>
 
 		<div class="flex p-1">
-			<div style="width: 120px">[%=__('在庫')%] :</div>
+			<div style="width: 120px">[%="在庫"%] :</div>
 			<select
 				class="select select-bordered select-sm"
 				@change="changeStatus"
 				v-model="shop.stockStatus">
-				<option value="1">[%=__('开启')%]</option>
-				<option value="0">[%=__('关闭')%]</option>
+				<option value="1">[%="ON"%]</option>
+				<option value="0">[%="OFF"%]</option>
 			</select>
 		</div>
 
 		<div class="flex p-1">
-			<div style="width: 120px">[%=__('文字サイズ')%] :</div>
+			<div style="width: 120px">[%="文字サイズ"%] :</div>
 			<select
 				class="select select-bordered select-sm"
 				@change="changeStatus"
 				v-model="shop.fontsize">
-				<option value="13">[%=__('小')%]</option>
-				<option value="14">[%=__('中')%]</option>
-				<option value="16">[%=__('大')%]</option>
-				<option value="18">[%=__('特大')%]</option>
+				<option value="13">[%="小"%]</option>
+				<option value="14">[%="中"%]</option>
+				<option value="16">[%="大"%]</option>
+				<option value="18">[%="特大"%]</option>
 			</select>
 		</div>
 
 		<div class="flex p-1">
-			<div style="width: 120px">[%=__('カテゴリーカラー')%] :</div>
+			<div style="width: 120px">[%="カテゴリーカラー"%] :</div>
 			<div>
 				<input
 					style="padding: 0"
@@ -52,13 +52,13 @@
 		</div>
 
 		<div class="flex p-1">
-			<div style="width: 120px">[%=__('基本情報')%] :</div>
+			<div style="width: 120px">[%="基本情報"%] :</div>
 			<select
 				class="select select-bordered select-sm"
 				@change="changeStatus"
 				v-model="shop.showInfo">
-				<option value="1">[%=__('表示')%]</option>
-				<option value="-1">[%=__('非表示')%]</option>
+				<option value="1">[%="表示"%]</option>
+				<option value="-1">[%="非表示"%]</option>
 			</select>
 		</div>
 		<div class="flex p-1">
@@ -111,9 +111,9 @@
 			</div>
 		</div> -->
 		<div class="flex p-1">
-			<div class="bold" style="width: 120px">[%=__('打印机')%]:</div>
+			<div class="bold" style="width: 120px">[%="プリンタ"%]:</div>
 			<div class="mb1 flex items-center">
-				<!-- <a target="_blank" :href="shop.printers">设置</a></div> -->
+				<!-- <a target="_blank" :href="shop.printers">設定</a></div> -->
 
 				<div
 					v-for="printer in printers"
@@ -131,7 +131,7 @@
 			</div>
 		</div>
 		<div class="flex p-1 items-center">
-			<div class="bold" style="width: 120px">[%=__('消費税')%] :</div>
+			<div class="bold" style="width: 120px">[%="消費税"%] :</div>
 			<div>
 				<input
 					class="input input-bordered input-sm"
@@ -166,7 +166,7 @@
 							v-bind:href="'[%=config.homeUrl%]qr/'+currentQRCode.qrNo"
 							v-if="currentQRCode._id"
 							class="btn btn-primary ml-2">
-							[%=__('访问')%]
+							[%="アクセス"%]
 						</a>
 					</div>
 
@@ -178,7 +178,7 @@
 				</div>
 				<div class="flex items-center p-2">
 					<span style="width: 80px" class="px1 right-align">
-						[%=__('得意先名')%] :
+						[%="得意先名"%] :
 					</span>
 					<input
 						class="input input-bordered input-sm"
@@ -189,7 +189,7 @@
 				</div>
 				<div class="flex items-center p-2">
 					<span style="width: 80px" class="px1 right-align">
-						[%=__('営業担当')%] :
+						[%="営業担当"%] :
 					</span>
 					<input
 						class="input input-bordered input-sm"
@@ -200,7 +200,7 @@
 				</div>
 				<div class="flex items-center p-2">
 					<span style="width: 80px" class="px1 right-align">
-						[%=__('メール')%] :
+						[%="メール"%] :
 					</span>
 					<input
 						class="input input-bordered input-sm"
@@ -211,7 +211,7 @@
 				</div>
 				<div class="flex items-center p-2">
 					<span style="width: 80px" class="px1 right-align">
-						[%=__('得意先コード')%] :
+						[%="得意先コード"%] :
 					</span>
 					<input
 						class="input input-bordered input-sm"
@@ -222,7 +222,7 @@
 
 				<div class="flex items-center p-2">
 					<span style="width: 80px" class="px1 right-align">
-						[%=__('住所')%] :
+						[%="住所"%] :
 					</span>
 					<input
 						class="input input-bordered input-sm"
@@ -232,7 +232,7 @@
 				</div>
 				<div class="flex items-center p-2">
 					<span style="width: 80px" class="px1 right-align">
-						[%=__('TEL')%] :
+						[%="TEL"%] :
 					</span>
 					<input
 						class="input input-bordered input-sm"
@@ -243,7 +243,7 @@
 
 				<div class="flex items-center p-2">
 					<span style="width: 80px" class="px1 right-align">
-						[%=__('FAX')%] :
+						[%="FAX"%] :
 					</span>
 					<input
 						class="input input-bordered input-sm"
@@ -254,7 +254,7 @@
 
 				<div class="flex items-center p-2">
 					<span style="width: 80px" class="px1 right-align">
-						[%=__('キャラ')%] :
+						[%="キャラ"%] :
 					</span>
 					<input
 						class="input input-bordered input-sm"
@@ -265,7 +265,7 @@
 
 				<div class="flex items-center p-2">
 					<span style="width: 80px" class="px1 right-align">
-						[%=__('割引')%] :
+						[%="割引"%] :
 					</span>
 					<input
 						class="input input-bordered input-sm"
@@ -277,7 +277,7 @@
 
 				<!-- <div class="flex items-start p-2">
 					<span style="width: 80px;" class="px1 right-align"
-						>得意先[%=__('备注')%] :
+						>得意先[%="メモ"%] :
 					</span>
 					<textarea
 						name="memo"
@@ -293,14 +293,14 @@
 							v-if="currentQRCode._id"
 							class="btn btn--black ml-"
 							@click="deleteQRCode">
-							[%=__('删除')%]
+							[%="削除"%]
 						</div>
 					</div>
 					<div class="btn btn--blue ml-" @click="saveQRCode">
-						[%=__('保存')%]
+						[%="保存"%]
 					</div>
 					<div class="btn btn--white ml-" @click="closeModal">
-						[%=__('取消')%]
+						[%="キャンセル"%]
 					</div>
 				</div>
 			</div>
@@ -314,10 +314,10 @@
 			class="mx-auto border-box p-2"
 			style="min-height: 100%; max-width: 720px">
 			<div class="p-2">
-				<div class="bold py-2">[%=__('打印机')%]</div>
+				<div class="bold py-2">[%="プリンタ"%]</div>
 				<div class="flex items-start p-2">
 					<span style="width: 100px" class="px1 right-align">
-						[%=__('打印机')%] SN:
+						[%="プリンタ"%] SN:
 					</span>
 					<input
 						class="input input-bordered input-sm"
@@ -328,7 +328,7 @@
 				</div>
 				<div class="flex items-start p-2">
 					<span style="width: 100px" class="px1 right-align">
-						[%=__('打印机')%] KEY:
+						[%="プリンタ"%] KEY:
 					</span>
 					<input
 						class="input input-bordered input-sm"
@@ -339,7 +339,7 @@
 				</div>
 				<div class="flex items-start p-2">
 					<span style="width: 100px" class="px1 right-align">
-						[%=__('プリント枚数')%] :
+						[%="プリント枚数"%] :
 					</span>
 					<input
 						class="input input-bordered input-sm"
@@ -353,14 +353,14 @@
 							v-if="currentPrinter._id"
 							class="btn btn--black ml-"
 							@click="deletePrinter">
-							[%=__('删除')%]
+							[%="削除"%]
 						</div>
 					</div>
 					<div class="btn btn-primary ml-" @click="savePrinter">
-						[%=__('保存')%]
+						[%="保存"%]
 					</div>
 					<div class="btn btn--white ml-" @click="closeModal">
-						[%=__('取消')%]
+						[%="キャンセル"%]
 					</div>
 				</div>
 			</div>
@@ -368,7 +368,7 @@
 	</div>
 
 	<div class="p-1 my-2 bold text-lg gray" style="border-top: 2px dashed #ddd">
-		[%=__('基础信息')%]
+		[%="基本情報"%]
 	</div>
 	<div style="max-width: 720px" class="px-1 mx-1 bold">
 		<div class="flex py-1 items-center">
@@ -377,7 +377,7 @@
 		</div>
 		<div class="flex py-1 items-center">
 			<span style="width: 120px" class="border-box px-1">
-				[%=__('店舗名')%]:
+				[%="店舗名"%]:
 			</span>
 			<input
 				class="input input-bordered input-sm"
@@ -398,7 +398,7 @@
 
 		<div class="flex py-1 items-center">
 			<span style="width: 120px" class="border-box px-1">
-				[%=__('联系电话')%]:
+				[%="電話番号"%]:
 			</span>
 			<input
 				class="input input-bordered input-sm"
@@ -418,7 +418,7 @@
 		</div>
 		<div class="flex py-1 items-center">
 			<span style="width: 120px" class="border-box px-1">
-				[%=__('FAX')%]:
+				[%="FAX"%]:
 			</span>
 			<input
 				class="input input-bordered input-sm"
@@ -430,7 +430,7 @@
 
 		<div class="flex py-1 items-center">
 			<span style="width: 120px" class="border-box px-1">
-				[%=__('店铺地址')%]:
+				[%="住所"%]:
 			</span>
 			<input
 				class="input input-bordered input-sm"
@@ -442,7 +442,7 @@
 
 		<div class="flex py-1 items-center">
 			<span style="width: 120px" class="border-box px-1">
-				[%=__('担当')%]:
+				[%="担当"%]:
 			</span>
 			<input
 				class="input input-bordered input-sm"
@@ -453,14 +453,14 @@
 		</div>
 		<!-- <div class="flex py-2 items-center">
 				<span style="width:120px;" class="border-box px1">
-					[%=__('送料')%]:
+					[%="送料"%]:
 				</span>
 				<input name="shipping" style="flex:1" v-model="shop.shipping" />
 			</div> -->
 
 		<div class="flex py-1 items-start">
 			<span style="width: 120px" class="border-box px-1">
-				[%=__('公告')%]:
+				[%="お知らせ"%]:
 			</span>
 			<textarea
 				class="border-box textarea textarea-sm p-2"
@@ -472,7 +472,7 @@
 
 		<div class="flex py-1 items-center">
 			<span style="width: 120px" class="border-box px-1">
-				[%=__('FACEBOOK')%]:
+				[%="FACEBOOK"%]:
 			</span>
 			<input
 				class="input input-bordered input-sm"
@@ -484,7 +484,7 @@
 
 		<div class="flex py-1 items-center">
 			<span style="width: 120px" class="border-box px-1">
-				[%=__('Instagram')%]:
+				[%="Instagram"%]:
 			</span>
 			<input
 				class="input input-bordered input-sm"
@@ -496,7 +496,7 @@
 
 		<div class="flex py-1 items-center">
 			<span style="width: 120px" class="border-box px-1">
-				[%=__('Twitter')%]:
+				[%="Twitter"%]:
 			</span>
 			<input
 				class="input input-bordered input-sm"
@@ -508,7 +508,7 @@
 
 		<div class="flex py-1 items-center">
 			<span style="width: 120px" class="border-box px-1">
-				[%=__('Site')%]:
+				[%="Site"%]:
 			</span>
 			<input
 				class="input input-bordered input-sm"
@@ -652,7 +652,7 @@
 
 		<!-- <div class="flex py-2 items-start p-2">
             <span style="width:120px;" class="border-box px1">注文メッセージ: </span>
-            <textarea placeholder="[%=__('订单补充信息')%]: [%=__('联系方式')%] ..."  class="border-box p-2" name="tips" rows="8" style="flex:1;height:auto" v-model="shop.tips" >
+            <textarea placeholder="[%="注文追加情報"%]: [%="連絡先情報"%] ..."  class="border-box p-2" name="tips" rows="8" style="flex:1;height:auto" v-model="shop.tips" >
 
             </textarea>
         </div> -->
@@ -714,7 +714,7 @@
 		methods: {
 			save: function () {
 				axios.post('[%=config.homeUrl%]api/shop/[%=shop._id%]/settings', this.shop).then(function (res) {
-					toast.success({ message: '[%=__("成功")%]' });
+					toast.success({ message: '[%="成功しました"%]' });
 				});
 			},
 			selectLogo: function () {
@@ -737,7 +737,7 @@
 					}
 				}).then(function (res) {
 					toast.success({
-						message: "成功"
+						message: "成功しました"
 					});
 					location.reload();
 				})
@@ -751,7 +751,7 @@
 					printer: this.currentPrinter
 				}).then(function () {
 					toast.success({
-						message: "[%=__('成功')%]"
+						message: "[%="成功しました"%]"
 
 					})
 					location.reload();
@@ -770,7 +770,7 @@
 					qrcode: this.currentQRCode
 				}).then(function () {
 					toast.success({
-						message: "[%=__('成功')%]"
+						message: "[%="成功しました"%]"
 					});
 					location.reload();
 				});
@@ -783,7 +783,7 @@
 					qrcode: this.currentQRCode
 				}).then(function () {
 					toast.success({
-						message: "[%=__('成功')%]"
+						message: "[%="成功しました"%]"
 					});
 					location.reload();
 				});
@@ -796,7 +796,7 @@
 					printerid: this.currentPrinter._id
 				}).then(function () {
 					toast.success({
-						message: "[%=__('成功')%]"
+						message: "[%="成功しました"%]"
 					});
 					location.reload();
 				})

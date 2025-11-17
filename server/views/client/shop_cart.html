@@ -3,7 +3,7 @@
 		<div
 			class="border-b border-base-300 py-2 flex items-center justify-between">
 			<div></div>
-			<h3 class="font-bold text-lg">[%=__('订单详情')%]</h3>
+			<h3 class="font-bold text-lg">[%="注文詳細"%]</h3>
 			<button @click="clearCart" class="btn btn-sm btn-outline">
 				カートを空にする
 			</button>
@@ -32,7 +32,7 @@
 		</div>
 
 		<div class="flex items-center font-bold">
-			<div class="flex-1 text-right p-2">[%=__('合计')%]:</div>
+			<div class="flex-1 text-right p-2">[%="合計"%]:</div>
 			<div>
 				{{cart.total*1 + cart.shipping*1 + (cart.tax?cart.total*
 				cart.tax/100:0) | currency}}
@@ -155,7 +155,7 @@
 			<p>{{shop.tips}}</p>
 			<textarea
 				v-model="cart.message"
-				placeholder="[%=__('留言')%]"
+				placeholder="[%="メッセージを残す"%]"
 				class="textarea textarea-bordered w-full"
 				rows="2"></textarea>
 
@@ -165,7 +165,7 @@
 				</button> -->
 				<div class="flex-1"></div>
 				<button @click="submitOrder" class="btn btn-primary flex-1">
-					[%=__('确认下单')%]
+					[%="オーダーを確定"%]
 				</button>
 			</div>
 		</div>
