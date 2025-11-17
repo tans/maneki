@@ -25,10 +25,10 @@
             <div class="font-16">[%=qrcode.name%]</div>
         </div>
         <div class="p1 bold" >
-            <div v-if="shop.tel" class="font-13 pt1">[%=__('联系电话')%] :[%=shop.tel%]</div>
-            <div v-if="shop.address" class="font-13 pt1">[%=__('店铺地址')%]: [%=shop.address%]</div>
+            <div v-if="shop.tel" class="font-13 pt1">[%="電話番号"%] :[%=shop.tel%]</div>
+            <div v-if="shop.address" class="font-13 pt1">[%="住所"%]: [%=shop.address%]</div>
             <div v-if="shop.desc" class="font-13 pt1 flex">
-                <div class="nowrap">[%=__('公告')%] :</div>
+                <div class="nowrap">[%="お知らせ"%] :</div>
                 <div v-html="shop.desc"></div>
             </div>
         </div>
@@ -307,7 +307,7 @@
                 request.post('[%=config.homeUrl%]api/order/submit', this.cart).then(function(res){
                     self.clearCart();
                     self.isShowConfirm = false;
-                    toast.success({message:'[%=__("成功")%]'});
+                    toast.success({message:'[%="成功しました"%]'});
                     self.getOrders()
 
                 })

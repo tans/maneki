@@ -1,8 +1,8 @@
 var axios = require("axios");
 var qs = require("querystring");
 var crypto = require("crypto");
-var USER = "hi@tianshe.org"; //必填，飞鹅云 www.feieyun.cn后台注册的账号名
-var UKEY = "ZJLbxzDJk93pa2kT"; //必填，飞鹅云后台注册账号后生成的UKEY
+var USER = "hi@tianshe.org"; //必填，飞鹅云 www.feieyun.cn后台サインアップ的账号名
+var UKEY = "ZJLbxzDJk93pa2kT"; //必填，飞鹅云后台サインアップ账号后生成的UKEY
 var moji = require("moji");
 var apiUrl = "https://feiebridge.deno.dev/";
 
@@ -262,7 +262,7 @@ module.exports = {
 					stime: STIME, //当前时间的秒数，请求时间
 					sig: SIG, //签名
 					apiname: "Open_printMsg", //不需要修改
-					sn: printer.sn, //打印机编号
+					sn: printer.sn, //プリンタ编号
 					content: content,
 					times: "1",
 				}),

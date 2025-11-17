@@ -17,7 +17,7 @@
 
 			<div class="form-control">
 				<label class="label">
-					<span class="label-text"> [%=__('密码')%]: </span>
+					<span class="label-text"> [%="パスワード"%]: </span>
 				</label>
 				<input
 					name="password"
@@ -29,7 +29,7 @@
 
 			<div class="card-actions justify-end mt-4">
 				<button class="btn btn-primary" @click="signin">
-					[%=__('ログイン')%]
+					[%="ログイン"%]
 				</button>
 			</div>
 		</div>
@@ -69,7 +69,7 @@
 							store.set("sell-password", that.form.password);
 							toast.success({
 								title: "OK",
-								message: "[%=__('成功')%]",
+								message: "[%="成功しました"%]",
 							});
 							return (location.href = "[%=config.homeUrl%]mine");
 						}

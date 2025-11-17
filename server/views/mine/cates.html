@@ -53,7 +53,7 @@
 			<div class="modal-box">
 				<div class="flex justify-between items-center mb-4">
 					<h3 class="font-bold text-lg">
-						[%=__('分类编辑')%]
+						[%="カテゴリを編集"%]
 					</h3>
 					<button class="btn btn-sm btn-circle btn-ghost" @click="closeModal">✕</button>
 				</div>
@@ -62,7 +62,7 @@
 					<div class="form-control w-full">
 						<label class="label">
 							<span class="label-text">
-								[%=__('名称')%]
+								[%="名前"%]
 							</span>
 						</label>
 						<input type="text" class="input input-bordered w-full" v-model="selectedCate.name" />
@@ -83,7 +83,7 @@
 					<div class="form-control w-full">
 						<label class="label">
 							<span class="label-text">
-								[%=__('写真')%]
+								[%="写真"%]
 							</span>
 						</label>
 						<div class="flex items-center gap-2">
@@ -103,7 +103,7 @@
 					<div class="form-control w-full">
 						<label class="label">
 							<span class="label-text">
-								[%=__('状態')%]
+								[%="状態"%]
 							</span>
 						</label>
 						<select class="select select-bordered w-full" v-model="selectedCate.status">
@@ -115,13 +115,13 @@
 
 				<div class="modal-action">
 					<button v-if="selectedCate._id" class="btn btn-error" @click="removeCate(selectedCate)">
-						[%=__('删除')%]
+						[%="削除"%]
 					</button>
 					<button v-if="!selectedCate._id" class="btn btn-primary" @click="addCate(selectedCate)">
-						[%=__('追加')%]
+						[%="追加"%]
 					</button>
 					<button v-if="selectedCate._id" class="btn btn-primary" @click="saveCate(selectedCate)">
-						[%=__('保存')%]
+						[%="保存"%]
 					</button>
 				</div>
 			</div>
@@ -236,7 +236,7 @@
 				},
 				saveCate: function (cate) {
 					var self=this;
-					if (!confirm('[%=__('保存')%]の確認？')) {
+					if (!confirm('[%="保存"%]の確認？')) {
 						return;
 					}
 					request.post('[%=config.homeUrl%]api/shop/'+shopid+'/savecate', { cate: cate }).then(function (res) {

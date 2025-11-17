@@ -86,11 +86,11 @@
 					</div>
 				</div>
 				<div class="font-bold text-blue-800" v-if="item.message">
-					[%=__('商品')%] [%=__('メッセージ')%]: {{item.message}}
+					[%="商品"%] [%="メッセージ"%]: {{item.message}}
 				</div>
 			</div>
 			<div v-if="order.message" class="p-4 font-bold text-blue-800">
-				[%=__('订单')%] [%=__('メッセージ')%]: {{order.message}}
+				[%="注文"%] [%="メッセージ"%]: {{order.message}}
 			</div>
 			<div class="flex px-4" v-if="order.shipping">
 				<div class="flex-1 font-bold text-sm">送料</div>
@@ -100,7 +100,7 @@
 			<div class="flex">
 				<div class="flex-1 px-4 font-bold text-gray-400"></div>
 				<div class="px-4 font-bold">
-					[%=__('小 計')%] ¥{{order.total*1 + (order.shipping ||0)*1 |
+					[%="小 計"%] ¥{{order.total*1 + (order.shipping ||0)*1 |
 					currency}}
 				</div>
 			</div>
@@ -116,7 +116,7 @@
 			<div class="flex">
 				<div class="flex-1 px-4 font-bold text-gray-400"></div>
 				<div class="px-4 font-bold">
-					[%=__('合 計')%] ¥{{order.total*1 +
+					[%="合 計"%] ¥{{order.total*1 +
 					order.total*order.tax/100 + (order.shipping ||0)*1 |
 					currency}}
 				</div>
@@ -145,7 +145,7 @@
 			</div>
 		</div>
 		<div v-else class="font-bold p-16 m-4 text-center text-gray-500">
-			[%=__('没有数据')%]
+			[%="データなし"%]
 		</div>
 	</div>
 </div>
