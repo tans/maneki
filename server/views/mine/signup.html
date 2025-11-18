@@ -85,10 +85,22 @@
     <script src="[%=config.cdnUrl%]/js/store.modern.min.js"></script>
 
     <script>
+        const signupParams = new URLSearchParams(location.search);
+        const signupPrefillEmail = signupParams.get("email") || "";
         var app=new Vue({
             el: "#app",
             data: {
-                form: {},
+                form: {
+                    email: signupPrefillEmail,
+                    password: "",
+                    password2: "",
+                    name: "",
+                    tel: "",
+                    address: "",
+                    postcode: "",
+                    fax: "",
+                    concat: ""
+                },
                 agree: false
             },
             methods: {

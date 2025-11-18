@@ -1,41 +1,166 @@
 [%- include('../includes/empty_navs'); -%]
 
-<div id="app" class="container mx-auto max-w-xl p-4">
+<div id="app" class="container mx-auto max-w-2xl p-4">
 	<div class="text-2xl font-bold text-center my-8">ログイン</div>
-	<div class="card bg-base-100 shadow-xl max-w-md mx-auto">
-		<div class="card-body">
-			<div class="form-control">
-				<label class="label">
-					<span class="label-text">EMAIL:</span>
-				</label>
-				<input
-					type="text"
-					class="input input-bordered w-full"
-					name="email"
-					v-model="form.email" />
+	<div class="card bg-base-100 shadow-xl">
+		<div class="card-body space-y-6">
+			<div v-if="stage === 'email'">
+				<p class="text-sm text-gray-500 mb-4">
+					メールアドレスを入力すると、ログイン方法を判定します。
+				</p>
+				<div class="form-control">
+					<label class="label">
+						<span class="label-text">EMAIL:</span>
+					</label>
+					<input
+						type="text"
+						class="input input-bordered w-full"
+						name="email"
+						v-model.trim="form.email"
+						@keypress.enter="checkEmail" />
+				</div>
+				<div class="card-actions justify-end mt-4">
+					<button
+						class="btn btn-primary"
+						@click="checkEmail"
+						:disabled="!form.email || checking">
+						次へ
+					</button>
+				</div>
 			</div>
 
-			<div class="form-control">
-				<label class="label">
-					<span class="label-text"> [%="パスワード"%]: </span>
-				</label>
-				<input
-					name="password"
-					class="input input-bordered w-full"
-					type="password"
-					v-model="form.password"
-					@keypress="enterToSign" />
-			</div>
+			<div v-else>
+				<div
+					class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-4 bg-base-200 rounded-lg">
+					<div>
+						<div class="text-sm text-gray-500">
+							入力したメールアドレス
+						</div>
+						<div class="font-semibold text-lg">
+							{{ form.email }}
+						</div>
+					</div>
+					<button class="btn btn-sm" @click="resetEmail">
+						別のメールを使用
+					</button>
+				</div>
 
-			<div class="card-actions justify-end mt-4">
-				<button class="btn btn-primary" @click="signin">
-					[%="ログイン"%]
-				</button>
+				<div v-if="options.shop" class="mt-6">
+					<h3 class="font-semibold mb-2 text-lg">
+						店舗管理者としてログイン
+					</h3>
+					<div class="alert bg-base-200 flex flex-col gap-4">
+						<div>
+							<div class="text-sm text-gray-500">店舗名</div>
+							<div class="font-semibold text-xl">
+								{{ options.shop.name }}
+							</div>
+						</div>
+						<div class="form-control">
+							<label class="label">
+								<span class="label-text">
+									[%="パスワード"%]:
+								</span>
+							</label>
+							<input
+								name="password"
+								class="input input-bordered w-full"
+								type="password"
+								v-model="form.password"
+								@keypress="enterKey" />
+						</div>
+						<div class="card-actions justify-end">
+							<button
+								class="btn btn-primary"
+								@click="signin"
+								:disabled="signingIn">
+								商店后台にログイン
+							</button>
+						</div>
+					</div>
+				</div>
+
+				<div v-else class="mt-6">
+					<div class="alert alert-warning">
+						<div>
+							<div class="font-semibold">
+								店舗アカウントが見つかりませんでした
+							</div>
+							<p class="text-sm">
+								メールアドレスを登録して無料で店舗を開設できます。
+							</p>
+						</div>
+						<button
+							class="btn btn-sm btn-secondary"
+							@click="goSignup">
+							新規加入へ進む
+						</button>
+					</div>
+				</div>
+
+				<div class="divider">または</div>
+
+				<div>
+					<h3 class="font-semibold mb-2 text-lg">
+						顧客としてログイン
+					</h3>
+					<div v-if="options.customers.length">
+						<div
+							class="card bg-base-200 shadow-sm mb-4"
+							v-for="customer in options.customers"
+							:key="customer.id">
+							<div class="card-body gap-4">
+								<div>
+									<div class="text-sm text-gray-500">
+										ショップ名
+									</div>
+									<div class="font-semibold text-lg">
+										{{ customer.shopName || ('Shop ID: ' +
+										customer.shopid) }}
+									</div>
+									<div class="text-xs text-gray-500">
+										QR: {{ customer.qrNo }}
+									</div>
+									<div
+										class="badge badge-warning mt-2"
+										v-if="customer.waiting">
+										承認待ち
+									</div>
+								</div>
+								<div
+									class="form-control"
+									v-if="customer.requirePassword">
+									<label class="label">
+										<span class="label-text">
+											[%="パスワード"%]
+										</span>
+									</label>
+									<input
+										class="input input-bordered w-full"
+										type="password"
+										v-model="customer.password"
+										@keypress.enter="signinCustomer(customer)" />
+								</div>
+								<div class="card-actions justify-end">
+									<button
+										class="btn btn-outline btn-primary"
+										@click="signinCustomer(customer)"
+										:disabled="customerLoading === customer.id">
+										顧客としてログイン
+									</button>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div v-else class="text-sm text-gray-500">
+						このメールに紐づく顧客アカウントはありません。店舗のQRコードを使って招待を受けてください。
+					</div>
+				</div>
 			</div>
 		</div>
 	</div>
 
-	<div class="text-center mt-8">
+	<div class="text-center mt-8" v-if="stage === 'email'">
 		<a class="btn btn-neutral" href="[%=config.homeUrl%]mine/signup"
 			>新規加入</a
 		>
@@ -47,6 +172,10 @@
 	var app = new Vue({
 		el: "#app",
 		data: {
+			stage: "email",
+			checking: false,
+			signingIn: false,
+			customerLoading: null,
 			form: {
 				email:
 					store.get("sell-email") ||
@@ -57,37 +186,130 @@
 					localStorage.getItem("password") ||
 					"",
 			},
+			options: {
+				shop: null,
+				customers: [],
+				canSignup: true,
+			},
 		},
 		methods: {
-			signin: function () {
-				let that = this;
-				axios
-					.post("[%=config.homeUrl%]api/signin", this.form)
-					.then(function (res) {
-						if (res.data.status) {
-							store.set("sell-email", that.form.email);
-							store.set("sell-password", that.form.password);
-							toast.success({
-								title: "OK",
-								message: "[%="成功しました"%]",
-							});
-							return (location.href = "[%=config.homeUrl%]mine");
-						}
-						toast.error({
-							message: res.data.content,
-						});
-					})
-					.catch(function (err) {
-						console.error(err);
-						toast.error({
-							message: err.message,
-						});
-					});
-			},
-			enterToSign: function (e) {
-				if (e.key == "Enter") {
-					this.signin();
+			async checkEmail() {
+				if (!this.form.email) {
+					return toast.error({message: "メールアドレスを入力してください"});
 				}
+				this.checking = true;
+				try {
+					const res = await axios.post(
+						"[%=config.homeUrl%]api/auth/options",
+						{email: this.form.email},
+					);
+					if (!res.data.status) {
+						return toast.error({message: res.data.content});
+					}
+					const content = res.data.content || {};
+					const customers = (content.customers || []).map((c) =>
+						Object.assign({}, c, {password: ""}),
+					);
+					this.options = {
+						shop: content.shop,
+						customers,
+						canSignup: content.canSignup,
+					};
+					this.stage = "options";
+				} catch (err) {
+					console.error(err);
+					toast.error({message: err.message});
+				} finally {
+					this.checking = false;
+				}
+			},
+			resetEmail() {
+				this.stage = "email";
+				this.options = {shop: null, customers: [], canSignup: true};
+				this.form.password = "";
+			},
+			async signin() {
+				if (!this.form.password) {
+					return toast.error({message: "パスワードを入力してください"});
+				}
+				this.signingIn = true;
+				try {
+					const res = await axios.post(
+						"[%=config.homeUrl%]api/signin",
+						this.form,
+					);
+					if (res.data.status) {
+						store.set("sell-email", this.form.email);
+						store.set("sell-password", this.form.password);
+						toast.success({
+							title: "OK",
+							message: "[%="成功しました"%]",
+						});
+						return (location.href = "[%=config.homeUrl%]mine");
+					}
+					toast.error({
+						message: res.data.content,
+					});
+				} catch (err) {
+					console.error(err);
+					toast.error({
+						message: err.message,
+					});
+				} finally {
+					this.signingIn = false;
+				}
+			},
+			enterKey(e) {
+				if (e.key === "Enter") {
+					if (this.stage === "email") {
+						this.checkEmail();
+					} else {
+						this.signin();
+					}
+				}
+			},
+			async signinCustomer(customer) {
+				this.customerLoading = customer.id;
+				try {
+					const payload = {
+						email: this.form.email,
+						password: customer.password || "",
+						shopid: customer.shopid,
+					};
+					const res = await axios.post(
+						"[%=config.homeUrl%]client/short/signin",
+						payload,
+					);
+					if (res.data.status) {
+						localStorage.setItem("email", this.form.email);
+						localStorage.setItem("password", customer.password || "");
+						const qrcode = res.data.content.qrcode;
+						if (qrcode.waiting) {
+							return toast.error({
+								message:
+									"承認待ちのため、店舗にご連絡ください。",
+							});
+						}
+						return (location.href =
+							"[%=config.homeUrl%]client/shop/" +
+							customer.shopid +
+							"?qrNo=" +
+							qrcode.qrNo);
+					}
+					toast.error({message: res.data.content});
+				} catch (err) {
+					console.error(err);
+					toast.error({message: err.message});
+				} finally {
+					this.customerLoading = null;
+				}
+			},
+			goSignup() {
+				const email = encodeURIComponent(this.form.email || "");
+				const url = email
+					? `[%=config.homeUrl%]mine/signup?email=${email}`
+					: "[%=config.homeUrl%]mine/signup";
+				location.href = url;
 			},
 		},
 	});

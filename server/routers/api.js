@@ -50,6 +50,71 @@ router.post("/signin", async (ctx) => {
 	return ctx.success("成功しました");
 });
 
+router.post("/auth/options", async (ctx) => {
+	const {email} = ctx.request.body;
+
+	if (!email) {
+		return ctx.error("メールアドレスが必要です");
+	}
+
+	const escapedEmail = _.escapeRegExp(email.trim());
+	const emailQuery = new RegExp(`^${escapedEmail}$`, "i");
+
+	const shop = await db.SHOP.findOne({email: emailQuery});
+	const qrcodes = await db.QRCODE.find({email: emailQuery});
+
+	const shopIds = _.uniq(
+		qrcodes
+			.filter((qrcode) => !!qrcode.shopid)
+			.map((qrcode) => qrcode.shopid.toString()),
+	);
+	console.log(shopIds);
+	let customers = [];
+	if (qrcodes.length) {
+		let shops = [];
+		if (shopIds.length) {
+			shops = await db.SHOP.find({
+				_id: {$in: shopIds.map((id) => monk.id(id))},
+			});
+		}
+		const shopMap = {};
+		shops.forEach((s) => {
+			shopMap[s._id.toString()] = s;
+		});
+		customers = qrcodes
+			.map((qrcode) => {
+				const shopid = qrcode.shopid ? qrcode.shopid.toString() : null;
+				const shopInfo = shopMap[shopid];
+				if (!shopInfo) {
+					return null;
+				}
+
+				return {
+					id: qrcode._id.toString(),
+					shopid: shopid,
+					shopName: shopInfo.name || "",
+					shopShort: shopInfo.short || "",
+					qrNo: qrcode.qrNo,
+					waiting: qrcode.waiting,
+					requirePassword: !!qrcode.password,
+				};
+			})
+			.filter((customer) => customer !== null);
+	}
+
+	return ctx.success({
+		shop: shop
+			? {
+					id: shop._id.toString(),
+					name: shop.name,
+					short: shop.short,
+				}
+			: null,
+		customers,
+		canSignup: !shop,
+	});
+});
+
 router.post("/password", async (ctx) => {
 	const {newPassword} = ctx.request.body;
 	const encrypted = utils.hash(newPassword);
