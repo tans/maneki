@@ -258,6 +258,18 @@
 						init: true,
 					}
 					localStorage.setItem('cart', '');
+				}else{
+	 				this.cart = {
+	 					items: [],
+	 					shopid: '[%=shop._id%]',
+	 					total: 0,
+	 					totalCnt: 0,
+	 					message: '',
+	 					from: this.cart.from,
+	 					to: this.cart.to,
+	 					init: false,
+	 				}
+					localStorage.setItem('cart', JSON.stringify(this.cart));
 				}
 				// this.items.forEach(function(i){
 				//     i.cnt = 0;
