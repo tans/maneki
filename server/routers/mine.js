@@ -109,6 +109,153 @@ router.get("/items_recent", checkLogin, async (ctx) => {
 router.get("/photo/manage", checkLogin, async (ctx) => {
 	await ctx.render("mine/photo_manage", {layout: "mine_layout"});
 });
+router.get("/analytics", checkLogin, async (ctx) => {
+	const shopId = ctx.state.shop._id;
+	const todayStart = moment().startOf("day");
+	const weekStart = moment().startOf("isoWeek");
+	const startDate = moment().add(-29, "days").startOf("day");
+	const baseFilter = {
+		shopid: shopId,
+		deleted: {$ne: true},
+		status: {$ne: -1},
+		createTime: {$gte: startDate.toDate()},
+	};
+
+	const orders = await ctx.db.ORDER.find(baseFilter, {
+		sort: {createTime: -1},
+	});
+	const qrcodes = await ctx.db.QRCODE.find({shopid: shopId});
+	const qrMap = {};
+	qrcodes.forEach((qr) => {
+		qrMap[qr.qrNo] = qr;
+	});
+
+	const calcOrderTotal = (order) => {
+		const itemTotal = (order.items || []).reduce((sum, item) => {
+			return sum + (Number(item.price) || 0) * (Number(item.cnt) || 0);
+		}, 0);
+		const base = Number(order.total) || itemTotal;
+		const shipping = Number(order.shipping) || 0;
+		const taxRate = Number(order.tax) || 0;
+		return base + shipping + (base * taxRate) / 100;
+	};
+
+	const summary = {
+		totalRevenue: 0,
+		totalOrders: orders.length,
+		totalItems: 0,
+		avgOrderValue: 0,
+		todayRevenue: 0,
+		todayOrders: 0,
+		weekRevenue: 0,
+		weekOrders: 0,
+		uniqueCustomers: 0,
+		repeatCustomers: 0,
+		avgItemsPerOrder: 0,
+	};
+	const dailyMap = {};
+	const hourlyRevenue = new Array(24).fill(0);
+	const itemMap = {};
+	const customerMap = {};
+
+	for (const order of orders) {
+		const created = order.createTime
+			? moment(order.createTime)
+			: moment(order._id.getTimestamp());
+		const total = calcOrderTotal(order);
+		const itemsCnt = (order.items || []).reduce((sum, item) => {
+			return sum + (Number(item.cnt) || 0);
+		}, 0);
+
+		summary.totalRevenue += total;
+		summary.totalItems += itemsCnt;
+		if (created.isSameOrAfter(todayStart)) {
+			summary.todayOrders += 1;
+			summary.todayRevenue += total;
+		}
+		if (created.isSameOrAfter(weekStart)) {
+			summary.weekOrders += 1;
+			summary.weekRevenue += total;
+		}
+
+		const dayKey = created.format("YYYY-MM-DD");
+		if (!dailyMap[dayKey]) {
+			dailyMap[dayKey] = {revenue: 0, orders: 0};
+		}
+		dailyMap[dayKey].revenue += total;
+		dailyMap[dayKey].orders += 1;
+
+		hourlyRevenue[created.hour()] += total;
+
+		for (const item of order.items || []) {
+			const key = (item._id || item.name || "").toString();
+			if (!itemMap[key]) {
+				itemMap[key] = {
+					name: item.name || "未命名商品",
+					code: item.code,
+					qty: 0,
+					revenue: 0,
+				};
+			}
+			itemMap[key].qty += Number(item.cnt) || 0;
+			itemMap[key].revenue +=
+				(Number(item.price) || 0) * (Number(item.cnt) || 0);
+		}
+
+		if (order.qrNo) {
+			const key = order.qrNo.toString();
+			if (!customerMap[key]) {
+				customerMap[key] = {
+					qrNo: order.qrNo,
+					name: qrMap[order.qrNo]?.name || `No.${order.qrNo}`,
+					count: 0,
+					revenue: 0,
+				};
+			}
+			customerMap[key].count += 1;
+			customerMap[key].revenue += total;
+		}
+	}
+
+	if (summary.totalOrders > 0) {
+		summary.avgOrderValue = summary.totalRevenue / summary.totalOrders;
+		summary.avgItemsPerOrder = summary.totalItems / summary.totalOrders;
+	}
+	summary.uniqueCustomers = Object.keys(customerMap).length;
+	summary.repeatCustomers = Object.values(customerMap).filter(
+		(c) => c.count > 1,
+	).length;
+
+	const trends = [];
+	for (let i = 29; i >= 0; i--) {
+		const day = moment().add(-i, "days").startOf("day");
+		const key = day.format("YYYY-MM-DD");
+		trends.push({
+			label: day.format("MM/DD"),
+			revenue: Math.round((dailyMap[key]?.revenue || 0) * 100) / 100,
+			orders: dailyMap[key]?.orders || 0,
+		});
+	}
+
+	const topItems = Object.values(itemMap)
+		.sort((a, b) => b.revenue - a.revenue)
+		.slice(0, 6);
+	const topCustomers = Object.values(customerMap)
+		.sort((a, b) => b.revenue - a.revenue)
+		.slice(0, 5);
+
+	const analytics = {
+		summary,
+		trends,
+		hourlyRevenue,
+		topItems,
+		topCustomers,
+	};
+	await ctx.render("mine/analytics", {
+		layout: "mine_layout",
+		analytics,
+	});
+});
 router.get("/orders", checkLogin, async (ctx) => {
 	const {qrNo, startDate, endDate} = ctx.request.query;
 	const filter = {
