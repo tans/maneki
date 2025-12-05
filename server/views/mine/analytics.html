@@ -1,0 +1,477 @@
+<style>
+	[v-cloak] {
+		display: none;
+	}
+</style>
+<div id="app" v-cloak class="space-y-4">
+	<div class="flex items-center justify-between">
+		<div>
+			<div class="text-xs uppercase text-primary font-bold tracking-wide">
+				MINE DATA
+			</div>
+			<div class="text-2xl font-bold">经营数据总览</div>
+			<div class="text-xs text-gray-500">
+				最近30天 · 更新于 {{now}}
+			</div>
+		</div>
+		<div class="badge badge-outline badge-primary">实时</div>
+	</div>
+
+	<div class="grid grid-cols-2 gap-3 md:grid-cols-4">
+		<div class="card card-compact bg-gradient-to-br from-primary/10 via-primary/5 to-white border border-primary/20">
+			<div class="card-body p-4">
+				<div class="flex items-center justify-between text-xs text-gray-500">
+					<span>今日营收</span>
+					<img src="[%=config.homeUrl%]img/feather/activity.svg" class="w-4 h-4" />
+				</div>
+				<div class="text-xl font-bold">¥{{ currency(analytics.summary.todayRevenue) }}</div>
+				<div class="text-xs text-gray-500">
+					订单 {{analytics.summary.todayOrders}} 单
+				</div>
+			</div>
+		</div>
+		<div class="card card-compact bg-gradient-to-br from-secondary/10 via-secondary/5 to-white border border-secondary/20">
+			<div class="card-body p-4">
+				<div class="flex items-center justify-between text-xs text-gray-500">
+					<span>本周营收</span>
+					<img src="[%=config.homeUrl%]img/feather/bar-chart-2.svg" class="w-4 h-4" />
+				</div>
+				<div class="text-xl font-bold">¥{{ currency(analytics.summary.weekRevenue) }}</div>
+				<div class="text-xs text-gray-500">
+					订单 {{analytics.summary.weekOrders}} 单
+				</div>
+			</div>
+		</div>
+		<div class="card card-compact bg-gradient-to-br from-accent/10 via-accent/5 to-white border border-accent/20">
+			<div class="card-body p-4">
+				<div class="flex items-center justify-between text-xs text-gray-500">
+					<span>平均客单价</span>
+					<img src="[%=config.homeUrl%]img/feather/credit-card.svg" class="w-4 h-4" />
+				</div>
+				<div class="text-xl font-bold">
+					¥{{ currency(analytics.summary.avgOrderValue) }}
+				</div>
+				<div class="text-xs text-gray-500">
+					总订单 {{analytics.summary.totalOrders}} 单
+				</div>
+			</div>
+		</div>
+		<div class="card card-compact bg-gradient-to-br from-base-200 via-base-100 to-white border">
+			<div class="card-body p-4">
+				<div class="flex items-center justify-between text-xs text-gray-500">
+					<span>客户质量</span>
+					<img src="[%=config.homeUrl%]img/feather/users.svg" class="w-4 h-4" />
+				</div>
+				<div class="text-xl font-bold">
+					{{analytics.summary.uniqueCustomers}} 人
+				</div>
+				<div class="text-xs text-gray-500">
+					复购 {{analytics.summary.repeatCustomers}} 人 · 平均件数 {{analytics.summary.avgItemsPerOrder | number(1)}}
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="grid gap-3 md:grid-cols-2">
+		<div class="card shadow-sm border bg-base-100">
+			<div class="card-body">
+				<div class="flex items-center justify-between">
+					<div>
+						<div class="text-sm font-bold">销售趋势</div>
+						<div class="text-xs text-gray-500">营收 & 订单 · 日</div>
+					</div>
+					<div class="badge badge-sm">30天</div>
+				</div>
+				<div class="h-56">
+					<canvas id="trendChart" class="w-full h-full"></canvas>
+				</div>
+				<div v-if="analytics.trends.length==0" class="text-xs text-gray-400 pt-2">
+					暂无趋势数据
+				</div>
+			</div>
+		</div>
+		<div class="card shadow-sm border bg-base-100">
+			<div class="card-body">
+				<div class="flex items-center justify-between">
+					<div>
+						<div class="text-sm font-bold">24小时热力</div>
+						<div class="text-xs text-gray-500">销售高峰</div>
+					</div>
+					<img src="[%=config.homeUrl%]img/feather/watch.svg" class="w-4 h-4" />
+				</div>
+				<div class="h-56">
+					<canvas id="hourlyChart" class="w-full h-full"></canvas>
+				</div>
+				<div class="text-xs text-gray-400 pt-2">
+					高峰时段：{{peakHour}}
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="grid gap-3 md:grid-cols-2">
+		<div class="card shadow-sm border bg-base-100">
+			<div class="card-body space-y-2">
+				<div class="flex items-center justify-between">
+					<div>
+						<div class="text-sm font-bold">畅销商品</div>
+						<div class="text-xs text-gray-500">按营收排序</div>
+					</div>
+					<img src="[%=config.homeUrl%]img/feather/package.svg" class="w-4 h-4" />
+				</div>
+				<div class="h-48">
+					<canvas id="itemChart" class="w-full h-full"></canvas>
+				</div>
+				<div v-if="!analytics.topItems.length" class="text-xs text-gray-400">
+					暂无商品销售数据
+				</div>
+				<div v-else class="space-y-2">
+					<div
+						v-for="item in analytics.topItems"
+						class="flex items-center">
+						<div class="flex-1">
+							<div class="font-semibold text-sm">{{item.name}}</div>
+							<div class="text-xs text-gray-500">
+								{{item.qty}} 件 · ¥{{currency(item.revenue)}}
+							</div>
+						</div>
+						<div class="w-20 text-right text-xs text-primary">
+							{{share(item.revenue)}}%
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="card shadow-sm border bg-base-100">
+			<div class="card-body space-y-3">
+				<div class="flex items-center justify-between">
+					<div>
+						<div class="text-sm font-bold">核心客户</div>
+						<div class="text-xs text-gray-500">按营收排序</div>
+					</div>
+					<img src="[%=config.homeUrl%]img/feather/award.svg" class="w-4 h-4" />
+				</div>
+				<div v-if="analytics.topCustomers.length">
+					<div
+						class="p-3 rounded-lg bg-base-200 mb-2"
+						v-for="customer in analytics.topCustomers">
+						<div class="flex items-center justify-between">
+							<div class="font-semibold text-sm">
+								{{customer.name}}
+							</div>
+							<div class="text-xs text-gray-500">
+								No.{{customer.qrNo}}
+							</div>
+						</div>
+						<div class="flex items-center text-xs text-gray-500 mt-1">
+							<div class="flex-1">订单 {{customer.count}} 次</div>
+							<div class="font-bold text-primary">
+								¥{{currency(customer.revenue)}}
+							</div>
+						</div>
+					</div>
+				</div>
+				<div v-else class="text-xs text-gray-400">
+					暂无客户数据，尝试邀请更多得意先下单。
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="card border bg-base-100">
+		<div class="card-body">
+			<div class="text-sm font-bold mb-3">经营细节</div>
+			<div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
+				<div class="p-3 rounded-lg bg-base-200">
+					<div class="text-gray-500 mb-1">30天总营收</div>
+					<div class="text-lg font-bold">
+						¥{{currency(analytics.summary.totalRevenue)}}
+					</div>
+				</div>
+				<div class="p-3 rounded-lg bg-base-200">
+					<div class="text-gray-500 mb-1">总件数</div>
+					<div class="text-lg font-bold">
+						{{analytics.summary.totalItems}} 件
+					</div>
+				</div>
+				<div class="p-3 rounded-lg bg-base-200">
+					<div class="text-gray-500 mb-1">复购率</div>
+					<div class="text-lg font-bold">
+						{{repeatRate}}%
+					</div>
+				</div>
+				<div class="p-3 rounded-lg bg-base-200">
+					<div class="text-gray-500 mb-1">近7天日均</div>
+					<div class="text-lg font-bold">
+						¥{{currency(weeklyAverage)}}
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+	var app = new Vue({
+		el: "#app",
+		data: function () {
+			return {
+				analytics: [%& JSON.stringify(analytics) %],
+				now: dayjs().format("MM/DD HH:mm"),
+				trendChart: null,
+				hourlyChart: null,
+				itemChart: null,
+			};
+		},
+		computed: {
+			repeatRate: function () {
+				if (!this.analytics.summary.uniqueCustomers) {
+					return 0;
+				}
+				return Math.round(
+					(this.analytics.summary.repeatCustomers /
+						this.analytics.summary.uniqueCustomers) *
+						100,
+				);
+			},
+			weeklyAverage: function () {
+				if (!this.analytics.trends.length) {
+					return 0;
+				}
+				const last7 = this.analytics.trends.slice(-7);
+				const sum = last7.reduce((total, day) => {
+					return total + (day.revenue || 0);
+				}, 0);
+				return sum / last7.length;
+			},
+			peakHour: function () {
+				if (!this.analytics.hourlyRevenue.length) {
+					return "-";
+				}
+				const max = Math.max.apply(null, this.analytics.hourlyRevenue);
+				if (max <= 0) {
+					return "-";
+				}
+				const idx = this.analytics.hourlyRevenue.findIndex(
+					(v) => v === max,
+				);
+				return idx >= 0 ? idx + ":00" : "-";
+			},
+		},
+		filters: {
+			number: function (val, fix) {
+				if (!val) {
+					return 0;
+				}
+				return Number(val).toFixed(fix || 0);
+			},
+		},
+		mounted: function () {
+			this.buildTrendChart();
+			this.buildHourlyChart();
+			this.buildItemChart();
+		},
+		methods: {
+			currency: function (val) {
+				return numeral(val || 0).format("0,0");
+			},
+			share: function (val) {
+				if (!this.analytics.summary.totalRevenue) {
+					return 0;
+				}
+				return Math.round(
+					((val || 0) / this.analytics.summary.totalRevenue) * 100,
+				);
+			},
+			buildTrendChart: function () {
+				if (!window.Chart || !this.analytics.trends.length) {
+					return;
+				}
+				const ctx = document.getElementById("trendChart");
+				if (!ctx) {
+					return;
+				}
+				const labels = this.analytics.trends.map((d) => d.label);
+				const revenueData = this.analytics.trends.map(
+					(d) => d.revenue || 0,
+				);
+				const orderData = this.analytics.trends.map(
+					(d) => d.orders || 0,
+				);
+				this.trendChart = new Chart(ctx, {
+					type: "line",
+					data: {
+						labels: labels,
+						datasets: [
+							{
+								label: "营收",
+								data: revenueData,
+								borderColor: "#0f766e",
+								backgroundColor: "rgba(15,118,110,0.15)",
+								borderWidth: 2,
+								tension: 0.3,
+								pointRadius: 0,
+								fill: true,
+								yAxisID: "y",
+							},
+							{
+								label: "订单",
+								data: orderData,
+								borderColor: "#3b82f6",
+								backgroundColor: "rgba(59,130,246,0.15)",
+								borderDash: [6, 3],
+								borderWidth: 2,
+								pointRadius: 0,
+								fill: false,
+								yAxisID: "y1",
+							},
+						],
+					},
+					options: {
+						responsive: true,
+						maintainAspectRatio: false,
+						scales: {
+							y: {
+								beginAtZero: true,
+								ticks: {
+									callback: function (value) {
+										return "¥" + numeral(value).format("0a");
+									},
+								},
+							},
+							y1: {
+								beginAtZero: true,
+								position: "right",
+								grid: {display: false},
+								ticks: {
+									callback: function (value) {
+										return value + "单";
+									},
+								},
+							},
+							x: {
+								ticks: {
+									maxTicksLimit: 6,
+								},
+							},
+						},
+						plugins: {
+							legend: {
+								display: true,
+								position: "bottom",
+							},
+							tooltip: {
+								mode: "index",
+								intersect: false,
+								callbacks: {
+									label: function (ctx) {
+										if (ctx.dataset.label === "订单") {
+											return ctx.parsed.y + " 单";
+										}
+										return "¥" + numeral(ctx.parsed.y).format("0,0");
+									},
+								},
+							},
+						},
+						interaction: {
+							mode: "index",
+							intersect: false,
+						},
+					},
+				});
+			},
+			buildHourlyChart: function () {
+				if (!window.Chart || !this.analytics.hourlyRevenue.length) {
+					return;
+				}
+				const ctx = document.getElementById("hourlyChart");
+				if (!ctx) {
+					return;
+				}
+				const labels = this.analytics.hourlyRevenue.map(function (_, i) {
+					return i + ":00";
+				});
+				this.hourlyChart = new Chart(ctx, {
+					type: "bar",
+					data: {
+						labels: labels,
+						datasets: [
+							{
+								label: "营收",
+								data: this.analytics.hourlyRevenue,
+								backgroundColor: "rgba(99,102,241,0.6)",
+								borderRadius: 6,
+							},
+						],
+					},
+					options: {
+						responsive: true,
+						maintainAspectRatio: false,
+						scales: {
+							y: {
+								beginAtZero: true,
+								ticks: {
+									callback: function (value) {
+										return "¥" + numeral(value).format("0a");
+									},
+								},
+							},
+							x: {
+								ticks: {
+									maxTicksLimit: 6,
+								},
+							},
+						},
+						plugins: {
+							legend: {display: false},
+						},
+					},
+				});
+			},
+			buildItemChart: function () {
+				if (!window.Chart || !this.analytics.topItems.length) {
+					return;
+				}
+				const ctx = document.getElementById("itemChart");
+				if (!ctx) {
+					return;
+				}
+				const labels = this.analytics.topItems.map((i) => i.name);
+				const data = this.analytics.topItems.map((i) => i.revenue);
+				this.itemChart = new Chart(ctx, {
+					type: "bar",
+					data: {
+						labels: labels,
+						datasets: [
+							{
+								label: "营收",
+								data: data,
+								backgroundColor: "rgba(16,185,129,0.6)",
+								borderRadius: 6,
+							},
+						],
+					},
+					options: {
+						indexAxis: "y",
+						responsive: true,
+						maintainAspectRatio: false,
+						scales: {
+							x: {
+								beginAtZero: true,
+								ticks: {
+									callback: function (value) {
+										return "¥" + numeral(value).format("0a");
+									},
+								},
+							},
+						},
+						plugins: {
+							legend: {display: false},
+						},
+					},
+				});
+			},
+		},
+	});
+</script>
