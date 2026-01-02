@@ -15,6 +15,9 @@ Prettier 2.x defaults drive formatting: tabs for indentation, double quotes, tra
 ## Testing Guidelines
 There is no automated suite yet, so pair each feature with targeted scripts (next to `test.ts` or in `server/script/`) and document manual verification steps in your PR. Exercise both happy-path and validation failure flows via curl/Postman examples pointed at `http://localhost:20202`, backed by an isolated Mongo database referenced by `DB_URL`. UI changes should include before/after screenshots and confirmation that Tailwind assets were rebuilt.
 
+## Localization Guidelines
+For the analytics page, replace any Chinese text with Japanese. The product targets Japanese customers, so translate Chinese expressions to Japanese wherever they appear.
+
 ## Commit & Pull Request Guidelines
 Recent commits use placeholder `-` messages, so move toward short, present-tense subjects such as `fix: validate qrNo before redirect` and keep unrelated changes in separate commits. Every PR needs: a concise summary, a list of touched routes/assets, screenshots or sample payloads for UI/API updates, and a checklist for schema or `.env` changes.
 

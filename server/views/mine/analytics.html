@@ -9,64 +9,64 @@
 			<div class="text-xs uppercase text-primary font-bold tracking-wide">
 				MINE DATA
 			</div>
-			<div class="text-2xl font-bold">经营数据总览</div>
+			<div class="text-2xl font-bold">経営データ概要</div>
 			<div class="text-xs text-gray-500">
-				最近30天 · 更新于 {{now}}
+				直近30日 · 更新 {{now}}
 			</div>
 		</div>
-		<div class="badge badge-outline badge-primary">实时</div>
+		<div class="badge badge-outline badge-primary">リアルタイム</div>
 	</div>
 
 	<div class="grid grid-cols-2 gap-3 md:grid-cols-4">
 		<div class="card card-compact bg-gradient-to-br from-primary/10 via-primary/5 to-white border border-primary/20">
 			<div class="card-body p-4">
 				<div class="flex items-center justify-between text-xs text-gray-500">
-					<span>今日营收</span>
+					<span>本日の売上</span>
 					<img src="[%=config.homeUrl%]img/feather/activity.svg" class="w-4 h-4" />
 				</div>
 				<div class="text-xl font-bold">¥{{ currency(analytics.summary.todayRevenue) }}</div>
 				<div class="text-xs text-gray-500">
-					订单 {{analytics.summary.todayOrders}} 单
+					注文 {{analytics.summary.todayOrders}} 件
 				</div>
 			</div>
 		</div>
 		<div class="card card-compact bg-gradient-to-br from-secondary/10 via-secondary/5 to-white border border-secondary/20">
 			<div class="card-body p-4">
 				<div class="flex items-center justify-between text-xs text-gray-500">
-					<span>本周营收</span>
+					<span>今週の売上</span>
 					<img src="[%=config.homeUrl%]img/feather/bar-chart-2.svg" class="w-4 h-4" />
 				</div>
 				<div class="text-xl font-bold">¥{{ currency(analytics.summary.weekRevenue) }}</div>
 				<div class="text-xs text-gray-500">
-					订单 {{analytics.summary.weekOrders}} 单
+					注文 {{analytics.summary.weekOrders}} 件
 				</div>
 			</div>
 		</div>
 		<div class="card card-compact bg-gradient-to-br from-accent/10 via-accent/5 to-white border border-accent/20">
 			<div class="card-body p-4">
 				<div class="flex items-center justify-between text-xs text-gray-500">
-					<span>平均客单价</span>
+					<span>平均客単価</span>
 					<img src="[%=config.homeUrl%]img/feather/credit-card.svg" class="w-4 h-4" />
 				</div>
 				<div class="text-xl font-bold">
 					¥{{ currency(analytics.summary.avgOrderValue) }}
 				</div>
 				<div class="text-xs text-gray-500">
-					总订单 {{analytics.summary.totalOrders}} 单
+					総注文 {{analytics.summary.totalOrders}} 件
 				</div>
 			</div>
 		</div>
 		<div class="card card-compact bg-gradient-to-br from-base-200 via-base-100 to-white border">
 			<div class="card-body p-4">
 				<div class="flex items-center justify-between text-xs text-gray-500">
-					<span>客户质量</span>
+					<span>顧客の質</span>
 					<img src="[%=config.homeUrl%]img/feather/users.svg" class="w-4 h-4" />
 				</div>
 				<div class="text-xl font-bold">
 					{{analytics.summary.uniqueCustomers}} 人
 				</div>
 				<div class="text-xs text-gray-500">
-					复购 {{analytics.summary.repeatCustomers}} 人 · 平均件数 {{analytics.summary.avgItemsPerOrder | number(1)}}
+					リピート {{analytics.summary.repeatCustomers}} 人 · 平均点数 {{analytics.summary.avgItemsPerOrder | number(1)}}
 				</div>
 			</div>
 		</div>
@@ -77,8 +77,8 @@
 			<div class="card-body">
 				<div class="flex items-center justify-between">
 					<div>
-						<div class="text-sm font-bold">销售趋势</div>
-						<div class="text-xs text-gray-500">营收 & 订单 · 日</div>
+						<div class="text-sm font-bold">売上推移</div>
+						<div class="text-xs text-gray-500">売上 & 注文 · 日</div>
 					</div>
 					<div class="badge badge-sm">30天</div>
 				</div>
@@ -86,7 +86,7 @@
 					<canvas id="trendChart" class="w-full h-full"></canvas>
 				</div>
 				<div v-if="analytics.trends.length==0" class="text-xs text-gray-400 pt-2">
-					暂无趋势数据
+					推移データがありません
 				</div>
 			</div>
 		</div>
@@ -94,8 +94,8 @@
 			<div class="card-body">
 				<div class="flex items-center justify-between">
 					<div>
-						<div class="text-sm font-bold">24小时热力</div>
-						<div class="text-xs text-gray-500">销售高峰</div>
+						<div class="text-sm font-bold">24時間ヒートマップ</div>
+						<div class="text-xs text-gray-500">販売ピーク</div>
 					</div>
 					<img src="[%=config.homeUrl%]img/feather/watch.svg" class="w-4 h-4" />
 				</div>
@@ -103,7 +103,7 @@
 					<canvas id="hourlyChart" class="w-full h-full"></canvas>
 				</div>
 				<div class="text-xs text-gray-400 pt-2">
-					高峰时段：{{peakHour}}
+					ピーク時間：{{peakHour}}
 				</div>
 			</div>
 		</div>
@@ -114,8 +114,8 @@
 			<div class="card-body space-y-2">
 				<div class="flex items-center justify-between">
 					<div>
-						<div class="text-sm font-bold">畅销商品</div>
-						<div class="text-xs text-gray-500">按营收排序</div>
+						<div class="text-sm font-bold">売れ筋商品</div>
+						<div class="text-xs text-gray-500">売上順</div>
 					</div>
 					<img src="[%=config.homeUrl%]img/feather/package.svg" class="w-4 h-4" />
 				</div>
@@ -123,7 +123,7 @@
 					<canvas id="itemChart" class="w-full h-full"></canvas>
 				</div>
 				<div v-if="!analytics.topItems.length" class="text-xs text-gray-400">
-					暂无商品销售数据
+					商品販売データがありません
 				</div>
 				<div v-else class="space-y-2">
 					<div
@@ -132,7 +132,7 @@
 						<div class="flex-1">
 							<div class="font-semibold text-sm">{{item.name}}</div>
 							<div class="text-xs text-gray-500">
-								{{item.qty}} 件 · ¥{{currency(item.revenue)}}
+								{{item.qty}} 点 · ¥{{currency(item.revenue)}}
 							</div>
 						</div>
 						<div class="w-20 text-right text-xs text-primary">
@@ -146,8 +146,8 @@
 			<div class="card-body space-y-3">
 				<div class="flex items-center justify-between">
 					<div>
-						<div class="text-sm font-bold">核心客户</div>
-						<div class="text-xs text-gray-500">按营收排序</div>
+						<div class="text-sm font-bold">主要顧客</div>
+						<div class="text-xs text-gray-500">売上順</div>
 					</div>
 					<img src="[%=config.homeUrl%]img/feather/award.svg" class="w-4 h-4" />
 				</div>
@@ -164,7 +164,7 @@
 							</div>
 						</div>
 						<div class="flex items-center text-xs text-gray-500 mt-1">
-							<div class="flex-1">订单 {{customer.count}} 次</div>
+							<div class="flex-1">注文 {{customer.count}} 回</div>
 							<div class="font-bold text-primary">
 								¥{{currency(customer.revenue)}}
 							</div>
@@ -172,7 +172,7 @@
 					</div>
 				</div>
 				<div v-else class="text-xs text-gray-400">
-					暂无客户数据，尝试邀请更多得意先下单。
+					顧客データがありません。より多くのお客様に注文を促してください。
 				</div>
 			</div>
 		</div>
@@ -180,28 +180,28 @@
 
 	<div class="card border bg-base-100">
 		<div class="card-body">
-			<div class="text-sm font-bold mb-3">经营细节</div>
+			<div class="text-sm font-bold mb-3">運営詳細</div>
 			<div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
 				<div class="p-3 rounded-lg bg-base-200">
-					<div class="text-gray-500 mb-1">30天总营收</div>
+					<div class="text-gray-500 mb-1">30日間の総売上</div>
 					<div class="text-lg font-bold">
 						¥{{currency(analytics.summary.totalRevenue)}}
 					</div>
 				</div>
 				<div class="p-3 rounded-lg bg-base-200">
-					<div class="text-gray-500 mb-1">总件数</div>
+					<div class="text-gray-500 mb-1">総点数</div>
 					<div class="text-lg font-bold">
-						{{analytics.summary.totalItems}} 件
+						{{analytics.summary.totalItems}} 点
 					</div>
 				</div>
 				<div class="p-3 rounded-lg bg-base-200">
-					<div class="text-gray-500 mb-1">复购率</div>
+					<div class="text-gray-500 mb-1">リピート率</div>
 					<div class="text-lg font-bold">
 						{{repeatRate}}%
 					</div>
 				</div>
 				<div class="p-3 rounded-lg bg-base-200">
-					<div class="text-gray-500 mb-1">近7天日均</div>
+					<div class="text-gray-500 mb-1">直近7日平均</div>
 					<div class="text-lg font-bold">
 						¥{{currency(weeklyAverage)}}
 					</div>
@@ -305,7 +305,7 @@
 						labels: labels,
 						datasets: [
 							{
-								label: "营收",
+								label: "売上",
 								data: revenueData,
 								borderColor: "#0f766e",
 								backgroundColor: "rgba(15,118,110,0.15)",
@@ -316,7 +316,7 @@
 								yAxisID: "y",
 							},
 							{
-								label: "订单",
+								label: "注文",
 								data: orderData,
 								borderColor: "#3b82f6",
 								backgroundColor: "rgba(59,130,246,0.15)",
@@ -346,7 +346,7 @@
 								grid: {display: false},
 								ticks: {
 									callback: function (value) {
-										return value + "单";
+										return value + "件";
 									},
 								},
 							},
@@ -366,8 +366,8 @@
 								intersect: false,
 								callbacks: {
 									label: function (ctx) {
-										if (ctx.dataset.label === "订单") {
-											return ctx.parsed.y + " 单";
+										if (ctx.dataset.label === "注文") {
+											return ctx.parsed.y + " 件";
 										}
 										return "¥" + numeral(ctx.parsed.y).format("0,0");
 									},
@@ -398,7 +398,7 @@
 						labels: labels,
 						datasets: [
 							{
-								label: "营收",
+								label: "売上",
 								data: this.analytics.hourlyRevenue,
 								backgroundColor: "rgba(99,102,241,0.6)",
 								borderRadius: 6,
@@ -445,7 +445,7 @@
 						labels: labels,
 						datasets: [
 							{
-								label: "营收",
+								label: "売上",
 								data: data,
 								backgroundColor: "rgba(16,185,129,0.6)",
 								borderRadius: 6,
