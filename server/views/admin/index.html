@@ -1,81 +1,78 @@
 <div id="admin-app" v-cloak>
-	<div class="p2">
-		<div class="h2 mb2">管理ダッシュボード</div>
-		<div class="flex flex-wrap mb2">
-			<div class="card p2 mr2 mb2" style="min-width: 220px; flex: 1">
-				<div class="gray mb1">本日の売上 / 注文数</div>
-				<div class="text-lg font-bold">
+	<div class="p-4">
+		<div class="text-2xl font-bold mb-4">管理ダッシュボード</div>
+		<div class="stats stats-vertical lg:stats-horizontal shadow w-full mb-4">
+			<div class="stat">
+				<div class="stat-title">本日の売上 / 注文数</div>
+				<div class="stat-value text-primary">
 					{{ summary.todayRevenue | currency }}
 				</div>
-				<div class="gray text-sm">{{ summary.todayOrders }} 件</div>
+				<div class="stat-desc">{{ summary.todayOrders }} 件</div>
 			</div>
-			<div class="card p2 mr2 mb2" style="min-width: 220px; flex: 1">
-				<div class="gray mb1">直近7日間の売上 / 注文数</div>
-				<div class="text-lg font-bold">
+			<div class="stat">
+				<div class="stat-title">直近7日間の売上 / 注文数</div>
+				<div class="stat-value text-primary">
 					{{ summary.last7Revenue | currency }}
 				</div>
-				<div class="gray text-sm">{{ summary.last7Orders }} 件</div>
+				<div class="stat-desc">{{ summary.last7Orders }} 件</div>
 			</div>
-			<div class="card p2 mr2 mb2" style="min-width: 220px; flex: 1">
-				<div class="gray mb1">直近30日間の売上 / 注文数</div>
-				<div class="text-lg font-bold">
+			<div class="stat">
+				<div class="stat-title">直近30日間の売上 / 注文数</div>
+				<div class="stat-value text-primary">
 					{{ summary.last30Revenue | currency }}
 				</div>
-				<div class="gray text-sm">{{ summary.last30Orders }} 件</div>
+				<div class="stat-desc">{{ summary.last30Orders }} 件</div>
 			</div>
-			<div class="card p2 mb2" style="min-width: 220px; flex: 1">
-				<div class="gray mb1">登録店舗 / 商品数</div>
-				<div class="text-lg font-bold">
+			<div class="stat">
+				<div class="stat-title">登録店舗 / 商品数</div>
+				<div class="stat-value text-primary">
 					{{ summary.shopCount }} 店舗
 				</div>
-				<div class="gray text-sm">{{ summary.itemCount }} 商品</div>
+				<div class="stat-desc">{{ summary.itemCount }} 商品</div>
 			</div>
 		</div>
-		<div class="flex mb2">
-			<div class="card p2 mr2" style="flex: 1">
-				<div class="gray mb1">最新店舗</div>
-				<div v-if="shops.length">
-					<div
-						v-for="(shop, idx) in shops"
-						:key="shop._id || idx"
-						class="mb1">
-						<div>名前：{{ shop.name }}</div>
-						<div>メールアドレス：{{ shop.email }}</div>
-						<div>作成日時：{{ shop.createdAt | formatDate }}</div>
-						<hr v-if="idx < shops.length - 1" />
+		<div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+			<div class="card bg-base-100 shadow">
+				<div class="card-body">
+					<div class="card-title text-sm text-base-content/70">最新店舗</div>
+					<div v-if="shops.length" class="space-y-3 text-sm">
+						<div v-for="(shop, idx) in shops" :key="shop._id || idx">
+							<div>名前：{{ shop.name }}</div>
+							<div>メールアドレス：{{ shop.email }}</div>
+							<div>作成日時：{{ shop.createdAt | formatDate }}</div>
+							<div v-if="idx < shops.length - 1" class="divider my-2"></div>
+						</div>
 					</div>
+					<div v-else class="text-base-content/60 text-sm">データがありません</div>
 				</div>
-				<div v-else class="gray">データがありません</div>
 			</div>
-			<div class="card p2 mr2" style="flex: 1">
-				<div class="gray mb1">最新注文</div>
-				<div v-if="orders.length">
-					<div
-						v-for="(order, idx) in orders"
-						:key="order._id || idx"
-						class="mb1">
-						<div>注文番号：{{ order.no }}</div>
-						<div>金額：{{ order.price }}</div>
-						<div>注文日時：{{ order.createdAt | formatDate }}</div>
-						<hr v-if="idx < orders.length - 1" />
+			<div class="card bg-base-100 shadow">
+				<div class="card-body">
+					<div class="card-title text-sm text-base-content/70">最新注文</div>
+					<div v-if="orders.length" class="space-y-3 text-sm">
+						<div v-for="(order, idx) in orders" :key="order._id || idx">
+							<div>注文番号：{{ order.no }}</div>
+							<div>金額：{{ order.price }}</div>
+							<div>注文日時：{{ order.createdAt | formatDate }}</div>
+							<div v-if="idx < orders.length - 1" class="divider my-2"></div>
+						</div>
 					</div>
+					<div v-else class="text-base-content/60 text-sm">データがありません</div>
 				</div>
-				<div v-else class="gray">データがありません</div>
 			</div>
-			<div class="card p2" style="flex: 1">
-				<div class="gray mb1">最新商品</div>
-				<div v-if="items.length">
-					<div
-						v-for="(item, idx) in items"
-						:key="item._id || idx"
-						class="mb1">
-						<div>名前：{{ item.name }}</div>
-						<div>価格：{{ item.price }}</div>
-						<div>作成日時：{{ item.createdAt | formatDate }}</div>
-						<hr v-if="idx < items.length - 1" />
+			<div class="card bg-base-100 shadow">
+				<div class="card-body">
+					<div class="card-title text-sm text-base-content/70">最新商品</div>
+					<div v-if="items.length" class="space-y-3 text-sm">
+						<div v-for="(item, idx) in items" :key="item._id || idx">
+							<div>名前：{{ item.name }}</div>
+							<div>価格：{{ item.price }}</div>
+							<div>作成日時：{{ item.createdAt | formatDate }}</div>
+							<div v-if="idx < items.length - 1" class="divider my-2"></div>
+						</div>
 					</div>
+					<div v-else class="text-base-content/60 text-sm">データがありません</div>
 				</div>
-				<div v-else class="gray">データがありません</div>
 			</div>
 		</div>
 	</div>
