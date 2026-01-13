@@ -38,6 +38,6 @@ router.post('/submit', checkLogin, async ctx=>{
 		}
 	}
 	await ctx.db.POS.insert(form);
-	ctx.success('ok')
+	ctx.success("完了しました")
 })
 module.exports = router;

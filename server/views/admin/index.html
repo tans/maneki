@@ -1,9 +1,9 @@
 <div id="admin-app" v-cloak>
 	<div class="p2">
-		<div class="h2 mb2">管理面板</div>
+		<div class="h2 mb2">管理ダッシュボード</div>
 		<div class="flex mb2">
 			<div class="card p2 mr2" style="flex: 1">
-				<div class="gray mb1">最新店铺</div>
+				<div class="gray mb1">最新店舗</div>
 				<div v-if="shops.length">
 					<div
 						v-for="(shop, idx) in shops"
@@ -11,11 +11,11 @@
 						class="mb1">
 						<div>名前：{{ shop.name }}</div>
 						<div>メールアドレス：{{ shop.email }}</div>
-						<div>创建时间：{{ shop.createdAt | formatDate }}</div>
+						<div>作成日時：{{ shop.createdAt | formatDate }}</div>
 						<hr v-if="idx < shops.length - 1" />
 					</div>
 				</div>
-				<div v-else class="gray">暂无数据</div>
+				<div v-else class="gray">データがありません</div>
 			</div>
 			<div class="card p2 mr2" style="flex: 1">
 				<div class="gray mb1">最新注文</div>
@@ -24,13 +24,13 @@
 						v-for="(order, idx) in orders"
 						:key="order._id || idx"
 						class="mb1">
-						<div>注文号：{{ order.no }}</div>
-						<div>金额：{{ order.price }}</div>
-						<div>下单时间：{{ order.createdAt | formatDate }}</div>
+						<div>注文番号：{{ order.no }}</div>
+						<div>金額：{{ order.price }}</div>
+						<div>注文日時：{{ order.createdAt | formatDate }}</div>
 						<hr v-if="idx < orders.length - 1" />
 					</div>
 				</div>
-				<div v-else class="gray">暂无数据</div>
+				<div v-else class="gray">データがありません</div>
 			</div>
 			<div class="card p2" style="flex: 1">
 				<div class="gray mb1">最新商品</div>
@@ -41,11 +41,11 @@
 						class="mb1">
 						<div>名前：{{ item.name }}</div>
 						<div>価格：{{ item.price }}</div>
-						<div>创建时间：{{ item.createdAt | formatDate }}</div>
+						<div>作成日時：{{ item.createdAt | formatDate }}</div>
 						<hr v-if="idx < items.length - 1" />
 					</div>
 				</div>
-				<div v-else class="gray">暂无数据</div>
+				<div v-else class="gray">データがありません</div>
 			</div>
 		</div>
 	</div>

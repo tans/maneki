@@ -5,9 +5,9 @@
 </style>
 <div id="pos">
     <div v-if="pannels['level1']" class="flex flex-wrap p1">
-        <div @click="selectQr('all')" v-bind:class="{activeqr:'all'==selected}" class="col-3 dim border-box p1 bold border rounded">全部 <span v-bind:class="{orange:grouped['all']}">{{grouped['all']}}</span></div>
+        <div @click="selectQr('all')" v-bind:class="{activeqr:'all'==selected}" class="col-3 dim border-box p1 bold border rounded">すべて <span v-bind:class="{orange:grouped['all']}">{{grouped['all']}}</span></div>
         <div @click="selectQr(qrcode.qrNo)" v-bind:class="{activeqr: qrcode.qrNo == selected}" v-for="qrcode in qrcodes" class="col-3 dim border-box p1 bold border rounded">{{qrcode.name}} <span v-bind:class="{orange:grouped[qrcode.qrNo]}">{{grouped[qrcode.qrNo]}}</span></div>
-        <div @click="selectQr('undefined')" v-bind:class="{activeqr:'undefined'==selected}" class="col-3 dim border-box p1 bold border rounded">其他 <span v-bind:class="{orange:grouped[undefined]}">{{grouped['undefined']}}</span></div>
+        <div @click="selectQr('undefined')" v-bind:class="{activeqr:'undefined'==selected}" class="col-3 dim border-box p1 bold border rounded">その他 <span v-bind:class="{orange:grouped[undefined]}">{{grouped['undefined']}}</span></div>
     </div>
     <div v-if="pannels['level2']" class="p1">
         <div class="flex p1 border-top border-bottom">
@@ -43,7 +43,7 @@
         </div>
         <div class="p1 flex items-center">
             <label class="py1 pr1">
-                全选
+                すべて選択
                 <input type="checkbox" class="p1" v-model="selectAllCheck" @change="checkAll">
             </label>
         </div>

@@ -78,7 +78,7 @@
 	    },
 	    methods: {
 	        cancelOrder: function (orderid) {
-	            if (confirm('sure to cancel order? [商品状態復元]')) {
+	            if (confirm('注文を取り消しますか？ [商品状態復元]')) {
 	                axios.post('/api/order/'+this.order._id+'/cancel').then(function () {
 	                    toast.success({ message: 'キャンセル 完了しました' })
 	                })
@@ -102,7 +102,7 @@
 	            };
 	            request.post('/api/order/'+this.order._id+'/remove').then(function () {
 	                toast.success({
-	                    message: "[%="削除"%] SUCCESS"
+	                    message: "[%="削除"%]しました"
 	                })
 	                location.href='/mine/orders';
 	            })

@@ -191,7 +191,7 @@ router.get("/analytics", checkLogin, async (ctx) => {
 			const key = (item._id || item.name || "").toString();
 			if (!itemMap[key]) {
 				itemMap[key] = {
-					name: item.name || "未命名商品",
+					name: item.name || "名称未設定の商品",
 					code: item.code,
 					qty: 0,
 					revenue: 0,

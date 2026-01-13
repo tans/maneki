@@ -102,7 +102,7 @@
 				request.post('[%=config.homeUrl%]api/items/import/stock', {items: this.items}).then(function(res){
                     that.results = res.content.results;
 					toast.success({
-						message:'変更成功しました'
+						message: '変更しました'
 					});
                     that.items = [];
 				})

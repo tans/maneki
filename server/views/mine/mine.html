@@ -3,14 +3,14 @@
 	<div class="m-2 bold flex-col">
 		<div class="flex p-2">
 			<div style="width: 80px;">
-				[%="営業状态"%] :
+				[%="営業状態"%] :
 			</div>
 			<select class="select select-bordered select-sm" @change="changeStatus" v-model="shop.status">
 				<option value="1">
-					[%="ON"%]
+					[%="営業中"%]
 				</option>
 				<option value="-1">
-					[%="OFF"%]
+					[%="休業中"%]
 				</option>
 			</select>
 		</div>
@@ -51,7 +51,7 @@
 		<div class="flex p1">
 			<div style="width: 80px;">ページ:</div>
 			<div style="flex: 1;">
-				<a class="navy" href="[%=config.homeUrl%]client/shop/[%=shop._id%]">SHOP 入口</a>
+				<a class="navy" href="[%=config.homeUrl%]client/shop/[%=shop._id%]">ショップ入口</a>
 			</div>
 		</div>
 

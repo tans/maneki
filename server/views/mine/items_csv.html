@@ -143,7 +143,7 @@
 				var that = this;
 				request.post('[%=config.homeUrl%]api/items/import', {items: this.items}).then(function(res){
 					toast.success({
-						message:'import success'
+						message: 'インポートしました'
 					})
 				})
 			}

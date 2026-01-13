@@ -45,7 +45,7 @@
 		methods: {
 			stockchange: function() {
 				var self = this;
-				if (confirm(this.selectedItem.name + ' 在庫数量:' + this.selectedItem.stock +" , " + '在庫入力: ' + this.number + " 確認する"  )) { 
+				if (confirm(this.selectedItem.name + " 在庫数:" + this.selectedItem.stock + "、入力数:" + this.number + "でよろしいですか？")) {
 					request.post('[%=config.homeUrl%]api/stock/change', {
 						itemid: this.selectedItem._id,
 						number: this.number
@@ -57,7 +57,7 @@
 						// self.selectedItem = "";
 						// self.number = 1
 						toast.success({
-							message: item.name + '在庫数量' + item.stock
+							message: item.name + "の在庫数:" + item.stock
 						})
 
 						location.reload();

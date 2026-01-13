@@ -32,7 +32,7 @@ router.post("/signin", async (ctx) => {
 
 	const cnt = await db.SHOP.count({email: email});
 	if (cnt == 0) {
-		return ctx.error("郵箱未註冊");
+		return ctx.error("メールアドレスが登録されていません");
 	}
 
 	const encrypted = utils.hash(password);
@@ -122,7 +122,7 @@ router.post("/password", async (ctx) => {
 		{_id: ctx.session.shop._id},
 		{$set: {password: encrypted}},
 	);
-	ctx.success("保存成功しました");
+	ctx.success("保存しました");
 });
 
 router.post("/signup", async (ctx) => {
@@ -400,7 +400,7 @@ router.post("/shop/:shopid/addcate", checkLogin, async (ctx) => {
 	cate.shopid = monk.id(ctx.params.shopid);
 	cate.priority = numeral(cate.priority).value();
 	if (!cate.name) {
-		return ctx.error("名前" + "無效");
+		return ctx.error("名前が無効です");
 	}
 	let inserted = await db.CATE.insert(cate);
 	return ctx.success({cate: inserted});
@@ -567,7 +567,7 @@ router.post("/edit/order/itemcnt", checkLogin, async (ctx) => {
 				(item.batchstock || 1) * (item.cnt + opcnt) >
 				i.colors[colorindex].stock
 			) {
-				return ctx.error(item.name + " stock not enough");
+				return ctx.error(item.name + "の在庫が不足しています");
 			}
 			i.colors[colorindex].stock =
 				i.colors[colorindex].stock - (item.batchstock || 1) * opcnt;
@@ -577,7 +577,7 @@ router.post("/edit/order/itemcnt", checkLogin, async (ctx) => {
 			});
 		} else {
 			if ((item.batchstock || 1) * item.cnt > i.stock) {
-				return ctx.error(item.name + " stock not enough");
+				return ctx.error(item.name + "の在庫が不足しています");
 			}
 			await db.ITEM.findOneAndUpdate(item._id, {
 				$set: {stock: (i.stock || 0) - (item.batchstock || 1) * opcnt},
@@ -643,12 +643,12 @@ router.post("/order/submit", async (ctx) => {
 	for (item of order.items) {
 		const i = await db.ITEM.findOne(item._id);
 		if (i.status <= 0) {
-			return ctx.error(item.name + " had sold out");
+			return ctx.error(item.name + "は売り切れました");
 		}
 
 		if (shop.stockStatus && shop.stockStatus > 0) {
 			if (item.cnt > i.stock) {
-				return ctx.error(item.name + " stock not enough");
+				return ctx.error(item.name + "の在庫が不足しています");
 			}
 			await db.ITEM.findOneAndUpdate(item._id, {
 				$inc: {stock: -item.cnt},
@@ -728,7 +728,7 @@ router.post("/order/:orderid/print", async (ctx) => {
 
 	const order = await ctx.db.ORDER.findOne(monk.id(orderid));
 	await Printer.printOrder(order, false);
-	return ctx.success("success");
+return ctx.success("成功しました");
 });
 // var print = async function (order) {
 // 	console.log("print " + order._id);

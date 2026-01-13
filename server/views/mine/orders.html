@@ -183,7 +183,7 @@
 	      console.log(orderid)
 	      if (confirm('プリントの確認？')) {
 	        axios.post('[%=config.homeUrl%]api/order/' + orderid + '/print').then(function () {
-	          toast.success({ message: 'ok' })
+	          toast.success({ message: '完了しました' })
 	        })
 	      }
 	    },
