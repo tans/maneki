@@ -1,6 +1,5 @@
 const monk = require("monk");
 const config = require("./config").default;
-console.log(config);
 const _ = require("lodash");
 const DB = monk(config.dbUrl);
 
@@ -17,16 +16,6 @@ const SESSION = DB.get("z03_session");
 const LOG = DB.get("z03_log");
 const POS = DB.get("z03_pos");
 const STOCK = DB.get("z03_stock");
-
-// ITEM.getStoreid = function (storename) {
-// 	let storeid = "";
-// 	for (let s in config.store) {
-// 		if (config.store[s] == storename) {
-// 			storeid = s;
-// 		}
-// 	}
-// 	return storeid;
-// };
 
 CATE.statItemCnt = async function (options) {
 	if (options.cateid) {

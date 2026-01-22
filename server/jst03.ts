@@ -4,7 +4,6 @@ const path = require("path");
 const Router = require("koa-router");
 const koaBody = require("koa-body");
 const serve = require("koa-static");
-const _ = require("lodash");
 const render = require("koa-ejs2");
 const cache = require("./cache");
 const db = require("./db");
@@ -14,7 +13,6 @@ const session = require("koa-session");
 const attrs = require("./attrs");
 
 import config from "./config";
-console.log(config);
 app.keys = ["maneki-miaodan"];
 
 render(app, {
@@ -29,10 +27,9 @@ render(app, {
 });
 
 app.use(async (ctx, next) => {
-	console.log(ctx.path);
-	// if (ctx.path == "/") {
-	// 	return ctx.redirect("/client");
-	// }
+	if (config.dev) {
+		console.log(ctx.path);
+	}
 	ctx.db = db;
 	ctx.cache = cache;
 	ctx.state.attrs = attrs;
@@ -101,7 +98,7 @@ app.use(require("./routers/pos").routes());
 const router = new Router();
 
 router.get("/qr/:qrNo", (ctx) => {
-	ctx.redirect("/v2/client" + ctx.path);
+	ctx.redirect("/client" + ctx.path);
 });
 
 router.get("/", async (ctx) => {
