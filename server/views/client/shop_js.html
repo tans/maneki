@@ -63,6 +63,7 @@
 				qrNo: '[%-JSON.stringify(qrNo)%]',
 				t: [%& JSON.stringify(t) %],
 				orders: [],
+				reviews: [],
 				selected: false,
 				isShowCart: false,
 				isShowConfirm: false,
@@ -80,6 +81,7 @@
 				this.shop.desc = this.shop.desc.replace(/\n/g, '<br/>')
 			}
 			this.getOrders();
+			this.loadReviews();
 			this.refresh();
 			this.clearCart();
 			let that = this;
@@ -121,9 +123,32 @@
 
 		},
 		methods: {
-		    changeTab(tab) {
-		        this.tab = tab;
-		    },
+			changeTab(tab) {
+				this.tab = tab;
+			},
+			loadReviews: function () {
+				var self = this;
+				request
+					.get('[%=config.homeUrl%]api/review/shop/' + shopid + '?limit=6')
+					.then(function (res) {
+						if (res.content && res.content.reviews) {
+							self.reviews = res.content.reviews;
+						}
+					});
+			},
+			reviewImageUrl: function (image) {
+				if (!image) {
+					return '';
+				}
+				var url = image.thumbnailUrl || image.url || '';
+				if (!url) {
+					return '';
+				}
+				if (!url.startsWith('http')) {
+					url = '[%=config.cdnUrl%]' + url;
+				}
+				return url;
+			},
 			// thumbnail:function(url){
 			//     if(!url){
 			//         return ''

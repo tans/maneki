@@ -92,6 +92,29 @@ router.get("/page/personal", async (ctx, next) => {
 	await ctx.render("client/page/personal");
 });
 
+router.get("/feedback", setUUID, async (ctx) => {
+	const {shopid, orderid} = ctx.request.query;
+	if (!shopid) {
+		ctx.body = "shopidが必要です";
+		return;
+	}
+	const shop = await ctx.db.SHOP.findOne(shopid);
+	if (!shop) {
+		ctx.body = "店舗が見つかりません";
+		return;
+	}
+
+	let order = null;
+	if (orderid) {
+		order = await ctx.db.ORDER.findOne(orderid);
+		if (!order || order.shopid.toString() !== shopid) {
+			order = null;
+		}
+	}
+
+	await ctx.render("client/feedback", {shop, order});
+});
+
 router.post("/shop/:shopid/data", setUUID, async (ctx) => {
 	const {qrNo, searchBand, searchKind, searchWord, nextid} = ctx.request.body;
 

@@ -330,6 +330,10 @@ router.get("/orders", checkLogin, async (ctx) => {
 	});
 });
 
+router.get("/reviews", checkLogin, async (ctx) => {
+	await ctx.render("mine/reviews", {layout: "mine_layout"});
+});
+
 router.get("/settings", checkLogin, async (ctx) => {
 	const fields = [
 		"_id",

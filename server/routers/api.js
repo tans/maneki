@@ -1,5 +1,4 @@
 const Router = require("koa-router");
-const uuid = require("uuid/v1");
 const _ = require("lodash");
 const iconv = require("iconv-lite");
 const monk = require("monk");

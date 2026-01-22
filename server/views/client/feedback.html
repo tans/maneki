@@ -1,0 +1,140 @@
+<div id="app" class="max-w-xl mx-auto p-4" v-cloak>
+	<div class="text-lg font-bold mb-2">
+		[%=shop.name%] へのフィードバック
+	</div>
+	<div v-if="order" class="text-xs text-gray-500 mb-4">
+		注文番号: {{order.no}}
+	</div>
+	<div class="text-xs text-gray-500 mb-4">
+		画像は最大3枚、コメントは任意です。
+	</div>
+
+	<div class="mb-4">
+		<div class="text-sm font-bold mb-1">評価（任意）</div>
+		<select class="select select-bordered w-full" v-model="rating">
+			<option value="">選択しない</option>
+			<option v-for="n in 5" v-bind:value="n">{{n}}</option>
+		</select>
+	</div>
+
+	<div class="mb-4">
+		<div class="text-sm font-bold mb-1">コメント（任意）</div>
+		<textarea
+			class="textarea textarea-bordered w-full"
+			rows="4"
+			v-model="content"
+			placeholder="感想やご意見をご入力ください"></textarea>
+	</div>
+
+	<div class="mb-4">
+		<div class="text-sm font-bold mb-1">写真（最大3枚）</div>
+		<input
+			type="file"
+			class="file-input file-input-bordered w-full"
+			accept="image/*"
+			multiple
+			@change="handleFiles" />
+		<div class="flex flex-wrap gap-2 mt-2" v-if="previews.length">
+			<img
+				v-for="(preview, index) in previews"
+				:key="index"
+				:src="preview"
+				class="w-20 h-20 object-cover rounded border" />
+		</div>
+	</div>
+
+	<button
+		class="btn btn-primary w-full"
+		:class="{disabled: submitting}"
+		:disabled="submitting"
+		@click="submit">
+		送信
+	</button>
+
+	<div v-if="submitted" class="text-green-600 text-sm mt-3">
+		送信しました。ありがとうございました。
+	</div>
+
+	<div class="mt-4 text-center">
+		<a class="link" :href="backUrl">戻る</a>
+	</div>
+</div>
+
+<script>
+	var app = new Vue({
+		el: "#app",
+		data: function () {
+			return {
+				shopId: "[%=shop._id%]",
+				order: [%-JSON.stringify(order || null)%],
+				rating: "",
+				content: "",
+				files: [],
+				previews: [],
+				submitting: false,
+				submitted: false,
+				backUrl: "[%=config.homeUrl%]client/shop/[%=shop._id%]",
+			};
+		},
+		methods: {
+			handleFiles: function (event) {
+				const files = Array.from(event.target.files || []);
+				if (files.length > 3) {
+					toast.error({message: "画像は3枚までです"});
+				}
+				this.files = files.slice(0, 3);
+				this.previews = this.files.map((file) =>
+					URL.createObjectURL(file),
+				);
+			},
+			submit: function () {
+				if (this.submitting) {
+					return;
+				}
+				const contentText = (this.content || "").trim();
+				if (!contentText && this.files.length === 0 && !this.rating) {
+					return toast.error({
+						message: "内容、画像、評価のいずれかが必要です",
+					});
+				}
+
+				const formData = new FormData();
+				formData.append("shopid", this.shopId);
+				if (this.order) {
+					formData.append("orderid", this.order._id);
+				}
+				if (this.rating) {
+					formData.append("rating", this.rating);
+				}
+				if (contentText) {
+					formData.append("content", contentText);
+				}
+				this.files.forEach((file) => {
+					formData.append("images", file);
+				});
+
+				const that = this;
+				this.submitting = true;
+				axios
+					.post("[%=config.homeUrl%]api/review/submit", formData, {
+						headers: {"Content-Type": "multipart/form-data"},
+					})
+					.then(function (res) {
+						that.submitting = false;
+						if (!res.data || !res.data.status) {
+							return toast.error({message: res.data.content || "エラー"});
+						}
+						that.submitted = true;
+						that.rating = "";
+						that.content = "";
+						that.files = [];
+						that.previews = [];
+					})
+					.catch(function (err) {
+						that.submitting = false;
+						toast.error({message: err.message || "エラー"});
+					});
+			},
+		},
+	});
+</script>

@@ -1,0 +1,139 @@
+<div id="app" v-cloak>
+	<div class="max-w-3xl mx-4 p-4">
+		<div class="font-bold text-base mb-4">投稿管理</div>
+		<div class="flex items-center gap-2 mb-4">
+			<select class="select select-bordered select-sm" v-model="status">
+				<option value="pending">審査待ち</option>
+				<option value="published">公開済み</option>
+				<option value="rejected">拒否</option>
+				<option value="all">すべて</option>
+			</select>
+			<button class="btn btn-primary btn-sm" @click="load">更新</button>
+		</div>
+
+		<div v-if="reviews.length">
+			<div
+				v-for="review in reviews"
+				:key="review.id"
+				class="border rounded p-3 mb-3 bg-white">
+				<div class="text-xs text-gray-500">
+					{{review.createdAt | timestr}}
+				</div>
+				<div class="text-xs text-gray-500">
+					状態: {{statusText(review.status)}}
+				</div>
+				<div v-if="review.rating" class="text-xs">
+					評価: {{review.rating}} / 5
+				</div>
+				<div v-if="review.content" class="text-sm mt-1">
+					{{review.content}}
+				</div>
+				<div
+					class="flex flex-wrap gap-2 mt-2"
+					v-if="review.images.length">
+					<img
+						v-for="(image, index) in review.images"
+						:key="index"
+						:src="imageUrl(image)"
+						class="w-20 h-20 object-cover rounded border" />
+				</div>
+				<div
+					v-if="review.rejectReason"
+					class="text-xs text-red-500 mt-1">
+					拒否理由: {{review.rejectReason}}
+				</div>
+				<div v-if="review.status === 'pending'" class="flex gap-2 mt-3">
+					<button class="btn btn-primary btn-sm" @click="publish(review)">
+						公開
+					</button>
+					<button class="btn btn-error btn-sm" @click="reject(review)">
+						拒否
+					</button>
+				</div>
+			</div>
+		</div>
+		<div v-else class="p-4 text-center text-gray-500">データなし</div>
+	</div>
+</div>
+
+<script>
+	var app = new Vue({
+		el: "#app",
+		data: function () {
+			return {
+				status: "pending",
+				reviews: [],
+			};
+		},
+		created: function () {
+			this.load();
+		},
+		filters: {
+			timestr: function (str) {
+				var d = new Date(str);
+				if (d && d.toLocaleString) {
+					return d.toLocaleString();
+				}
+			},
+		},
+		methods: {
+			statusText: function (status) {
+				if (status === "published") {
+					return "公開済み";
+				}
+				if (status === "rejected") {
+					return "拒否";
+				}
+				return "審査待ち";
+			},
+			imageUrl: function (image) {
+				if (!image) {
+					return "";
+				}
+				var url = image.thumbnailUrl || image.url || "";
+				if (!url) {
+					return "";
+				}
+				if (!url.startsWith("http")) {
+					url = "[%=config.cdnUrl%]" + url;
+				}
+				return url;
+			},
+			load: function () {
+				var that = this;
+				request
+					.get(
+						"[%=config.homeUrl%]api/review/list?status=" + this.status,
+					)
+					.then(function (res) {
+						that.reviews =
+							(res.content && res.content.reviews) || [];
+					});
+			},
+			publish: function (review) {
+				var that = this;
+				request
+					.post(
+						"[%=config.homeUrl%]api/review/" + review.id + "/publish",
+					)
+					.then(function () {
+						toast.success({message: "公開しました"});
+						that.load();
+					});
+			},
+			reject: function (review) {
+				var reason = prompt("拒否理由（任意）") || "";
+				var that = this;
+				request
+					.post(
+						"[%=config.homeUrl%]api/review/" + review.id + "/reject",
+						{reason: reason},
+					)
+					.then(function () {
+						toast.success({message: "拒否しました"});
+						that.load();
+					});
+			},
+		},
+	});
+</script>

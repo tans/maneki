@@ -16,6 +16,8 @@ const SESSION = DB.get("z03_session");
 const LOG = DB.get("z03_log");
 const POS = DB.get("z03_pos");
 const STOCK = DB.get("z03_stock");
+const REVIEW = DB.get("z03_review");
+const REVIEW_IMAGE = DB.get("z03_review_image");
 
 CATE.statItemCnt = async function (options) {
 	if (options.cateid) {
@@ -133,4 +135,6 @@ module.exports = {
 	POS,
 	STOCK,
 	SESSION,
+	REVIEW,
+	REVIEW_IMAGE,
 };

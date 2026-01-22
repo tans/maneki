@@ -3,14 +3,21 @@
 		<div
 			v-for="order in orders"
 			class="p-2 border text-xs m-2 rounded mx-auto">
-			<div class="flex justify-between items-center mb-2">
-				<div class="text-sm font-bold">
-					{{order.createTime | timestr}}
-				</div>
+		<div class="flex justify-between items-center mb-2">
+			<div class="text-sm font-bold">
+				{{order.createTime | timestr}}
+			</div>
+			<div class="flex gap-2">
 				<button @click="reorder(order)" class="btn btn-sm btn-primary">
 					再オーダー
 				</button>
+				<a
+					class="btn btn-sm btn-outline"
+					v-bind:href="'[%=config.homeUrl%]client/feedback?shopid=[%=shop._id%]&orderid=' + order._id">
+					フィードバック
+				</a>
 			</div>
+		</div>
 
 			<a
 				v-bind:href="'[%=config.homeUrl%]client/order/'+order._id"

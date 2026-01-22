@@ -92,6 +92,7 @@ app.use(require("./routers/client").routes());
 app.use(require("./routers/mine").routes());
 
 app.use(require("./routers/api").routes());
+app.use(require("./routers/review").routes());
 app.use(require("./routers/admin").routes());
 app.use(require("./routers/pos").routes());
 
