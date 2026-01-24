@@ -72,7 +72,7 @@ const saveReviewImages = async (files, shopid, reviewId) => {
 };
 
 router.post("/review/submit", async (ctx) => {
-	const {shopid, orderid, content, rating} = ctx.request.body;
+	const {shopid, orderid, content} = ctx.request.body;
 	if (!shopid) {
 		return ctx.error("店舗が必要です");
 	}
@@ -97,32 +97,24 @@ router.post("/review/submit", async (ctx) => {
 		}
 	}
 
-	let ratingValue = null;
-	if (rating) {
-		ratingValue = parseInt(rating, 10);
-		if (Number.isNaN(ratingValue) || ratingValue < 1 || ratingValue > 5) {
-			return ctx.error("評価が不正です");
-		}
-	}
-
 	const files = normalizeReviewFiles(ctx.request.files);
-	if (files.length > 3) {
-		return ctx.error("画像は3枚までです");
+	if (files.length > 9) {
+		return ctx.error("写真は9枚までです");
 	}
 
 	const trimmedContent = (content || "").trim();
-	if (!trimmedContent && !files.length && !ratingValue) {
-		return ctx.error("内容、画像、評価のいずれかが必要です");
+	if (!trimmedContent && !files.length) {
+		return ctx.error("内容または写真が必要です");
 	}
 
 	const review = await db.REVIEW.insert({
 		shopid: monk.id(shopid),
 		orderid: order ? order._id : null,
 		uuid: ctx.session.uuid,
-		rating: ratingValue,
 		content: trimmedContent,
-		status: "pending",
+		status: "published",
 		createdAt: new Date(),
+		publishedAt: new Date(),
 	});
 
 	const images = await saveReviewImages(files, shopid, review._id);
@@ -166,7 +158,6 @@ router.get("/review/shop/:shopid", async (ctx) => {
 	const payload = reviews.map((review) => ({
 		id: review._id.toString(),
 		content: review.content,
-		rating: review.rating,
 		createdAt: review.createdAt,
 		images: imageMap[review._id.toString()] || [],
 	}));
@@ -175,7 +166,7 @@ router.get("/review/shop/:shopid", async (ctx) => {
 });
 
 router.get("/review/list", checkLogin, async (ctx) => {
-	const status = ctx.query.status || "pending";
+	const status = ctx.query.status || "all";
 	const query = {shopid: ctx.state.shop._id};
 	if (status && status !== "all") {
 		query.status = status;
@@ -206,7 +197,6 @@ router.get("/review/list", checkLogin, async (ctx) => {
 	const payload = reviews.map((review) => ({
 		id: review._id.toString(),
 		content: review.content,
-		rating: review.rating,
 		status: review.status,
 		rejectReason: review.rejectReason,
 		createdAt: review.createdAt,

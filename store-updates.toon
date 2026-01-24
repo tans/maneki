@@ -1,0 +1,77 @@
+TOON: store-updates
+VERSION: 1.0
+SCOPE: MVP
+
+[MODULE]
+User Feedback + AI Promo Content for each shop (no payment, no social).
+
+[GOALS]
+1) Capture real user content after orders complete.
+2) Let merchants generate usable promo images from user photos and item photos.
+3) Keep the system simple, controllable, and extensible.
+
+[USER FLOW]
+1) Entry appears after order completion, re-scan of receipt QR, or from a shop feedback entry point.
+2) User submits 1-9 images with optional text.
+3) Submission links to store_id, user_id (anonymous display), and order_id when present.
+4) Success message + optional reward hook + reorder CTA.
+
+[MERCHANT FLOW]
+1) Review list with status: pending, published, rejected.
+2) Review details show original images.
+3) Actions: publish or reject (optional reason).
+4) Default status = pending to prevent uncontrolled content.
+
+[AI PROMO FLOW]
+1) Entry point: review detail.
+2) Merchant selects one user image and clicks "Generate Promo".
+3) Fixed styles: "clean product" or "scene display".
+4) Output: 2-3 images; merchant decides use or discard.
+5) No auto-publish; manual confirmation required.
+
+[CONTENT WALL]
+1) Shows published user reviews + AI-enhanced images.
+2) Order: latest first.
+3) Placement: order page, shop home, member center.
+4) Scope: only within the current shop (no cross-shop feed).
+
+[RULES & LIMITS]
+1) Hide full user nickname; show anonymous identity only.
+2) No comments/likes in MVP.
+3) Optional daily AI generation limit per shop.
+4) Admin toggle for AI feature on/off.
+
+[NON-GOALS]
+- Follow/fans
+- User-to-user reviews
+- Cross-shop recommendations
+- Algorithmic feed
+- Payment binding
+
+[DATA MODEL]
+Review
+- id
+- store_id
+- order_id
+- user_id
+- content
+- status
+- created_at
+
+ReviewImage
+- id
+- review_id
+- image_url
+- ai_generated (bool)
+
+AIImageTask
+- id
+- review_image_id
+- style
+- status
+- result_urls
+
+[SUCCESS CRITERIA]
+1) Merchant can see real user content and generate promo images.
+2) User can submit feedback quickly and feels acknowledged.
+3) System remains simple, controllable, and ready for expansion.

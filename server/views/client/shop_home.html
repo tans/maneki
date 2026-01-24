@@ -70,9 +70,6 @@
 			<div class="text-xs text-gray-500">
 				{{review.createdAt | timestr}}
 			</div>
-			<div v-if="review.rating" class="text-xs">
-				評価: {{review.rating}} / 5
-			</div>
 			<div v-if="review.content" class="text-sm mt-1">
 				{{review.content}}
 			</div>

@@ -1,15 +1,7 @@
 <div id="app" v-cloak>
 	<div class="max-w-3xl mx-4 p-4">
 		<div class="font-bold text-base mb-4">投稿管理</div>
-		<div class="flex items-center gap-2 mb-4">
-			<select class="select select-bordered select-sm" v-model="status">
-				<option value="pending">審査待ち</option>
-				<option value="published">公開済み</option>
-				<option value="rejected">拒否</option>
-				<option value="all">すべて</option>
-			</select>
-			<button class="btn btn-primary btn-sm" @click="load">更新</button>
-		</div>
+		<div class="mb-4 text-sm text-gray-500">全件表示</div>
 
 		<div v-if="reviews.length">
 			<div
@@ -21,9 +13,6 @@
 				</div>
 				<div class="text-xs text-gray-500">
 					状態: {{statusText(review.status)}}
-				</div>
-				<div v-if="review.rating" class="text-xs">
-					評価: {{review.rating}} / 5
 				</div>
 				<div v-if="review.content" class="text-sm mt-1">
 					{{review.content}}
@@ -42,7 +31,7 @@
 					class="text-xs text-red-500 mt-1">
 					拒否理由: {{review.rejectReason}}
 				</div>
-				<div v-if="review.status === 'pending'" class="flex gap-2 mt-3">
+				<div class="flex gap-2 mt-3">
 					<button class="btn btn-primary btn-sm" @click="publish(review)">
 						公開
 					</button>
@@ -61,7 +50,6 @@
 		el: "#app",
 		data: function () {
 			return {
-				status: "pending",
 				reviews: [],
 			};
 		},
@@ -102,9 +90,7 @@
 			load: function () {
 				var that = this;
 				request
-					.get(
-						"[%=config.homeUrl%]api/review/list?status=" + this.status,
-					)
+					.get("[%=config.homeUrl%]api/review/list")
 					.then(function (res) {
 						that.reviews =
 							(res.content && res.content.reviews) || [];

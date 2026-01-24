@@ -8,6 +8,24 @@ const UUID = require("uuid/v1");
 const {gt} = require("lodash");
 const router = new Router({prefix: "/client"});
 
+const normalizeEmail = (email) => {
+	return utils.toHalfWidth((email || "").trim()).toLowerCase();
+};
+
+const buildEmailQuery = (email) => {
+	const rawEmail = (email || "").trim();
+	const normalizedHalf = normalizeEmail(rawEmail);
+	const normalizedFull = utils.toFullWidth(rawEmail).trim().toLowerCase();
+	const candidates = _.uniq(
+		[rawEmail, normalizedHalf, normalizedFull].filter(Boolean),
+	);
+	if (!candidates.length) {
+		return null;
+	}
+	const escaped = candidates.map((value) => _.escapeRegExp(value));
+	return new RegExp(`^(${escaped.join("|")})$`, "i");
+};
+
 router.get("/", async (ctx) => {
 	// await ctx.redirect("/client/shop/5f4078b3f511f7533c56ab5b");
 	await ctx.redirect(config.homeUrl + "mine");
@@ -21,16 +39,27 @@ router.get("/short/logout", async (ctx) => {
 
 router.post("/short/signin", async (ctx) => {
 	const {email, password, shopid} = ctx.request.body;
+	const normalizedEmail = normalizeEmail(email);
+	const emailQuery = buildEmailQuery(email);
+	if (!normalizedEmail || !emailQuery || !shopid) {
+		return ctx.error("パラメータが不正です");
+	}
 	const qrcode = await ctx.db.QRCODE.findOne({
-		email,
+		email: emailQuery,
 		shopid: monk.id(shopid),
 	});
 
 	if (!qrcode) {
 		return ctx.error("メールアドレスが存在しません");
 	}
+	if (qrcode.password && !password) {
+		return ctx.error("パスワードが必要です");
+	}
 	if (qrcode.password && qrcode.password !== password) {
 		return ctx.error("パスワードが間違っています");
+	}
+	if (qrcode.waiting) {
+		return ctx.error("承認待ちのため、店舗にご連絡ください。");
 	}
 
 	ctx.session["qrcode_" + qrcode.shopid.toString()] = qrcode.qrNo;
@@ -40,13 +69,22 @@ router.post("/short/signin", async (ctx) => {
 router.post("/short/signup", async (ctx) => {
 	const {email, shopid, password, name, code, postcode, address, tel, fax} =
 		ctx.request.body;
-	let qrcode = await ctx.db.QRCODE.findOne({email, shopid: monk.id(shopid)});
+	const normalizedEmail = normalizeEmail(email);
+	const emailQuery = buildEmailQuery(email);
+	if (!normalizedEmail || !emailQuery || !shopid) {
+		ctx.error("パラメータが不正です");
+		return;
+	}
+	let qrcode = await ctx.db.QRCODE.findOne({
+		email: emailQuery,
+		shopid: monk.id(shopid),
+	});
 	if (qrcode) {
 		ctx.error("メールアドレスが存在します");
 		return;
 	}
 	qrcode = await ctx.db.QRCODE.insert({
-		email,
+		email: normalizedEmail,
 		password,
 		shopid: monk.id(shopid),
 		qrNo: await ctx.db.nextQrNo(),

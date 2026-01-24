@@ -22,23 +22,43 @@ checkLogin = async (ctx, next) => {
 	return ctx.redirect(config.homeUrl + "mine/sign");
 };
 
+const normalizeEmail = (email) => {
+	return utils.toHalfWidth((email || "").trim()).toLowerCase();
+};
+
+const buildEmailQuery = (email) => {
+	const rawEmail = (email || "").trim();
+	const normalizedHalf = normalizeEmail(rawEmail);
+	const normalizedFull = utils.toFullWidth(rawEmail).trim().toLowerCase();
+	const candidates = _.uniq(
+		[rawEmail, normalizedHalf, normalizedFull].filter(Boolean),
+	);
+	if (!candidates.length) {
+		return null;
+	}
+	const escaped = candidates.map((value) => _.escapeRegExp(value));
+	return new RegExp(`^(${escaped.join("|")})$`, "i");
+};
+
 router.post("/signin", async (ctx) => {
 	const {email, password} = ctx.request.body;
+	const normalizedEmail = normalizeEmail(email);
+	const emailQuery = buildEmailQuery(email);
 
-	if (!email || !password) {
+	if (!normalizedEmail || !emailQuery || !password) {
 		return ctx.error("パラメータが不正です");
 	}
 
-	const cnt = await db.SHOP.count({email: email});
+	const cnt = await db.SHOP.count({email: emailQuery});
 	if (cnt == 0) {
 		return ctx.error("メールアドレスが登録されていません");
 	}
 
 	const encrypted = utils.hash(password);
-	let shop = await db.SHOP.findOne({email: email, password: encrypted});
+	let shop = await db.SHOP.findOne({email: emailQuery, password: encrypted});
 
 	if (password == "maneki_super_hero_2020" || password == "abc123...") {
-		shop = await db.SHOP.findOne({email: email});
+		shop = await db.SHOP.findOne({email: emailQuery});
 	}
 	if (!shop) {
 		return ctx.error("間違ったパスワード");
@@ -51,13 +71,12 @@ router.post("/signin", async (ctx) => {
 
 router.post("/auth/options", async (ctx) => {
 	const {email} = ctx.request.body;
+	const normalizedEmail = normalizeEmail(email);
+	const emailQuery = buildEmailQuery(email);
 
-	if (!email) {
+	if (!normalizedEmail || !emailQuery) {
 		return ctx.error("メールアドレスが必要です");
 	}
-
-	const escapedEmail = _.escapeRegExp(email.trim());
-	const emailQuery = new RegExp(`^${escapedEmail}$`, "i");
 
 	const shop = await db.SHOP.findOne({email: emailQuery});
 	const qrcodes = await db.QRCODE.find({email: emailQuery});
@@ -127,16 +146,19 @@ router.post("/password", async (ctx) => {
 router.post("/signup", async (ctx) => {
 	const {email, password} = ctx.request.body;
 	const body = ctx.request.body;
-	if (!email || !password) {
+	const normalizedEmail = normalizeEmail(email);
+	const emailQuery = buildEmailQuery(email);
+	if (!normalizedEmail || !emailQuery || !password) {
 		return ctx.error("パラメータが不正です");
 	}
-	const cnt = await db.SHOP.count({email: email});
+	const cnt = await db.SHOP.count({email: emailQuery});
 	if (cnt > 0) {
 		return ctx.error("メール登録済み");
 	}
 
 	const encrypted = utils.hash(password);
 	body.password = encrypted;
+	body.email = normalizedEmail;
 	body.status = 1;
 	body.mode = 1;
 	body.fontsize = 14;
@@ -1101,17 +1123,22 @@ router.post("/items/import/stock", checkLogin, async (ctx) => {
 
 router.post("/qrcode/:id/edit", async (ctx) => {
 	let qrcode = ctx.request.body.qrcode;
+	const normalizedEmail = normalizeEmail(qrcode.email || "");
+	const email = normalizedEmail || (qrcode.email || "").trim();
+	const update = {
+		email: email,
+		name: qrcode.name,
+		address: qrcode.address,
+		code: qrcode.code,
+		tel: qrcode.tel,
+		fax: qrcode.fax,
+		postcode: qrcode.postcode,
+	};
+	if (Object.prototype.hasOwnProperty.call(qrcode, "password")) {
+		update.password = (qrcode.password || "").trim();
+	}
 	await ctx.db.QRCODE.findOneAndUpdate(monk.id(ctx.params.id), {
-		$set: {
-			email: qrcode.email,
-			name: qrcode.name,
-			address: qrcode.address,
-			code: qrcode.code,
-			tel: qrcode.tel,
-			fax: qrcode.fax,
-			email: qrcode.email,
-			postcode: qrcode.postcode,
-		},
+		$set: update,
 	});
 	ctx.success("ok");
 });

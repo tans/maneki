@@ -6,15 +6,31 @@
 		注文番号: {{order.no}}
 	</div>
 	<div class="text-xs text-gray-500 mb-4">
-		画像は最大3枚、コメントは任意です。
+		写真は最大9枚、コメントは任意です。
 	</div>
 
 	<div class="mb-4">
-		<div class="text-sm font-bold mb-1">評価（任意）</div>
-		<select class="select select-bordered w-full" v-model="rating">
-			<option value="">選択しない</option>
-			<option v-for="n in 5" v-bind:value="n">{{n}}</option>
-		</select>
+		<div class="text-sm font-bold mb-1">写真（最大9枚）</div>
+		<input
+			id="review-images"
+			type="file"
+			class="hidden"
+			accept="image/*"
+			multiple
+			@change="handleFiles" />
+		<div class="grid grid-cols-3 gap-3 mt-2">
+			<label
+				v-if="files.length < 9"
+				for="review-images"
+				class="w-24 h-24 border border-dashed border-gray-300 rounded flex items-center justify-center text-gray-400 text-3xl cursor-pointer">
+				+
+			</label>
+			<img
+				v-for="(preview, index) in previews"
+				:key="index"
+				:src="preview"
+				class="w-24 h-24 object-cover rounded border" />
+		</div>
 	</div>
 
 	<div class="mb-4">
@@ -24,23 +40,6 @@
 			rows="4"
 			v-model="content"
 			placeholder="感想やご意見をご入力ください"></textarea>
-	</div>
-
-	<div class="mb-4">
-		<div class="text-sm font-bold mb-1">写真（最大3枚）</div>
-		<input
-			type="file"
-			class="file-input file-input-bordered w-full"
-			accept="image/*"
-			multiple
-			@change="handleFiles" />
-		<div class="flex flex-wrap gap-2 mt-2" v-if="previews.length">
-			<img
-				v-for="(preview, index) in previews"
-				:key="index"
-				:src="preview"
-				class="w-20 h-20 object-cover rounded border" />
-		</div>
 	</div>
 
 	<button
@@ -67,7 +66,6 @@
 			return {
 				shopId: "[%=shop._id%]",
 				order: [%-JSON.stringify(order || null)%],
-				rating: "",
 				content: "",
 				files: [],
 				previews: [],
@@ -79,22 +77,27 @@
 		methods: {
 			handleFiles: function (event) {
 				const files = Array.from(event.target.files || []);
-				if (files.length > 3) {
-					toast.error({message: "画像は3枚までです"});
+				if (!files.length) {
+					return;
 				}
-				this.files = files.slice(0, 3);
+				const merged = this.files.concat(files);
+				if (merged.length > 9) {
+					toast.error({message: "写真は9枚までです"});
+				}
+				this.files = merged.slice(0, 9);
 				this.previews = this.files.map((file) =>
 					URL.createObjectURL(file),
 				);
+				event.target.value = "";
 			},
 			submit: function () {
 				if (this.submitting) {
 					return;
 				}
 				const contentText = (this.content || "").trim();
-				if (!contentText && this.files.length === 0 && !this.rating) {
+				if (!contentText && this.files.length === 0) {
 					return toast.error({
-						message: "内容、画像、評価のいずれかが必要です",
+						message: "内容または写真が必要です",
 					});
 				}
 
@@ -102,9 +105,6 @@
 				formData.append("shopid", this.shopId);
 				if (this.order) {
 					formData.append("orderid", this.order._id);
-				}
-				if (this.rating) {
-					formData.append("rating", this.rating);
 				}
 				if (contentText) {
 					formData.append("content", contentText);
@@ -125,7 +125,6 @@
 							return toast.error({message: res.data.content || "エラー"});
 						}
 						that.submitted = true;
-						that.rating = "";
 						that.content = "";
 						that.files = [];
 						that.previews = [];
