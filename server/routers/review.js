@@ -2,6 +2,7 @@ const Router = require("koa-router");
 const uuid = require("uuid/v1");
 const monk = require("monk");
 const path = require("path");
+const fs = require("fs");
 const jimp = require("jimp");
 const db = require("../db");
 const conf = require("../config").default;
@@ -73,6 +74,17 @@ const saveReviewImages = async (files, shopid, reviewId) => {
 		inserted.push(record);
 	}
 	return inserted;
+};
+
+const removeFile = async (filePath) => {
+	if (!filePath) {
+		return;
+	}
+	try {
+		await fs.promises.unlink(filePath);
+	} catch (err) {
+		// ignore missing files
+	}
 };
 
 router.post("/review/submit", async (ctx) => {
@@ -164,6 +176,9 @@ router.get("/review/shop/:shopid", async (ctx) => {
 		content: review.content,
 		createdAt: review.createdAt,
 		images: imageMap[review._id.toString()] || [],
+		mine: Boolean(
+			review.uuid && ctx.session.uuid && review.uuid === ctx.session.uuid,
+		),
 	}));
 
 	return ctx.success({reviews: payload});
@@ -246,6 +261,35 @@ router.post("/review/:id/reject", checkLogin, async (ctx) => {
 		},
 	);
 	return ctx.success("ok");
+});
+
+router.post("/review/:id/delete", async (ctx) => {
+	if (!ctx.session.uuid) {
+		return ctx.error("削除できません");
+	}
+
+	const review = await db.REVIEW.findOne(ctx.params.id);
+	if (!review) {
+		return ctx.error("データが見つかりません");
+	}
+	if (!review.uuid || review.uuid !== ctx.session.uuid) {
+		return ctx.error("削除できません");
+	}
+
+	const images = await db.REVIEW_IMAGE.find({reviewid: review._id});
+	const photoDir = getPhotoDir();
+	for (const image of images) {
+		const targets = [image.url, image.thumbnailUrl].filter(Boolean);
+		for (const target of targets) {
+			const filename = path.basename(target);
+			await removeFile(path.resolve(photoDir, filename));
+		}
+	}
+
+	await db.REVIEW_IMAGE.remove({reviewid: review._id});
+	await db.REVIEW.remove(review._id);
+
+	return ctx.success({deleted: true});
 });
 
 module.exports = router;

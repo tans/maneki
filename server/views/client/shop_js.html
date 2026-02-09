@@ -149,6 +149,33 @@
 				}
 				return url;
 			},
+			deleteReview: function (review) {
+				var self = this;
+				if (!review || !review.id) {
+					return;
+				}
+				if (!confirm('投稿を削除しますか？')) {
+					return;
+				}
+				request
+					.post('[%=config.homeUrl%]api/review/' + review.id + '/delete', {})
+					.then(function (res) {
+						if (!res.status) {
+							return toast.error({
+								message: res.content || '削除に失敗しました'
+							})
+						}
+						self.reviews = self.reviews.filter(function (item) {
+							return item.id !== review.id;
+						});
+						toast.success({ message: '[%="成功しました"%]' });
+					})
+					.catch(function (error) {
+						toast.error({
+							message: error.message
+						});
+					});
+			},
 			// thumbnail:function(url){
 			//     if(!url){
 			//         return ''

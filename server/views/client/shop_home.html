@@ -71,6 +71,13 @@
 		商品一覧はこちら
 	</button>
 </div>
+<div class="flex justify-center mt-2 mb-4">
+	<a
+		class="btn btn-sm btn-outline"
+		href="[%=config.homeUrl%]client/feedback?shopid=[%=shop._id%]">
+		お客様投稿はこちら
+	</a>
+</div>
 <div class="mx-2 mt-4 border rounded-lg bg-base-100" v-if="reviews.length">
 	<div class="p-3">
 		<div class="font-bold text-sm mb-4">お客様の投稿</div>
@@ -79,8 +86,16 @@
 				v-for="(review, index) in reviews"
 				:key="review.id"
 				v-bind:class="{'border-t border-gray-100 mt-2 pt-2': index > 0}">
-				<div class="text-xs text-gray-500">
-					{{review.createdAt | timestr}}
+				<div class="flex items-center justify-between">
+					<div class="text-xs text-gray-500">
+						{{review.createdAt | timestr}}
+					</div>
+					<button
+						v-if="review.mine"
+						class="btn btn-xs btn-outline"
+						@click="deleteReview(review)">
+						削除
+					</button>
 				</div>
 				<div v-if="review.content" class="text-sm mt-1">
 					{{review.content}}
@@ -97,13 +112,6 @@
 			</div>
 		</div>
 	</div>
-</div>
-<div class="flex justify-center mb-4">
-	<a
-		class="btn btn-sm btn-outline"
-		href="[%=config.homeUrl%]client/feedback?shopid=[%=shop._id%]">
-		お客様投稿はこちら
-	</a>
 </div>
 <a
 	v-bind:href="banner.href||'#'"
