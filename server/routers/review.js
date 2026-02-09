@@ -30,9 +30,13 @@ const normalizeReviewFiles = (files) => {
 };
 
 const getPhotoDir = () => {
+	const baseDir =
+		require.main && require.main.filename
+			? path.dirname(require.main.filename)
+			: path.resolve(__dirname, "..");
 	return conf.photoDir.startsWith("/")
 		? conf.photoDir
-		: path.resolve(path.dirname(require.main.filename), conf.photoDir);
+		: path.resolve(baseDir, conf.photoDir);
 };
 
 const saveReviewImages = async (files, shopid, reviewId) => {

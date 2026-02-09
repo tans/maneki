@@ -836,9 +836,13 @@ router.post("/photo/batchremove", checkLogin, async (ctx) => {
 });
 
 router.post("/shop/:shopid/photo/upload", checkLogin, async (ctx) => {
+	const baseDir =
+		require.main && require.main.filename
+			? path.dirname(require.main.filename)
+			: path.resolve(__dirname, "..");
 	const photoDir = conf.photoDir.startsWith("/")
 		? conf.photoDir
-		: path.resolve(path.dirname(require.main.filename), conf.photoDir);
+		: path.resolve(baseDir, conf.photoDir);
 	// const imgSharp = sharp(ctx.request.files.file.path);
 	// const metadata = await imgSharp.metadata(ctx.request.files.file);
 
