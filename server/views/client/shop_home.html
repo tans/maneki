@@ -10,7 +10,7 @@
 	<div
 		v-if="!isShowConfirm"
 		class="bg-base-100 mx-2 border rounded-lg shadow-md">
-		<div class="p-2 flex items-start font-bold text-sm">
+		<div class="p-2 flex items-center font-bold text-sm">
 			[%if(shop.logo){%]
 			<img
 				class="mr-4 rounded-lg w-[80px] h-[80px]"
@@ -26,6 +26,12 @@
 			</div>
 		</div>
 
+		<div class="text-center mt-2 mb-1">
+			<span class="color text-5xl font-black tracking-wide">
+				MANEKI
+			</span>
+		</div>
+
 		<div v-if="shop.links" class="px-2">
 			<div class="flex justify-end">
 				<ul
@@ -38,11 +44,6 @@
 		</div>
 		<div class="z-10 p-2 bg-base-100">
 			<div v-if="shop.desc" class="text-xs font-bold">
-				<div class="text-center mb-2">
-					<span class="color text-3xl font-extrabold tracking-wide">
-						MANEKI
-					</span>
-				</div>
 				<div class="p-2 bg-gray-50">
 					<div class="text-center font-bold">お知らせ</div>
 					<div v-html="shop.desc"></div>
