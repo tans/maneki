@@ -17,28 +17,8 @@
 				src="[%=shop.logo%]" />
 			[%}%]
 			<div class="flex-1">
-				<div>[%=shop.name%] {{shop.status==-1?' 休業中':''}}</div>
-				<div class="flex items-center justify-start gap-2">
-					<a v-if="shop.facebook" v-bind:href="shop.facebook">
-						<img
-							src="[%=config.cdnUrl%]/img/socail/facebook.png"
-							class="w-6" />
-					</a>
-					<a v-if="shop.instagram" v-bind:href="shop.instagram">
-						<img
-							src="[%=config.cdnUrl%]/img/socail/instagram.webp"
-							class="w-6" />
-					</a>
-					<a v-if="shop.twitter" v-bind:href="shop.twitter">
-						<img
-							src="[%=config.cdnUrl%]/img/socail/twitter.png"
-							class="w-6" />
-					</a>
-					<a v-if="shop.site" v-bind:href="shop.site">
-						<img
-							src="[%=config.cdnUrl%]/img/socail/web.png"
-							class="w-6" />
-					</a>
+				<div>
+					[%=shop.name%]のオンラインショップ{{shop.status==-1?'（休業中）':''}}
 				</div>
 			</div>
 			<div v-if="qrcode.name" class="ext-xs font-bold">
