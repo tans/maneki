@@ -56,8 +56,10 @@
 		</div>
 		<div class="z-10 p-2 bg-base-100">
 			<div v-if="shop.desc" class="text-xs font-bold">
-				<div class="text-center font-bold">お知らせ</div>
-				<div class="p-2 bg-gray-50" v-html="shop.desc"></div>
+				<div class="p-2 bg-gray-50">
+					<div class="text-center font-bold">お知らせ</div>
+					<div v-html="shop.desc"></div>
+				</div>
 			</div>
 		</div>
 		<div class="z-10 m-2 p-2 bg-gray-100">
