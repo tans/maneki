@@ -147,14 +147,14 @@
 
 				<div class="form-control w-full">
 					<label class="label">
-						<span class="label-text">得意先名[必須]:</span>
+						<span class="label-text">得意先または氏名[必須]:</span>
 					</label>
 					<div class="join w-full">
 						<input
 							type="text"
 							class="input input-bordered join-item w-full"
 							v-model="form.name"
-							placeholder="得意先名を入力" />
+							placeholder="得意先または氏名を入力" />
 						<span class="join-item btn btn-disabled">様</span>
 					</div>
 				</div>
@@ -267,7 +267,7 @@
 	                    return;
 	                }
 	                if (!this.form.name) {
-	                    toast.error({ title: '得意先名は必須です' });
+	                    toast.error({ title: '得意先または氏名は必須です' });
 	                    return;
 	                }
 	                if (!this.form.postcode) {

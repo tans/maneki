@@ -240,8 +240,8 @@ module.exports = {
 
 	print: async function (printer, content) {
 		try {
-			content = moji(content)
-				.convert("HKtoZK")
+			content = moji(String(content || ""))
+				.convert("HK", "ZK")
 				.toString()
 				.replace(/・/g, ".");
 		} catch (err) {
