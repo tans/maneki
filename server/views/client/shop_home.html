@@ -86,14 +86,14 @@
 
 <div class="flex justify-center m-4">
 	<button class="btn btn-wide btn-primary animate-pulse" @click="changeTab(1)">
-		注文する
+		商品一覧はこちら
 	</button>
 </div>
 <div class="flex justify-center mb-4">
 	<a
 		class="btn btn-sm btn-outline"
 		href="[%=config.homeUrl%]client/feedback?shopid=[%=shop._id%]">
-		フィードバックする
+		お客様投稿はこちら
 	</a>
 </div>
 <a v-bind:href="banner.href||'#'" class="p1 block" v-for="banner in shop.banners"
