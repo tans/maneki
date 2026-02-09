@@ -27,15 +27,22 @@
 		</div>
 
 		<div v-if="shop.links" class="px-2">
-			<ul
-				class="menu border border-gray-100 menu-horizontal w-full menu-sm rounded-box">
-				<li v-for="link in shop.links" key="link.href">
-					<a v-bind:href="link.href" target="_blank">{{link.text}}</a>
-				</li>
-			</ul>
+			<div class="flex justify-end">
+				<ul
+					class="menu border border-gray-100 menu-horizontal w-full menu-sm rounded-box justify-end">
+					<li v-for="link in shop.links" key="link.href">
+						<a v-bind:href="link.href" target="_blank">{{link.text}}</a>
+					</li>
+				</ul>
+			</div>
 		</div>
 		<div class="z-10 p-2 bg-base-100">
 			<div v-if="shop.desc" class="text-xs font-bold">
+				<div class="text-center mb-2">
+					<span class="color text-3xl font-extrabold tracking-wide">
+						MANEKI
+					</span>
+				</div>
 				<div class="p-2 bg-gray-50">
 					<div class="text-center font-bold">お知らせ</div>
 					<div v-html="shop.desc"></div>
