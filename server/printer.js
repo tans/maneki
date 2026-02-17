@@ -4,7 +4,7 @@ var crypto = require("crypto");
 var USER = "hi@tianshe.org"; //必填，飞鹅云 www.feieyun.cn后台サインアップ的账号名
 var UKEY = "ZJLbxzDJk93pa2kT"; //必填，飞鹅云后台サインアップ账号后生成的UKEY
 var moji = require("moji");
-var apiUrl = "https://feiebridge.deno.dev/";
+var apiUrl = "https://api.feieyun.cn/Api/Open/printMsg";
 
 const utils = require("./utils");
 const db = require("./db");
