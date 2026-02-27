@@ -236,6 +236,26 @@ router.get("/shop/:shopid", setUUID, async (ctx) => {
 		// }
 	}
 
+	try {
+		const forwarded = ctx.request.headers["x-forwarded-for"] || "";
+		const ip = forwarded ? forwarded.split(",")[0].trim() : ctx.ip;
+		ctx.db.VISIT.insert({
+			shopid: shop._id,
+			uuid: ctx.state.uuid || "",
+			qrNo: qrcode && qrcode.qrNo ? qrcode.qrNo : null,
+			path: ctx.path,
+			query: ctx.query || {},
+			userAgent: ctx.get("user-agent") || "",
+			referer: ctx.get("referer") || "",
+			ip: ip || "",
+			createTime: new Date(),
+		}).catch((error) => {
+			console.log("visit track failed", error && error.message);
+		});
+	} catch (error) {
+		console.log("visit track failed", error && error.message);
+	}
+
 	let itemQuery = {
 		shopid: shop._id,
 		status: {$ne: -1},

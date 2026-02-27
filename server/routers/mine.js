@@ -124,6 +124,13 @@ router.get("/analytics", checkLogin, async (ctx) => {
 	const orders = await ctx.db.ORDER.find(baseFilter, {
 		sort: {createTime: -1},
 	});
+	const visits = await ctx.db.VISIT.find(
+		{
+			shopid: shopId,
+			createTime: {$gte: startDate.toDate()},
+		},
+		{sort: {createTime: -1}},
+	);
 	const qrcodes = await ctx.db.QRCODE.find({shopid: shopId});
 	const qrMap = {};
 	qrcodes.forEach((qr) => {
@@ -149,14 +156,24 @@ router.get("/analytics", checkLogin, async (ctx) => {
 		todayOrders: 0,
 		weekRevenue: 0,
 		weekOrders: 0,
+		totalVisitors: 0,
+		totalVisits: 0,
+		todayVisitors: 0,
+		todayVisits: 0,
+		weekVisitors: 0,
+		weekVisits: 0,
 		uniqueCustomers: 0,
 		repeatCustomers: 0,
 		avgItemsPerOrder: 0,
 	};
 	const dailyMap = {};
+	const visitorDailyMap = {};
 	const hourlyRevenue = new Array(24).fill(0);
 	const itemMap = {};
 	const customerMap = {};
+	const totalVisitorSet = new Set();
+	const todayVisitorSet = new Set();
+	const weekVisitorSet = new Set();
 
 	for (const order of orders) {
 		const created = order.createTime
@@ -226,7 +243,40 @@ router.get("/analytics", checkLogin, async (ctx) => {
 		(c) => c.count > 1,
 	).length;
 
+	for (const visit of visits) {
+		const created = visit.createTime
+			? moment(visit.createTime)
+			: moment(visit._id.getTimestamp());
+		const dayKey = created.format("YYYY-MM-DD");
+		const visitorKey = visit.uuid
+			? `uuid:${visit.uuid}`
+			: visit.ip
+				? `ip:${visit.ip}`
+				: `visit:${visit._id.toString()}`;
+
+		if (!visitorDailyMap[dayKey]) {
+			visitorDailyMap[dayKey] = {visits: 0, visitorSet: new Set()};
+		}
+		visitorDailyMap[dayKey].visits += 1;
+		visitorDailyMap[dayKey].visitorSet.add(visitorKey);
+		summary.totalVisits += 1;
+		totalVisitorSet.add(visitorKey);
+
+		if (created.isSameOrAfter(todayStart)) {
+			summary.todayVisits += 1;
+			todayVisitorSet.add(visitorKey);
+		}
+		if (created.isSameOrAfter(weekStart)) {
+			summary.weekVisits += 1;
+			weekVisitorSet.add(visitorKey);
+		}
+	}
+	summary.totalVisitors = totalVisitorSet.size;
+	summary.todayVisitors = todayVisitorSet.size;
+	summary.weekVisitors = weekVisitorSet.size;
+
 	const trends = [];
+	const visitorTrends = [];
 	for (let i = 29; i >= 0; i--) {
 		const day = moment().add(-i, "days").startOf("day");
 		const key = day.format("YYYY-MM-DD");
@@ -234,6 +284,14 @@ router.get("/analytics", checkLogin, async (ctx) => {
 			label: day.format("MM/DD"),
 			revenue: Math.round((dailyMap[key]?.revenue || 0) * 100) / 100,
 			orders: dailyMap[key]?.orders || 0,
+		});
+		visitorTrends.push({
+			label: day.format("MM/DD"),
+			visits: visitorDailyMap[key] ? visitorDailyMap[key].visits || 0 : 0,
+			visitors:
+				visitorDailyMap[key] && visitorDailyMap[key].visitorSet
+					? visitorDailyMap[key].visitorSet.size
+					: 0,
 		});
 	}
 
@@ -247,6 +305,7 @@ router.get("/analytics", checkLogin, async (ctx) => {
 	const analytics = {
 		summary,
 		trends,
+		visitorTrends,
 		hourlyRevenue,
 		topItems,
 		topCustomers,

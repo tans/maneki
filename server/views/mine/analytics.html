@@ -59,14 +59,14 @@
 		<div class="card card-compact bg-gradient-to-br from-base-200 via-base-100 to-white border">
 			<div class="card-body p-4">
 				<div class="flex items-center justify-between text-xs text-gray-500">
-					<span>顧客の質</span>
-					<img src="[%=config.homeUrl%]img/feather/users.svg" class="w-4 h-4" />
+					<span>来訪者</span>
+					<img src="[%=config.homeUrl%]img/feather/user-check.svg" class="w-4 h-4" />
 				</div>
 				<div class="text-xl font-bold">
-					{{analytics.summary.uniqueCustomers}} 人
+					{{analytics.summary.todayVisitors}} 人
 				</div>
 				<div class="text-xs text-gray-500">
-					リピート {{analytics.summary.repeatCustomers}} 人 · 平均点数 {{analytics.summary.avgItemsPerOrder | number(1)}}
+					今週 {{analytics.summary.weekVisitors}} 人 · 30日 {{analytics.summary.totalVisitors}} 人
 				</div>
 			</div>
 		</div>
@@ -80,7 +80,7 @@
 						<div class="text-sm font-bold">売上推移</div>
 						<div class="text-xs text-gray-500">売上 & 注文 · 日</div>
 					</div>
-					<div class="badge badge-sm">30天</div>
+					<div class="badge badge-sm">30日</div>
 				</div>
 				<div class="h-56">
 					<canvas id="trendChart" class="w-full h-full"></canvas>
@@ -109,7 +109,24 @@
 		</div>
 	</div>
 
-	<div class="grid gap-3 md:grid-cols-2">
+	<div class="grid gap-3 md:grid-cols-3">
+		<div class="card shadow-sm border bg-base-100">
+			<div class="card-body">
+				<div class="flex items-center justify-between">
+					<div>
+						<div class="text-sm font-bold">来訪トレンド</div>
+						<div class="text-xs text-gray-500">来訪者数（UV）・訪問回数（PV）</div>
+					</div>
+					<div class="badge badge-sm">30日</div>
+				</div>
+				<div class="h-56">
+					<canvas id="visitorChart" class="w-full h-full"></canvas>
+				</div>
+				<div v-if="analytics.summary.totalVisits==0" class="text-xs text-gray-400 pt-2">
+					来訪データがありません
+				</div>
+			</div>
+		</div>
 		<div class="card shadow-sm border bg-base-100">
 			<div class="card-body space-y-2">
 				<div class="flex items-center justify-between">
@@ -222,6 +239,7 @@
 				trendChart: null,
 				hourlyChart: null,
 				itemChart: null,
+				visitorChart: null,
 			};
 		},
 		computed: {
@@ -271,6 +289,7 @@
 			this.buildTrendChart();
 			this.buildHourlyChart();
 			this.buildItemChart();
+			this.buildVisitorChart();
 		},
 		methods: {
 			currency: function (val) {
@@ -468,6 +487,88 @@
 						},
 						plugins: {
 							legend: {display: false},
+						},
+					},
+				});
+			},
+			buildVisitorChart: function () {
+				if (
+					!window.Chart ||
+					!this.analytics.visitorTrends ||
+					!this.analytics.visitorTrends.length
+				) {
+					return;
+				}
+				const ctx = document.getElementById("visitorChart");
+				if (!ctx) {
+					return;
+				}
+				const labels = this.analytics.visitorTrends.map((d) => d.label);
+				const visitorData = this.analytics.visitorTrends.map(
+					(d) => d.visitors || 0,
+				);
+				const visitsData = this.analytics.visitorTrends.map(
+					(d) => d.visits || 0,
+				);
+				this.visitorChart = new Chart(ctx, {
+					type: "line",
+					data: {
+						labels: labels,
+						datasets: [
+							{
+								label: "来訪者（UV）",
+								data: visitorData,
+								borderColor: "#2563eb",
+								backgroundColor: "rgba(37,99,235,0.15)",
+								borderWidth: 2,
+								tension: 0.3,
+								pointRadius: 0,
+								fill: true,
+								yAxisID: "y",
+							},
+							{
+								label: "訪問回数（PV）",
+								data: visitsData,
+								borderColor: "#16a34a",
+								backgroundColor: "rgba(22,163,74,0.12)",
+								borderWidth: 2,
+								borderDash: [6, 3],
+								tension: 0.3,
+								pointRadius: 0,
+								fill: false,
+								yAxisID: "y1",
+							},
+						],
+					},
+					options: {
+						responsive: true,
+						maintainAspectRatio: false,
+						scales: {
+							y: {
+								beginAtZero: true,
+								ticks: {
+									precision: 0,
+								},
+							},
+							y1: {
+								beginAtZero: true,
+								position: "right",
+								grid: {display: false},
+								ticks: {
+									precision: 0,
+								},
+							},
+							x: {
+								ticks: {
+									maxTicksLimit: 6,
+								},
+							},
+						},
+						plugins: {
+							legend: {
+								display: true,
+								position: "bottom",
+							},
 						},
 					},
 				});

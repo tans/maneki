@@ -18,6 +18,7 @@ const POS = DB.get("z03_pos");
 const STOCK = DB.get("z03_stock");
 const REVIEW = DB.get("z03_review");
 const REVIEW_IMAGE = DB.get("z03_review_image");
+const VISIT = DB.get("z03_visit");
 
 ITEM.rebuildSoldQtyStats = async () => {
 	await ITEM.update(
@@ -246,4 +247,5 @@ module.exports = {
 	SESSION,
 	REVIEW,
 	REVIEW_IMAGE,
+	VISIT,
 };
