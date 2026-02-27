@@ -34,27 +34,67 @@ router.get("/dashboard", async (ctx) => {
 			last7Revenue: 0,
 			last30Orders: 0,
 			last30Revenue: 0,
+			todayVisitors: 0,
+			last7Visitors: 0,
+			last30Visitors: 0,
 			shopCount: await db.SHOP.count({}),
 			itemCount: await db.ITEM.count({}),
 		};
+		const visitorSetToday = new Set();
+		const visitorSet7Days = new Set();
+		const visitorSet30Days = new Set();
+		const visitorDailyMap = {};
 
 		recentOrders.forEach((order) => {
 			const created = order.createTime
 				? moment(order.createTime)
 				: moment(order._id.getTimestamp());
 			const total = calcOrderTotal(order);
+			const dayKey = created.format("YYYY-MM-DD");
+			const visitorKey = order.uuid
+				? `uuid:${order.uuid}`
+				: order.qrNo
+					? `qr:${order.qrNo}`
+					: `order:${order._id.toString()}`;
+
+			if (!visitorDailyMap[dayKey]) {
+				visitorDailyMap[dayKey] = {
+					visits: 0,
+					visitorSet: new Set(),
+				};
+			}
+			visitorDailyMap[dayKey].visits += 1;
+			visitorDailyMap[dayKey].visitorSet.add(visitorKey);
+			visitorSet30Days.add(visitorKey);
 
 			if (created.isSameOrAfter(startToday)) {
 				summary.todayOrders += 1;
 				summary.todayRevenue += total;
+				visitorSetToday.add(visitorKey);
 			}
 			if (created.isSameOrAfter(start7Days)) {
 				summary.last7Orders += 1;
 				summary.last7Revenue += total;
+				visitorSet7Days.add(visitorKey);
 			}
 			summary.last30Orders += 1;
 			summary.last30Revenue += total;
 		});
+		summary.todayVisitors = visitorSetToday.size;
+		summary.last7Visitors = visitorSet7Days.size;
+		summary.last30Visitors = visitorSet30Days.size;
+
+		const visitorTrend = [];
+		for (let i = 29; i >= 0; i--) {
+			const day = now.clone().subtract(i, "days").startOf("day");
+			const key = day.format("YYYY-MM-DD");
+			const dayData = visitorDailyMap[key];
+			visitorTrend.push({
+				label: day.format("MM/DD"),
+				uniqueVisitors: dayData ? dayData.visitorSet.size : 0,
+				visits: dayData ? dayData.visits : 0,
+			});
+		}
 
 		let shopsMap = {};
 		const latestShops = await db.SHOP.find(
@@ -93,6 +133,7 @@ router.get("/dashboard", async (ctx) => {
 			orders: latestOrders,
 			items: latestItems,
 			summary,
+			visitorTrend,
 		});
 	} catch (err) {
 		console.log(err);

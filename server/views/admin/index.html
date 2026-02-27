@@ -30,6 +30,24 @@
 				</div>
 				<div class="stat-desc">{{ summary.itemCount }} 商品</div>
 			</div>
+			<div class="stat">
+				<div class="stat-title">来訪者（UV）</div>
+				<div class="stat-value text-primary">
+					{{ summary.last30Visitors || 0 }} 人
+				</div>
+				<div class="stat-desc">
+					本日 {{ summary.todayVisitors || 0 }} / 7日 {{ summary.last7Visitors || 0 }}
+				</div>
+			</div>
+		</div>
+		<div class="card bg-base-100 shadow mb-4">
+			<div class="card-body">
+				<div class="card-title text-sm text-base-content/70">来訪者統計（直近30日）</div>
+				<div class="h-64">
+					<canvas id="visitorTrendChart" class="w-full h-full"></canvas>
+				</div>
+				<div v-if="!visitorTrend.length" class="text-base-content/60 text-sm">データがありません</div>
+			</div>
 		</div>
 		<div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
 			<div class="card bg-base-100 shadow">
@@ -77,6 +95,7 @@
 		</div>
 	</div>
 </div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script>
 	new Vue({
 	    el: '#admin-app',
@@ -85,9 +104,14 @@
 	            shops: [%& JSON.stringify(shops || []) %],
 	            orders: [%& JSON.stringify(orders || []) %],
 	            items: [%& JSON.stringify(items || []) %],
-				summary: [%& JSON.stringify(summary || {}) %]
+				summary: [%& JSON.stringify(summary || {}) %],
+				visitorTrend: [%& JSON.stringify(visitorTrend || []) %],
+				visitorTrendChart: null
 	        }
 	    },
+		mounted() {
+			this.renderVisitorTrendChart();
+		},
 	    filters: {
 	        formatDate(val) {
 	            if (!val) return '';
@@ -98,6 +122,63 @@
 				const num = Number(val) || 0;
 				return "￥" + num.toLocaleString();
 			}
-	    }
+	    },
+		methods: {
+			renderVisitorTrendChart() {
+				const canvas = document.getElementById("visitorTrendChart");
+				if (!canvas || !window.Chart || !this.visitorTrend.length) {
+					return;
+				}
+				if (this.visitorTrendChart) {
+					this.visitorTrendChart.destroy();
+				}
+				const labels = this.visitorTrend.map((item) => item.label);
+				const uniqueVisitors = this.visitorTrend.map((item) => item.uniqueVisitors || 0);
+				const visits = this.visitorTrend.map((item) => item.visits || 0);
+				this.visitorTrendChart = new Chart(canvas, {
+					type: "line",
+					data: {
+						labels,
+						datasets: [
+							{
+								label: "来訪者数（UV）",
+								data: uniqueVisitors,
+								borderColor: "#0ea5e9",
+								backgroundColor: "rgba(14, 165, 233, 0.15)",
+								tension: 0.3,
+								fill: true,
+								pointRadius: 1,
+							},
+							{
+								label: "訪問回数",
+								data: visits,
+								borderColor: "#22c55e",
+								backgroundColor: "rgba(34, 197, 94, 0.12)",
+								tension: 0.3,
+								fill: true,
+								pointRadius: 1,
+							},
+						],
+					},
+					options: {
+						responsive: true,
+						maintainAspectRatio: false,
+						plugins: {
+							legend: {
+								position: "bottom",
+							},
+						},
+						scales: {
+							y: {
+								beginAtZero: true,
+								ticks: {
+									precision: 0,
+								},
+							},
+						},
+					},
+				});
+			},
+		},
 	});
 </script>
