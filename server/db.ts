@@ -19,6 +19,115 @@ const STOCK = DB.get("z03_stock");
 const REVIEW = DB.get("z03_review");
 const REVIEW_IMAGE = DB.get("z03_review_image");
 
+ITEM.rebuildSoldQtyStats = async () => {
+	await ITEM.update(
+		{},
+		{
+			$set: {
+				soldQty: 0,
+			},
+		},
+		{multi: true},
+	);
+
+	const groupedByItemId = await ORDER.aggregate([
+		{
+			$match: {
+				status: {$ne: -1},
+			},
+		},
+		{
+			$unwind: "$items",
+		},
+		{
+			$match: {
+				"items._id": {$exists: true, $ne: null},
+			},
+		},
+		{
+			$group: {
+				_id: "$items._id",
+				soldQty: {
+					$sum: {
+						$ifNull: ["$items.cnt", 0],
+					},
+				},
+			},
+		},
+	]);
+
+	for (const group of groupedByItemId) {
+		const itemid = group && group._id ? group._id.toString() : "";
+		if (!itemid) {
+			continue;
+		}
+		await ITEM.findOneAndUpdate(
+			{_id: monk.id(itemid)},
+			{
+				$set: {
+					soldQty: Number(group.soldQty) || 0,
+				},
+			},
+		);
+	}
+
+	const groupedByCode = await ORDER.aggregate([
+		{
+			$match: {
+				status: {$ne: -1},
+			},
+		},
+		{
+			$unwind: "$items",
+		},
+		{
+			$match: {
+				"items._id": {$exists: false},
+				"items.code": {$exists: true, $ne: ""},
+			},
+		},
+		{
+			$group: {
+				_id: {
+					shopid: "$shopid",
+					code: "$items.code",
+				},
+				soldQty: {
+					$sum: {
+						$ifNull: ["$items.cnt", 0],
+					},
+				},
+			},
+		},
+	]);
+
+	for (const group of groupedByCode) {
+		const shopid =
+			group && group._id && group._id.shopid
+				? group._id.shopid.toString()
+				: "";
+		const code =
+			group && group._id && group._id.code
+				? group._id.code.toString().trim()
+				: "";
+		if (!shopid || !code) {
+			continue;
+		}
+		await ITEM.update(
+			{
+				shopid: monk.id(shopid),
+				code: code,
+			},
+			{
+				$inc: {
+					soldQty: Number(group.soldQty) || 0,
+				},
+			},
+			{multi: true},
+		);
+	}
+};
+
 CATE.statItemCnt = async function (options) {
 	if (options.cateid) {
 		let cateid = monk.id(options.cateid);

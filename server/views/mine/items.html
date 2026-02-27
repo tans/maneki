@@ -34,6 +34,7 @@
 					<thead>
 						<tr>
 							<th></th>
+							<th class="text-right">販売数</th>
 							<th v-if="item_attrs[attr.id].enable && item_attrs[attr.id].list" v-for="attr in attrs">
 								{{item_attrs[attr.id].name}}
 							</th>
@@ -44,6 +45,9 @@
 							v-if="(!searchCateid || (item.cateids.includes(searchCateid))) && (!searchWord || (item.name.indexOf(searchWord)>0 || item.jan?.indexOf(searchWord)>0 || item.desc?.indexOf(searchWord)>0))">
 							<td class="w-8">
 								<span class="text-black">{{i+1}}</span>
+							</td>
+							<td class="text-right">
+								<span v-if="item.soldQty">{{item.soldQty}}</span>
 							</td>
 							<td v-if="item_attrs[attr.id].enable && item_attrs[attr.id].list" v-for="attr in attrs">
 								<div v-if="attr.id == 'cateids'">

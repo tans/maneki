@@ -133,9 +133,22 @@ app.on("error", function (err) {
 	console.log(err);
 });
 
+const runStartupTasks = () => {
+	setTimeout(async () => {
+		try {
+			console.log("[startup] begin rebuild item soldQty");
+			await db.ITEM.rebuildSoldQtyStats();
+			console.log("[startup] finish rebuild item soldQty");
+		} catch (error) {
+			console.log("[startup] rebuild item soldQty failed", error);
+		}
+	}, 0);
+};
+
 app.listen(20202, (err) => {
 	if (err) {
 		console.log(err);
 	}
 	console.log("maneki server listen 20202");
+	runStartupTasks();
 });

@@ -40,6 +40,44 @@ const buildEmailQuery = (email) => {
 	return new RegExp(`^(${escaped.join("|")})$`, "i");
 };
 
+const onOrderStatChanged = async ({shopid, items, delta = 1}) => {
+	if (!shopid || !Array.isArray(items) || !items.length) {
+		return;
+	}
+	const step = Number(delta) || 0;
+	if (!step) {
+		return;
+	}
+
+	const soldDiffByItemId = {};
+	items.forEach((item) => {
+		if (!item || !item._id) {
+			return;
+		}
+		const diff = (Number(item.cnt) || 0) * step;
+		if (!diff) {
+			return;
+		}
+		const itemid = item._id.toString();
+		soldDiffByItemId[itemid] = (soldDiffByItemId[itemid] || 0) + diff;
+	});
+
+	const targetShopId = monk.id(shopid);
+	for (const itemid of Object.keys(soldDiffByItemId)) {
+		await db.ITEM.findOneAndUpdate(
+			{
+				_id: monk.id(itemid),
+				shopid: targetShopId,
+			},
+			{
+				$inc: {
+					soldQty: soldDiffByItemId[itemid],
+				},
+			},
+		);
+	}
+};
+
 router.post("/signin", async (ctx) => {
 	const {email, password} = ctx.request.body;
 	const normalizedEmail = normalizeEmail(email);
@@ -287,9 +325,10 @@ router.get("/shop/:shopid/item/:itemid", checkLogin, async (ctx) => {
 });
 router.post("/shop/:shopid/items", checkLogin, async (ctx) => {
 	let {cateid} = ctx.request.body;
+	const shopid = monk.id(ctx.params.shopid);
 
 	const cates = await db.CATE.find(
-		{shopid: monk.id(ctx.params.shopid), deleted: {$ne: true}},
+		{shopid: shopid, deleted: {$ne: true}},
 		{sort: {priority: -1}},
 	);
 
@@ -299,7 +338,7 @@ router.post("/shop/:shopid/items", checkLogin, async (ctx) => {
 		cateid = monk.id(cateid);
 	}
 	const query = {
-		shopid: monk.id(ctx.params.shopid),
+		shopid: shopid,
 		// cateid: cateid,
 		deleted: {$ne: true},
 	};
@@ -619,6 +658,18 @@ router.post("/edit/order/itemcnt", checkLogin, async (ctx) => {
 			},
 		},
 	);
+	if (order.status !== -1) {
+		await onOrderStatChanged({
+			shopid: order.shopid,
+			items: [
+				{
+					_id: item._id,
+					cnt: opcnt,
+				},
+			],
+			delta: 1,
+		});
+	}
 	ctx.success("ok");
 });
 
@@ -682,6 +733,11 @@ router.post("/order/submit", async (ctx) => {
 
 	order.no = await db.getOrderNo(shop._id);
 	const inserted = await db.ORDER.insert(order);
+	await onOrderStatChanged({
+		shopid: inserted.shopid,
+		items: inserted.items,
+		delta: 1,
+	});
 	Printer.printOrder(inserted).then(console.log);
 	return ctx.success({
 		order: inserted,
@@ -730,10 +786,22 @@ router.post("/order/qr/recent", async (ctx) => {
 
 router.post("/order/:orderid/cancel", async (ctx) => {
 	const {orderid} = ctx.params;
+	const beforeCancel = await ctx.db.ORDER.findOne({_id: monk.id(orderid)});
+	if (!beforeCancel) {
+		return ctx.error("注文が見つかりません");
+	}
+	if (beforeCancel.status === -1) {
+		return ctx.success("ok");
+	}
 	const order = await ctx.db.ORDER.findOneAndUpdate(
 		{_id: monk.id(orderid)},
 		{$set: {status: -1}},
 	);
+	await onOrderStatChanged({
+		shopid: order.shopid,
+		items: order.items,
+		delta: -1,
+	});
 	for (item of order.items) {
 		await ctx.db.ITEM.findOneAndUpdate(
 			{_id: item._id},
