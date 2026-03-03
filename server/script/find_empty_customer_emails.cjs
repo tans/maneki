@@ -20,6 +20,14 @@ const usage = () => {
 
 const isValidObjectId = (value) => /^[0-9a-fA-F]{24}$/.test(String(value || ""));
 
+const isEmptyEmail = (email) => {
+	if (email === undefined || email === null) {
+		return true;
+	}
+	const normalized = String(email).replace(/\u3000/g, " ").trim();
+	return !normalized;
+};
+
 const run = async () => {
 	const shopid = process.argv[2];
 	if (!shopid || shopid === "-h" || shopid === "--help") {
@@ -43,32 +51,25 @@ const run = async () => {
 
 	try {
 		const shopObjectId = monk.id(shopid);
-		const shop = await SHOP.findOne({_id: shopObjectId}, {fields: {name: 1}});
+		const shop = await SHOP.findOne({_id: shopObjectId});
 		if (!shop) {
 			console.error(`Shop not found: ${shopid}`);
 			process.exit(1);
 		}
 
-		const query = {
-			shopid: shopObjectId,
-			$or: [
-				{email: {$exists: false}},
-				{email: null},
-				{email: ""},
-				{email: /^[\s\u3000]*$/},
-			],
-		};
-
-		const customers = await QRCODE.find(query, {sort: {qrNo: 1}});
+		const customers = await QRCODE.find({shopid: shopObjectId}, {sort: {qrNo: 1}});
+		const emptyEmailCustomers = customers.filter((customer) =>
+			isEmptyEmail(customer.email),
+		);
 		console.log(
-			`Shop: ${shop.name || "(no name)"} (${shopid}) | Empty email customers: ${customers.length}`,
+			`Shop: ${shop.name || "(no name)"} (${shopid}) | Empty email customers: ${emptyEmailCustomers.length}`,
 		);
 
-		if (!customers.length) {
+		if (!emptyEmailCustomers.length) {
 			return;
 		}
 
-		for (const customer of customers) {
+		for (const customer of emptyEmailCustomers) {
 			console.log(JSON.stringify(customer, null, 2));
 		}
 	} finally {
