@@ -2,6 +2,32 @@ const crypto = require("crypto");
 // const monk=require("monk");
 const SALT = "daapsin";
 const nodemailer = require("nodemailer");
+
+const normalizeRecipientField = (value) => {
+	if (!value) {
+		return "";
+	}
+	const list = Array.isArray(value) ? value : [value];
+	const normalized = list
+		.map((part) => String(part || ""))
+		.map((part) => part.replace(/[\n\r]/g, ","))
+		.map((part) => part.replace(/[；;]/g, ","))
+		.join(",");
+
+	// Keep "Name <mail@x.com>" format, only split by separators.
+	const recipients = normalized
+		.split(",")
+		.map((i) => i.trim())
+		.filter(Boolean)
+		.filter((i) => {
+			const match = i.match(/<([^>]+)>/);
+			const email = match ? match[1].trim() : i;
+			return /.+@.+\..+/.test(email);
+		});
+
+	return recipients.join(", ");
+};
+
 module.exports = {
 	toHalfWidth: (str) => {
 		if (!str) return str;
@@ -36,7 +62,14 @@ module.exports = {
 	},
 	sendOrderEmail: async function () {},
 	sendMail: async function (options) {
-		if (!options.to) {
+		if (!options || typeof options !== "object") {
+			return;
+		}
+		options.to = normalizeRecipientField(options.to);
+		options.cc = normalizeRecipientField(options.cc);
+		options.bcc = normalizeRecipientField(options.bcc);
+		if (!options.to && !options.cc && !options.bcc) {
+			console.warn("sendMail skipped: no valid recipients");
 			return;
 		}
 		// {

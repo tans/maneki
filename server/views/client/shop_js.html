@@ -381,6 +381,7 @@
 				document.body.style.overflow = 'hidden;'
 				this.selected = true;
 				this.selectedItem = item;
+				this.selectedItem.cnt = 1;
 				if (this.selectedItem.colors && this.selectedItem.colors[0]) {
 					this.selectedItem.colors[0].selected = true;
 					this.selectedItem.color = this.selectedItem.colors[0];
@@ -431,11 +432,8 @@
 
 			confirmItem: function () {
 				let item = this.selectedItem;
-				let cnt = this.selectedItem.cnt;
+				let cnt = parseInt(this.selectedItem.cnt, 10) || 1;
 
-				if (!cnt) {
-					return
-				}
 				this.cart.items.push({
 					_id: item._id,
 					name: getItemName(item),
