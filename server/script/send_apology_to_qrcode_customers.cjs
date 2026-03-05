@@ -9,6 +9,7 @@ require("dotenv").config({path: path.resolve(__dirname, "../../.env"), quiet: tr
 require("dotenv").config({path: path.resolve(__dirname, "../.env"), quiet: true});
 
 const DEFAULT_SUBJECT = "【{{shopName}}】受注システム不具合のお詫びと復旧のお知らせ";
+const DEV_PREVIEW_EMAIL = "369600584@qq.com";
 const DEFAULT_TEXT = `お客様各位
 
 平素より大変お世話になっております。
@@ -29,7 +30,7 @@ const DEFAULT_TEXT = `お客様各位
 const usage = () => {
 	console.log("Usage:");
 	console.log(
-		"  bun server/script/send_apology_to_qrcode_customers.cjs <shopid> [--send] [--test-shop] [--subject \"...\"] [--text-file /abs/path.txt] [--html-file /abs/path.html] [--limit 100]",
+		"  bun server/script/send_apology_to_qrcode_customers.cjs <shopid> [--send] [--test-shop] [--dev-preview] [--subject \"...\"] [--text-file /abs/path.txt] [--html-file /abs/path.html] [--limit 100]",
 	);
 	console.log("");
 	console.log("Examples:");
@@ -42,11 +43,17 @@ const usage = () => {
 	console.log(
 		"  bun server/script/send_apology_to_qrcode_customers.cjs 60b1e2615c64cd20dc682cae --send --test-shop",
 	);
+	console.log(
+		"  bun server/script/send_apology_to_qrcode_customers.cjs 60b1e2615c64cd20dc682cae --send --dev-preview",
+	);
 	console.log("");
 	console.log("Notes:");
 	console.log("  - Default is preview mode. Add --send to actually send emails.");
 	console.log(
 		"  - Use --test-shop to only send to shop email(s) from shop.mail/shop.email.",
+	);
+	console.log(
+		`  - Use --dev-preview to only send to developer preview email: ${DEV_PREVIEW_EMAIL}.`,
 	);
 	console.log("  - Templates support {{shopName}} and {{customerName}} placeholders.");
 	console.log(
@@ -84,6 +91,7 @@ const parseArgs = (argv) => {
 		shopid: "",
 		send: false,
 		testShop: false,
+		devPreview: false,
 		subject: "",
 		textFile: "",
 		htmlFile: "",
@@ -102,6 +110,10 @@ const parseArgs = (argv) => {
 		}
 		if (arg === "--test-shop") {
 			options.testShop = true;
+			continue;
+		}
+		if (arg === "--dev-preview") {
+			options.devPreview = true;
 			continue;
 		}
 		if (arg === "--subject") {
@@ -274,6 +286,15 @@ const run = async () => {
 				qrNos: [],
 			}));
 		}
+		if (options.devPreview) {
+			recipients = [
+				{
+					email: DEV_PREVIEW_EMAIL,
+					name: "Developer Preview",
+					qrNos: [],
+				},
+			];
+		}
 
 		const shopName = normalizeWhitespace(shop.name) || "MANEKI";
 		const subjectTemplate = options.subject || DEFAULT_SUBJECT;
@@ -287,6 +308,9 @@ const run = async () => {
 		);
 		if (options.testShop) {
 			console.log("Mode: TEST SHOP EMAIL ONLY");
+		}
+		if (options.devPreview) {
+			console.log("Mode: DEV PREVIEW EMAIL ONLY");
 		}
 		console.log(
 			`Valid unique recipients: ${recipients.length}, empty email: ${emptyEmailCount}, invalid email: ${invalidEmailCount}`,
