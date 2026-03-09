@@ -12,6 +12,15 @@ require("dotenv").config({path: path.resolve(__dirname, "../.env"), quiet: true}
 const DEFAULT_TIMEZONE = process.env.REPORT_TIMEZONE || "Asia/Shanghai";
 const DEFAULT_HEALTH_LOG = path.resolve(__dirname, "monitor_shinki_health.log");
 
+const logStep = (message, extra) => {
+	const stamp = new Date().toISOString();
+	if (extra === undefined) {
+		console.log(`[send_daily_ops_report] ${stamp} ${message}`);
+		return;
+	}
+	console.log(`[send_daily_ops_report] ${stamp} ${message}`, extra);
+};
+
 const usage = () => {
 	console.log("Usage:");
 	console.log(
@@ -308,13 +317,27 @@ const run = async () => {
 		process.exit(0);
 	}
 
+	logStep("starting", {
+		date: options.date || "(default:yesterday)",
+		shopShort: options.shopShort || "(all)",
+		healthLog: options.healthLog,
+		dryRun: options.dryRun,
+		timezone: options.timezone,
+	});
+
 	const dbUrl = process.env.DB_URL;
 	if (!dbUrl) {
 		throw new Error("DB_URL is required.");
 	}
 
 	const range = getReportRange(options.date, options.timezone);
+	logStep("report range resolved", {
+		label: range.label,
+		start: range.start.toISOString(),
+		end: range.end.toISOString(),
+	});
 	const db = monk(dbUrl);
+	logStep("database client created");
 
 	const SHOP = db.get("z03_shop");
 	const ORDER = db.get("z03_order");
@@ -326,11 +349,16 @@ const run = async () => {
 
 	try {
 		if (options.shopShort) {
+			logStep("loading shop", {shopShort: options.shopShort});
 			shop = await SHOP.findOne({$or: [{short: options.shopShort}, {shortname: options.shopShort}]});
 			if (!shop) {
 				throw new Error(`shop not found by short: ${options.shopShort}`);
 			}
 			shopFilter = {shopid: shop._id};
+			logStep("shop loaded", {
+				shopId: String(shop._id),
+				shopName: normalizeText(shop.name),
+			});
 		}
 
 		const orderFilter = {
@@ -353,11 +381,22 @@ const run = async () => {
 			},
 		};
 
+		logStep("querying metrics", {
+			orderFilter,
+			visitFilter,
+			qrcodeFilter,
+		});
+
 		const [orders, registrations, visitRows] = await Promise.all([
 			ORDER.count(orderFilter),
 			QRCODE.count(qrcodeFilter),
 			VISIT.find(visitFilter, {fields: {uuid: 1, ip: 1, _id: 1}}),
 		]);
+		logStep("metrics loaded", {
+			orders,
+			registrations,
+			visits: visitRows.length,
+		});
 
 		const visitorSet = new Set();
 		for (const visit of visitRows) {
@@ -368,13 +407,16 @@ const run = async () => {
 					: `visit:${visit._id.toString()}`;
 			visitorSet.add(key);
 		}
+		logStep("unique visitors counted", {visitors: visitorSet.size});
 
+		logStep("parsing health log", {filePath: options.healthLog});
 		const downtime = parseHealthEvents({
 			filePath: options.healthLog,
 			start: range.start,
 			end: range.end,
 			shopShort: options.shopShort,
 		});
+		logStep("health log parsed", downtime);
 
 		const metrics = {
 			start: range.start,
@@ -398,6 +440,10 @@ const run = async () => {
 		const envRecipients =
 			options.devEmail || process.env.DEV_REPORT_EMAIL || process.env.DEV_PREVIEW_EMAIL || "";
 		const recipients = parseEmails(envRecipients);
+		logStep("recipients resolved", {
+			raw: envRecipients || "(empty)",
+			validCount: recipients.length,
+		});
 
 		console.log("========== DAILY OPS REPORT ==========");
 		console.log(reportText);
@@ -406,17 +452,24 @@ const run = async () => {
 		console.log(`dryRun: ${options.dryRun}`);
 
 		if (options.dryRun) {
+			logStep("dry run enabled, skipping email send");
 			return;
 		}
 		if (!recipients.length) {
 			throw new Error("No valid developer email found. Use --dev-email or DEV_REPORT_EMAIL.");
 		}
 
+		logStep("creating SMTP transporter");
 		const transporter = buildTransporter();
 		const fromAddress =
 			process.env.MAIL_FROM ||
 			`"Maneki Daily Report" <${process.env.SMTP_USER || "support@maneki.cc"}>`;
 		const subject = `【运行日报】${range.label}${options.shopShort ? ` ${options.shopShort}` : ""}`;
+		logStep("sending email", {
+			to: recipients,
+			from: fromAddress,
+			subject,
+		});
 
 		const info = await transporter.sendMail({
 			from: fromAddress,
@@ -428,7 +481,9 @@ const run = async () => {
 
 		console.log(`mail sent: messageId=${info && info.messageId ? info.messageId : ""}`);
 	} finally {
+		logStep("closing database connection");
 		await db.close();
+		logStep("database connection closed");
 	}
 };
 
