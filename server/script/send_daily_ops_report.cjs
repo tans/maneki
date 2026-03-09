@@ -3,7 +3,6 @@
 const fs = require("fs");
 const path = require("path");
 const monk = require("monk");
-const nodemailer = require("nodemailer");
 const {ObjectId} = require("mongodb");
 
 require("dotenv").config({path: path.resolve(__dirname, "../../.env"), quiet: true});
@@ -31,11 +30,6 @@ const usage = () => {
 	console.log("  - Default report date is yesterday (local timezone).");
 	console.log("  - Registrations are counted from qrcode collection by ObjectId timestamp.");
 	console.log("  - Downtime is inferred from monitor_shinki_health JSON logs.");
-};
-
-const toNumber = (value, fallback) => {
-	const n = Number(value);
-	return Number.isFinite(n) ? n : fallback;
 };
 
 const normalizeText = (value) => String(value || "").trim();
@@ -138,29 +132,48 @@ const objectIdFromDate = (date) => {
 	return new ObjectId(seconds + "0000000000000000");
 };
 
-const buildTransporter = () => {
-	const smtpHost = process.env.SMTP_HOST || "smtp.zoho.com";
-	const smtpPort = toNumber(process.env.SMTP_PORT, 465);
-	const smtpSecure =
-		process.env.SMTP_SECURE === undefined
-			? smtpPort === 465
-			: String(process.env.SMTP_SECURE).toLowerCase() === "true";
-	const smtpUser = process.env.SMTP_USER || "support@maneki.cc";
-	const smtpPass = process.env.SMTP_PASS || "";
-
-	if (!smtpPass) {
-		throw new Error("SMTP_PASS is required to send email.");
+const sendWithResend = async ({from, to, subject, text}) => {
+	const apiKey = process.env.RESEND_API_KEY || "re_ERQinZpi_CnHdeayajeTr9stfZ1mJtJe4";
+	if (!apiKey) {
+		throw new Error("RESEND_API_KEY is required to send email.");
 	}
 
-	return nodemailer.createTransport({
-		host: smtpHost,
-		port: smtpPort,
-		secure: smtpSecure,
-		auth: {
-			user: smtpUser,
-			pass: smtpPass,
-		},
+	logStep("resend payload preview", {
+		from,
+		to,
+		subject,
+		text,
 	});
+
+	const response = await fetch("https://api.resend.com/emails", {
+		method: "POST",
+		headers: {
+			"Content-Type": "application/json",
+			Authorization: `Bearer ${apiKey}`,
+		},
+		body: JSON.stringify({
+			from,
+			to,
+			subject,
+			text,
+		}),
+	});
+
+	const raw = await response.text();
+	let payload = null;
+	try {
+		payload = raw ? JSON.parse(raw) : null;
+	} catch (_error) {
+		payload = raw;
+	}
+
+	if (!response.ok) {
+		const detail =
+			payload && typeof payload === "object" ? JSON.stringify(payload) : String(payload || "");
+		throw new Error(`Resend API failed: ${response.status} ${response.statusText}${detail ? ` - ${detail}` : ""}`);
+	}
+
+	return payload;
 };
 
 const parseHealthEvents = ({filePath, start, end, shopShort}) => {
@@ -459,27 +472,29 @@ const run = async () => {
 			throw new Error("No valid developer email found. Use --dev-email or DEV_REPORT_EMAIL.");
 		}
 
-		logStep("creating SMTP transporter");
-		const transporter = buildTransporter();
-		const fromAddress =
-			process.env.MAIL_FROM ||
-			`"Maneki Daily Report" <${process.env.SMTP_USER || "support@maneki.cc"}>`;
+		const fromAddress = process.env.MAIL_FROM || "maneki<noreply@minapp.xin>";
 		const subject = `【运行日报】${range.label}${options.shopShort ? ` ${options.shopShort}` : ""}`;
-		logStep("sending email", {
+		console.log("========== EMAIL CONTENT ==========");
+		console.log(`from: ${fromAddress}`);
+		console.log(`to: ${recipients.join(", ") || "(none)"}`);
+		console.log(`subject: ${subject}`);
+		console.log("");
+		console.log(reportText);
+		console.log("==================================");
+		logStep("sending email via resend", {
 			to: recipients,
 			from: fromAddress,
 			subject,
 		});
 
-		const info = await transporter.sendMail({
+		const info = await sendWithResend({
 			from: fromAddress,
-			to: recipients.join(", "),
+			to: recipients,
 			subject,
 			text: reportText,
-			html: `<pre style="font-family: Menlo, Consolas, monospace; line-height:1.6">${reportText.replace(/[&<>]/g, (ch) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;"}[ch]))}</pre>`,
 		});
 
-		console.log(`mail sent: messageId=${info && info.messageId ? info.messageId : ""}`);
+		console.log(`mail sent: id=${info && info.id ? info.id : ""}`);
 	} finally {
 		logStep("closing database connection");
 		await db.close();
