@@ -304,16 +304,34 @@ router.get("/shop/:shopid/cates", async (ctx) => {
 
 router.post("/shop/:shopid/searchitems", checkLogin, async (ctx) => {
 	let {keyword} = ctx.request.body;
-	const items = await db.ITEM.find({
+	keyword = (keyword || "").trim();
+	if (!keyword) {
+		return ctx.success({items: []});
+	}
+	const keywords = _.uniq(
+		[
+			keyword,
+			utils.toHalfWidth(keyword),
+			utils.toFullWidth(keyword),
+		]
+			.map((i) => (i || "").trim())
+			.filter(Boolean),
+	);
+	const regexps = keywords.map((word) => new RegExp(_.escapeRegExp(word), "i"));
+	const fields = ["name", "jan", "code", "desc"];
+	const query = {
 		shopid: monk.id(ctx.params.shopid),
-		$or: [
-			{name: new RegExp(keyword.toLowerCase())},
-			{name: new RegExp(keyword.toUpperCase())},
-			{name: new RegExp(utils.toFullWidth(keyword))},
-			{name: new RegExp(utils.toHalfWidth(keyword))},
-			{jan: new RegExp(keyword)},
-			{code: new RegExp(keyword)},
-		],
+		deleted: {$ne: true},
+		$or: [],
+	};
+	fields.forEach((field) => {
+		regexps.forEach((regexp) => {
+			query.$or.push({[field]: regexp});
+		});
+	});
+	const items = await db.ITEM.find(query, {
+		sort: {priority: -1, _id: -1},
+		limit: 200,
 	});
 	return ctx.success({items: items});
 });

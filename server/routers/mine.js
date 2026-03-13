@@ -111,14 +111,34 @@ router.get("/photo/manage", checkLogin, async (ctx) => {
 });
 router.get("/analytics", checkLogin, async (ctx) => {
 	const shopId = ctx.state.shop._id;
+	const {startDate, endDate} = ctx.request.query;
 	const todayStart = moment().startOf("day");
 	const weekStart = moment().startOf("isoWeek");
-	const startDate = moment().add(-29, "days").startOf("day");
+	const defaultStart = moment().add(-29, "days").startOf("day");
+	const defaultEnd = moment().endOf("day");
+	const validDatePattern = /^\d{4}-\d{2}-\d{2}$/;
+	let rangeStart =
+		startDate && validDatePattern.test(startDate)
+			? moment(startDate, "YYYY-MM-DD").startOf("day")
+			: defaultStart.clone();
+	let rangeEnd =
+		endDate && validDatePattern.test(endDate)
+			? moment(endDate, "YYYY-MM-DD").endOf("day")
+			: defaultEnd.clone();
+	if (rangeEnd.isBefore(rangeStart)) {
+		const tempStart = rangeStart.clone();
+		rangeStart = rangeEnd.clone().startOf("day");
+		rangeEnd = tempStart.clone().endOf("day");
+	}
+
 	const baseFilter = {
 		shopid: shopId,
 		deleted: {$ne: true},
 		status: {$ne: -1},
-		createTime: {$gte: startDate.toDate()},
+		createTime: {
+			$gte: rangeStart.toDate(),
+			$lte: rangeEnd.toDate(),
+		},
 	};
 
 	const orders = await ctx.db.ORDER.find(baseFilter, {
@@ -127,7 +147,10 @@ router.get("/analytics", checkLogin, async (ctx) => {
 	const visits = await ctx.db.VISIT.find(
 		{
 			shopid: shopId,
-			createTime: {$gte: startDate.toDate()},
+			createTime: {
+				$gte: rangeStart.toDate(),
+				$lte: rangeEnd.toDate(),
+			},
 		},
 		{sort: {createTime: -1}},
 	);
@@ -277,8 +300,13 @@ router.get("/analytics", checkLogin, async (ctx) => {
 
 	const trends = [];
 	const visitorTrends = [];
-	for (let i = 29; i >= 0; i--) {
-		const day = moment().add(-i, "days").startOf("day");
+	const trendDays = Math.max(
+		rangeEnd.clone().startOf("day").diff(rangeStart.clone().startOf("day"), "days") +
+			1,
+		1,
+	);
+	for (let i = 0; i < trendDays; i++) {
+		const day = rangeStart.clone().add(i, "days").startOf("day");
 		const key = day.format("YYYY-MM-DD");
 		trends.push({
 			label: day.format("MM/DD"),
@@ -309,10 +337,17 @@ router.get("/analytics", checkLogin, async (ctx) => {
 		hourlyRevenue,
 		topItems,
 		topCustomers,
+		range: {
+			startDate: rangeStart.format("YYYY-MM-DD"),
+			endDate: rangeEnd.format("YYYY-MM-DD"),
+			days: trendDays,
+		},
 	};
 	await ctx.render("mine/analytics", {
 		layout: "mine_layout",
 		analytics,
+		startDate: rangeStart.format("YYYY-MM-DD"),
+		endDate: rangeEnd.format("YYYY-MM-DD"),
 	});
 });
 router.get("/orders", checkLogin, async (ctx) => {

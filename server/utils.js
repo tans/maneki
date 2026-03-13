@@ -1,7 +1,7 @@
 const crypto = require("crypto");
 // const monk=require("monk");
 const SALT = "daapsin";
-const nodemailer = require("nodemailer");
+const axios = require("axios");
 
 const normalizeRecipientField = (value) => {
 	if (!value) {
@@ -26,6 +26,16 @@ const normalizeRecipientField = (value) => {
 		});
 
 	return recipients.join(", ");
+};
+
+const splitRecipients = (value) => {
+	if (!value) {
+		return [];
+	}
+	return value
+		.split(",")
+		.map((i) => i.trim())
+		.filter(Boolean);
 };
 
 module.exports = {
@@ -72,37 +82,46 @@ module.exports = {
 			console.warn("sendMail skipped: no valid recipients");
 			return;
 		}
-		// {
-		//     from: '"noreply" <noreply@caidan2.com>', // sender address
-		//     to: "369600584@qq.com", // list of receivers
-		//     subject: "Hello ✔", // Subject line
-		//     text: "Hello world?", // plain text body
-		//     html: "<b>Hello world?</b>", // html body
-		//   }
-
-		// Generate test SMTP service account from ethereal.email
-		// Only needed if you don't have a real mail account for testing
-		// let testAccount = await nodemailer.createTestAccount();
-
-		// create reusable transporter object using the default SMTP transport
-
 		try {
-			let transporter = nodemailer.createTransport({
-				host: "smtp.zoho.com",
-				port: 465,
-				secure: true, // true for 465, false for other ports
-				auth: {
-					user: "support@maneki.cc", // generated ethereal user
-					pass: "m59P9MB92fZW", // generated ethereal password
+			const apiKey = (process.env.RESEND_API_KEY || "").trim();
+			if (!apiKey) {
+				console.error("sendMail failed: RESEND_API_KEY is not configured");
+				return null;
+			}
+			const payload = {
+				from:
+					options.from ||
+					process.env.RESEND_FROM ||
+					"Maneki <support@maneki.cc>",
+				to: splitRecipients(options.to),
+				cc: splitRecipients(options.cc),
+				bcc: splitRecipients(options.bcc),
+				subject: options.subject || "(no subject)",
+				text: options.text || "",
+				html: options.html || "",
+			};
+			if (options.replyTo) {
+				payload.reply_to = options.replyTo;
+			}
+			const response = await axios({
+				url: "https://api.resend.com/emails",
+				method: "POST",
+				headers: {
+					Authorization: `Bearer ${apiKey}`,
+					"Content-Type": "application/json",
 				},
+				data: payload,
+				validateStatus: () => true,
+				timeout: 15000,
 			});
-
-			// send mail with defined transport object
-			let info = await transporter.sendMail(options);
-
-			return nodemailer.getTestMessageUrl(info);
+			if (response.status < 200 || response.status >= 300) {
+				console.error("sendMail failed:", response.status, response.data);
+				return null;
+			}
+			return response.data;
 		} catch (error) {
 			console.error(error);
+			return null;
 		}
 	},
 };

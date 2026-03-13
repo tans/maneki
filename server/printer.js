@@ -156,9 +156,10 @@ module.exports = {
 		tmpl2 += `${order.message} \n`;
 
 		const printers = await db.PRINTER.find({shopid: shop._id});
+		const qrRole = qrcode ? qrcode.role : null;
 		await printers.map(async (printer) => {
 			if (printer.roles) {
-				if (printer.roles == qrcode.role) {
+				if (printer.roles == qrRole) {
 					await module.exports.print(printer, tmpl);
 				}
 			} else {
@@ -171,11 +172,17 @@ module.exports = {
 		}
 
 		let maildesc = shop.maildesc || "";
+		const customerName =
+			(qrcode && qrcode.name) ||
+			(order.to && order.to.name) ||
+			(order.from && order.from.name) ||
+			"お客様";
+		const customerEmail = (qrcode && qrcode.email) || "";
 		if (qrcode && qrcode.email) {
 			await utils.sendMail({
 				from: shop.name + "<support@maneki.cc>", // sender address
-				to: qrcode.name + "<" + qrcode.email + ">", // list of receivers
-				subject: "注文詳細 " + qrcode.name + "様", // Subject line
+				to: customerName + "<" + customerEmail + ">", // list of receivers
+				subject: "注文詳細 " + customerName + "様", // Subject line
 				text:
 					maildesc +
 					tmpl2
@@ -197,9 +204,9 @@ module.exports = {
 		}
 		if (shop.mail) {
 			await utils.sendMail({
-				from: qrcode.name + "<support@maneki.cc>", // sender address
+				from: shop.name + "<support@maneki.cc>", // sender address
 				to: shop.mail, // list of receivers
-				subject: "注文詳細 " + qrcode.name + "様", // Subject line
+				subject: "注文詳細 " + customerName + "様", // Subject line
 				text:
 					maildesc +
 					tmpl2

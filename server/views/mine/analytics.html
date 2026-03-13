@@ -11,11 +11,30 @@
 			</div>
 			<div class="text-2xl font-bold">経営データ概要</div>
 			<div class="text-xs text-gray-500">
-				直近30日 · 更新 {{now}}
+				{{analytics.range.startDate}} 〜 {{analytics.range.endDate}} · 更新 {{now}}
 			</div>
 		</div>
 		<div class="badge badge-outline badge-primary">リアルタイム</div>
 	</div>
+	<form class="card border bg-base-100" method="get" action="[%=config.homeUrl%]mine/analytics">
+		<div class="card-body p-4 md:p-3">
+			<div class="flex flex-wrap items-end gap-2">
+				<div>
+					<div class="text-xs text-gray-500 mb-1">開始日</div>
+					<input class="input input-bordered input-sm" type="date" name="startDate" v-model="startDate" />
+				</div>
+				<div>
+					<div class="text-xs text-gray-500 mb-1">終了日</div>
+					<input class="input input-bordered input-sm" type="date" name="endDate" v-model="endDate" />
+				</div>
+				<button class="btn btn-primary btn-sm" type="submit">適用</button>
+				<a class="btn btn-ghost btn-sm" href="[%=config.homeUrl%]mine/analytics">直近30日</a>
+				<div class="text-xs text-gray-500">
+					{{analytics.range.days}} 日間
+				</div>
+			</div>
+		</div>
+	</form>
 
 	<div class="grid grid-cols-2 gap-3 md:grid-cols-4">
 		<div class="card card-compact bg-gradient-to-br from-primary/10 via-primary/5 to-white border border-primary/20">
@@ -80,7 +99,7 @@
 						<div class="text-sm font-bold">売上推移</div>
 						<div class="text-xs text-gray-500">売上 & 注文 · 日</div>
 					</div>
-					<div class="badge badge-sm">30日</div>
+					<div class="badge badge-sm">{{analytics.range.days}}日</div>
 				</div>
 				<div class="h-56">
 					<canvas id="trendChart" class="w-full h-full"></canvas>
@@ -117,7 +136,7 @@
 						<div class="text-sm font-bold">来訪トレンド</div>
 						<div class="text-xs text-gray-500">来訪者数（UV）・訪問回数（PV）</div>
 					</div>
-					<div class="badge badge-sm">30日</div>
+					<div class="badge badge-sm">{{analytics.range.days}}日</div>
 				</div>
 				<div class="h-56">
 					<canvas id="visitorChart" class="w-full h-full"></canvas>
@@ -200,7 +219,7 @@
 			<div class="text-sm font-bold mb-3">運営詳細</div>
 			<div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
 				<div class="p-3 rounded-lg bg-base-200">
-					<div class="text-gray-500 mb-1">30日間の総売上</div>
+					<div class="text-gray-500 mb-1">{{analytics.range.days}}日間の総売上</div>
 					<div class="text-lg font-bold">
 						¥{{currency(analytics.summary.totalRevenue)}}
 					</div>
@@ -235,6 +254,8 @@
 		data: function () {
 			return {
 				analytics: [%& JSON.stringify(analytics) %],
+				startDate: "[%=startDate%]",
+				endDate: "[%=endDate%]",
 				now: dayjs().format("MM/DD HH:mm"),
 				trendChart: null,
 				hourlyChart: null,
