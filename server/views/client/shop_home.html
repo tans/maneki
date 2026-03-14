@@ -4,7 +4,7 @@
 		class="p-2 block"
 		v-for="banner in shop.banners"
 		v-if="shop.banners && banner && banner.position==1">
-		<img v-bind:src="banner.photo" style="width: 100%" />
+		<img v-bind:src="banner.photo" class="w-full rounded-lg mt-2" />
 	</a>
 
 	<div
@@ -118,5 +118,5 @@
 	class="p1 block"
 	v-for="banner in shop.banners"
 	v-if="shop.banners && banner && banner.position==2">
-	<img v-bind:src="banner.photo" style="width: 100%" />
+	<img v-bind:src="banner.photo" class="w-full rounded-lg mt-2" />
 </a>
