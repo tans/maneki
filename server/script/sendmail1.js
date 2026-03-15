@@ -11,7 +11,7 @@ async function main() {
 
 	try {
 		let info = await utils.sendMail({
-			from: '"maneki" <support@maneki.cc>', // sender address
+			from: '"maneki" <maneki@minapp.xin>', // sender address
 			to: "369600584@qq.com", // list of receivers
 			subject: "MANEKIシステムアップデート", // Subject line
 			text: plain, // plain text body
@@ -31,7 +31,7 @@ async function main() {
 		console.log(mail);
 		try {
 			let info = await utils.sendMail({
-				from: '"maneki" <support@maneki.cc>', // sender address
+				from: '"maneki" <maneki@minapp.xin>', // sender address
 				to: mail, // list of receivers
 				subject: "MANEKIシステムアップデート", // Subject line
 				text: plain, // plain text body

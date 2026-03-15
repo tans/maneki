@@ -180,7 +180,7 @@ module.exports = {
 		const customerEmail = (qrcode && qrcode.email) || "";
 		if (qrcode && qrcode.email) {
 			await utils.sendMail({
-				from: shop.name + "<support@maneki.cc>", // sender address
+				from: shop.name + "<maneki@minapp.xin>", // sender address
 				to: customerName + "<" + customerEmail + ">", // list of receivers
 				subject: "注文詳細 " + customerName + "様", // Subject line
 				text:
@@ -204,7 +204,7 @@ module.exports = {
 		}
 		if (shop.mail) {
 			await utils.sendMail({
-				from: shop.name + "<support@maneki.cc>", // sender address
+				from: shop.name + "<maneki@minapp.xin>", // sender address
 				to: shop.mail, // list of receivers
 				subject: "注文詳細 " + customerName + "様", // Subject line
 				text:

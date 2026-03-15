@@ -4,7 +4,7 @@ const utils = require("./utils");
 // async..await is not allowed in global scope, must use a wrapper
 async function main() {
   const info = await utils.sendMail({
-    from: '"maneki" <support@maneki.cc>', // sender address
+    from: '"maneki" <maneki@minapp.xin>', // sender address
     to: "369600584@qq.com", // list of receivers
     subject: "Hello ✔", // Subject line
     text: "Hello world?", // plain text body

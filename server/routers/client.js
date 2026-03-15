@@ -104,7 +104,7 @@ router.post("/short/signup", async (ctx) => {
 		console.log(shop);
 		if (shop.mail) {
 			await utils.sendMail({
-				from: shop.name + "<support@maneki.cc>",
+				from: shop.name + "<maneki@minapp.xin>",
 				to: shop.mail,
 				subject: "新規得意先名様登録 " + name + "様",
 				text: `email: ${email}\nname: ${name}\ncode: ${code}\npostcode: ${postcode}\naddress: ${address}\ntel: ${tel}\nfax: ${fax}`,

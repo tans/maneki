@@ -92,7 +92,7 @@ module.exports = {
 				from:
 					options.from ||
 					process.env.RESEND_FROM ||
-					"Maneki <support@maneki.cc>",
+					"Maneki <maneki@minapp.xin>",
 				to: splitRecipients(options.to),
 				cc: splitRecipients(options.cc),
 				bcc: splitRecipients(options.bcc),

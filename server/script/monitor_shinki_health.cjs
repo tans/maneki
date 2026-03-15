@@ -543,7 +543,7 @@ const runOnce = async (options) => {
 		}
 
 		const fromAddress =
-			process.env.MAIL_FROM || process.env.RESEND_FROM || "Maneki Monitor <support@maneki.cc>";
+			process.env.MAIL_FROM || process.env.RESEND_FROM || "Maneki Monitor <maneki@minapp.xin>";
 		const subject = `【告警】${shopName} (${options.shopShort}) 访问异常`;
 		const text = `检测时间: ${toLocalTime(now)}
 检测地址: ${options.url}
