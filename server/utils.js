@@ -2,7 +2,6 @@ const crypto = require("crypto");
 // const monk=require("monk");
 const SALT = "daapsin";
 const axios = require("axios");
-const nodemailer = require("nodemailer");
 
 const normalizeRecipientField = (value) => {
 	if (!value) {
@@ -37,23 +36,6 @@ const splitRecipients = (value) => {
 		.split(",")
 		.map((i) => i.trim())
 		.filter(Boolean);
-};
-
-const buildSmtpTransport = () => {
-	const port = Number(process.env.SMTP_PORT || 465);
-	const secure =
-		process.env.SMTP_SECURE === undefined
-			? port === 465
-			: String(process.env.SMTP_SECURE).toLowerCase() === "true";
-	return nodemailer.createTransport({
-		host: process.env.SMTP_HOST || "smtp.zoho.com",
-		port,
-		secure,
-		auth: {
-			user: process.env.SMTP_USER || "support@maneki.cc",
-			pass: process.env.SMTP_PASS || "m59P9MB92fZW",
-		},
-	});
 };
 
 module.exports = {
@@ -102,44 +84,41 @@ module.exports = {
 		}
 		try {
 			const apiKey = (process.env.RESEND_API_KEY || "").trim();
-			if (apiKey) {
-				const payload = {
-					from:
-						options.from ||
-						process.env.RESEND_FROM ||
-						"Maneki <support@maneki.cc>",
-					to: splitRecipients(options.to),
-					cc: splitRecipients(options.cc),
-					bcc: splitRecipients(options.bcc),
-					subject: options.subject || "(no subject)",
-					text: options.text || "",
-					html: options.html || "",
-				};
-				if (options.replyTo) {
-					payload.reply_to = options.replyTo;
-				}
-				const response = await axios({
-					url: "https://api.resend.com/emails",
-					method: "POST",
-					headers: {
-						Authorization: `Bearer ${apiKey}`,
-						"Content-Type": "application/json",
-					},
-					data: payload,
-					validateStatus: () => true,
-					timeout: 15000,
-				});
-				if (response.status < 200 || response.status >= 300) {
-					console.error("sendMail failed:", response.status, response.data);
-					return null;
-				}
-				return response.data;
+			if (!apiKey) {
+				console.error("sendMail failed: RESEND_API_KEY is not configured");
+				return null;
 			}
-			console.warn(
-				"sendMail fallback: RESEND_API_KEY not configured, using SMTP transport",
-			);
-			const transporter = buildSmtpTransport();
-			return await transporter.sendMail(options);
+			const payload = {
+				from:
+					options.from ||
+					process.env.RESEND_FROM ||
+					"Maneki <support@maneki.cc>",
+				to: splitRecipients(options.to),
+				cc: splitRecipients(options.cc),
+				bcc: splitRecipients(options.bcc),
+				subject: options.subject || "(no subject)",
+				text: options.text || "",
+				html: options.html || "",
+			};
+			if (options.replyTo) {
+				payload.reply_to = options.replyTo;
+			}
+			const response = await axios({
+				url: "https://api.resend.com/emails",
+				method: "POST",
+				headers: {
+					Authorization: `Bearer ${apiKey}`,
+					"Content-Type": "application/json",
+				},
+				data: payload,
+				validateStatus: () => true,
+				timeout: 15000,
+			});
+			if (response.status < 200 || response.status >= 300) {
+				console.error("sendMail failed:", response.status, response.data);
+				return null;
+			}
+			return response.data;
 		} catch (error) {
 			console.error(error);
 			return null;

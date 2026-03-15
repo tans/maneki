@@ -4,7 +4,7 @@ const fs = require("fs");
 const path = require("path");
 const monk = require("monk");
 const axios = require("axios");
-const nodemailer = require("nodemailer");
+const utils = require("../utils.js");
 
 require("dotenv").config({path: path.resolve(__dirname, "../../.env"), quiet: true});
 require("dotenv").config({path: path.resolve(__dirname, "../.env"), quiet: true});
@@ -224,34 +224,6 @@ const writeState = (stateFile, state, checkId) => {
 			error: error.message,
 		});
 	}
-};
-
-const buildTransporter = () => {
-	const smtpHost = process.env.SMTP_HOST || "smtp.zoho.com";
-	const smtpPort = Number(process.env.SMTP_PORT || 465);
-	const smtpSecure =
-		process.env.SMTP_SECURE === undefined
-			? smtpPort === 465
-			: String(process.env.SMTP_SECURE).toLowerCase() === "true";
-	const smtpUser = process.env.SMTP_USER || "support@maneki.cc";
-	const smtpPass = process.env.SMTP_PASS || "m59P9MB92fZW";
-
-	logLine("INFO", "smtp.config", {
-		host: smtpHost,
-		port: smtpPort,
-		secure: smtpSecure,
-		user: smtpUser,
-	});
-
-	return nodemailer.createTransport({
-		host: smtpHost,
-		port: smtpPort,
-		secure: smtpSecure,
-		auth: {
-			user: smtpUser,
-			pass: smtpPass,
-		},
-	});
 };
 
 const checkUrlHealth = async ({url, timeoutMs, checkId}) => {
@@ -570,10 +542,8 @@ const runOnce = async (options) => {
 			return;
 		}
 
-		const transporter = buildTransporter();
 		const fromAddress =
-			process.env.MAIL_FROM ||
-			`"Maneki Monitor" <${process.env.SMTP_USER || "support@maneki.cc"}>`;
+			process.env.MAIL_FROM || process.env.RESEND_FROM || "Maneki Monitor <support@maneki.cc>";
 		const subject = `【告警】${shopName} (${options.shopShort}) 访问异常`;
 		const text = `检测时间: ${toLocalTime(now)}
 检测地址: ${options.url}
@@ -587,25 +557,26 @@ HTTP状态: ${result.status}
 		logLine("INFO", "alert.sending", {
 			checkId,
 			from: fromAddress,
+			via: "resend",
 			subject,
 			recipientCount: recipients.length,
 			recipients,
 		});
 
-		const info = await transporter.sendMail({
+		const info = await utils.sendMail({
 			from: fromAddress,
 			to: recipients.join(", "),
 			subject,
 			text,
 			html: text.replace(/\n/g, "<br>"),
 		});
+		if (!info) {
+			throw new Error("Resend send failed");
+		}
 
 		logLine("INFO", "alert.sent", {
 			checkId,
-			messageId: info && info.messageId,
-			accepted: info && info.accepted,
-			rejected: info && info.rejected,
-			response: info && info.response,
+			resend: info,
 		});
 
 		writeState(
