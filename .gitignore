@@ -8,3 +8,4 @@ server/config.js
 tmp
 .DS_Store
 .env
+.worktrees/
