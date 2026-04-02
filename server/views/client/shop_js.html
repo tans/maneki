@@ -1,5 +1,6 @@
 <script type="module">
 	import KenAll from "https://unpkg.com/ken-all@0.4.0/esm/index.js";
+	import { normalizeItemQuantity } from "[%=config.homeUrl%]js/item_quantity.js";
 	window.KenAll = KenAll;
 	let getItemName = function (item) {
 		let name = item.name;
@@ -381,7 +382,6 @@
 				document.body.style.overflow = 'hidden;'
 				this.selected = true;
 				this.selectedItem = item;
-				this.selectedItem.cnt = 1;
 				if (this.selectedItem.colors && this.selectedItem.colors[0]) {
 					this.selectedItem.colors[0].selected = true;
 					this.selectedItem.color = this.selectedItem.colors[0];
@@ -393,6 +393,8 @@
 					this.selectedItem.batch = this.selectedItem.batchs[0]
 					this.selectBatch(this.selectedItem.batchs[0], 0)
 				}
+
+				this.normalizeSelectedItemQuantity(1)
 			},
 			selectColor: function (color, index) {
 				this.selectedItem.color = color;
@@ -406,6 +408,7 @@
 				}
 				this.$set(this.selectedItem.colors[index], 'selected', true)
 				color.selected = true;
+				this.normalizeSelectedItemQuantity(this.selectedItem.cnt)
 				this.$forceUpdate()
 			},
 
@@ -422,7 +425,35 @@
 
 				this.$set(this.selectedItem.batchs[index], 'selected', true)
 				batch.selected = true;
+				this.normalizeSelectedItemQuantity(this.selectedItem.cnt)
 				this.$forceUpdate()
+			},
+			getSelectedItemQuantityMax: function () {
+				if (this.shop.stockStatus != 1) {
+					return null
+				}
+				let max = parseInt(this.selectedItem.stock, 10)
+				if (!Number.isFinite(max) || max < 1) {
+					return null
+				}
+				return max
+			},
+			normalizeSelectedItemQuantity: function (value) {
+				let quantity = normalizeItemQuantity(value, {
+					max: this.getSelectedItemQuantityMax()
+				})
+				this.$set(this.selectedItem, 'cnt', quantity)
+				return quantity
+			},
+			increaseSelectedItemQuantity: function () {
+				this.normalizeSelectedItemQuantity((parseInt(this.selectedItem.cnt, 10) || 1) + 1)
+			},
+			decreaseSelectedItemQuantity: function () {
+				this.normalizeSelectedItemQuantity((parseInt(this.selectedItem.cnt, 10) || 1) - 1)
+			},
+			changeSelectedItemQuantity: function (e) {
+				let value = e && e.target ? e.target.value : this.selectedItem.cnt
+				this.normalizeSelectedItemQuantity(value)
 			},
 			hideItem: function () {
 				this.selected = false;
@@ -432,7 +463,7 @@
 
 			confirmItem: function () {
 				let item = this.selectedItem;
-				let cnt = parseInt(this.selectedItem.cnt, 10) || 1;
+				let cnt = this.normalizeSelectedItemQuantity(this.selectedItem.cnt);
 
 				this.cart.items.push({
 					_id: item._id,

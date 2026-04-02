@@ -106,9 +106,30 @@
 			<div class="p-2 space-y-2">
 				<div class="font-bold text-primary">カートに入れる🛒</div>
 				<div
-					class="mx-auto flex w-full items-center gap-2"
+					class="mx-auto flex w-full items-center gap-3"
 					v-if="shop.stockStatus<1 || selectedItem.stock>0">
-					<div class="text-sm text-gray-500">数量: {{selectedItem.cnt || 1}}</div>
+					<div class="flex items-center gap-2">
+						<div class="text-sm text-gray-500">数量</div>
+						<button
+							type="button"
+							class="btn btn-outline btn-sm"
+							@click="decreaseSelectedItemQuantity">
+							-
+						</button>
+						<input
+							type="number"
+							min="1"
+							:max="getSelectedItemQuantityMax() || undefined"
+							class="input input-bordered input-sm w-20 text-center"
+							v-model="selectedItem.cnt"
+							@input="changeSelectedItemQuantity" />
+						<button
+							type="button"
+							class="btn btn-outline btn-sm"
+							@click="increaseSelectedItemQuantity">
+							+
+						</button>
+					</div>
 					<button class="btn bg-color border-color text-white" @click="confirmItem()">
 						カートに追加
 					</button>
