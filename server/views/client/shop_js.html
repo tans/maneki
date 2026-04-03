@@ -1,6 +1,9 @@
 <script type="module">
 	import KenAll from "https://unpkg.com/ken-all@0.4.0/esm/index.js";
-	import { normalizeItemQuantity } from "[%=config.homeUrl%]js/item_quantity.js";
+	import {
+		isVariantSelectable,
+		normalizeItemQuantity,
+	} from "[%=config.homeUrl%]js/item_quantity.js";
 	window.KenAll = KenAll;
 	let getItemName = function (item) {
 		let name = item.name;
@@ -382,30 +385,70 @@
 				document.body.style.overflow = 'hidden;'
 				this.selected = true;
 				this.selectedItem = item;
-				if (this.selectedItem.colors && this.selectedItem.colors[0]) {
-					this.selectedItem.colors[0].selected = true;
-					this.selectedItem.color = this.selectedItem.colors[0];
-					this.selectColor(this.selectedItem.colors[0], 0)
+				this.selectedItem.color = null;
+				this.selectedItem.batch = null;
+				this.selectedItem.batchstock = null;
+
+				if (this.selectedItem.colors && this.selectedItem.colors.length > 0) {
+					let colorIndex = this.findFirstSelectableVariantIndex(
+						this.selectedItem.colors,
+						this.isColorSelectable
+					)
+					this.clearVariantSelection(this.selectedItem.colors)
+					if (colorIndex >= 0) {
+						this.selectColor(this.selectedItem.colors[colorIndex], colorIndex)
+					} else {
+						this.selectedItem.stock = 0;
+					}
 				}
 
-				if (this.selectedItem.batchs && this.selectedItem.batchs[0]) {
-					this.selectedItem.batchs[0].selected = true
-					this.selectedItem.batch = this.selectedItem.batchs[0]
-					this.selectBatch(this.selectedItem.batchs[0], 0)
+				if (this.selectedItem.batchs && this.selectedItem.batchs.length > 0) {
+					let batchIndex = this.findFirstSelectableVariantIndex(
+						this.selectedItem.batchs,
+						this.isBatchSelectable
+					)
+					this.clearVariantSelection(this.selectedItem.batchs)
+					if (batchIndex >= 0) {
+						this.selectBatch(this.selectedItem.batchs[batchIndex], batchIndex)
+					}
 				}
 
 				this.normalizeSelectedItemQuantity(1)
 			},
+			isColorSelectable: function (color) {
+				return isVariantSelectable(color, "stock")
+			},
+			isBatchSelectable: function (batch) {
+				return isVariantSelectable(batch, "number")
+			},
+			findFirstSelectableVariantIndex: function (variants, checker) {
+				if (!variants || variants.length === 0) {
+					return -1
+				}
+				for (let i = 0; i < variants.length; i++) {
+					if (checker(variants[i])) {
+						return i
+					}
+				}
+				return -1
+			},
+			clearVariantSelection: function (variants) {
+				if (!variants) {
+					return
+				}
+				for (let i = 0; i < variants.length; i++) {
+					this.$set(variants[i], 'selected', false)
+				}
+			},
 			selectColor: function (color, index) {
+				if (!this.isColorSelectable(color)) {
+					return
+				}
 				this.selectedItem.color = color;
 				this.selectedItem.jan = color.jan;
 				this.selectedItem.code = color.code;
 				this.selectedItem.stock = color.stock;
-				for (let i = 0; i < this.selectedItem.colors.length; i++) {
-					if (i != index) {
-						this.selectedItem.colors[i].selected = false
-					}
-				}
+				this.clearVariantSelection(this.selectedItem.colors)
 				this.$set(this.selectedItem.colors[index], 'selected', true)
 				color.selected = true;
 				this.normalizeSelectedItemQuantity(this.selectedItem.cnt)
@@ -413,16 +456,14 @@
 			},
 
 			selectBatch: function (batch, index) {
+				if (!this.isBatchSelectable(batch)) {
+					return
+				}
 				this.selectedItem.batch = batch;
 				this.selectedItem.price = batch.price;
 				this.selectedItem.batchstock = batch.number;
 
-				for (let i = 0; i < this.selectedItem.batchs.length; i++) {
-					if (i != index) {
-						this.selectedItem.batchs[i].selected = false
-					}
-				}
-
+				this.clearVariantSelection(this.selectedItem.batchs)
 				this.$set(this.selectedItem.batchs[index], 'selected', true)
 				batch.selected = true;
 				this.normalizeSelectedItemQuantity(this.selectedItem.cnt)

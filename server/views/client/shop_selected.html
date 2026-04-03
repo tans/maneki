@@ -76,9 +76,13 @@
 						<button
 							v-key="color.name"
 							v-for="color, i in selectedItem.colors"
+							:disabled="!isColorSelectable(color)"
 							@click="selectColor(color, i)"
 							class="btn btn-sm"
-							v-bind:class="color.selected ? 'btn-primary' : 'btn-outline'">
+							v-bind:class="[
+								color.selected ? 'btn-primary' : 'btn-outline',
+								!isColorSelectable(color) ? 'opacity-40 cursor-not-allowed' : ''
+							]">
 							{{color.name}}
 						</button>
 					</div>
@@ -94,9 +98,13 @@
 						<button
 							v-key="batch.name"
 							v-for="batch, i in selectedItem.batchs"
+							:disabled="!isBatchSelectable(batch)"
 							@click="selectBatch(batch, i)"
 							class="btn btn-sm"
-							v-bind:class="batch.selected ? 'btn-primary' : 'btn-outline'">
+							v-bind:class="[
+								batch.selected ? 'btn-primary' : 'btn-outline',
+								!isBatchSelectable(batch) ? 'opacity-40 cursor-not-allowed' : ''
+							]">
 							{{batch.name}}
 						</button>
 					</div>
