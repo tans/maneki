@@ -13,10 +13,10 @@
 			class="overflow-auto mx-auto"
 			v-bind:style="{maxHeight:modalHeight+'px',maxWidth: '720px'}">
 			<div class="flex items-start p-2">
-				<div class="mr-4 main-photo" v-if="selectedItem.photo">
-					<a v-bind:href="selectedItem.photo |cdn">
+				<div class="mr-4 main-photo" v-if="itemDisplayPhoto(selectedItem)">
+					<a v-bind:href="itemDisplayPhoto(selectedItem) |cdn">
 						<img
-							v-bind:src="selectedItem.photo | thumbnail"
+							v-bind:src="thumbnail(itemDisplayPhoto(selectedItem))"
 							class="w-24 h-24 object-cover rounded" />
 					</a>
 				</div>
@@ -32,11 +32,11 @@
 				</div>
 			</div>
 
-			<div class="p-2" v-if="selectedItem.photos">
+			<div class="p-2" v-if="selectedItemGalleryPhotos().length>0">
 				<div class="mb-2">商品画像:</div>
 				<div class="gallery flex gap-2">
 					<a
-						v-for="photo in selectedItem.photos"
+						v-for="photo in selectedItemGalleryPhotos()"
 						v-bind:href="photo|cdn">
 						<img
 							v-bind:src="photo|thumbnail"

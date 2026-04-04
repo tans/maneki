@@ -153,6 +153,51 @@
 				}
 				return url;
 			},
+			hasVariantOptions: function (item) {
+				if (!item) {
+					return false;
+				}
+				return !!(
+					(item.colors && item.colors.length > 0) ||
+					(item.batchs && item.batchs.length > 0)
+				);
+			},
+			getSingleSpecItemStock: function (item) {
+				if (!item || item.stock === null || item.stock === undefined) {
+					return null;
+				}
+				let normalized = String(item.stock).trim();
+				if (!normalized) {
+					return null;
+				}
+				let stock = Number(normalized);
+				if (!Number.isFinite(stock)) {
+					return null;
+				}
+				return stock;
+			},
+			isSingleSpecSoldOut: function (item) {
+				return (
+					this.shop.stockStatus == 1 &&
+					!this.hasVariantOptions(item) &&
+					this.getSingleSpecItemStock(item) === 0
+				);
+			},
+			itemDisplayPhoto: function (item) {
+				if (this.isSingleSpecSoldOut(item)) {
+					return '[%=config.homeUrl%]soldout.jpg';
+				}
+				return item && item.photo ? item.photo : '';
+			},
+			selectedItemGalleryPhotos: function () {
+				if (this.isSingleSpecSoldOut(this.selectedItem)) {
+					return ['[%=config.homeUrl%]soldout.jpg'];
+				}
+				if (!this.selectedItem || !this.selectedItem.photos) {
+					return [];
+				}
+				return this.selectedItem.photos;
+			},
 			deleteReview: function (review) {
 				var self = this;
 				if (!review || !review.id) {
