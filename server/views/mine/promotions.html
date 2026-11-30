@@ -1,35 +1,184 @@
-<div id="app" v-cloak class="container mx-auto p-4 max-w-2xl">
-	<a class="btn btn-sm mb-4" href="items">アイテム管理に戻る</a>
-	<h1 class="text-lg font-bold mb-4">セール</h1>
-	<form class="space-y-2" @submit.prevent="save">
-		<label class="form-control">
-			<span class="label-text">セール名</span>
-			<input class="input input-bordered" v-model="form.name" required maxlength="80" />
-		</label>
-		<label class="form-control">
-			<span class="label-text">販売価格の割合（80%なら2割引）</span>
-			<input class="input input-bordered" type="number" v-model.number="form.rate" required min="1" max="99" />
-		</label>
-		<label class="form-control">
-			<span class="label-text">開始日時（日本時間）</span>
-			<input class="input input-bordered" type="datetime-local" v-model="form.startsAt" required />
-		</label>
-		<label class="form-control">
-			<span class="label-text">終了日時（日本時間）</span>
-			<input class="input input-bordered" type="datetime-local" v-model="form.endsAt" required />
-		</label>
-		<button class="btn btn-primary" type="submit" :disabled="busy">{{form._id ? '保存' : '作成'}}</button>
-		<button v-if="form._id" class="btn" type="button" :disabled="busy" @click="reset">キャンセル</button>
+<div id="app" v-cloak class="promotions-page" lang="ja">
+	<header class="promotions-header">
+		<a class="btn btn-ghost btn-sm" href="items"><span aria-hidden="true">←</span> アイテム管理に戻る</a>
+		<h1 class="promotions-title">セール管理</h1>
+	</header>
+	<form class="promotions-form border border-base-300 rounded-box bg-base-200" aria-labelledby="promotion-form-title"
+		@submit.prevent="save">
+		<h2 id="promotion-form-title" class="promotions-heading">{{form._id ? 'セールを編集' : 'セールを作成'}}</h2>
+		<div class="promotions-fields">
+			<label class="promotions-field">
+				<span>セール名</span>
+				<input class="input" v-model="form.name" required maxlength="80" />
+			</label>
+			<div class="promotions-field">
+				<label for="promotion-rate">販売価格の割合（%）</label>
+				<input id="promotion-rate" class="input" type="number" v-model.number="form.rate" required min="1" max="99"
+					aria-describedby="promotion-rate-hint" />
+				<small id="promotion-rate-hint">例：80%なら2割引</small>
+			</div>
+			<label class="promotions-field">
+				<span>開始日時（日本時間）</span>
+				<input class="input" type="datetime-local" v-model="form.startsAt" required />
+			</label>
+			<label class="promotions-field">
+				<span>終了日時（日本時間）</span>
+				<input class="input" type="datetime-local" v-model="form.endsAt" required />
+			</label>
+		</div>
+		<div class="promotions-actions promotions-form-actions">
+			<button class="btn btn-primary" type="submit" :disabled="busy">{{form._id ? '保存' : '作成'}}</button>
+			<button v-if="form._id" class="btn btn-ghost" type="button" :disabled="busy" @click="reset">キャンセル</button>
+		</div>
 	</form>
-	<div v-for="promotion in promotions" :key="promotion._id" class="border-b py-4 space-y-2">
-		<div class="font-bold">{{promotion.name}} ・ {{promotion.rate}}%</div>
-		<div>{{formatTime(promotion.startsAt)}} 〜 {{formatTime(promotion.endsAt)}}（日本時間）</div>
-		<div>{{status(promotion)}} ・ 対象商品 {{promotion.itemCount}}件</div>
-		<button class="btn btn-sm" :disabled="busy" @click="edit(promotion)">編集</button>
-		<button v-if="!promotion.disabled && Date.parse(promotion.endsAt) > Date.now()"
-			class="btn btn-sm btn-outline" :disabled="busy" @click="stop(promotion)">停止</button>
-	</div>
+	<section v-if="promotions" class="promotions-list" aria-labelledby="promotion-list-title">
+		<h2 id="promotion-list-title" class="promotions-heading">セール一覧</h2>
+		<p v-if="!promotions.length" class="promotions-empty border border-base-300 rounded-box">セールはまだありません。</p>
+		<ul v-else class="promotions-results">
+			<li v-for="promotion in promotions" :key="promotion._id" class="promotions-row border border-base-300 rounded-box">
+				<div class="promotions-summary">
+					<h3>{{promotion.name}}</h3>
+					<p>{{status(promotion)}} ・ 販売価格 {{promotion.rate}}% ・ 対象商品 {{promotion.itemCount}}件</p>
+					<p class="promotions-period">
+						<span>{{formatTime(promotion.startsAt)}}</span>
+						<span>〜</span>
+						<span>{{formatTime(promotion.endsAt)}}（日本時間）</span>
+					</p>
+				</div>
+				<div class="promotions-actions">
+					<button class="btn btn-sm" :disabled="busy" @click="edit(promotion)">編集</button>
+					<button v-if="!promotion.disabled && Date.parse(promotion.endsAt) > Date.now()"
+						class="btn btn-sm btn-outline" :disabled="busy" @click="stop(promotion)">停止</button>
+				</div>
+			</li>
+		</ul>
+	</section>
 </div>
+
+<style>
+	.promotions-page {
+		width: 100%;
+		max-width: 46rem;
+		margin-inline: auto;
+		padding: 0.75rem clamp(0.5rem, 2vw, 1.25rem) 1.5rem;
+	}
+
+	.promotions-header {
+		margin-bottom: 1rem;
+	}
+
+	.promotions-title {
+		margin-top: 0.5rem;
+		font-size: 1.5rem;
+		font-weight: 700;
+	}
+
+	.promotions-heading {
+		font-size: 1.125rem;
+		font-weight: 700;
+	}
+
+	.promotions-form {
+		display: grid;
+		gap: 1rem;
+		padding: clamp(0.875rem, 3vw, 1.5rem);
+	}
+
+	.promotions-fields,
+	.promotions-list,
+	.promotions-results {
+		display: grid;
+		gap: 0.875rem;
+	}
+
+	.promotions-field {
+		display: grid;
+		align-content: start;
+		gap: 0.375rem;
+		min-width: 0;
+		font-size: 0.875rem;
+		font-weight: 600;
+	}
+
+	.promotions-field .input {
+		width: 100%;
+		min-width: 0;
+		max-width: 100%;
+		min-height: 2.5rem;
+		font-size: 1rem;
+		font-weight: 400;
+	}
+
+	.promotions-field small {
+		font-size: 0.75rem;
+		font-weight: 400;
+	}
+
+	.promotions-actions,
+	.promotions-period {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+	}
+
+	.promotions-form-actions {
+		justify-content: flex-end;
+	}
+
+	.promotions-form-actions .btn {
+		min-height: 2.5rem;
+	}
+
+	.promotions-form-actions .btn-primary {
+		min-width: 6rem;
+	}
+
+	.promotions-period {
+		row-gap: 0.125rem;
+	}
+
+	.promotions-list {
+		margin-top: 1.5rem;
+	}
+
+	.promotions-empty,
+	.promotions-row {
+		padding: 0.875rem;
+		font-size: 0.875rem;
+	}
+
+	.promotions-row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+	}
+
+	.promotions-summary {
+		min-width: 0;
+		overflow-wrap: anywhere;
+	}
+
+	.promotions-summary h3 {
+		margin-bottom: 0.25rem;
+		font-size: 1rem;
+		font-weight: 700;
+	}
+
+	@media (min-width: 40rem) {
+		.promotions-fields {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+
+	@media (max-width: 39.999rem) {
+		.promotions-field .input,
+		.promotions-actions .btn {
+			min-height: 2.75rem;
+		}
+	}
+</style>
 
 <script>
 	const promotionsUrl = '[%=config.homeUrl%]api/promotions';
@@ -37,7 +186,7 @@
 	const japanTime = (value) => new Date(Date.parse(value) + 9 * 3600000).toISOString().slice(0, 16);
 	new Vue({
 		el: '#app',
-		data: () => ({form: emptyPromotion(), promotions: [], busy: false}),
+		data: () => ({form: emptyPromotion(), promotions: null, busy: false}),
 		created() {
 			this.load().catch(this.showError);
 		},
