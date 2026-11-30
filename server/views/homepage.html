@@ -8,18 +8,18 @@
 		<style>
 			:root {
 				color-scheme: light;
-				--backdrop: #c6cfc9;
-				--paper: #faf9f2;
+				--backdrop: #f2f2f2;
+				--paper: #fff;
 				--ink: #25252b;
 				--muted: #626267;
-				--rule: #a8a6a7;
+				--rule: #c9c9c9;
 				--mono: "Courier Prime", "Courier New", monospace;
 				--brand: "IBM Plex Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
 			}
 
 			body {
 				margin: 0;
-				padding: 1.5rem 0.875rem;
+				padding: clamp(0.75rem, 3vw, 1.5rem) clamp(0.5rem, 3vw, 0.875rem);
 				background: var(--backdrop);
 				color: var(--ink);
 				font: 1rem/1.7 system-ui, "Hiragino Sans", "Yu Gothic", sans-serif;
@@ -30,9 +30,9 @@
 				box-sizing: border-box;
 				max-width: 26rem;
 				margin: 0 auto 0.65rem;
-				padding: 1.5rem;
+				padding: clamp(1rem, 5vw, 1.5rem);
 				background: var(--paper);
-				filter: drop-shadow(0 0.45rem 0.75rem #25252b24);
+				filter: drop-shadow(0 0.125rem 0.3rem #00000012);
 			}
 
 			.receipt::after {
@@ -48,32 +48,26 @@
 				content: "";
 			}
 
-			.receipt-header,
-			.receipt-footer {
-				text-align: center;
-			}
-
 			.receipt-header {
-				padding-bottom: 1.75rem;
+				padding-bottom: 1.25rem;
 			}
 
 			.wordmark {
 				margin: 0;
-				font: italic 700 2.75rem/1 var(--brand);
-				letter-spacing: -0.06em;
+				font: italic 700 1.375rem/1.3 var(--brand);
+				letter-spacing: -0.025em;
 			}
 
 			.subtitle {
-				margin: 0.45rem 0 1.25rem;
-				font-size: 1.0625rem;
-				font-weight: 600;
+				margin: 0.25rem 0 0.75rem;
+				color: var(--muted);
+				font-size: 0.875rem;
 			}
 
 			.actions {
 				display: flex;
 				flex-wrap: wrap;
-				justify-content: center;
-				gap: 0.65rem;
+				gap: 0.25rem 0.75rem;
 			}
 
 			a {
@@ -87,20 +81,20 @@
 			}
 
 			.action {
-				border: 1px solid var(--ink);
-				padding: 0.55rem 0.9rem;
+				display: inline-flex;
+				align-items: center;
+				min-height: 2.75rem;
+				padding: 0.25rem 0.5rem;
 				font-size: 0.875rem;
-				font-weight: 700;
-				text-decoration: none;
 			}
 
 			.action-trial {
-				background: var(--ink);
-				color: var(--paper);
+				background: #f0f0f0;
+				font-weight: 600;
 			}
 
 			.action:hover {
-				text-decoration: underline;
+				text-decoration-thickness: 2px;
 			}
 
 			.features,
@@ -118,7 +112,8 @@
 
 			h2 {
 				margin: 0;
-				font-size: 1rem;
+				font-size: 0.9375rem;
+				font-weight: 650;
 			}
 
 			main p {
@@ -164,6 +159,7 @@
 
 			.receipt-footer {
 				padding-bottom: 0;
+				text-align: center;
 				color: var(--muted);
 				font-size: 0.8125rem;
 			}
@@ -185,9 +181,10 @@
 			}
 
 			.barcode {
-				width: 15.75rem;
+				width: 11rem;
 				max-width: 100%;
-				height: 2.75rem;
+				height: 1.375rem;
+				opacity: 0.72;
 				margin: 0.75rem auto 0;
 				background: repeating-linear-gradient(
 					90deg,
