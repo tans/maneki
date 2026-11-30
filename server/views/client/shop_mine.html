@@ -4,7 +4,7 @@
 			<img src="/img/feather/user.svg" class="w-6 h-6 mr-2" />
 		</div>
 		<div class="flex-1">{{qrcode.email}}</div>
-		<a v-bind:href=`/mine/sign?email=${qrcode.email}&password=${qrcode.password}` class="btn btn-primary">私のお店</a>
+		<a v-bind:href=`/mine/sign?email=${encodeURIComponent(qrcode.email)}` class="btn btn-primary">私のお店</a>
 	</div>
 	<div v-if="qrcode.name" class="border p-2 text-sm rounded mt-4 ">
 		<div class="flex items-center">
@@ -28,9 +28,7 @@
 			<div class="text-xs w-18 font-bold">
 				パスワード:
 			</div>
-			{{qrcode.password.replace(/^(.{2})(.*)(.{2})$/,
-			function(_, start, middle, end) { return start +
-			'*'.repeat(middle.length) + end; })}}
+			設定済み
 		</div>
 		<div class="flex items-center">
 			<div class="text-xs w-18 font-bold">郵便番号:</div>

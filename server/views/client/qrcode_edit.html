@@ -17,13 +17,8 @@
             <label class="label">
                 <span class="label-text">パスワード:</span>
             </label>
-            <div class="join w-full">
-                <input :type="showPassword ? 'text' : 'password'" class="input input-bordered join-item w-full"
-                    v-model="qrcode.password" placeholder="パスワードを入力" />
-                <button class="btn join-item" @click="showPassword = !showPassword">
-                    <img class="w-4" :src="!showPassword ? '/img/feather/eye-off.svg' : '/img/feather/eye.svg'" />
-                </button>
-            </div>
+            <input type="password" class="input input-bordered w-full"
+                v-model="qrcode.password" placeholder="パスワードを入力" />
         </div>
 
         <div class="form-control mt-2 w-full">
@@ -77,7 +72,6 @@
         el: "#app",
         data: function () {
             return {
-                showPassword: false,
                 qrcode: [%-JSON.stringify(qrcode) %],
             };
         },

@@ -56,10 +56,6 @@ router.get("/sign", async (ctx) => {
 		}
 	}
 
-	if (ctx.request.query.email && ctx.request.query.password) {
-		console.log(ctx.request.query);
-	}
-
 	await ctx.render("mine/sign");
 });
 
