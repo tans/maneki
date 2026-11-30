@@ -91,25 +91,19 @@
 					<label class="label">
 						<span class="label-text">パスワード:</span>
 					</label>
-					<div class="join w-full">
-						<input
-							:type="showPassword ? 'text' : 'password'"
-							class="input input-bordered join-item w-full"
-							v-model="form.password"
-							placeholder="パスワードを入力" />
-						<button
-							class="btn join-item"
-							@click="showPassword = !showPassword">
-							<img
-								class="w-4"
-								:src="!showPassword ? '/img/feather/eye-off.svg' : '/img/feather/eye.svg'" />
-						</button>
-					</div>
-					<label class="label">
-						<span class="label-text-alt text-gray-500"
-							>未設定のパスワードは入力不要です</span
-						>
-					</label>
+					<input
+						type="password"
+						class="input input-bordered w-full"
+						v-model="form.password"
+						placeholder="パスワードを入力" />
+					<p class="mt-1 text-sm leading-6 text-gray-500">
+						未設定のパスワードは入力不要です
+					</p>
+					<a
+						class="link link-primary mt-1 block whitespace-normal text-sm leading-6"
+						href="[%=config.homeUrl%]client/short/password/reset?shopid=[%=shop._id%]&short=[%=encodeURIComponent(shop.short || shop.shortname || '')%]">
+						パスワードをお忘れですか？
+					</a>
 				</div>
 
 				<div class="card-actions justify-center mt-4">
@@ -139,20 +133,11 @@
 					<label class="label">
 						<span class="label-text">パスワード:</span>
 					</label>
-					<div class="join w-full">
-						<input
-							:type="showPassword ? 'text' : 'password'"
-							class="input input-bordered join-item w-full"
-							v-model="form.password"
-							placeholder="パスワードを入力" />
-						<button
-							class="btn join-item"
-							@click="showPassword = !showPassword">
-							<img
-								class="w-4"
-								:src="!showPassword ? '/img/feather/eye-off.svg' : '/img/feather/eye.svg'" />
-						</button>
-					</div>
+					<input
+						type="password"
+						class="input input-bordered w-full"
+						v-model="form.password"
+						placeholder="パスワードを入力" />
 				</div>
 
 				<div class="form-control w-full">
@@ -229,7 +214,6 @@
 	    data: {
 	        shop: [%-JSON.stringify(shop)%],
 	        type: 'signin',
-	        showPassword: false,
 	        form: {
 	            email: localStorage.getItem('email')||'',
 	            password: localStorage.getItem('password')||'',

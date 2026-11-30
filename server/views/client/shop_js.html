@@ -3,8 +3,19 @@
 	import {
 		isVariantSelectable,
 		normalizeItemQuantity,
+		normalizeVariantAvailability,
 	} from "[%=config.homeUrl%]js/item_quantity.js";
 	window.KenAll = KenAll;
+	let hasValidStockNumber = function (value) {
+		if (value === null || value === undefined) {
+			return false
+		}
+		let normalized = String(value).trim()
+		if (!normalized) {
+			return false
+		}
+		return Number.isFinite(Number(normalized))
+	}
 	let getItemName = function (item) {
 		let name = item.name;
 		if (item.color) {
@@ -77,6 +88,7 @@
 				isShowQr: false,
 				isShowIntro: false,
 				cart: cart,
+				isShowOrderNoticeConfirm: false,
 				nomore: false,
 			}
 		},
@@ -421,6 +433,9 @@
 			// },
 			confirmSelect: function () {
 				console.log(this.selectedItem);
+				if (!this.isSelectedItemOrderable()) {
+					return
+				}
 				this.addItem(this.selectedItem);
 				this.hideItem();
 			},
@@ -463,9 +478,21 @@
 				this.normalizeSelectedItemQuantity(1)
 			},
 			isColorSelectable: function (color) {
+				if (this.shop.stockStatus != 1) {
+					return true
+				}
+				if (!hasValidStockNumber(color && color.stock)) {
+					return true
+				}
 				return isVariantSelectable(color, "stock")
 			},
 			isBatchSelectable: function (batch) {
+				if (this.shop.stockStatus != 1) {
+					return true
+				}
+				if (!hasValidStockNumber(batch && batch.number)) {
+					return true
+				}
 				return isVariantSelectable(batch, "number")
 			},
 			findFirstSelectableVariantIndex: function (variants, checker) {
@@ -520,11 +547,41 @@
 				if (this.shop.stockStatus != 1) {
 					return null
 				}
+				if (!this.hasValidItemStock(this.selectedItem)) {
+					return null
+				}
 				let max = parseInt(this.selectedItem.stock, 10)
 				if (!Number.isFinite(max) || max < 1) {
 					return null
 				}
 				return max
+			},
+			hasValidItemStock: function (item) {
+				return item && hasValidStockNumber(item.stock)
+			},
+			isItemInStock: function (item) {
+				if (this.shop.stockStatus != 1) {
+					return true
+				}
+				if (!this.hasValidItemStock(item)) {
+					return true
+				}
+				return normalizeVariantAvailability(item.stock) > 0
+			},
+			isItemOrderable: function (item) {
+				if (!item || item.status <= 0 || !this.isItemInStock(item)) {
+					return false
+				}
+				if (item.colors && item.colors.length > 0 && !item.color) {
+					return false
+				}
+				if (item.batchs && item.batchs.length > 0 && !item.batch) {
+					return false
+				}
+				return true
+			},
+			isSelectedItemOrderable: function () {
+				return this.isItemOrderable(this.selectedItem)
 			},
 			normalizeSelectedItemQuantity: function (value) {
 				let quantity = normalizeItemQuantity(value, {
@@ -550,6 +607,9 @@
 			},
 
 			confirmItem: function () {
+				if (!this.isSelectedItemOrderable()) {
+					return
+				}
 				let item = this.selectedItem;
 				let cnt = this.normalizeSelectedItemQuantity(this.selectedItem.cnt);
 
@@ -590,6 +650,9 @@
 				this.showConfirm();
 			},
 			addItem: function (item) {
+				if (!this.isItemOrderable(item)) {
+					return
+				}
 				this.selectedItem.cnt ? this.selectedItem.cnt++ : this.selectedItem.cnt = 1;
 
 				let cartItem = _.find(this.cart.items, function (i) {
@@ -620,6 +683,9 @@
 				this.cart.totalCnt++;
 			},
 			addCartItem: function (item, i) {
+				if (!this.isItemInStock(item)) {
+					return
+				}
 				if (item.type != 1 && item.sku) {
 					this.cates.forEach(function (cate) {
 						cate.items && cate.items.forEach(function (i) {
@@ -768,6 +834,9 @@
 			hideConfirm: function () {
 				this.isShowConfirm = false;
 			},
+			hideOrderNoticeConfirm: function () {
+				this.isShowOrderNoticeConfirm = false;
+			},
 			changeItemMessage: function (e) {
 				var self = this;
 				var cartItem = _.find(this.cart.items, function (i) {
@@ -776,6 +845,10 @@
 				if (cartItem) {
 					cartItem.message = e.target.value;
 				}
+			},
+			confirmOrderNotice: function () {
+				this.isShowOrderNoticeConfirm = false;
+				this.submitOrderConfirm();
 			},
 			submitOrder: function () {
 				var self = this;
@@ -787,6 +860,13 @@
 						message: 'カートに商品がありません'
 					})
 				}
+
+				if(!this.submitable){ return }
+
+				this.isShowOrderNoticeConfirm = true;
+			},
+			submitOrderConfirm: function () {
+				var self = this;
 
 				if(!this.submitable){ return }
 
@@ -810,8 +890,11 @@
 
 				}).catch(function (error) {
 				    self.submitable = true;
+					if (typeof error === 'string') {
+						return
+					}
 				    toast.error({
-				        message: error.message
+				        message: error && error.message ? error.message : '注文に失敗しました'
 				    });
 				});
 			},

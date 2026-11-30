@@ -1,8 +1,18 @@
 import assert from "node:assert/strict";
 import {
+	hasValidStockNumber,
 	isVariantSelectable,
 	normalizeVariantAvailability,
 } from "../public/js/item_quantity.js";
+
+assert.strictEqual(hasValidStockNumber(0), true);
+assert.strictEqual(hasValidStockNumber("0"), true);
+assert.strictEqual(hasValidStockNumber("3"), true);
+assert.strictEqual(hasValidStockNumber(""), false);
+assert.strictEqual(hasValidStockNumber(null), false);
+assert.strictEqual(hasValidStockNumber(undefined), false);
+assert.strictEqual(hasValidStockNumber(" "), false);
+assert.strictEqual(hasValidStockNumber("abc"), false);
 
 assert.strictEqual(normalizeVariantAvailability(0), 0);
 assert.strictEqual(normalizeVariantAvailability(""), 0);

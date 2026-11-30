@@ -168,6 +168,71 @@
 					[%="オーダーを確定"%]
 				</button>
 			</div>
+
+			<div v-if="isShowOrderNoticeConfirm">
+				<div
+					@click="hideOrderNoticeConfirm"
+					class="fixed inset-0 z-50 bg-black opacity-50"></div>
+				<div class="fixed inset-0 z-50 flex items-center justify-center p-4">
+					<div
+						class="overflow-hidden border-2 border-color rounded-lg bg-white text-left w-full"
+						style="max-width: 620px; max-height: 90vh; overflow-y: auto;">
+						<div class="bg-color text-white text-center font-bold text-xl py-3">
+							ご注文前の確認事項
+						</div>
+						<div class="p-4 space-y-4">
+							<p class="font-medium">
+								以下の内容をご確認のうえ、ご注文ください。
+							</p>
+
+							<div class="space-y-2">
+								<div class="font-bold">
+									●元払い条件に満たない場合の送料は
+								</div>
+								<div class="grid grid-cols-2 border border-gray-300 text-center font-bold">
+									<div class="bg-color text-white p-3 border-r border-gray-300">
+										1個口につき
+									</div>
+									<div class="p-3">1500円（税抜）</div>
+								</div>
+							</div>
+
+							<div class="space-y-2">
+								<div class="font-bold">●代引き手数料は</div>
+								<div class="grid grid-cols-2 border border-gray-300 text-center font-bold">
+									<div class="bg-color text-white p-3 border-r border-b border-gray-300">
+										3万円（税抜）未満で
+									</div>
+									<div class="p-3 border-b border-gray-300">400円（税抜）</div>
+									<div class="bg-color text-white p-3 border-r border-gray-300">
+										それ以降は
+									</div>
+									<div class="p-3">600円（税抜）</div>
+								</div>
+							</div>
+
+							<div class="leading-relaxed">
+								<div>となります。予めご了承いただけますと幸いです。</div>
+								<div>
+									送料および代引き手数料の詳細につきましては、TOPページにてご確認くださいますようお願いいたします。
+								</div>
+							</div>
+						</div>
+						<div class="flex gap-3 p-4 border-t border-gray-300">
+							<button
+								@click="hideOrderNoticeConfirm"
+								class="btn btn-outline flex-1">
+								戻る
+							</button>
+							<button
+								@click="confirmOrderNotice"
+								class="btn bg-color border-color text-white flex-1">
+								確認しました
+							</button>
+						</div>
+					</div>
+				</div>
+			</div>
 		</div>
 
 		

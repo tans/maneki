@@ -62,6 +62,9 @@ router.get("/sign", async (ctx) => {
 router.get("/password", checkLogin, async (ctx) => {
 	await ctx.render("mine/password", {layout: "mine_layout"});
 });
+router.get("/password/reset", async (ctx) => {
+	await ctx.render("mine/password_reset");
+});
 router.get("/signup", async (ctx) => {
 	if (ctx.session.shop) {
 		ctx.state.shop = await ctx.db.SHOP.findOne(ctx.session.shop._id);

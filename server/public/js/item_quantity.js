@@ -15,21 +15,30 @@ export function normalizeItemQuantity(value, options = {}) {
 }
 
 export function normalizeVariantAvailability(value) {
-	if (value === null || value === undefined) {
+	if (!hasValidStockNumber(value)) {
 		return 0;
 	}
 
-	const normalized = String(value).trim();
-	if (!normalized) {
-		return 0;
-	}
-
-	const parsed = Number(normalized);
-	if (!Number.isFinite(parsed) || parsed <= 0) {
+	const parsed = Number(String(value).trim());
+	if (parsed <= 0) {
 		return 0;
 	}
 
 	return parsed;
+}
+
+export function hasValidStockNumber(value) {
+	if (value === null || value === undefined) {
+		return false;
+	}
+
+	const normalized = String(value).trim();
+	if (!normalized) {
+		return false;
+	}
+
+	const parsed = Number(normalized);
+	return Number.isFinite(parsed);
 }
 
 export function isVariantSelectable(variant, field) {

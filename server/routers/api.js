@@ -1,4 +1,5 @@
 const Router = require("koa-router");
+const crypto = require("crypto");
 const _ = require("lodash");
 const iconv = require("iconv-lite");
 const monk = require("monk");
@@ -13,6 +14,41 @@ const utils = require("../utils");
 const Printer = require("../printer");
 const router = new Router({prefix: "/api"});
 const config = require("../config").default;
+const FREE_PLAN_ITEM_LIMIT = 50;
+const PAID_PLAN_NAME = "paid";
+const PASSWORD_RESET_TTL_MS = 10 * 60 * 1000;
+
+const hashPasswordResetToken = (token) => {
+	return crypto.createHash("sha256").update(token).digest("hex");
+};
+
+const isPaidShop = (shop) => {
+	if (!shop) {
+		return false;
+	}
+	return String(shop.plan || "").toLowerCase() === PAID_PLAN_NAME;
+};
+
+const ensureShopItemCreationAllowed = async (ctx, shopid) => {
+	const currentShop = await ctx.db.SHOP.findOne(monk.id(shopid), {
+		fields: ["plan"],
+	});
+	if (isPaidShop(currentShop || ctx.state.shop)) {
+		return true;
+	}
+	const itemCount = await ctx.db.ITEM.count({
+		shopid: monk.id(shopid),
+		deleted: {$ne: true},
+	});
+	if (itemCount >= FREE_PLAN_ITEM_LIMIT) {
+		ctx.error(
+			`無料版では商品は${FREE_PLAN_ITEM_LIMIT}件までです。無制限版をご希望の場合は cupitrh@gmail.com までご連絡ください。`,
+		);
+		return false;
+	}
+	return true;
+};
+
 checkLogin = async (ctx, next) => {
 	if (ctx.session.shop) {
 		ctx.state.shop = ctx.session.shop;
@@ -171,6 +207,105 @@ router.post("/auth/options", async (ctx) => {
 	});
 });
 
+router.post("/password/forgot", async (ctx) => {
+	const {email} = ctx.request.body;
+	const normalizedEmail = normalizeEmail(email);
+	const emailQuery = buildEmailQuery(email);
+
+	if (!normalizedEmail || !emailQuery) {
+		return ctx.error("メールアドレスを入力してください");
+	}
+
+	const shop = await db.SHOP.findOne({email: emailQuery});
+	if (shop) {
+		const token = crypto.randomBytes(32).toString("hex");
+		const tokenHash = hashPasswordResetToken(token);
+		const expiresAt = new Date(Date.now() + PASSWORD_RESET_TTL_MS);
+
+		await db.SYSTEM.update(
+			{name: "password_reset", shopid: shop._id},
+			{
+				$set: {
+					name: "password_reset",
+					shopid: shop._id,
+					tokenHash,
+					expiresAt,
+					updatedAt: new Date(),
+				},
+			},
+			{upsert: true},
+		);
+
+		const resetUrl =
+			config.homeUrl +
+			"mine/password/reset?token=" +
+			encodeURIComponent(token);
+		const mailResult = await utils.sendMail({
+			to: shop.email,
+			subject: "パスワード再設定のご案内",
+			text: [
+				"パスワードを再設定するには、以下のリンクを開いてください。",
+				resetUrl,
+				"このリンクの有効期限は10分です。",
+				"心当たりがない場合は、このメールを無視してください。",
+			].join("\n\n"),
+			html: [
+				"<p>パスワードを再設定するには、以下のリンクを開いてください。</p>",
+				`<p><a href="${resetUrl}">パスワードを再設定する</a></p>`,
+				"<p>このリンクの有効期限は10分です。</p>",
+				"<p>心当たりがない場合は、このメールを無視してください。</p>",
+			].join(""),
+		});
+
+		if (!mailResult) {
+			await db.SYSTEM.remove({
+				name: "password_reset",
+				shopid: shop._id,
+				tokenHash,
+			});
+			return ctx.error(
+				"メールを送信できませんでした。時間をおいて再度お試しください。",
+			);
+		}
+	}
+
+	return ctx.success(
+		"登録されている場合は、パスワード再設定用のメールを送信しました。",
+	);
+});
+
+router.post("/password/reset", async (ctx) => {
+	const {token, newPassword} = ctx.request.body;
+	if (!token || !newPassword || String(newPassword).length < 8) {
+		return ctx.error("パスワードは8文字以上で入力してください");
+	}
+
+	const tokenHash = hashPasswordResetToken(String(token));
+	const reset = await db.SYSTEM.findOne({
+		name: "password_reset",
+		tokenHash,
+		expiresAt: {$gt: new Date()},
+	});
+	if (!reset || !reset.shopid) {
+		return ctx.error("再設定リンクが無効または期限切れです");
+	}
+
+	const shop = await db.SHOP.findOne(reset.shopid);
+	if (!shop) {
+		await db.SYSTEM.remove({_id: reset._id});
+		return ctx.error("店舗アカウントが見つかりません");
+	}
+
+	await db.SHOP.findOneAndUpdate(
+		{_id: shop._id},
+		{$set: {password: utils.hash(String(newPassword))}},
+	);
+	await db.SYSTEM.remove({_id: reset._id});
+	ctx.session.shop = null;
+
+	return ctx.success("パスワードを変更しました。新しいパスワードでログインしてください。");
+});
+
 router.post("/password", async (ctx) => {
 	const {newPassword} = ctx.request.body;
 	const encrypted = utils.hash(newPassword);
@@ -197,6 +332,7 @@ router.post("/signup", async (ctx) => {
 	const encrypted = utils.hash(password);
 	body.password = encrypted;
 	body.email = normalizedEmail;
+	body.plan = "free";
 	body.status = 1;
 	body.mode = 1;
 	body.fontsize = 14;
@@ -410,6 +546,10 @@ router.get("/shop/:shopid/nocates", checkLogin, async (ctx) => {
 });
 
 router.post("/shop/:shopid/additem", checkLogin, async (ctx) => {
+	const allowed = await ensureShopItemCreationAllowed(ctx, ctx.params.shopid);
+	if (!allowed) {
+		return;
+	}
 	const {item} = ctx.request.body;
 	item.cateids = item.cateids.map((cateid) => monk.id(cateid));
 	item.shopid = monk.id(ctx.params.shopid);
@@ -723,29 +863,109 @@ router.post("/edit/order/itemprice", checkLogin, async (ctx) => {
 	ctx.success("ok");
 });
 
+const getOrderItemRequiredStock = (item) => {
+	const cnt = Number(item && item.cnt);
+	const batchstock = Number(item && item.batchstock) || 1;
+	return cnt * batchstock;
+};
+
+const getValidStockNumber = (value) => {
+	if (value === null || value === undefined) {
+		return null;
+	}
+	const normalized = String(value).trim();
+	if (!normalized) {
+		return null;
+	}
+	const stock = Number(normalized);
+	return Number.isFinite(stock) ? stock : null;
+};
+
+const findOrderItemColorIndex = (dbItem, orderItem) => {
+	if (!dbItem || !Array.isArray(dbItem.colors) || !orderItem || !orderItem.color) {
+		return -1;
+	}
+	return dbItem.colors.findIndex((color) => {
+		return color && color.name === orderItem.color.name;
+	});
+};
+
 router.post("/order/submit", async (ctx) => {
 	const order = ctx.request.body;
 	order.uuid = ctx.session.uuid;
 	order.shopid = monk.id(order.shopid);
 	order.createTime = new Date();
 	let shop = await db.SHOP.findOne(order.shopid);
-	console.log(shop);
-	for (item of order.items) {
-		const i = await db.ITEM.findOne(item._id);
+	if (!shop) {
+		return ctx.error("店舗が見つかりません");
+	}
+	if (!Array.isArray(order.items) || order.items.length === 0) {
+		return ctx.error("カートに商品がありません");
+	}
+
+	const stockUpdatesByItemId = {};
+	for (const item of order.items) {
+		const itemCnt = Number(item.cnt);
+		if (!Number.isFinite(itemCnt) || itemCnt <= 0) {
+			return ctx.error(item.name + "の数量が不正です");
+		}
+		const itemid = item._id.toString ? item._id.toString() : String(item._id);
+		let stockUpdate = stockUpdatesByItemId[itemid];
+		if (!stockUpdate) {
+			stockUpdate = {
+				itemid: item._id,
+				item: await db.ITEM.findOne(item._id),
+				set: {},
+			};
+			stockUpdatesByItemId[itemid] = stockUpdate;
+		}
+		const i = stockUpdate.item;
+		if (!i) {
+			return ctx.error(item.name + "が見つかりません");
+		}
 		if (i.status <= 0) {
 			return ctx.error(item.name + "は売り切れました");
 		}
 
 		if (shop.stockStatus && shop.stockStatus > 0) {
-			if (item.cnt > i.stock) {
-				return ctx.error(item.name + "の在庫が不足しています");
+			const requiredStock = getOrderItemRequiredStock(item);
+			const colorindex = findOrderItemColorIndex(i, item);
+
+			if (item.color) {
+				if (colorindex < 0) {
+					return ctx.error(item.name + "のカラーが見つかりません");
+				}
+				const colorStock = getValidStockNumber(i.colors[colorindex].stock);
+				if (colorStock === null) {
+					continue;
+				}
+				if (requiredStock > colorStock) {
+					return ctx.error(item.name + "の在庫が不足しています");
+				}
+				i.colors[colorindex].stock = colorStock - requiredStock;
+				stockUpdate.set.colors = i.colors;
+			} else {
+				const stock = getValidStockNumber(i.stock);
+				if (stock === null) {
+					continue;
+				}
+				if (requiredStock > stock) {
+					return ctx.error(item.name + "の在庫が不足しています");
+				}
+				i.stock = stock - requiredStock;
+				stockUpdate.set.stock = i.stock;
+				if (i.stock <= 0) {
+					stockUpdate.set.status = 0;
+				}
 			}
-			await db.ITEM.findOneAndUpdate(item._id, {
-				$inc: {stock: -item.cnt},
-			});
 		}
-		if (item.cnt == i.stock) {
-			await db.ITEM.findOneAndUpdate(item._id, {$set: {status: 0}});
+	}
+
+	for (const stockUpdate of Object.values(stockUpdatesByItemId)) {
+		if (Object.keys(stockUpdate.set).length > 0) {
+			await db.ITEM.findOneAndUpdate(stockUpdate.itemid, {
+				$set: stockUpdate.set,
+			});
 		}
 	}
 

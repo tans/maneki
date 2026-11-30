@@ -1,4 +1,5 @@
 const Router = require("koa-router");
+const crypto = require("crypto");
 const monk = require("monk");
 const config = require("../config").default;
 const moment = require("moment");
@@ -7,6 +8,7 @@ const utils = require("../utils");
 const UUID = require("uuid/v1");
 const {gt} = require("lodash");
 const router = new Router({prefix: "/client"});
+const CUSTOMER_PASSWORD_RESET_TTL_MS = 10 * 60 * 1000;
 const visibleCateQuery = {
 	status: {$nin: [0, "0", -1, "-1"]},
 	deleted: {$ne: true},
@@ -49,6 +51,10 @@ const buildEmailQuery = (email) => {
 	return new RegExp(`^(${escaped.join("|")})$`, "i");
 };
 
+const hashPasswordResetToken = (token) => {
+	return crypto.createHash("sha256").update(token).digest("hex");
+};
+
 router.get("/", async (ctx) => {
 	// await ctx.redirect("/client/shop/5f4078b3f511f7533c56ab5b");
 	await ctx.redirect(config.homeUrl + "mine");
@@ -58,6 +64,10 @@ router.get("/short/logout", async (ctx) => {
 	let shop = await ctx.db.SHOP.findOne({short: ctx.params.short});
 	ctx.session["qrcode_" + shop._id.toString()] = null;
 	await ctx.redirect(config.homeUrl + shop.short);
+});
+
+router.get("/short/password/reset", async (ctx) => {
+	await ctx.render("client/password_reset");
 });
 
 router.post("/short/signin", async (ctx) => {
@@ -87,6 +97,114 @@ router.post("/short/signin", async (ctx) => {
 
 	ctx.session["qrcode_" + qrcode.shopid.toString()] = qrcode.qrNo;
 	return ctx.success({qrcode});
+});
+
+router.post("/short/password/forgot", async (ctx) => {
+	const {email, shopid} = ctx.request.body;
+	const normalizedEmail = normalizeEmail(email);
+	const emailQuery = buildEmailQuery(email);
+
+	if (!normalizedEmail || !emailQuery || !shopid) {
+		return ctx.error("メールアドレスを入力してください");
+	}
+
+	const qrcode = await ctx.db.QRCODE.findOne({
+		email: emailQuery,
+		shopid: monk.id(shopid),
+	});
+	if (qrcode) {
+		const shop = await ctx.db.SHOP.findOne(qrcode.shopid);
+		const token = crypto.randomBytes(32).toString("hex");
+		const tokenHash = hashPasswordResetToken(token);
+		const expiresAt = new Date(Date.now() + CUSTOMER_PASSWORD_RESET_TTL_MS);
+		await ctx.db.SYSTEM.update(
+			{name: "customer_password_reset", qrcodeid: qrcode._id},
+			{
+				$set: {
+					name: "customer_password_reset",
+					qrcodeid: qrcode._id,
+					shopid: qrcode.shopid,
+					tokenHash,
+					expiresAt,
+					updatedAt: new Date(),
+				},
+			},
+			{upsert: true},
+		);
+
+		const resetUrl =
+			config.homeUrl +
+			"client/short/password/reset?shopid=" +
+			encodeURIComponent(qrcode.shopid.toString()) +
+			"&short=" +
+			encodeURIComponent((shop && (shop.short || shop.shortname)) || "") +
+			"&token=" +
+			encodeURIComponent(token);
+		const mailResult = await utils.sendMail({
+			to: qrcode.email,
+			subject: "顧客パスワード再設定のご案内",
+			text: [
+				"顧客アカウントのパスワードを再設定するには、以下のリンクを開いてください。",
+				resetUrl,
+				"このリンクの有効期限は10分です。",
+				"心当たりがない場合は、このメールを無視してください。",
+			].join("\n\n"),
+			html: [
+				"<p>顧客アカウントのパスワードを再設定するには、以下のリンクを開いてください。</p>",
+				`<p><a href="${resetUrl}">パスワードを再設定する</a></p>`,
+				"<p>このリンクの有効期限は10分です。</p>",
+				"<p>心当たりがない場合は、このメールを無視してください。</p>",
+			].join(""),
+		});
+		if (!mailResult) {
+			await ctx.db.SYSTEM.remove({
+				name: "customer_password_reset",
+				qrcodeid: qrcode._id,
+				tokenHash,
+			});
+			return ctx.error(
+				"メールを送信できませんでした。時間をおいて再度お試しください。",
+			);
+		}
+	}
+
+	return ctx.success(
+		"登録されている場合は、パスワード再設定用のメールを送信しました。",
+	);
+});
+
+router.post("/short/password/reset", async (ctx) => {
+	const {token, newPassword, shopid} = ctx.request.body;
+	if (!token || !shopid || !newPassword || String(newPassword).length < 8) {
+		return ctx.error("パスワードは8文字以上で入力してください");
+	}
+
+	const reset = await ctx.db.SYSTEM.findOne({
+		name: "customer_password_reset",
+		shopid: monk.id(shopid),
+		tokenHash: hashPasswordResetToken(String(token)),
+		expiresAt: {$gt: new Date()},
+	});
+	if (!reset || !reset.qrcodeid) {
+		return ctx.error("再設定リンクが無効または期限切れです");
+	}
+
+	const qrcode = await ctx.db.QRCODE.findOne({
+		_id: reset.qrcodeid,
+		shopid: monk.id(shopid),
+	});
+	if (!qrcode) {
+		await ctx.db.SYSTEM.remove({_id: reset._id});
+		return ctx.error("顧客アカウントが見つかりません");
+	}
+
+	await ctx.db.QRCODE.findOneAndUpdate(
+		{_id: qrcode._id},
+		{$set: {password: String(newPassword)}},
+	);
+	await ctx.db.SYSTEM.remove({_id: reset._id});
+
+	return ctx.success("パスワードを変更しました。新しいパスワードでログインしてください。");
 });
 
 router.post("/short/signup", async (ctx) => {
