@@ -14,11 +14,12 @@
 				--muted: #626267;
 				--rule: #a8a6a7;
 				--mono: "Courier Prime", "Courier New", monospace;
+				--brand: "IBM Plex Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
 			}
 
 			body {
 				margin: 0;
-				padding: clamp(1.25rem, 6vw, 4rem) clamp(0.75rem, 4vw, 2rem);
+				padding: 1.5rem 0.875rem;
 				background: var(--backdrop);
 				color: var(--ink);
 				font: 1rem/1.7 system-ui, "Hiragino Sans", "Yu Gothic", sans-serif;
@@ -27,9 +28,9 @@
 			.receipt {
 				position: relative;
 				box-sizing: border-box;
-				max-width: 40rem;
+				max-width: 26rem;
 				margin: 0 auto 0.65rem;
-				padding: clamp(1.5rem, 6vw, 3.5rem);
+				padding: 1.5rem;
 				background: var(--paper);
 				filter: drop-shadow(0 0.45rem 0.75rem #25252b24);
 			}
@@ -58,8 +59,8 @@
 
 			.wordmark {
 				margin: 0;
-				font: 700 clamp(2.5rem, 8vw, 4.5rem) / 1 var(--mono);
-				letter-spacing: -0.05em;
+				font: italic 700 2.75rem/1 var(--brand);
+				letter-spacing: -0.06em;
 			}
 
 			.subtitle {
@@ -112,13 +113,7 @@
 
 			.features {
 				display: grid;
-				gap: 1.1rem 1.5rem;
-			}
-
-			@media (min-width: 38rem) {
-				.features {
-					grid-template-columns: repeat(2, minmax(0, 1fr));
-				}
+				gap: 1.1rem;
 			}
 
 			h2 {
@@ -184,6 +179,8 @@
 			}
 
 			.powered-by a {
+				font-family: var(--brand);
+				font-style: italic;
 				text-decoration-style: dashed;
 			}
 
