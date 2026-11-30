@@ -6,6 +6,7 @@
 		<meta name="description" content="MANEKIで期間限定セールを作成し、対象商品にセール価格を適用する方法をご紹介します。" />
 		<title>期間限定セールの使い方 | MANEKI</title>
 		<link rel="icon" href="/maneki.png" />
+		<link rel="stylesheet" href="/css/receipt.css" />
 		<style>
 			:root {
 				color-scheme: light;
@@ -34,21 +35,6 @@
 				padding: clamp(1rem, 5vw, 1.5rem);
 				background: var(--paper);
 				filter: drop-shadow(0 0.125rem 0.3rem #00000012);
-			}
-
-			.receipt::after {
-				position: absolute;
-				top: 100%;
-				left: 0;
-				right: 0;
-				height: 0.625rem;
-				background: conic-gradient(
-					from -45deg at 50% 100%,
-					var(--paper) 0deg 90deg,
-					transparent 90deg 360deg
-				);
-				background-size: 1.25rem 100%;
-				content: "";
 			}
 
 			a {
@@ -123,6 +109,7 @@
 
 			.receipt-footer {
 				padding-bottom: 0;
+				text-align: center;
 				color: var(--muted);
 			}
 
@@ -169,6 +156,7 @@
 			</main>
 			<footer class="receipt-footer">
 				<p class="note">※ 画面はサンプルデータを使用しています。</p>
+				<div class="barcode" aria-hidden="true"></div>
 			</footer>
 		</div>
 	</body>

@@ -5,6 +5,7 @@
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<title>MANEKI.cc - BtoB受発注システム</title>
 		<link rel="icon" type="image/png" href="/maneki.png" />
+		<link rel="stylesheet" href="/css/receipt.css" />
 		<style>
 			:root {
 				color-scheme: light;
@@ -33,19 +34,6 @@
 				padding: clamp(1rem, 5vw, 1.5rem);
 				background: var(--paper);
 				filter: drop-shadow(0 0.125rem 0.3rem #00000012);
-			}
-
-			.receipt::after {
-				position: absolute;
-				inset: 100% 0 auto;
-				height: 0.625rem;
-				background: conic-gradient(
-					from -45deg at 50% 100%,
-					var(--paper) 0deg 90deg,
-					transparent 90deg 360deg
-				);
-				background-size: 1.25rem 100%;
-				content: "";
 			}
 
 			.receipt-header {
@@ -178,23 +166,6 @@
 				font-family: var(--brand);
 				font-style: italic;
 				text-decoration-style: dashed;
-			}
-
-			.barcode {
-				width: 11rem;
-				max-width: 100%;
-				height: 1.375rem;
-				opacity: 0.72;
-				margin: 0.75rem auto 0;
-				background: repeating-linear-gradient(
-					90deg,
-					var(--ink) 0 2px, transparent 2px 4px,
-					var(--ink) 4px 8px, transparent 8px 9px,
-					var(--ink) 9px 10px, transparent 10px 12px,
-					var(--ink) 12px 15px, transparent 15px 18px,
-					var(--ink) 18px 19px, transparent 19px 22px,
-					var(--ink) 22px 26px, transparent 26px 28px
-				);
 			}
 		</style>
 	</head>
