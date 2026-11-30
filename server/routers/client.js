@@ -7,6 +7,29 @@ const utils = require("../utils");
 const UUID = require("uuid/v1");
 const {gt} = require("lodash");
 const router = new Router({prefix: "/client"});
+const visibleCateQuery = {
+	status: {$nin: [0, "0", -1, "-1"]},
+	deleted: {$ne: true},
+};
+
+const getVisibleCateids = async (ctx, shopid) => {
+	const cates = await ctx.db.CATE.find(
+		{
+			shopid: monk.id(shopid),
+			...visibleCateQuery,
+		},
+		{fields: ["_id", "parentid"]},
+	);
+	const visibleCateIdMap = {};
+	cates.forEach((cate) => {
+		visibleCateIdMap[cate._id.toString()] = true;
+	});
+	return cates
+		.filter((cate) => {
+			return !cate.parentid || visibleCateIdMap[cate.parentid.toString()];
+		})
+		.map((cate) => cate._id);
+};
 
 const normalizeEmail = (email) => {
 	return utils.toHalfWidth((email || "").trim()).toLowerCase();
@@ -219,8 +242,7 @@ router.get("/shop/:shopid", setUUID, async (ctx) => {
 	const cates = await ctx.db.CATE.find(
 		{
 			shopid: monk.id(ctx.params.shopid),
-			status: {$ne: "0"},
-			deleted: {$ne: true},
+			...visibleCateQuery,
 		},
 		{sort: {priority: -1}},
 	);
@@ -347,6 +369,12 @@ router.post("/shop/:shopid/search", async (ctx) => {
 		query.role = qrcode.role;
 	}
 
+	const visibleCateids = await getVisibleCateids(ctx, ctx.params.shopid);
+	if (visibleCateids.length === 0) {
+		return ctx.success({items: []});
+	}
+	query.cateids = {$in: visibleCateids};
+
 	let items = await ctx.db.ITEM.find(query, {sort: {priority: -1}});
 	if (qrcode.discount) {
 		for (let item of items) {
@@ -366,6 +394,14 @@ router.post("/shop/:shopid/cate/:cateid/items", async (ctx) => {
 		});
 	}
 	console.log(qrcode);
+	const visibleCateids = await getVisibleCateids(ctx, ctx.params.shopid);
+	if (
+		!visibleCateids.some((cateid) => {
+			return cateid.toString() === ctx.params.cateid;
+		})
+	) {
+		return ctx.success({items: []});
+	}
 	let query = {
 		shopid: monk.id(ctx.params.shopid),
 		status: {$gte: 0},
@@ -421,8 +457,7 @@ router.get("/shop/:shopid/stock/input", async (ctx) => {
 	const cates = await ctx.db.CATE.find(
 		{
 			shopid: monk.id(ctx.params.shopid),
-			status: {$ne: -1},
-			deleted: {$ne: true},
+			...visibleCateQuery,
 		},
 		{sort: {priority: -1}},
 	);
