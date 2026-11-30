@@ -103,7 +103,7 @@ router.get("/qr/:qrNo", (ctx) => {
 });
 
 router.get("/", async (ctx) => {
-	await ctx.render("index");
+	await ctx.render("homepage", {layout: false});
 });
 
 router.get("/:short", async (ctx) => {

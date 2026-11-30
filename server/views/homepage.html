@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="ja">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>MANEKI.cc - BtoB受発注システム</title>
+		<link rel="icon" type="image/png" href="/maneki.png" />
+		<style>
+			:root {
+				color-scheme: light;
+				--backdrop: #c6cfc9;
+				--paper: #faf9f2;
+				--ink: #25252b;
+				--muted: #626267;
+				--rule: #a8a6a7;
+				--mono: "Courier Prime", "Courier New", monospace;
+			}
+
+			body {
+				margin: 0;
+				padding: clamp(1.25rem, 6vw, 4rem) clamp(0.75rem, 4vw, 2rem);
+				background: var(--backdrop);
+				color: var(--ink);
+				font: 1rem/1.7 system-ui, "Hiragino Sans", "Yu Gothic", sans-serif;
+			}
+
+			.receipt {
+				position: relative;
+				box-sizing: border-box;
+				max-width: 40rem;
+				margin: 0 auto 0.65rem;
+				padding: clamp(1.5rem, 6vw, 3.5rem);
+				background: var(--paper);
+				filter: drop-shadow(0 0.45rem 0.75rem #25252b24);
+			}
+
+			.receipt::after {
+				position: absolute;
+				inset: 100% 0 auto;
+				height: 0.625rem;
+				background: conic-gradient(
+					from -45deg at 50% 100%,
+					var(--paper) 0deg 90deg,
+					transparent 90deg 360deg
+				);
+				background-size: 1.25rem 100%;
+				content: "";
+			}
+
+			.receipt-header,
+			.receipt-footer {
+				text-align: center;
+			}
+
+			.receipt-header {
+				padding-bottom: 1.75rem;
+			}
+
+			.wordmark {
+				margin: 0;
+				font: 700 clamp(2.5rem, 8vw, 4.5rem) / 1 var(--mono);
+				letter-spacing: -0.05em;
+			}
+
+			.subtitle {
+				margin: 0.45rem 0 1.25rem;
+				font-size: 1.0625rem;
+				font-weight: 600;
+			}
+
+			.actions {
+				display: flex;
+				flex-wrap: wrap;
+				justify-content: center;
+				gap: 0.65rem;
+			}
+
+			a {
+				color: inherit;
+				text-underline-offset: 0.18em;
+			}
+
+			a:focus-visible {
+				outline: 2px solid var(--ink);
+				outline-offset: 3px;
+			}
+
+			.action {
+				border: 1px solid var(--ink);
+				padding: 0.55rem 0.9rem;
+				font-size: 0.875rem;
+				font-weight: 700;
+				text-decoration: none;
+			}
+
+			.action-trial {
+				background: var(--ink);
+				color: var(--paper);
+			}
+
+			.action:hover {
+				text-decoration: underline;
+			}
+
+			.features,
+			.plans,
+			.setup,
+			.receipt-footer {
+				border-top: 1px dashed var(--rule);
+				padding: 1.5rem 0;
+			}
+
+			.features {
+				display: grid;
+				gap: 1.1rem 1.5rem;
+			}
+
+			@media (min-width: 38rem) {
+				.features {
+					grid-template-columns: repeat(2, minmax(0, 1fr));
+				}
+			}
+
+			h2 {
+				margin: 0;
+				font-size: 1rem;
+			}
+
+			main p {
+				margin: 0.25rem 0 0;
+				font-size: 0.9375rem;
+			}
+
+			.plans table {
+				width: 100%;
+				margin: 0.75rem 0;
+				border-collapse: collapse;
+				font-size: 0.875rem;
+				text-align: left;
+			}
+
+			.plans th,
+			.plans td {
+				border-bottom: 1px dashed var(--rule);
+				padding: 0.4rem 0.35rem 0.4rem 0;
+			}
+
+			.plans th:last-child,
+			.plans td:last-child {
+				padding-right: 0;
+				text-align: right;
+			}
+
+			.plans a {
+				overflow-wrap: anywhere;
+			}
+
+			.setup ol {
+				margin: 0.35rem 0 0;
+				padding-left: 2.25rem;
+				font-size: 0.9375rem;
+				list-style-type: decimal-leading-zero;
+			}
+
+			.setup li::marker {
+				color: var(--muted);
+				font-family: var(--mono);
+			}
+
+			.receipt-footer {
+				padding-bottom: 0;
+				color: var(--muted);
+				font-size: 0.8125rem;
+			}
+
+			.receipt-footer p {
+				margin: 0.25rem 0;
+			}
+
+			.receipt-footer .powered-by {
+				margin-top: 1rem;
+				font: 700 0.875rem/1.5 var(--mono);
+				letter-spacing: 0.08em;
+			}
+
+			.powered-by a {
+				text-decoration-style: dashed;
+			}
+
+			.barcode {
+				width: 15.75rem;
+				max-width: 100%;
+				height: 2.75rem;
+				margin: 0.75rem auto 0;
+				background: repeating-linear-gradient(
+					90deg,
+					var(--ink) 0 2px, transparent 2px 4px,
+					var(--ink) 4px 8px, transparent 8px 9px,
+					var(--ink) 9px 10px, transparent 10px 12px,
+					var(--ink) 12px 15px, transparent 15px 18px,
+					var(--ink) 18px 19px, transparent 19px 22px,
+					var(--ink) 22px 26px, transparent 26px 28px
+				);
+			}
+		</style>
+	</head>
+	<body>
+		<div class="receipt">
+			<header class="receipt-header">
+				<h1 class="wordmark">MANEKI.cc</h1>
+				<p class="subtitle">BtoB受発注システム</p>
+				<nav class="actions" aria-label="アカウント">
+					<a class="action" href="/mine">ログイン</a>
+					<a class="action action-trial" href="/mine/signup">無料お試し</a>
+				</nav>
+			</header>
+			<main>
+				<div class="features">
+					<section>
+						<h2>シンプルで使いやすい設計</h2>
+						<p>スマホやタブレットでも使いやすい、シンプルな画面設計です。</p>
+					</section>
+					<section>
+						<h2>MANEKI 卸売向け</h2>
+						<p>卸売向けのBtoB受発注をシンプルに管理できます。</p>
+					</section>
+					<section>
+						<h2>商品管理</h2>
+						<p>商品、価格、写真、カテゴリをまとめて管理できます。</p>
+					</section>
+					<section>
+						<h2>QRコード注文</h2>
+						<p>QRコードや専用URLから、そのまま注文できます。</p>
+					</section>
+					<section>
+						<h2>注文・在庫の確認</h2>
+						<p>受注内容、数量変更、在庫入力を管理画面で確認できます。</p>
+					</section>
+					<section>
+						<h2>レビューとフィードバック</h2>
+						<p>レビューや問い合わせを受け取り、改善に活かせます。</p>
+					</section>
+				</div>
+				<section class="plans" aria-labelledby="plans-heading">
+					<h2 id="plans-heading">料金</h2>
+					<p>無料版から安心して始められます。登録時の決済情報は不要です。</p>
+					<table aria-labelledby="plans-heading">
+						<thead>
+							<tr>
+								<th scope="col">プラン</th>
+								<th scope="col">料金</th>
+								<th scope="col">商品数</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td>無料版</td>
+								<td>無料</td>
+								<td>50件まで</td>
+							</tr>
+							<tr>
+								<td>有料版</td>
+								<td>お問い合わせ</td>
+								<td>無制限</td>
+							</tr>
+						</tbody>
+					</table>
+					<p>有料版をご希望の場合は <a href="mailto:cupitrh@gmail.com">cupitrh@gmail.com</a> までご連絡ください。</p>
+				</section>
+				<section class="setup">
+					<h2>導入の流れ</h2>
+					<ol>
+						<li>アカウントを登録</li>
+						<li>店舗情報を設定</li>
+						<li>商品を登録</li>
+						<li>取引先に共有</li>
+						<li>注文受付を開始</li>
+					</ol>
+				</section>
+			</main>
+			<footer class="receipt-footer">
+				<p>株式会社ジャスト | 福岡市東区松田1-3-20</p>
+				<p lang="en">Since 2020 | © 2026 MANEKI. All rights reserved.</p>
+				<p class="powered-by" lang="en">POWERED BY <a href="/">MANEKI.CC</a></p>
+				<div class="barcode" aria-hidden="true"></div>
+			</footer>
+		</div>
+	</body>
+</html>
