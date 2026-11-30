@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ja">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="description" content="MANEKIで期間限定セールを作成し、対象商品にセール価格を適用する方法をご紹介します。" />
+		<title>期間限定セールの使い方 | MANEKI</title>
+		<link rel="icon" href="/maneki.png" />
+		<style>
+			* {
+				box-sizing: border-box;
+			}
+
+			body {
+				margin: 0;
+				color: #171717;
+				background: #fafafa;
+				font: 1rem/1.65 Arial, sans-serif;
+			}
+
+			main {
+				max-width: 47rem;
+				margin-inline: auto;
+				padding: clamp(1rem, 4vw, 2rem) clamp(1rem, 4vw, 1.5rem) 3rem;
+			}
+
+			a {
+				color: inherit;
+				text-underline-offset: 0.2em;
+			}
+
+			header {
+				margin-bottom: 1.75rem;
+			}
+
+			header > a {
+				font-size: 0.875rem;
+				font-weight: 700;
+			}
+
+			h1 {
+				margin: 1rem 0 0.375rem;
+				font-size: clamp(1.625rem, 5vw, 2.25rem);
+				line-height: 1.25;
+			}
+
+			h2 {
+				margin: 0;
+				font-size: 1.25rem;
+				line-height: 1.4;
+			}
+
+			p {
+				margin: 0.375rem 0 0;
+			}
+
+			header p,
+			section p {
+				color: #4b4b4b;
+			}
+
+			section {
+				margin-top: 1rem;
+				padding: clamp(1rem, 3.5vw, 1.5rem);
+				background: #fff;
+				border: 1px solid #dedede;
+				border-radius: 0.75rem;
+			}
+
+			.screenshot {
+				display: block;
+				margin-top: 1rem;
+				overflow: hidden;
+				border: 1px solid #dedede;
+				border-radius: 0.5rem;
+			}
+
+			.screenshot img {
+				display: block;
+				width: 100%;
+				height: auto;
+			}
+
+			.note {
+				margin-top: 0.75rem;
+				font-size: 0.875rem;
+			}
+		</style>
+	</head>
+	<body>
+		<main>
+			<header>
+				<a href="/">← MANEKI ホーム</a>
+				<h1>期間限定セールの使い方</h1>
+				<p>対象商品と開催期間を設定すると、期間中のご注文にセール価格が自動で適用されます。</p>
+			</header>
+
+			<section aria-labelledby="create-sale">
+				<h2 id="create-sale">1. セールを作成する</h2>
+				<p>管理画面の「アイテム」から「セール」を開きます。名前、販売価格の割合、開始・終了日時（日本時間）を入力して「作成」を押します。</p>
+				<a class="screenshot" href="promotions/create.webp" aria-label="セール作成画面のスクリーンショットを拡大">
+					<img src="promotions/create.webp" width="1200" height="686" alt="春のまとめ買いセールを販売価格の割合80%で作成する画面" />
+				</a>
+			</section>
+
+			<section aria-labelledby="select-sale">
+				<h2 id="select-sale">2. 対象商品にセールを設定する</h2>
+				<p>対象商品の編集画面で「参加するセール」から作成したセールを選び、「保存」を押します。</p>
+				<a class="screenshot" href="promotions/select.webp" aria-label="商品編集画面のスクリーンショットを拡大">
+					<img src="promotions/select.webp" width="1164" height="220" alt="単価1,000円の商品で「参加するセール」から春のまとめ買いセールを選択した状態" />
+				</a>
+			</section>
+
+			<section aria-labelledby="order-price">
+				<h2 id="order-price">3. 注文時にセール価格を確認する</h2>
+				<p>開催期間中は、対象商品の価格にセールが反映されます。通常単価1,000円の商品を80%で販売する場合、カートには<strong>単価800円</strong>と表示されます。</p>
+				<a class="screenshot" href="promotions/order.webp" aria-label="注文詳細画面のスクリーンショットを拡大">
+					<img src="promotions/order.webp" width="1168" height="264" alt="注文詳細で対象商品の単価が800円、数量1の合計が800円と表示されている状態" />
+				</a>
+				<p class="note">※ 画面はサンプルデータを使用しています。</p>
+			</section>
+		</main>
+	</body>
+</html>
