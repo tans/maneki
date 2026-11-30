@@ -178,9 +178,11 @@
 			},
 			isSingleSpecSoldOut: function (item) {
 				return (
-					this.shop.stockStatus == 1 &&
-					!this.hasVariantOptions(item) &&
-					this.getSingleSpecItemStock(item) === 0
+					!!item &&
+					(Number(item.status) <= 0 ||
+						(this.shop.stockStatus == 1 &&
+							!this.hasVariantOptions(item) &&
+							this.getSingleSpecItemStock(item) === 0))
 				);
 			},
 			itemDisplayPhoto: function (item) {

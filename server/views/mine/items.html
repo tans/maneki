@@ -53,11 +53,13 @@
 									{{item.cateids.map((cateid) => { return cate_obj[cateid]?.name }).join(', ')}}
 								</div>
 								<div v-else-if="attr.id == 'name'">
-									<a v-bind:href="'item/'+item._id" target="_blank"
+									<a
+										v-bind:href="'item/'+item._id"
+										target="_blank"
 										class="text-blue-600 hover:text-blue-800 underline">{{item.name}}</a>
 								</div>
 								<div v-else-if="attr.id == 'photo'">
-									<img class="w-8 h-8" v-lazy="thumbnail(item.photo)" />
+									<img class="w-8 h-8" v-lazy="thumbnail(itemDisplayPhoto(item))" />
 								</div>
 								<div v-else>{{item[attr.id]}}</div>
 							</td>
@@ -181,6 +183,21 @@
 						return (str||'').replace(/[\u0021-\u007E]/g, (s) => {
 							return String.fromCharCode(s.charCodeAt(0)+0xFEE0);
 						});
+					},
+					itemDisplayPhoto: function (item) {
+						if (!item) return '';
+						if (Number(item.status) <= 0) {
+							return '[%=config.homeUrl%]soldout.jpg';
+						}
+						if (
+							this.shop.stockStatus == 1 &&
+							!(item.colors && item.colors.length) &&
+							!(item.batchs && item.batchs.length) &&
+							Number(item.stock) === 0
+						) {
+							return '[%=config.homeUrl%]soldout.jpg';
+						}
+						return item.photo || '';
 					},
 					search: function () {
 						var self=this;
