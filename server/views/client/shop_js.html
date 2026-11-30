@@ -122,6 +122,9 @@
 
 		},
 		watch: {
+			tab: function (value) {
+				if (value === 2) this.refreshCartPrice();
+			},
 			"selectedItem.photos": function () {
 				setTimeout(function () {
 					baguetteBox.run('.gallery')
@@ -446,7 +449,7 @@
 			showItem: function (item) {
 				document.body.style.overflow = 'hidden;'
 				this.selected = true;
-				this.selectedItem = item;
+				this.selectedItem = item.promotionPricing ? _.cloneDeep(item) : item;
 				this.selectedItem.color = null;
 				this.selectedItem.batch = null;
 				this.selectedItem.batchstock = null;
@@ -620,6 +623,7 @@
 					color: item.color,
 					priority: item.priority,
 					price: item.price,
+					batchId: item.batch && item.batch.batchId,
 					batchstock: item.batchstock || 1,
 					cnt: cnt
 				})
@@ -644,10 +648,12 @@
 
 			reorder: function (order) {
 
-				this.cart = order
+				this.cart = _.cloneDeep(order);
 				delete this.cart._id;
 				this.hideOrders();
 				this.showConfirm();
+				if (this.tab === 2) this.refreshCartPrice();
+				this.tab = 2;
 			},
 			addItem: function (item) {
 				if (!this.isItemOrderable(item)) {
@@ -667,6 +673,7 @@
 						cateid: item.cateid,
 						priority: item.priority,
 						price: item.price,
+						batchId: item.batch && item.batch.batchId,
 						cnt: 1
 					})
 				}
@@ -846,15 +853,50 @@
 					cartItem.message = e.target.value;
 				}
 			},
+			applyCartQuote: function (quote) {
+				if (!quote) return;
+				quote.lines.forEach((line, index) => {
+					const item = this.cart.items[index];
+					this.$set(item, 'price', line.price);
+					if (line.batchId) this.$set(item, 'batchId', line.batchId);
+					if (line.batchstock) this.$set(item, 'batchstock', line.batchstock);
+				});
+				['total', 'totalCnt', 'shipping', 'tax'].forEach((field) => {
+					this.$set(this.cart, field, quote[field]);
+				});
+				localStorage.setItem('cart', JSON.stringify(this.cart));
+				if (quote.changed) toast.error({message: '価格が変更されました。金額をご確認ください'});
+			},
+			cartItemSignature: function (cart) {
+				return JSON.stringify(cart.items.map((item) => [item._id, item.batchId, item.cnt, item.price]));
+			},
+			refreshCartPrice: async function () {
+				if (!this.cart.items.length) return;
+				const cart = this.cart;
+				const before = this.cartItemSignature(cart);
+				try {
+					const res = await request.post('[%=config.homeUrl%]api/order/quote', {
+						shopid: cart.shopid,
+						items: cart.items,
+						qrNo: this.qrcode && this.qrcode.qrNo,
+						total: cart.total,
+						shipping: cart.shipping,
+						tax: cart.tax
+					});
+					if (this.cart !== cart || this.tab !== 2 || !this.submitable || before !== this.cartItemSignature(cart)) return;
+					if (!res.status) throw new Error(res.content);
+					this.applyCartQuote(res.content.quote);
+				} catch (error) {
+					if (typeof error !== 'string') toast.error({message: error.message});
+				}
+			},
 			confirmOrderNotice: function () {
 				this.isShowOrderNoticeConfirm = false;
 				this.submitOrderConfirm();
 			},
 			submitOrder: function () {
 				var self = this;
-				if (this.qrcode) {
-					this.cart.qrNo = this.qrcode.qrNo;
-				}
+				this.cart.qrNo = this.qrcode && this.qrcode.qrNo;
 				if(this.cart.items.length == 0){
 					return toast.error({
 						message: 'カートに商品がありません'
@@ -875,9 +917,22 @@
 				}
 
 				this.submitable = false;
-				request.post('[%=config.homeUrl%]api/order/submit', this.cart).then(function (data) {
+				const cart = this.cart;
+				const before = this.cartItemSignature(cart);
+				axios.post('[%=config.homeUrl%]api/order/submit', cart, {
+					timeout: 30000,
+					withCredentials: true
+				}).then(function ({data}) {
 				    self.submitable = true;
 					if (!data.status) {
+						if (data.quote) {
+							if (self.cart === cart && before === self.cartItemSignature(cart)) {
+								self.applyCartQuote(data.quote);
+							} else {
+								self.refreshCartPrice();
+							}
+							return;
+						}
 						return toast.error({
 							message: data.content
 						})

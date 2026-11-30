@@ -5,6 +5,7 @@ const DB = monk(config.dbUrl);
 
 const SHOP = DB.get("z03_shop");
 const ITEM = DB.get("z03_item");
+const PROMOTION = DB.get("z03_promotion");
 const ITEM_REMOVE = DB.get("z03_item_remove");
 const CATE = DB.get("z03_cate");
 const ORDER = DB.get("z03_order");
@@ -234,6 +235,7 @@ module.exports = {
 	nextQrNo,
 	SHOP,
 	ITEM,
+	PROMOTION,
 	ITEM_REMOVE,
 	CATE,
 	ORDER,

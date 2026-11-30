@@ -143,8 +143,20 @@
 							[%="単価"%]<span class="text-error">*</span>
 						</span>
 					</label>
-					<input type="text" class="input input-bordered w-full" v-model="selectedItem.price" />
-				</div>
+				<input type="text" class="input input-bordered w-full" v-model="selectedItem.price" />
+			</div>
+
+			<div class="form-control" v-if="promotions.length">
+				<label class="label" for="promotion">
+					<span class="label-text">参加するセール</span>
+				</label>
+				<select id="promotion" class="select select-bordered w-full" v-model="selectedItem.promotionId">
+					<option value="">参加しない</option>
+					<option v-for="promotion in promotions" :key="promotion._id" :value="promotion._id">
+						{{promotion.name}}
+					</option>
+				</select>
+			</div>
 
 				<div class="form-control" v-if="shop.stockStatus==1">
 					<label class="label">
@@ -252,16 +264,21 @@
 			data: function () {
 				return {
 					cates: [],
+					promotions: [],
 					shop: [%&JSON.stringify(shop)%],
 					selectedItem: {
 						colors: [],
-						batchs: []
+						batchs: [],
+						promotionId: ''
 					},
 					cateNames: {}
 				}
 			},
 			created: function () {
 				this.refresh()
+				request.get('[%=config.homeUrl%]api/promotions').then((res) => {
+					if (res.status) this.promotions = res.content.promotions;
+				}).catch((error) => toast.error({message: error.message}));
 			},
 
 			filters: {
@@ -305,7 +322,11 @@
 
 					if (itemid) {
 						request.get('[%=config.homeUrl%]api/shop/'+shopid+'/item/'+itemid).then(function (data) {
+							if (!data.status || !data.content.item) {
+								return toast.error({message: '商品が見つかりません'});
+							}
 							self.selectedItem=data.content.item;
+							self.$set(self.selectedItem, 'promotionId', self.selectedItem.promotionId || '');
 							self.$forceUpdate();
 						})
 					}
@@ -424,6 +445,7 @@
 						return;
 					}
 					request.post('[%=config.homeUrl%]api/shop/'+shopid+'/additem', { item: item }).then(function (res) {
+						if (!res.status) return toast.error({message: res.content});
 						location.href="../items"
 					})
 				},
@@ -437,6 +459,7 @@
 						return;
 					}
 					request.post('[%=config.homeUrl%]api/shop/'+shopid+'/saveitem', { item: item }).then(function (res) {
+						if (!res.status) return toast.error({message: res.content});
 						self.refresh();
 						toast.success({
 							message: '保存しました'
