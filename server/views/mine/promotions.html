@@ -1,0 +1,95 @@
+<div id="app" v-cloak class="container mx-auto p-4 max-w-2xl">
+	<a class="btn btn-sm mb-4" href="items">アイテム管理に戻る</a>
+	<h1 class="text-lg font-bold mb-4">セール</h1>
+	<form class="space-y-2" @submit.prevent="save">
+		<label class="form-control">
+			<span class="label-text">セール名</span>
+			<input class="input input-bordered" v-model="form.name" required maxlength="80" />
+		</label>
+		<label class="form-control">
+			<span class="label-text">販売価格の割合（80%なら2割引）</span>
+			<input class="input input-bordered" type="number" v-model.number="form.rate" required min="1" max="99" />
+		</label>
+		<label class="form-control">
+			<span class="label-text">開始日時（日本時間）</span>
+			<input class="input input-bordered" type="datetime-local" v-model="form.startsAt" required />
+		</label>
+		<label class="form-control">
+			<span class="label-text">終了日時（日本時間）</span>
+			<input class="input input-bordered" type="datetime-local" v-model="form.endsAt" required />
+		</label>
+		<button class="btn btn-primary" type="submit" :disabled="busy">{{form._id ? '保存' : '作成'}}</button>
+		<button v-if="form._id" class="btn" type="button" :disabled="busy" @click="reset">キャンセル</button>
+	</form>
+	<div v-for="promotion in promotions" :key="promotion._id" class="border-b py-4 space-y-2">
+		<div class="font-bold">{{promotion.name}} ・ {{promotion.rate}}%</div>
+		<div>{{formatTime(promotion.startsAt)}} 〜 {{formatTime(promotion.endsAt)}}（日本時間）</div>
+		<div>{{status(promotion)}} ・ 対象商品 {{promotion.itemCount}}件</div>
+		<button class="btn btn-sm" :disabled="busy" @click="edit(promotion)">編集</button>
+		<button v-if="!promotion.disabled && Date.parse(promotion.endsAt) > Date.now()"
+			class="btn btn-sm btn-outline" :disabled="busy" @click="stop(promotion)">停止</button>
+	</div>
+</div>
+
+<script>
+	const promotionsUrl = '[%=config.homeUrl%]api/promotions';
+	const emptyPromotion = () => ({name: '', rate: 80, startsAt: '', endsAt: ''});
+	const japanTime = (value) => new Date(Date.parse(value) + 9 * 3600000).toISOString().slice(0, 16);
+	new Vue({
+		el: '#app',
+		data: () => ({form: emptyPromotion(), promotions: [], busy: false}),
+		created() {
+			this.load().catch(this.showError);
+		},
+		methods: {
+			async load() {
+				const res = await request.get(promotionsUrl + '?counts=1');
+				if (!res.status) throw new Error(res.content);
+				this.promotions = res.content.promotions;
+			},
+			edit(promotion) {
+				this.form = {
+					_id: promotion._id,
+					name: promotion.name,
+					rate: promotion.rate,
+					startsAt: japanTime(promotion.startsAt),
+					endsAt: japanTime(promotion.endsAt),
+				};
+			},
+			reset() {
+				this.form = emptyPromotion();
+			},
+			showError(error) {
+				toast.error({message: error.message});
+			},
+			async save() {
+				await this.write(promotionsUrl, this.form);
+			},
+			async stop(promotion) {
+				if (!confirm('このセールを停止しますか？')) return;
+				await this.write(promotionsUrl + '/' + promotion._id + '/stop', {});
+			},
+			async write(url, body) {
+				this.busy = true;
+				try {
+					const res = await request.post(url, body);
+					if (!res.status) throw new Error(res.content);
+					this.reset();
+					await this.load();
+				} catch (error) {
+					this.showError(error);
+				} finally {
+					this.busy = false;
+				}
+			},
+			formatTime(value) {
+				return japanTime(value).replace('T', ' ');
+			},
+			status(promotion) {
+				if (promotion.disabled) return '停止済み';
+				if (Date.parse(promotion.endsAt) <= Date.now()) return '終了';
+				return Date.parse(promotion.startsAt) > Date.now() ? '開始前' : '開催中';
+			},
+		},
+	});
+</script>

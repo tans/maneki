@@ -4,6 +4,7 @@ const config = require("../config").default;
 const moment = require("moment");
 const _ = require("lodash");
 const utils = require("../utils");
+const {decorateItems} = require("../promotions");
 const UUID = require("uuid/v1");
 const {gt} = require("lodash");
 const router = new Router({prefix: "/client"});
@@ -376,11 +377,7 @@ router.post("/shop/:shopid/search", async (ctx) => {
 	query.cateids = {$in: visibleCateids};
 
 	let items = await ctx.db.ITEM.find(query, {sort: {priority: -1}});
-	if (qrcode.discount) {
-		for (let item of items) {
-			item.price = Math.round((item.price * qrcode.discount) / 100);
-		}
-	}
+	await decorateItems(ctx.db, query.shopid, items, qrcode);
 
 	ctx.success({items});
 });
@@ -415,11 +412,7 @@ router.post("/shop/:shopid/cate/:cateid/items", async (ctx) => {
 
 	console.log(query);
 	let items = await ctx.db.ITEM.find(query, {sort: {priority: -1}});
-	if (qrcode.discount) {
-		for (let item of items) {
-			item.price = Math.round((item.price * qrcode.discount) / 100);
-		}
-	}
+	await decorateItems(ctx.db, query.shopid, items, qrcode);
 	ctx.success({items});
 });
 

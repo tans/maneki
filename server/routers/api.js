@@ -11,6 +11,7 @@ const db = require("../db");
 const conf = require("../config").default;
 const utils = require("../utils");
 const Printer = require("../printer");
+const {ensureBatchIds, managed, parseJapanTime, quoteCart, validId} = require("../promotions");
 const router = new Router({prefix: "/api"});
 const config = require("../config").default;
 checkLogin = async (ctx, next) => {
@@ -336,9 +337,88 @@ router.post("/shop/:shopid/searchitems", checkLogin, async (ctx) => {
 	return ctx.success({items: items});
 });
 
+router.get("/promotions", checkLogin, async (ctx) => {
+	const shopid = ctx.state.shop._id;
+	const promotions = await db.PROMOTION.find({shopid}, {sort: {startsAt: -1}});
+	if (ctx.query.counts === "1" && promotions.length) {
+		const counts = await db.ITEM.aggregate(
+			[
+				{$match: {shopid, deleted: {$ne: true}, promotionId: {$in: promotions.map((p) => String(p._id))}}},
+				{$group: {_id: "$promotionId", count: {$sum: 1}}},
+			],
+			{castIds: false},
+		);
+		const byId = new Map(counts.map(({_id, count}) => [_id, count]));
+		promotions.forEach((promotion) => {
+			promotion.itemCount = byId.get(String(promotion._id)) || 0;
+		});
+	}
+	return ctx.success({promotions});
+});
+
+router.post("/promotions", checkLogin, async (ctx) => {
+	const {_id, name, rate, startsAt, endsAt} = ctx.request.body;
+	const percent = Number(rate);
+	const start = parseJapanTime(startsAt);
+	const end = parseJapanTime(endsAt);
+	if (typeof name !== "string" || !name.trim() || name.trim().length > 80) {
+		return ctx.error("セール名を1〜80文字で入力してください");
+	}
+	if (!Number.isInteger(percent) || percent < 1 || percent > 99) {
+		return ctx.error("販売価格の割合を1〜99%で入力してください");
+	}
+	if (!start || !end || start >= end) {
+		return ctx.error("終了日時は開始日時より後に設定してください");
+	}
+	const shopid = ctx.state.shop._id;
+	const fields = {name: name.trim(), rate: percent, startsAt: start, endsAt: end};
+	if (!_id) {
+		const promotion = await db.PROMOTION.insert({shopid, ...fields, disabled: false});
+		return ctx.success({promotion});
+	}
+	if (!validId(_id)) return ctx.error("セールが見つかりません");
+	const promotion = await db.PROMOTION.findOneAndUpdate(
+		{_id: monk.id(_id), shopid},
+		{$set: fields},
+	);
+	if (!promotion) return ctx.error("セールが見つかりません");
+	return ctx.success({promotion});
+});
+
+router.post("/promotions/:id/stop", checkLogin, async (ctx) => {
+	if (!validId(ctx.params.id)) return ctx.error("セールが見つかりません");
+	const promotion = await db.PROMOTION.findOneAndUpdate(
+		{_id: monk.id(ctx.params.id), shopid: ctx.state.shop._id},
+		{$set: {disabled: true}},
+	);
+	if (!promotion) return ctx.error("セールが見つかりません");
+	return ctx.success({promotion});
+});
+
+async function prepareItemPromotion(item, existing, shopid) {
+	delete item.promotionPricing;
+	if (Object.prototype.hasOwnProperty.call(item, "promotionId")) {
+		if (item.promotionId === "") {
+			item.promotionId = null;
+		} else if (item.promotionId !== null) {
+			if (typeof item.promotionId !== "string" || !validId(item.promotionId)) return false;
+			item.promotionId = item.promotionId.toLowerCase();
+			const promotion = await db.PROMOTION.findOne({_id: monk.id(item.promotionId), shopid});
+			if (!promotion) return false;
+		}
+	}
+	if (item.promotionId || (existing && managed(existing))) {
+		// Keep repricing old carts even after this product is removed from a sale.
+		item.promotionPricing = true;
+		ensureBatchIds(item);
+	}
+	return true;
+}
+
 router.get("/shop/:shopid/item/:itemid", checkLogin, async (ctx) => {
 	let {itemid} = ctx.params;
-	const item = await db.ITEM.findOne(monk.id(itemid));
+	if (ctx.params.shopid !== String(ctx.state.shop._id)) return ctx.error("店舗が見つかりません");
+	const item = await db.ITEM.findOne({_id: monk.id(itemid), shopid: ctx.state.shop._id});
 	return ctx.success({item});
 });
 router.post("/shop/:shopid/items", checkLogin, async (ctx) => {
@@ -410,7 +490,10 @@ router.get("/shop/:shopid/nocates", checkLogin, async (ctx) => {
 });
 
 router.post("/shop/:shopid/additem", checkLogin, async (ctx) => {
+	const shopid = ctx.state.shop._id;
+	if (ctx.params.shopid !== String(shopid)) return ctx.error("店舗が見つかりません");
 	const {item} = ctx.request.body;
+	if (!(await prepareItemPromotion(item, null, shopid))) return ctx.error("セールが見つかりません");
 	item.cateids = item.cateids.map((cateid) => monk.id(cateid));
 	item.shopid = monk.id(ctx.params.shopid);
 	item.priority = numeral(item.priority).value();
@@ -422,18 +505,23 @@ router.post("/shop/:shopid/additem", checkLogin, async (ctx) => {
 	ctx.success({item: inserted});
 });
 router.post("/shop/:shopid/saveitem", checkLogin, async (ctx) => {
+	const shopid = ctx.state.shop._id;
+	if (ctx.params.shopid !== String(shopid)) return ctx.error("店舗が見つかりません");
 	const {item} = ctx.request.body;
+	const query = {_id: monk.id(item._id), shopid};
+	const existing = await db.ITEM.findOne(query);
+	if (!existing) return ctx.error("商品が見つかりません");
+	if (!(await prepareItemPromotion(item, existing, shopid))) return ctx.error("セールが見つかりません");
 	item.cateids = item.cateids.map((cateid) => monk.id(cateid));
 	item.priority = numeral(item.priority).value();
 	item.price = numeral(item.price).value();
 	item.stock = numeral(item.stock).value();
 	item.status = numeral(item.status).value();
-	const itemid = monk.id(item._id);
 	delete item.shopid;
 	delete item._id;
 	delete item.createTime;
 	const updated = await db.ITEM.findOneAndUpdate(
-		{_id: itemid},
+		query,
 		{
 			$set: item,
 		},
@@ -455,9 +543,14 @@ router.post("/shop/:shopid/removeitem", checkLogin, async (ctx) => {
 
 router.post("/shop/:shopid/copyitem", checkLogin, async (ctx) => {
 	const {itemid} = ctx.request.body;
-	let item = await db.ITEM.findOne(itemid);
+	const shopid = ctx.state.shop._id;
+	if (ctx.params.shopid !== String(shopid)) return ctx.error("店舗が見つかりません");
+	let item = await db.ITEM.findOne({_id: monk.id(itemid), shopid});
+	if (!item) return ctx.error("商品が見つかりません");
 	item.name = item.name + " copy ";
 	delete item._id;
+	delete item.promotionId;
+	delete item.promotionPricing;
 	await db.ITEM.insert(item);
 	return ctx.success("ok");
 });
@@ -723,15 +816,54 @@ router.post("/edit/order/itemprice", checkLogin, async (ctx) => {
 	ctx.success("ok");
 });
 
+async function loadCartItems(shopid, lines) {
+	const ids = [...new Set(lines.map((line) => line._id).filter(validId).map(String))];
+	const items = await db.ITEM.find(
+		{shopid, _id: {$in: ids.map((id) => monk.id(id))}},
+		{fields: ["_id", "name", "price", "batchs", "promotionId", "promotionPricing"]},
+	);
+	return new Map(items.map((item) => [String(item._id), item]));
+}
+
+router.post("/order/quote", async (ctx) => {
+	const order = ctx.request.body;
+	if (!validId(order.shopid) || !Array.isArray(order.items) || !order.items.length) {
+		return ctx.error("カートに商品がありません");
+	}
+	const shop = await db.SHOP.findOne(monk.id(order.shopid));
+	if (!shop) return ctx.error("店舗が見つかりません");
+	const itemsById = await loadCartItems(shop._id, order.items);
+	const quote = await quoteCart(db, shop, order, itemsById, new Date());
+	return ctx.success({quote});
+});
+
 router.post("/order/submit", async (ctx) => {
 	const order = ctx.request.body;
+	if (!validId(order.shopid) || !Array.isArray(order.items) || !order.items.length) {
+		return ctx.error("カートに商品がありません");
+	}
 	order.uuid = ctx.session.uuid;
 	order.shopid = monk.id(order.shopid);
 	order.createTime = new Date();
 	let shop = await db.SHOP.findOne(order.shopid);
-	console.log(shop);
-	for (item of order.items) {
-		const i = await db.ITEM.findOne(item._id);
+	if (!shop) return ctx.error("店舗が見つかりません");
+	const itemsById = await loadCartItems(shop._id, order.items);
+	const quote = await quoteCart(db, shop, order, itemsById, order.createTime);
+	if (quote && quote.changed) {
+		ctx.error("価格が変更されました。金額をご確認のうえ、もう一度ご注文ください");
+		ctx.body.quote = quote;
+		return;
+	}
+	if (quote) {
+		const {total, totalCnt, shipping, tax} = quote;
+		Object.assign(order, {total, totalCnt, shipping, tax});
+	}
+	for (const [index, item] of order.items.entries()) {
+		delete item.promotion;
+		if (quote) Object.assign(item, quote.lines[index]);
+		if (!itemsById.has(String(item._id))) return ctx.error("カートの商品が見つかりません");
+		const i = await db.ITEM.findOne({_id: monk.id(item._id), shopid: shop._id});
+		if (!i) return ctx.error("カートの商品が見つかりません");
 		if (i.status <= 0) {
 			return ctx.error(item.name + "は売り切れました");
 		}
