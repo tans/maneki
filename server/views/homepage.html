@@ -81,8 +81,20 @@
 				font-weight: 600;
 			}
 
+			.action-primary {
+				background: var(--ink);
+				color: #fff;
+				font-weight: 700;
+				text-decoration: none;
+			}
+
 			.action:hover {
 				text-decoration-thickness: 2px;
+			}
+
+			.action-primary:hover {
+				background: #45454d;
+				text-decoration: none;
 			}
 
 			.features,
@@ -175,7 +187,7 @@
 				<h1 class="wordmark">MANEKI.cc</h1>
 				<p class="subtitle">BtoB受発注システム</p>
 				<nav class="actions" aria-label="アカウント">
-					<a class="action" href="/mine">ログイン</a>
+					<a class="action action-primary" href="/mine">ログイン</a>
 					<a class="action action-trial" href="/mine/signup">無料お試し</a>
 				</nav>
 			</header>
