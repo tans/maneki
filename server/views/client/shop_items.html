@@ -132,7 +132,7 @@
 							</div>
 						</div>
 						<div class="text-gray-500 text-base font-bold">
-							<div v-if="item.promotion" class="mb-1"><span class="badge badge-error badge-sm text-white">セール</span></div>
+							<div v-if="item.promotion" class="mb-1"><span class="catalog-sale-badge">セール</span></div>
 							<del v-if="item.originalPrice" class="mr-2 text-sm font-normal text-gray-400">{{item.originalPrice |currency}}</del>
 							<span>{{item.price |currency}}</span>
 						</div>
@@ -254,7 +254,7 @@
 								>
 							</div>
 							<div class="text-gray-500 font-bold">
-								<span v-if="item.promotion" class="badge badge-error badge-sm text-white mr-1">セール</span>
+								<div v-if="item.promotion" class="mb-1"><span class="catalog-sale-badge">セール</span></div>
 								<del v-if="item.originalPrice" class="mr-2 text-sm font-normal text-gray-400">{{item.originalPrice |currency}}</del>
 								<span>{{item.price |currency}}</span>
 							</div>
@@ -274,7 +274,7 @@
 		class="cursor-pointer"
 		@click="showItem(item)">
 		<div class="card bg-base-100 shadow-xl relative">
-			<span v-if="item.promotion" class="badge badge-error text-white absolute left-2 top-2 z-10">セール</span>
+			<span v-if="item.promotion" class="catalog-sale-badge absolute left-2 top-2 z-10">セール</span>
 			<figure>
 				<img
 					class="w-full h-full object-cover"
@@ -295,7 +295,7 @@
 			<div class="flex items-center justify-between">
 				<h3 class="card-title">{{item.name}}</h3>
 				<div class="text-right text-gray-500">
-					<div v-if="item.promotion"><span class="badge badge-error badge-sm text-white">セール</span></div>
+					<div v-if="item.promotion"><span class="catalog-sale-badge">セール</span></div>
 					<del v-if="item.originalPrice" class="mr-1 text-xs text-gray-400">{{item.originalPrice | currency}}</del>{{item.price | currency}}
 				</div>
 			</div>
