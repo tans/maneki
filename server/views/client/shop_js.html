@@ -1,11 +1,20 @@
 <script type="module">
-	import KenAll from "https://unpkg.com/ken-all@0.4.0/esm/index.js";
 	import {
 		isVariantSelectable,
 		normalizeItemQuantity,
 		normalizeVariantAvailability,
 	} from "[%=config.homeUrl%]js/item_quantity.js";
-	window.KenAll = KenAll;
+
+	let addressLookupModule;
+	async function lookupAddress(postCode) {
+		try {
+			addressLookupModule ||= import("https://unpkg.com/ken-all@0.4.0/esm/index.js");
+			const {default: lookup} = await addressLookupModule;
+			return await lookup(postCode);
+		} catch {
+			return [];
+		}
+	}
 	let hasValidStockNumber = function (value) {
 		if (value === null || value === undefined) {
 			return false
@@ -103,7 +112,7 @@
 			let that = this;
 			$('body').delegate('.topost', 'input', function (e) {
 				let postCode = $('.topost').val()
-				KenAll(postCode).then(function (res) {
+				lookupAddress(postCode).then(function (res) {
 					if (res.length > 0) {
 						that.cart.to.address = res[0].join('');
 					}
@@ -112,7 +121,7 @@
 
 			$('body').delegate('.frompost', 'input', function (e) {
 				let postCode = $('.frompost').val()
-				KenAll(postCode).then(function (res) {
+				lookupAddress(postCode).then(function (res) {
 					if (res.length > 0) {
 						that.cart.from.address = res[0].join('');
 					}
