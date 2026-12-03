@@ -161,6 +161,67 @@
 				font-size: 0.8125rem;
 			}
 
+			.sale-preview {
+				margin: 0.875rem 0 0;
+				padding: 0.875rem;
+				border: 1px solid var(--rule);
+				background: #fafafa;
+			}
+
+			.sale-preview-label {
+				margin: 0 0 0.625rem;
+				color: var(--muted);
+				font-size: 0.75rem;
+				font-weight: 700;
+			}
+
+			.sale-preview-card {
+				display: flex;
+				align-items: center;
+				gap: 0.75rem;
+				padding: 0.875rem;
+				border: 1px solid var(--ink);
+				background: var(--paper);
+			}
+
+			.sale-badge {
+				display: inline-block;
+				padding: 0.1rem 0.45rem;
+				border-radius: 999px;
+				background: #dc2626;
+				color: #fff;
+				font-size: 0.75rem;
+				font-weight: 700;
+				line-height: 1.45;
+			}
+
+			.sale-preview-copy {
+				min-width: 0;
+				flex: 1;
+			}
+
+			.sale-preview-name {
+				margin: 0.35rem 0 0;
+				font-weight: 700;
+			}
+
+			.sale-prices {
+				flex: none;
+				text-align: right;
+			}
+
+			.sale-original {
+				display: block;
+				color: var(--muted);
+				font-size: 0.8125rem;
+			}
+
+			.sale-price {
+				display: block;
+				font-size: 1.2rem;
+				font-weight: 800;
+			}
+
 			.cta {
 				display: block;
 				margin-top: 1rem;
@@ -231,6 +292,19 @@
 				<section class="guide-step" aria-labelledby="order-price">
 					<h2 id="order-price">3. 注文時にセール価格を確認する</h2>
 					<p>開催期間中は、対象商品の価格にセールが反映されます。通常単価1,000円の商品を80%で販売する場合、カートには<strong>通常価格1,000円・セール価格800円</strong>と表示されます。</p>
+					<figure class="sale-preview">
+						<figcaption class="sale-preview-label">お客様画面の表示例</figcaption>
+						<div class="sale-preview-card">
+							<div class="sale-preview-copy">
+								<span class="sale-badge">セール</span>
+								<p class="sale-preview-name">キャンバストートバッグ</p>
+							</div>
+							<div class="sale-prices">
+								<del class="sale-original">¥1,000</del>
+								<strong class="sale-price">¥800</strong>
+							</div>
+						</div>
+					</figure>
 					<a class="screenshot" href="promotions/order.webp" aria-label="注文詳細画面のスクリーンショットを拡大">
 						<img src="promotions/order.webp" width="1168" height="264" alt="注文詳細で対象商品の単価が800円、数量1の合計が800円と表示されている状態" />
 						<span class="hint" aria-hidden="true">画像を拡大 ↗</span>
