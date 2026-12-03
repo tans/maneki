@@ -103,38 +103,39 @@
 	</div>
 </div>
 
-<div class="text-sm font-bold mt-2" v-if="searchFlag">
+<div class="text-sm font-bold mt-4" v-if="searchFlag">
 	<div class="w-full" v-if="searchItems.length>0">
 		<div
 			v-for="(item, index) in searchItems"
-			class="bg-base-100 m-1 rounded-lg shadow cursor-pointer"
+			class="card border bg-base-100 mx-2 mb-2 cursor-pointer"
 			@click="showItem(item)">
-			<div class="flex p-2">
-				<div>
-					<img
-						class="rounded-lg w-20 h-20"
-						v-lazy="thumbnail(itemDisplayPhoto(item))" />
-				</div>
-				<div class="flex-1 px-4">
-					<div class="text-sm font-bold">{{item.name}}</div>
-					<div class="text-gray-500">{{item.code}}</div>
-
-					<div class="flex items-center">
-						<div class="flex-1">
-							<div
-								class="text-gray-500"
-								v-if="shop.stockStatus==1">
-								在庫数
-								<span
-									v-bind:class="{'text-blue-500':item.stock>0,'text-gray-500': item.stock<=0}"
-									>{{item.stock}}</span
-								>
-							</div>
+			<div class="card-body p-2">
+				<div class="flex">
+					<div class="avatar">
+						<div class="w-24 h-24 rounded-lg">
+							<img v-lazy="thumbnail(itemDisplayPhoto(item))" />
 						</div>
-						<div class="text-gray-500 text-base font-bold">
-							<div v-if="item.promotion" class="mb-1"><span class="catalog-sale-badge">セール</span></div>
-							<del v-if="item.originalPrice" class="mr-2 text-sm font-normal text-gray-400">{{item.originalPrice |currency}}</del>
-							<span>{{item.price |currency}}</span>
+					</div>
+					<div class="flex-1 ml-4">
+						<h3 class="font-bold">{{item.name}}</h3>
+						<div class="text-gray-500">{{item.code}}</div>
+						<div class="flex items-center mt-2">
+							<div class="flex-1">
+								<div
+									class="text-gray-500"
+									v-if="shop.stockStatus==1">
+									在庫数
+									<span
+										v-bind:class="{'text-blue-500':item.stock>0,'text-gray-500': item.stock<=0}"
+										>{{item.stock}}</span
+									>
+								</div>
+							</div>
+							<div class="text-gray-500 font-bold">
+								<div v-if="item.promotion" class="mb-1"><span class="catalog-sale-badge">セール</span></div>
+								<del v-if="item.originalPrice" class="mr-2 text-sm font-normal text-gray-400">{{item.originalPrice |currency}}</del>
+								<span>{{item.price |currency}}</span>
+							</div>
 						</div>
 					</div>
 				</div>
