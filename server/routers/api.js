@@ -522,7 +522,7 @@ router.post("/promotions", checkLogin, async (ctx) => {
 	if (!validId(_id)) return ctx.error("セールが見つかりません");
 	const promotion = await db.PROMOTION.findOneAndUpdate(
 		{_id: monk.id(_id), shopid},
-		{$set: fields},
+		{$set: {...fields, disabled: false}},
 	);
 	if (!promotion) return ctx.error("セールが見つかりません");
 	return ctx.success({promotion});
