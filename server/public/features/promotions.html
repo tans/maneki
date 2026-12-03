@@ -30,7 +30,7 @@
 			.receipt {
 				position: relative;
 				box-sizing: border-box;
-				max-width: 26rem;
+				max-width: 36rem;
 				margin: 0 auto 0.65rem;
 				padding: clamp(1rem, 5vw, 1.5rem);
 				background: var(--paper);
@@ -81,6 +81,48 @@
 				color: var(--muted);
 			}
 
+			.summary {
+				margin-top: 1rem;
+				padding: 0.875rem;
+				border: 1px solid var(--ink);
+				font-size: 0.875rem;
+			}
+
+			.summary-title {
+				margin: 0;
+				font-family: var(--brand);
+				font-size: 0.75rem;
+				font-weight: 700;
+			}
+
+			.summary-list {
+				margin: 0.5rem 0 0;
+				padding-left: 1.25rem;
+			}
+
+			.step-nav {
+				display: grid;
+				grid-template-columns: repeat(3, 1fr);
+				gap: 0.375rem;
+				margin-top: 1rem;
+			}
+
+			.step-nav a {
+				display: block;
+				padding: 0.5rem 0.25rem;
+				border: 1px solid var(--rule);
+				font-size: 0.75rem;
+				font-weight: 700;
+				line-height: 1.35;
+				text-align: center;
+				text-decoration: none;
+			}
+
+			.step-nav a:hover {
+				border-color: var(--ink);
+				background: #f6f6f6;
+			}
+
 			.guide-step,
 			.receipt-footer {
 				border-top: 1px dashed var(--rule);
@@ -90,6 +132,10 @@
 			.screenshot {
 				display: block;
 				margin-top: 0.75rem;
+				padding: 0.375rem;
+				border: 1px solid var(--rule);
+				background: #fafafa;
+				text-decoration: none;
 			}
 
 			.screenshot img {
@@ -107,6 +153,29 @@
 				text-underline-offset: 0.18em;
 			}
 
+			.step-note {
+				margin-top: 0.75rem;
+				padding-left: 0.75rem;
+				border-left: 3px solid var(--ink);
+				color: var(--muted);
+				font-size: 0.8125rem;
+			}
+
+			.cta {
+				display: block;
+				margin-top: 1rem;
+				padding: 0.75rem 1rem;
+				background: var(--ink);
+				color: #fff;
+				font-weight: 700;
+				text-align: center;
+				text-decoration: none;
+			}
+
+			.cta:hover {
+				background: #45454d;
+			}
+
 			.receipt-footer {
 				padding-bottom: 0;
 				text-align: center;
@@ -122,23 +191,37 @@
 	<body>
 		<div class="receipt">
 			<header class="receipt-header">
-				<a class="home-link" href="/">MANEKI ホーム</a>
+				<a class="home-link" href="/">← MANEKI ホーム</a>
 				<h1>期間限定セールの使い方</h1>
-				<p>対象商品と開催期間を設定すると、期間中のご注文にセール価格が自動で適用されます。</p>
+				<p>対象商品と開催期間を設定するだけで、期間中の価格を自動で切り替えられます。</p>
+				<div class="summary">
+					<p class="summary-title">SALE AT A GLANCE</p>
+					<ul class="summary-list">
+						<li>開始日時から終了日時まで、自動でセール価格を適用</li>
+						<li>終了・停止後は通常価格に自動で戻る</li>
+						<li>お客様画面ではセール表示と通常価格を確認可能</li>
+					</ul>
+				</div>
+				<nav class="step-nav" aria-label="使い方の手順">
+					<a href="#create-sale">1. 作成</a>
+					<a href="#select-sale">2. 商品を選択</a>
+					<a href="#order-price">3. 価格を確認</a>
+				</nav>
 			</header>
 			<main>
 				<section class="guide-step" aria-labelledby="create-sale">
 					<h2 id="create-sale">1. セールを作成する</h2>
-					<p>管理画面の「アイテム」から「セール」を開きます。名前、販売価格の割合、開始・終了日時（日本時間）を入力して「作成」を押します。</p>
+					<p>管理画面の「アイテム」から「セール」を開き、セール名、販売価格の割合、開始・終了日時（日本時間）を入力して作成します。</p>
 					<a class="screenshot" href="promotions/create.webp" aria-label="セール作成画面のスクリーンショットを拡大">
 						<img src="promotions/create.webp" width="1200" height="686" alt="春のまとめ買いセールを販売価格の割合80%で作成する画面" />
 						<span class="hint" aria-hidden="true">画像を拡大 ↗</span>
 					</a>
+					<p class="step-note">例：販売価格の割合を80%にすると、通常価格1,000円の商品は800円になります。</p>
 				</section>
 
 				<section class="guide-step" aria-labelledby="select-sale">
 					<h2 id="select-sale">2. 対象商品にセールを設定する</h2>
-					<p>対象商品の編集画面で「参加するセール」から作成したセールを選び、「保存」を押します。</p>
+					<p>対象商品の編集画面で「参加するセール」から作成したセールを選び、保存します。複数の商品を同じセールに参加させることもできます。</p>
 					<a class="screenshot" href="promotions/select.webp" aria-label="商品編集画面のスクリーンショットを拡大">
 						<img src="promotions/select.webp" width="1164" height="220" alt="単価1,000円の商品で「参加するセール」から春のまとめ買いセールを選択した状態" />
 						<span class="hint" aria-hidden="true">画像を拡大 ↗</span>
@@ -147,11 +230,13 @@
 
 				<section class="guide-step" aria-labelledby="order-price">
 					<h2 id="order-price">3. 注文時にセール価格を確認する</h2>
-					<p>開催期間中は、対象商品の価格にセールが反映されます。通常単価1,000円の商品を80%で販売する場合、カートには<strong>単価800円</strong>と表示されます。</p>
+					<p>開催期間中は、対象商品の価格にセールが反映されます。通常単価1,000円の商品を80%で販売する場合、カートには<strong>通常価格1,000円・セール価格800円</strong>と表示されます。</p>
 					<a class="screenshot" href="promotions/order.webp" aria-label="注文詳細画面のスクリーンショットを拡大">
 						<img src="promotions/order.webp" width="1168" height="264" alt="注文詳細で対象商品の単価が800円、数量1の合計が800円と表示されている状態" />
 						<span class="hint" aria-hidden="true">画像を拡大 ↗</span>
 					</a>
+					<p class="step-note">期間終了やセール停止後は、商品ごとの価格を編集し直すことなく通常価格に戻ります。</p>
+					<a class="cta" href="/mine">管理画面でセールを設定する →</a>
 				</section>
 			</main>
 			<footer class="receipt-footer">
