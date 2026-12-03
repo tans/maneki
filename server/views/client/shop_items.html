@@ -120,16 +120,14 @@
 						<h3 class="font-bold">{{item.name}}</h3>
 						<div class="text-gray-500">{{item.code}}</div>
 						<div class="flex items-center mt-2">
-							<div class="flex-1">
-								<div
-									class="text-gray-500"
-									v-if="shop.stockStatus==1">
-									在庫数
-									<span
-										v-bind:class="{'text-blue-500':item.stock>0,'text-gray-500': item.stock<=0}"
-										>{{item.stock}}</span
-									>
-								</div>
+							<div
+								v-if="shop.stockStatus==1"
+								class="flex-1 text-gray-500">
+								在庫数
+								<span
+									:class="{'text-blue-500':item.stock>0,'text-gray-500': item.stock<=0}"
+									>{{item.stock}}</span
+								>
 							</div>
 							<div class="text-gray-500 font-bold">
 								<div v-if="item.promotion" class="mb-1"><span class="catalog-sale-badge">セール</span></div>
