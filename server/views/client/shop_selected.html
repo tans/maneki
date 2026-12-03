@@ -27,8 +27,10 @@
 					</div>
 					<!-- <div class="text-error font-bold text-sm" v-if="selectedItem.status<=0"> 売り切れ </div> -->
 				</div>
-				<div class="text-gray-500">
-					{{selectedItem.price | currency}}
+				<div class="text-right text-gray-500">
+					<div v-if="selectedItem.promotion" class="mb-1"><span class="badge badge-error badge-sm text-white">セール</span></div>
+					<del v-if="selectedItem.originalPrice" class="mr-1 text-xs text-gray-400">{{selectedItem.originalPrice | currency}}</del>
+					<span>{{selectedItem.price | currency}}</span>
 				</div>
 			</div>
 

@@ -44,6 +44,8 @@ const managed = (item) => item.promotionPricing === true || Boolean(item.promoti
 async function decorateItems(db, shopid, items, qrcode, now = new Date()) {
 	const promotions = await activeById(db, shopid, items, now);
 	for (const item of items) {
+		delete item.originalPrice;
+		delete item.promotion;
 		const promotion = promotions.get(String(item.promotionId));
 		const rate = qrcode && (!managed(item) || String(qrcode.shopid) === String(shopid))
 			? qrcode.discount
@@ -57,13 +59,35 @@ async function decorateItems(db, shopid, items, qrcode, now = new Date()) {
 			}
 			continue;
 		}
+		const regularPrice = number(item.price);
 		const base = priceFor(item.price, rate, promotion);
 		if (Number.isFinite(base.price)) item.price = base.price;
+		if (base.promotion) {
+			item.originalPrice = regularPrice;
+			item.promotion = base.promotion;
+		}
 		for (const batch of item.batchs || []) {
+			delete batch.originalPrice;
+			delete batch.promotion;
+			const regularBatchPrice = number(batch.price);
 			const quote = priceFor(batch.price, null, promotion);
 			if (Number.isFinite(quote.price)) batch.price = quote.price;
+			if (quote.promotion) {
+				batch.originalPrice = regularBatchPrice;
+				batch.promotion = quote.promotion;
+			}
 		}
 	}
+}
+
+async function annotateActivePromotions(db, shopid, items, now = new Date()) {
+	const promotions = await activeById(db, shopid, items, now);
+	for (const item of items) {
+		delete item.promotion;
+		const promotion = promotions.get(String(item.promotionId));
+		if (promotion) item.promotion = {id: promotion._id, rate: promotion.rate};
+	}
+	return items;
 }
 
 // Batch prices have historically been independent of QR customer discounts.
@@ -99,11 +123,13 @@ async function quoteCart(db, shop, order, itemsById, now) {
 			if (!batch && (line.batchId || item.batchs?.length)) {
 				throw new Error("規格を確認できません。商品をカートに入れ直してください");
 			}
+			const regularPrice = number(batch ? batch.price : item.price);
 			quote = priceFor(
-				batch ? batch.price : item.price,
+				regularPrice,
 				batch ? null : qrcode?.discount,
 				promotions.get(String(item.promotionId)),
 			);
+			if (quote.promotion) quote.originalPrice = regularPrice;
 			if (batch) {
 				quote.batchId = batch.batchId;
 				quote.batchstock = batch.number || 1;
@@ -131,4 +157,12 @@ function ensureBatchIds(item) {
 	}
 }
 
-module.exports = {decorateItems, ensureBatchIds, managed, parseJapanTime, quoteCart, validId};
+module.exports = {
+	annotateActivePromotions,
+	decorateItems,
+	ensureBatchIds,
+	managed,
+	parseJapanTime,
+	quoteCart,
+	validId,
+};

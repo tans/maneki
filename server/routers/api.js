@@ -12,7 +12,14 @@ const db = require("../db");
 const conf = require("../config").default;
 const utils = require("../utils");
 const Printer = require("../printer");
-const {ensureBatchIds, managed, parseJapanTime, quoteCart, validId} = require("../promotions");
+const {
+	annotateActivePromotions,
+	ensureBatchIds,
+	managed,
+	parseJapanTime,
+	quoteCart,
+	validId,
+} = require("../promotions");
 const router = new Router({prefix: "/api"});
 const config = require("../config").default;
 const FREE_PLAN_ITEM_LIMIT = 50;
@@ -577,6 +584,7 @@ router.post("/shop/:shopid/items", checkLogin, async (ctx) => {
 	};
 
 	let items = await db.ITEM.find(query, {sort: {priority: -1}});
+	await annotateActivePromotions(db, shopid, items);
 	// if (storeid) {
 	// 	query.storeid = storeid;
 	// } else {
@@ -1031,6 +1039,7 @@ router.post("/order/submit", async (ctx) => {
 	const stockUpdatesByItemId = {};
 	for (const [index, item] of order.items.entries()) {
 		delete item.promotion;
+		delete item.originalPrice;
 		if (quote) Object.assign(item, quote.lines[index]);
 		const itemCnt = Number(item.cnt);
 		if (!Number.isFinite(itemCnt) || itemCnt <= 0) {

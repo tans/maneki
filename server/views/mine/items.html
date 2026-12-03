@@ -58,6 +58,11 @@
 										v-bind:href="'item/'+item._id"
 										target="_blank"
 										class="text-blue-600 hover:text-blue-800 underline">{{item.name}}</a>
+									<div v-if="item.promotion" class="mt-1 flex flex-wrap items-center gap-2 text-xs">
+										<span class="badge badge-error badge-sm text-white">セール</span>
+										<del class="text-gray-500">{{item.price | currency}}</del>
+										<span class="font-bold text-error">{{Math.round(item.price * item.promotion.rate / 100) | currency}}</span>
+									</div>
 								</div>
 								<div v-else-if="attr.id == 'photo'">
 									<img class="w-8 h-8" v-lazy="thumbnail(itemDisplayPhoto(item))" />

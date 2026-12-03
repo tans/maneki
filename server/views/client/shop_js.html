@@ -538,6 +538,8 @@
 				}
 				this.selectedItem.batch = batch;
 				this.selectedItem.price = batch.price;
+				this.selectedItem.originalPrice = batch.originalPrice;
+				this.selectedItem.promotion = batch.promotion;
 				this.selectedItem.batchstock = batch.number;
 
 				this.clearVariantSelection(this.selectedItem.batchs)
@@ -623,6 +625,8 @@
 					color: item.color,
 					priority: item.priority,
 					price: item.price,
+					originalPrice: item.originalPrice,
+					promotion: item.promotion,
 					batchId: item.batch && item.batch.batchId,
 					batchstock: item.batchstock || 1,
 					cnt: cnt
@@ -673,6 +677,8 @@
 						cateid: item.cateid,
 						priority: item.priority,
 						price: item.price,
+						originalPrice: item.originalPrice,
+						promotion: item.promotion,
 						batchId: item.batch && item.batch.batchId,
 						cnt: 1
 					})
@@ -858,6 +864,8 @@
 				quote.lines.forEach((line, index) => {
 					const item = this.cart.items[index];
 					this.$set(item, 'price', line.price);
+					this.$set(item, 'originalPrice', line.originalPrice);
+					this.$set(item, 'promotion', line.promotion);
 					if (line.batchId) this.$set(item, 'batchId', line.batchId);
 					if (line.batchstock) this.$set(item, 'batchstock', line.batchstock);
 				});

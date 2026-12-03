@@ -49,7 +49,10 @@ async function main() {
 	assert.deepEqual((await catalogAt(new Date(+promotion.startsAt - 1))).map((item) => item.price), [900, 900, 900]);
 	const active = await catalogAt(promotion.startsAt);
 	assert.deepEqual(active.map((item) => item.price), [800, 800, 900]);
+	assert.deepEqual(active[0].promotion, {id: promotion._id, rate: 80});
+	assert.equal(active[0].originalPrice, 1000);
 	assert.equal(active[1].batchs[0].price, 6400);
+	assert.equal(active[1].batchs[0].originalPrice, 8000);
 	assert.equal((await catalogAt(promotion.endsAt))[0].price, 900);
 	assert.equal((await catalogAt(promotion.endsAt, null))[0].price, 1000);
 	assert.equal((await catalogAt(promotion.startsAt, qr, "shop2"))[0].price, 1000);
@@ -67,6 +70,7 @@ async function main() {
 	assert.equal(activeCart.changed, false);
 	assert.equal(activeCart.lines[1].batchId, batchId);
 	assert.deepEqual(activeCart.lines[1].promotion, {id: promotion._id, rate: 80});
+	assert.equal(activeCart.lines[1].originalPrice, 8000);
 	const expiredCart = await quoteCart(db, shop, cart, itemsById, promotion.endsAt);
 	assert.equal(expiredCart.changed, true);
 	assert.equal(expiredCart.total, 9800);
