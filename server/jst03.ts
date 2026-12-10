@@ -86,7 +86,16 @@ app.use(
 		app,
 	),
 );
-app.use(koaBody({multipart: true}));
+app.use(
+	koaBody({
+		multipart: true,
+		formidable: {
+			uploadDir: "/tmp",
+			keepExtensions: true,
+			maxFileSize: 20 * 1024 * 1024,
+		},
+	}),
+);
 app.use(serve(path.join(__dirname, "public"), {maxage: 604800000}));
 app.use(require("./routers/client").routes());
 app.use(require("./routers/mine").routes());

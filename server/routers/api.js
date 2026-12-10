@@ -4,6 +4,7 @@ const _ = require("lodash");
 const iconv = require("iconv-lite");
 const monk = require("monk");
 const path = require("path");
+const fs = require("fs").promises;
 const axios = require("axios");
 const moment = require("moment");
 const numeral = require("numeral");
@@ -1288,7 +1289,17 @@ router.post("/shop/:shopid/photo/upload", checkLogin, async (ctx) => {
 	// const imgSharp = sharp(ctx.request.files.file.path);
 	// const metadata = await imgSharp.metadata(ctx.request.files.file);
 
-	let image = await jimp.read(ctx.request.files.file.path);
+	const uploadPath = ctx.request.files.file.path;
+	let image;
+	try {
+		image = await jimp.read(uploadPath);
+	} finally {
+		await fs.unlink(uploadPath).catch((error) => {
+			if (error.code !== "ENOENT") {
+				console.error("Failed to remove uploaded temporary file", error);
+			}
+		});
+	}
 	const now = new Date().getTime();
 	const photoName =
 		ctx.params.shopid + "-" + now + "." + image.getExtension();
