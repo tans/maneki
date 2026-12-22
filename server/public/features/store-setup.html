@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="ja">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>開店ガイド | MANEKI.cc</title>
+		<meta name="description" content="MANEKIの開店ガイド。店舗登録、商品設定、得意先のQRコード管理、テスト注文までを順に確認できます。" />
+		<link rel="icon" type="image/png" href="/maneki.png" />
+		<link rel="stylesheet" href="/css/receipt.css" />
+		<style>
+			:root {
+				color-scheme: light;
+				--backdrop: #f2f2f2;
+				--paper: #fff;
+				--ink: #25252b;
+				--muted: #626267;
+				--rule: #c9c9c9;
+				--mono: "Courier Prime", "Courier New", monospace;
+				--brand: "IBM Plex Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+			}
+
+			body {
+				margin: 0;
+				padding: clamp(0.75rem, 3vw, 1.5rem) clamp(0.5rem, 3vw, 0.875rem);
+				background: var(--backdrop);
+				color: var(--ink);
+				font: 1rem/1.7 system-ui, "Hiragino Sans", "Yu Gothic", sans-serif;
+			}
+
+			.receipt {
+				position: relative;
+				box-sizing: border-box;
+				max-width: 26rem;
+				margin: 0 auto 0.65rem;
+				padding: clamp(1rem, 5vw, 1.5rem);
+				background: var(--paper);
+				filter: drop-shadow(0 0.125rem 0.3rem #00000012);
+			}
+
+			.receipt-header {
+				padding-bottom: 1.25rem;
+			}
+
+			.wordmark {
+				margin: 0;
+				font: italic 700 1.375rem/1.3 var(--brand);
+				letter-spacing: -0.025em;
+			}
+
+			.subtitle {
+				margin: 0.25rem 0 0.75rem;
+				color: var(--muted);
+				font-size: 0.875rem;
+			}
+
+			.actions {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.25rem 0.75rem;
+			}
+
+			a {
+				color: inherit;
+				text-underline-offset: 0.18em;
+			}
+
+			a:focus-visible {
+				outline: 2px solid var(--ink);
+				outline-offset: 3px;
+			}
+
+			.action {
+				display: inline-flex;
+				align-items: center;
+				min-height: 2.75rem;
+				padding: 0.25rem 0.5rem;
+				font-size: 0.875rem;
+			}
+
+			.action-trial {
+				background: #f0f0f0;
+				font-weight: 600;
+			}
+
+			.action-primary {
+				background: var(--ink);
+				color: #fff;
+				font-weight: 700;
+				text-decoration: none;
+			}
+
+			.action:hover {
+				text-decoration-thickness: 2px;
+			}
+
+			.action-primary:hover {
+				background: #45454d;
+				text-decoration: none;
+			}
+
+			.features,
+			.plans,
+			.setup,
+			.case-studies,
+			.receipt-footer {
+				border-top: 1px dashed var(--rule);
+				padding: 1.5rem 0;
+			}
+
+			.features {
+				display: grid;
+				gap: 1.1rem;
+			}
+
+			h2 {
+				margin: 0;
+				font-size: 0.9375rem;
+				font-weight: 650;
+			}
+
+			main p {
+				margin: 0.25rem 0 0;
+				font-size: 0.9375rem;
+			}
+
+			.plans table {
+				width: 100%;
+				margin: 0.75rem 0;
+				border-collapse: collapse;
+				font-size: 0.875rem;
+				text-align: left;
+			}
+
+			.plans th,
+			.plans td {
+				border-bottom: 1px dashed var(--rule);
+				padding: 0.4rem 0.35rem 0.4rem 0;
+			}
+
+			.plans th:last-child,
+			.plans td:last-child {
+				padding-right: 0;
+				text-align: right;
+			}
+
+			.plans a {
+				overflow-wrap: anywhere;
+			}
+
+			.setup ol {
+				margin: 0.35rem 0 0;
+				padding-left: 2.25rem;
+				font-size: 0.9375rem;
+				list-style-type: decimal-leading-zero;
+			}
+
+			.setup li::marker {
+				color: var(--muted);
+				font-family: var(--mono);
+			}
+
+			.receipt-footer {
+				padding-bottom: 0;
+				text-align: center;
+				color: var(--muted);
+				font-size: 0.8125rem;
+			}
+
+			.receipt-footer p {
+				margin: 0.25rem 0;
+			}
+
+			.receipt-footer .powered-by {
+				margin-top: 1rem;
+				font: 700 0.875rem/1.5 var(--mono);
+				letter-spacing: 0.08em;
+			}
+
+			.powered-by a {
+				font-family: var(--brand);
+				font-style: italic;
+				text-decoration-style: dashed;
+			}
+		  .guide-step {
+				border-top: 1px dashed var(--rule);
+				padding: 1.2rem 0;
+			}
+			.guide-step ul {
+				margin: .5rem 0 0;
+				padding-inline-start: 1.25rem;
+				font-size: .9rem;
+			}
+			.guide-step li + li { margin-top: .35rem; }
+			.guide-step .action { padding-inline: 0; margin-top: .3rem; }
+			.guide-step .note { background: #f4f4f4; padding: .65rem .75rem; }
+		</style>
+	</head>
+	<body>
+		<div class="receipt">
+			<header class="receipt-header">
+				<p class="wordmark"><a href="/">MANEKI.cc</a></p>
+				<h1>開店ガイド</h1>
+				<p class="subtitle">アカウント登録からテスト注文まで</p>
+				<nav class="actions" aria-label="開店ガイドの操作">
+					<a class="action action-primary" href="/mine/signup">無料で始める</a>
+					<a class="action" href="/mine">管理画面にログイン</a>
+				</nav>
+			</header>
+			<main>
+				<section class="guide-step" aria-labelledby="account">
+					<h2 id="account">01　アカウントを登録する</h2>
+					<p>会社名または店舗名、メールアドレス、パスワードを入力して、店舗アカウントを作成します。すでに登録済みの場合は管理画面にログインしてください。</p>
+				</section>
+				<section class="guide-step" aria-labelledby="store">
+					<h2 id="store">02　店舗情報を整える</h2>
+					<p>設定で店舗名や注文時の案内を確認し、保存します。取引先に見せたい連絡先や注文時の案内も用意します。</p>
+					<a class="action" href="/mine/settings">店舗の設定を開く →</a>
+				</section>
+				<section class="guide-step" aria-labelledby="catalog">
+					<h2 id="catalog">03　商品を登録する</h2>
+					<p>まずはテストに使う商品を1点登録します。商品名、価格、販売単位、写真、カテゴリを確認し、必要に応じて在庫も設定します。</p>
+					<p>例：同じ包装紙でも、1巻と1箱では入数と販売価格を区別します。</p>
+					<a class="action" href="/mine/items">商品管理を開く →</a>
+				</section>
+				<section class="guide-step" aria-labelledby="customers">
+					<h2 id="customers">04　得意先と専用QRコードを管理する</h2>
+					<ul>
+						<li>得意先一覧で「得意先を追加」を選び、まずテスト用の得意先を登録します。</li>
+						<li>一覧でその得意先の注文用リンクを開き、正しい店舗と得意先であることを確認します。QRコードを使う場合も、同じ得意先のものを読み取ります。</li>
+						<li>登録後は「編集」から連絡先や住所などを更新できます。専用URLやQRコードは該当する得意先だけに共有します。</li>
+					</ul>
+					<a class="action" href="/mine/qrcodes">得意先一覧を開く →</a>
+				</section>
+				<section class="guide-step" aria-labelledby="test">
+					<h2 id="test">05　テスト注文で受注を確認する</h2>
+					<ul>
+						<li>別のブラウザまたはプライベートウィンドウでテスト用の注文リンクを開きます。</li>
+						<li>商品をカートに入れ、商品名・販売単位・数量・金額を確認します。</li>
+						<li>テスト用の店舗・得意先であることを確認してから「オーダーを確定」を押し、管理画面の注文一覧で内容を照合します。</li>
+					</ul>
+					<p class="note">「オーダーを確定」は実際の受注登録です。テスト環境を優先し、印刷や在庫への影響を事前に確認してください。本番データで影響を避けられない場合は、カート確認までに留めてください。</p>
+					<a class="action" href="/mine/orders">注文一覧を開く →</a>
+				</section>
+				<section class="guide-step" aria-labelledby="share">
+					<h2 id="share">06　確認後に取引先へ案内する</h2>
+					<p>受注内容に問題がなければ、それぞれの得意先に対応した専用URLやQRコードを共有し、注文受付を始めます。</p>
+				</section>
+			</main>
+			<footer class="receipt-footer">
+				<p><a href="/">MANEKI.cc トップに戻る</a></p>
+				<div class="barcode" aria-hidden="true"></div>
+			</footer>
+		</div>
+	</body>
+</html>
