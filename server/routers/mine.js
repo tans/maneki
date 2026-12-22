@@ -21,6 +21,8 @@ checkLogin = async (ctx, next) => {
 	return ctx.redirect(config.homeUrl + "mine/sign");
 };
 
+require("../merchant-assistant.cjs").mountMerchantAssistant(router, checkLogin, config);
+
 router.get("/", checkLogin, async (ctx) => {
 	await ctx.redirect(config.homeUrl + "mine/settings");
 	return;

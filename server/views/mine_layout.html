@@ -26,6 +26,11 @@
 	<script src="[%=config.cdnUrl%]/js/request.js?v=20250425"></script>
 	<script src="[%=config.cdnUrl%]/js/numeral.local.js"></script>
 	<script src="[%=config.cdnUrl%]/js/dayjs.min.js"></script>
+	[% if (config.assistantEnabled) { %]
+	<link rel="stylesheet" href="/css/merchant-assistant.css?v=1" />
+	<script defer src="/js/merchant-assistant.js?v=1"></script>
+	[% } %]
+</head>
 <body>
 	<div class="container mx-auto">
 		<div class="navbar bg-base-200 mb-4 lg:hidden z-10">
@@ -100,12 +105,28 @@
 
 				</ul>
 			</div>
-			<div class="flex-1 lg:ml-48">
+			<div class="flex-1 lg:ml-48[% if (config.assistantEnabled) { %] min-w-0[% } %]">
+				[% if (config.assistantEnabled) { %]
+				<div class="merchant-workbench" data-merchant-assistant>
+				<div class="merchant-workbench-content">
+				[% } %]
 				<div class="card card-xs bg-base-100 border shadow-xl m-2">
 					<div class="card-body ">
 						[%- body %]
 					</div>
 				</div>
+				[% if (config.assistantEnabled) { %]
+				</div>
+				<aside class="merchant-assistant" aria-label="開店アシスタント">
+					<button type="button" class="btn btn-sm" data-assistant-toggle aria-controls="merchant-assistant-panel" aria-expanded="false">開店アシスタント</button>
+					<div id="merchant-assistant-panel" hidden>
+						<p class="merchant-assistant-note">開店準備をご案内します。お客様情報などは入力しないでください。</p>
+						<p data-assistant-status role="status">読み込み中…</p>
+						<div data-assistant-widget></div>
+					</div>
+				</aside>
+				</div>
+				[% } %]
 			</div>
 		</div>
 	</div>

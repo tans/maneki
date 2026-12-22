@@ -1,0 +1,21 @@
+.merchant-workbench-content { min-width: 0; }
+.merchant-assistant {
+	padding: .75rem;
+	margin: .5rem;
+	background: #f8f9fa;
+	border: 1px solid #e2e5e9;
+	border-radius: .75rem;
+}
+.merchant-assistant [hidden] { display: none !important; }
+.merchant-assistant-note { font-size: .8125rem; color: #4a5562; margin: .5rem 0; }
+.merchant-assistant deep-chat { display: block; width: 100%; height: min(68vh, 37rem); }
+@media (min-width: 1280px) {
+	.merchant-workbench { display: flex; align-items: flex-start; }
+	.merchant-workbench-content { flex: 1 1 0; }
+	.merchant-assistant { position: sticky; top: .5rem; flex: 0 0 auto; }
+	.merchant-assistant:has([aria-expanded="true"]) { flex-basis: 20rem; }
+}
+@media (max-width: 1279px) {
+	.merchant-workbench { display: flex; flex-direction: column; }
+	.merchant-assistant { order: -1; }
+}
