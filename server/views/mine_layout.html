@@ -28,7 +28,7 @@
 	<script src="[%=config.cdnUrl%]/js/dayjs.min.js"></script>
 	[% if (config.assistantEnabled) { %]
 	<link rel="stylesheet" href="/css/merchant-assistant.css?v=1" />
-	<script defer src="/js/merchant-assistant.js?v=2"></script>
+	<script defer src="/js/merchant-assistant.js?v=3"></script>
 	[% } %]
 </head>
 <body>
@@ -120,8 +120,13 @@
 				<aside class="merchant-assistant" aria-label="開店アシスタント">
 					<button type="button" class="btn btn-sm" data-assistant-toggle aria-controls="merchant-assistant-panel" aria-expanded="false">開店アシスタント</button>
 					<div id="merchant-assistant-panel" hidden>
-						<p class="merchant-assistant-note">開店準備をご案内します。お客様情報などは入力しないでください。</p>
+						<p class="merchant-assistant-note">注文や商品を調べたり、店舗の変更を依頼できます。お客様の個人情報は入力しないでください。</p>
 						<p data-assistant-status role="status">読み込み中…</p>
+						<div data-assistant-proposal class="mb-2 rounded border bg-base-100 p-2" hidden>
+							<p data-proposal-summary role="status" class="mb-2 break-words"></p>
+							<button type="button" class="btn btn-sm btn-primary" data-proposal-confirm>確認して実行</button>
+							<button type="button" class="btn btn-sm" data-proposal-cancel>取り消し</button>
+						</div>
 						<div data-assistant-widget></div>
 					</div>
 				</aside>

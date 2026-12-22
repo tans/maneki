@@ -95,7 +95,7 @@ const parseBody = koaBody({
 	},
 });
 app.use((ctx, next) => {
-	if (ctx.method === "POST" && /^\/mine\/assistant\/chat\/?$/i.test(ctx.path)) return next();
+	if (ctx.method === "POST" && /^\/mine\/assistant\/(?:chat|tool|confirm)\/?$/i.test(ctx.path)) return next();
 	return parseBody(ctx, next);
 });
 app.use(serve(path.join(__dirname, "public"), {maxage: 604800000}));
