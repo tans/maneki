@@ -6,7 +6,7 @@ import { openAICompletionsApi } from "@earendil-works/pi-ai/api/openai-completio
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
-const { merchantMessages } = require("../../server/merchant-assistant.cjs");
+const { merchantMessages, requestByteLimit } = require("../../server/merchant-assistant.cjs");
 const secret = process.env.MANEKI_ASSISTANT_INTERNAL_KEY;
 const modelId = process.env.MANEKI_ASSISTANT_MODEL;
 const modelUrl = new URL(process.env.MANEKI_ASSISTANT_MODEL_BASE_URL || "https://token.minapp.xin/v1");
@@ -58,7 +58,7 @@ const server = createServer(async (req, res) => {
 		const chunks = [];
 		for await (const chunk of req) {
 			length += chunk.length;
-			if (length > 40 * 1024) { req.destroy(); return; }
+			if (length > requestByteLimit) { req.destroy(); return; }
 			chunks.push(chunk);
 		}
 		let input;

@@ -43,7 +43,7 @@ test("authenticated merchant chat uses bounded data and escapes output; guards f
 			assert.equal(url, "http://127.0.0.1:20203/chat");
 			assert.deepEqual(JSON.parse(req.body), {messages: [{role: "user", text: "初めての商品"}], page: "catalog"});
 			return {ok: true, json: async () => ({text: "<b>[案内]</b>"})};
-		});
+		}, async () => {});
 		const handlers = routes.get("post /assistant/chat");
 		const ctx = {state: {}, request: {body: {shopId: "should not be forwarded", messages: [{role: "user", text: "初めての商品"}]}}, set() {}, is: () => true,
 			get: key => ({origin: "https://shop.test", referer: "https://shop.test/mine/items?buyer=private"})[key]};

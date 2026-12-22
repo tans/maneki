@@ -2,6 +2,8 @@ const {createReadStream} = require("node:fs");
 const {dirname, join} = require("node:path");
 
 const unavailable = "アシスタントに接続できませんでした。";
+const invalidInput = "入力内容が長すぎるか、対応していない形式です。";
+const requestByteLimit = 48 * 1024;
 const maxInFlight = 8;
 const inFlight = new Set();
 const budgets = new Map();
@@ -45,7 +47,7 @@ function readAssistantConfig(env) {
 	} catch { return null; }
 }
 
-function mountMerchantAssistant(router, checkLogin, config, fetchWorker = fetch) {
+function mountMerchantAssistant(router, checkLogin, config, fetchWorker = fetch, parseBody = createChatBodyParser()) {
 	router.get("/assistant/component.js", checkLogin, (ctx) => {
 		if (!config.assistantEnabled) return (ctx.status = 404);
 		ctx.set("Cache-Control", "private, max-age=86400");
@@ -63,8 +65,13 @@ function mountMerchantAssistant(router, checkLogin, config, fetchWorker = fetch)
 		if (!config.assistantEnabled || !cfg) return error(404, unavailable);
 		const site = new URL(config.homeUrl).origin;
 		if (!ctx.is("application/json") || ctx.get("origin") !== site) return error(403, unavailable);
+		try {
+			await parseBody(ctx, async () => {});
+		} catch (err) {
+			return error(err.status === 413 ? 413 : 400, invalidInput);
+		}
 		const messages = merchantMessages(ctx.request.body);
-		if (!messages) return error(400, "入力内容が長すぎるか、対応していない形式です。");
+		if (!messages) return error(400, invalidInput);
 		const shopId = String(ctx.state.shop._id);
 		const now = Date.now();
 		for (const [id, record] of budgets) if (record.until <= now) budgets.delete(id);
@@ -94,4 +101,13 @@ function mountMerchantAssistant(router, checkLogin, config, fetchWorker = fetch)
 		}
 	});
 }
-module.exports = {mountMerchantAssistant, merchantMessages, readAssistantConfig, pageContext};
+function createChatBodyParser() {
+	return require("koa-body")({
+		jsonLimit: requestByteLimit,
+		multipart: false,
+		urlencoded: false,
+		text: false,
+	});
+}
+
+module.exports = {mountMerchantAssistant, merchantMessages, readAssistantConfig, pageContext, requestByteLimit};
