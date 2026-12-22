@@ -2,7 +2,7 @@ import { createServer } from "node:http";
 import { timingSafeEqual } from "node:crypto";
 import { Agent } from "@earendil-works/pi-agent-core";
 import { createModels, createProvider, envApiKeyAuth } from "@earendil-works/pi-ai";
-import { openAICompletionsApi } from "@earendil-works/pi-ai/api/openai-completions.lazy";
+import { openAIResponsesApi } from "@earendil-works/pi-ai/api/openai-responses.lazy";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
@@ -17,14 +17,14 @@ if (!secret || secret.length < 32 || !modelId || !process.env.MANEKI_ASSISTANT_M
 const models = createModels();
 const providerId = "maneki-gateway";
 const modelDefinition = {
-	id: modelId, name: modelId, api: "openai-completions", provider: providerId, baseUrl: modelUrl.href.replace(/\/$/, ""),
+	id: modelId, name: modelId, api: "openai-responses", provider: providerId, baseUrl: modelUrl.href.replace(/\/$/, ""),
 	reasoning: false, input: ["text"], cost: {input: 0, output: 0, cacheRead: 0, cacheWrite: 0},
 	contextWindow: 16000, maxTokens: 700,
 };
 models.setProvider(createProvider({
 	id: providerId, name: "MANEKI model gateway", baseUrl: modelDefinition.baseUrl,
 	auth: {apiKey: envApiKeyAuth("MANEKI model key", ["MANEKI_ASSISTANT_MODEL_KEY"])},
-	models: [modelDefinition], api: openAICompletionsApi(),
+	models: [modelDefinition], api: openAIResponsesApi(),
 }));
 const model = models.getModel(providerId, modelId);
 if (!model) throw new Error("Could not configure the MANEKI assistant model.");
