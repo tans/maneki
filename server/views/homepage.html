@@ -98,7 +98,6 @@
 			}
 
 			.features,
-			.plans,
 			.setup,
 			.case-studies,
 			.receipt-footer {
@@ -120,30 +119,6 @@
 			main p {
 				margin: 0.25rem 0 0;
 				font-size: 0.9375rem;
-			}
-
-			.plans table {
-				width: 100%;
-				margin: 0.75rem 0;
-				border-collapse: collapse;
-				font-size: 0.875rem;
-				text-align: left;
-			}
-
-			.plans th,
-			.plans td {
-				border-bottom: 1px dashed var(--rule);
-				padding: 0.4rem 0.35rem 0.4rem 0;
-			}
-
-			.plans th:last-child,
-			.plans td:last-child {
-				padding-right: 0;
-				text-align: right;
-			}
-
-			.plans a {
-				overflow-wrap: anywhere;
 			}
 
 			.setup ol {
@@ -192,31 +167,9 @@
 				border: 1px dashed var(--rule);
 			}
 			.print-demo-copy { min-width: 0; }
-			.print-demo-kicker {
-				margin: 0 0 .3rem;
-				font: 700 .68rem/1.4 var(--mono);
-				letter-spacing: .12em;
-				color: var(--muted);
-			}
+
 			.print-demo h2 { font-size: 1.05rem; }
-			.print-demo-copy p:not(.print-demo-kicker) { font-size: .78rem; }
-			.demo-replay {
-				display: inline-flex;
-				align-items: center;
-				min-height: 2rem;
-				padding: 0;
-				margin-top: .25rem;
-				border: 0;
-				background: none;
-				color: inherit;
-				font: inherit;
-				font-size: .75rem;
-				text-decoration: underline;
-				text-underline-offset: .18em;
-				cursor: pointer;
-			}
-			.demo-replay[hidden] { display: none; }
-			.demo-replay:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+			.print-demo-copy p { font-size: .78rem; }
 			.pixel-printer {
 				position: relative;
 				width: 132px;
@@ -238,18 +191,19 @@
 			.print-paper i { display: block; width: 100%; height: 3px; margin-bottom: 4px; background: #777780; }
 			.print-paper i:nth-child(2) { width: 70%; }
 			.print-paper i:last-child { width: 100%; height: 8px; margin-top: 5px; background: repeating-linear-gradient(90deg,#45454d 0 2px,#fff 2px 4px,#45454d 4px 5px,#fff 5px 7px); }
-			.pixel-printer.is-printing .print-paper { animation: feed-paper 1.6s steps(9,end) both; }
+
+			.print-paper { animation: feed-paper 9s linear infinite; }
 			@keyframes feed-paper {
-				0%, 14% { transform: translateY(-55px); }
-				100% { transform: translateY(0); }
+				0%, 2.5% { transform: translateY(-55px); }
+				2.5% { animation-timing-function: steps(9, end); }
+				18%, 100% { transform: translateY(0); }
 			}
 			@media (max-width: 370px) {
 				.print-demo { grid-template-columns: minmax(0,1fr) 6.25rem; padding-inline: .65rem; }
 				.pixel-printer { transform: scale(.76); }
 			}
 			@media (prefers-reduced-motion: reduce) {
-				.pixel-printer.is-printing .print-paper { animation: none; }
-				.demo-replay { display: none; }
+				.print-paper { animation: none; }
 			}
 		</style>
 	</head>
@@ -268,12 +222,10 @@
 
 				<section class="print-demo" aria-labelledby="print-demo-heading">
 					<div class="print-demo-copy">
-						<p class="print-demo-kicker">PRINT DEMO</p>
 						<h2 id="print-demo-heading">注文が入りました！</h2>
 						<p>受注から伝票印刷まで。これはイメージです。</p>
-						<button type="button" class="demo-replay" hidden>もう一度見る</button>
 					</div>
-					<div class="pixel-printer is-printing" aria-hidden="true">
+					<div class="pixel-printer" aria-hidden="true">
 						<svg viewBox="0 0 44 20" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
 							<path fill="#45454d" d="M8 2h28v2h4v3h2v11H2V7h2V4h4z"/>
 							<path fill="#dddde1" d="M9 3h26v2h4v3h2v7H3V8h2V5h4z"/>
@@ -315,32 +267,6 @@
 						<p>レビューや問い合わせを受け取り、改善に活かせます。</p>
 					</section>
 				</div>
-				<section class="plans" aria-labelledby="plans-heading">
-					<h2 id="plans-heading">料金</h2>
-					<p>無料版から安心して始められます。登録時の決済情報は不要です。</p>
-					<table aria-labelledby="plans-heading">
-						<thead>
-							<tr>
-								<th scope="col">プラン</th>
-								<th scope="col">料金</th>
-								<th scope="col">商品数</th>
-							</tr>
-						</thead>
-						<tbody>
-							<tr>
-								<td>無料版</td>
-								<td>無料</td>
-								<td>50件まで</td>
-							</tr>
-							<tr>
-								<td>有料版</td>
-								<td>お問い合わせ</td>
-								<td>無制限</td>
-							</tr>
-						</tbody>
-					</table>
-					<p>有料版をご希望の場合は <a href="mailto:cupitrh@gmail.com">cupitrh@gmail.com</a> までご連絡ください。</p>
-				</section>
 				<section class="setup">
 					<h2>開店ガイド</h2>
 					<p>登録から商品設定、得意先のQRコード、テスト注文まで。</p>
@@ -358,18 +284,5 @@
 				<div class="barcode" aria-hidden="true"></div>
 			</footer>
 		</div>
-		<script>
-			(() => {
-				const demo = document.querySelector(".print-demo");
-				const printer = demo.querySelector(".pixel-printer");
-				const replay = demo.querySelector(".demo-replay");
-				replay.addEventListener("click", () => {
-					printer.classList.remove("is-printing");
-					void printer.offsetWidth;
-					printer.classList.add("is-printing");
-				});
-				replay.hidden = false;
-			})();
-		</script>
 	</body>
 </html>
