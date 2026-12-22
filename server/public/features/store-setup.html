@@ -181,18 +181,38 @@
 				font-style: italic;
 				text-decoration-style: dashed;
 			}
-		  .guide-step {
+
+			.guide-step {
 				border-top: 1px dashed var(--rule);
-				padding: 1.2rem 0;
+				padding: 1.35rem 0;
 			}
-			.guide-step ul {
-				margin: .5rem 0 0;
-				padding-inline-start: 1.25rem;
-				font-size: .9rem;
+			.guide-step .note { margin-top: .65rem; color: var(--muted); font-size: .8125rem; }
+			.guide-preview {
+				margin: .75rem 0 0;
+				border: 1px solid #d3d7d3;
+				border-radius: .55rem;
+				overflow: hidden;
+				background: #fafbf9;
+				font-size: .8125rem;
+				line-height: 1.45;
+				overflow-wrap: anywhere;
 			}
-			.guide-step li + li { margin-top: .35rem; }
-			.guide-step .action { padding-inline: 0; margin-top: .3rem; }
-			.guide-step .note { background: #f4f4f4; padding: .65rem .75rem; }
+			.preview-bar {
+				display: flex;
+				justify-content: space-between;
+				align-items: baseline;
+				gap: .5rem;
+				padding: .55rem .7rem;
+				background: #edf1eb;
+				border-bottom: 1px solid #d3d7d3;
+			}
+			.preview-bar span { color: #4f5c51; white-space: nowrap; font-size: .75rem; }
+			.preview-data { display: grid; gap: .4rem; margin: 0; padding: .65rem .7rem; }
+			.preview-row { display: grid; grid-template-columns: minmax(5rem,.8fr) minmax(0,1.2fr); gap: .5rem; align-items: baseline; }
+			.preview-row dt { color: #4f5c51; }
+			.preview-row dd { margin: 0; padding: .28rem .4rem; background: #fff; border: 1px solid #dce1db; border-radius: .25rem; }
+			.preview-action { display: inline-block; margin: 0 .7rem .65rem; padding: .25rem .5rem; background: #e3eee7; color: #214632; border: 1px solid #a8c5b2; border-radius: .25rem; font-weight: 650; }
+			.preview-action.caution { background: #fff6e2; color: #684100; border-color: #e6c589; }
 		</style>
 	</head>
 	<body>
@@ -209,41 +229,82 @@
 			<main>
 				<section class="guide-step" aria-labelledby="account">
 					<h2 id="account">01　アカウントを登録する</h2>
-					<p>会社名または店舗名、メールアドレス、電話番号、住所、担当者名を入力します。パスワードは確認欄にも入力し、使用許諾約款を確認して同意すると登録できます。登録済みの方はログイン後、管理画面のメニューを使うか、このガイドに戻って次の手順を開いてください。</p>
+					<p>店舗情報と連絡先を入力し、約款に同意して登録します。</p>
+					<figure class="guide-preview">
+						<figcaption class="preview-bar"><strong>新規登録</strong><span>操作イメージ</span></figcaption>
+						<dl class="preview-data">
+							<div class="preview-row"><dt>店舗名</dt><dd>サンプル商店</dd></div>
+							<div class="preview-row"><dt>メールアドレス</dt><dd>shop@example.com</dd></div>
+							<div class="preview-row"><dt>電話番号・住所・担当者</dt><dd>店舗の連絡先を入力</dd></div>
+							<div class="preview-row"><dt>パスワード・確認</dt><dd>••••••••</dd></div>
+						</dl>
+						<div class="preview-action">登録する</div>
+					</figure>
 				</section>
 				<section class="guide-step" aria-labelledby="store">
 					<h2 id="store">02　店舗情報を整える</h2>
-					<p>設定で店舗名や注文時の案内を確認し、保存します。取引先に見せたい連絡先や注文時の案内も用意します。</p>
-					<a class="action" href="/mine/settings">店舗の設定を開く →</a>
+					<p>管理画面の「設定」で、店舗名と注文時の案内を保存します。</p>
+					<figure class="guide-preview">
+						<figcaption class="preview-bar"><strong>管理画面 ／ 設定</strong><span>操作イメージ</span></figcaption>
+						<dl class="preview-data">
+							<div class="preview-row"><dt>店舗名</dt><dd>サンプル商店</dd></div>
+							<div class="preview-row"><dt>注文時の案内</dt><dd>受付時間：平日 9:00–17:00</dd></div>
+						</dl>
+						<div class="preview-action">保存</div>
+					</figure>
 				</section>
 				<section class="guide-step" aria-labelledby="catalog">
 					<h2 id="catalog">03　商品を登録する</h2>
-					<p>まずはテストに使う商品を1点登録します。商品名、価格、販売単位、写真、カテゴリを確認し、必要に応じて在庫も設定します。</p>
-					<p>例：同じ包装紙でも、1巻と1箱では入数と販売価格を区別します。</p>
-					<a class="action" href="/mine/items">商品管理を開く →</a>
+					<p>カテゴリを作成し、商品名・価格・販売単位・写真を登録します。</p>
+					<figure class="guide-preview">
+						<figcaption class="preview-bar"><strong>管理画面 ／ 商品管理</strong><span>操作イメージ</span></figcaption>
+						<dl class="preview-data">
+							<div class="preview-row"><dt>カテゴリ</dt><dd>包装資材</dd></div>
+							<div class="preview-row"><dt>商品名</dt><dd>白い包装紙</dd></div>
+							<div class="preview-row"><dt>価格・販売単位</dt><dd>¥480 ／ 1巻</dd></div>
+							<div class="preview-row"><dt>商品写真</dt><dd>写真を追加</dd></div>
+						</dl>
+						<div class="preview-action">商品を追加</div>
+					</figure>
 				</section>
 				<section class="guide-step" aria-labelledby="customers">
 					<h2 id="customers">04　得意先と専用QRコードを管理する</h2>
-					<ul>
-						<li>得意先一覧で「得意先を追加」を選び、テスト用の得意先名と、自店舗のテスト用として発行された番号を入力します。番号がまだない場合は、店舗の管理者に確認してください。</li>
-						<li>一覧でその得意先の注文用リンクを開き、正しい店舗と得意先であることを確認します。QRコードを使う場合も、同じ得意先のものを読み取ります。</li>
-						<li>登録後は「編集」から連絡先や住所などを更新できます。専用URLやQRコードは該当する得意先だけに共有します。</li>
-					</ul>
-					<a class="action" href="/mine/qrcodes">得意先一覧を開く →</a>
+					<p>自店舗のテスト用に発行された番号で得意先を追加します。登録後は一覧で専用URLとQRコードを確認できます。</p>
+					<figure class="guide-preview">
+						<figcaption class="preview-bar"><strong>管理画面 ／ 得意先</strong><span>操作イメージ</span></figcaption>
+						<dl class="preview-data">
+							<div class="preview-row"><dt>得意先名</dt><dd>テスト得意先</dd></div>
+							<div class="preview-row"><dt>発行済み番号</dt><dd>自店舗のテスト用番号</dd></div>
+							<div class="preview-row"><dt>登録後の一覧</dt><dd>専用URL・QRコード ／ 編集</dd></div>
+						</dl>
+						<div class="preview-action">得意先を追加</div>
+					</figure>
 				</section>
 				<section class="guide-step" aria-labelledby="test">
 					<h2 id="test">05　テスト注文で受注を確認する</h2>
-					<ul>
-						<li>別のブラウザまたはプライベートウィンドウでテスト用の注文リンクを開きます。</li>
-						<li>商品をカートに入れ、商品名・販売単位・数量・金額を確認します。</li>
-						<li>テスト用の店舗・得意先であることを確認してから「オーダーを確定」を押し、管理画面の注文一覧で内容を照合します。</li>
-					</ul>
-					<p class="note">「オーダーを確定」は実際の受注登録です。テスト環境を優先し、印刷や在庫への影響を事前に確認してください。本番データで影響を避けられない場合は、カート確認までに留めてください。</p>
-					<a class="action" href="/mine/orders">注文一覧を開く →</a>
+					<p>別のブラウザでテスト用URLを開き、カートで単位・数量・金額を確認します。テスト環境でのみ確定し、注文一覧で照合します。</p>
+					<figure class="guide-preview">
+						<figcaption class="preview-bar"><strong>注文ページ ／ カート</strong><span>操作イメージ</span></figcaption>
+						<dl class="preview-data">
+							<div class="preview-row"><dt>商品</dt><dd>白い包装紙 ／ 1巻</dd></div>
+							<div class="preview-row"><dt>数量</dt><dd>1</dd></div>
+							<div class="preview-row"><dt>合計</dt><dd>¥480</dd></div>
+						</dl>
+						<div class="preview-action caution">オーダーを確定</div>
+					</figure>
+					<p class="note">本番ではカート確認まで。確定すると実際に受注が登録され、印刷や在庫に影響することがあります。</p>
 				</section>
 				<section class="guide-step" aria-labelledby="share">
 					<h2 id="share">06　確認後に取引先へ案内する</h2>
-					<p>受注内容に問題がなければ、それぞれの得意先に対応した専用URLやQRコードを共有し、注文受付を始めます。</p>
+					<p>専用URLやQRコードは、対応する得意先にだけ共有します。</p>
+					<figure class="guide-preview">
+						<figcaption class="preview-bar"><strong>管理画面 ／ 得意先詳細</strong><span>操作イメージ</span></figcaption>
+						<dl class="preview-data">
+							<div class="preview-row"><dt>得意先</dt><dd>サンプル得意先</dd></div>
+							<div class="preview-row"><dt>注文用リンク</dt><dd>この得意先専用のURL</dd></div>
+							<div class="preview-row"><dt>QRコード</dt><dd>この得意先専用のQRコード</dd></div>
+						</dl>
+					</figure>
 				</section>
 			</main>
 			<footer class="receipt-footer">
