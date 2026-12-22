@@ -70,6 +70,8 @@
 				imageWidth: (Math.min(window.innerWidth, 780) - 45) / 3 + 'px',
 				selectedCate: false,
 				searchFlag: false,
+				searchStatus: 'idle',
+				searchSequence: 0,
 				submitable: true,
 				searchWord: '',
 				searchBand: false,
@@ -263,21 +265,28 @@
 			// },
 
 			search: function () {
-				let that = this;
-				that.searchItems = [];
-				that.cate = '';
-				that.searchFlag = true;
+				const keyword = this.searchWord.trim();
+				if (!keyword) return;
+				const sequence = ++this.searchSequence;
+				this.searchItems = [];
+				this.cate = '';
+				this.searchFlag = true;
+				this.searchStatus = 'loading';
 
 				request.post('[%=config.homeUrl%]client/shop/[%=shop._id%]/search', {
 					qrNo: '[%=qrNo%]',
-					searchWord: this.searchWord
-				}).then(function (res) {
-					that.searchItems = res.content.items
-					if (res.content.items.length == 0) {
-						alert('検索結果がありません');
+					searchWord: keyword
+				}).then((res) => {
+					if (sequence !== this.searchSequence || !this.searchFlag) return;
+					if (!Array.isArray(res && res.content && res.content.items)) {
+						this.searchStatus = 'error';
+						return;
 					}
-					that.$forceUpdate()
-				})
+					this.searchItems = res.content.items;
+					this.searchStatus = this.searchItems.length ? 'ready' : 'empty';
+				}).catch(() => {
+					if (sequence === this.searchSequence && this.searchFlag) this.searchStatus = 'error';
+				});
 			},
 			chooseCate: function (cate) {
 				this.cate = cate;
