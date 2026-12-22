@@ -26,6 +26,27 @@
 	<script src="[%=config.cdnUrl%]/js/request.js?v=20250425"></script>
 	<script src="[%=config.cdnUrl%]/js/numeral.local.js"></script>
 	<script src="[%=config.cdnUrl%]/js/dayjs.min.js"></script>
+	[% const roamPilot = config.roamPilot && shop && String(shop._id).toLowerCase() === config.roamPilot.shopId ? config.roamPilot : null; %]
+	[% if (roamPilot) { %]
+	<style>
+		.maneki-roam-layout { min-width: 0; }
+		.maneki-roam-entry {
+			box-sizing: border-box;
+			margin: .5rem;
+			padding: 1rem;
+			border: 1px solid #d1ddd9;
+			border-radius: .65rem;
+			background: #f7faf9;
+		}
+		.maneki-roam-entry p { margin: .35rem 0 .8rem; font-size: .875rem; }
+		@media (min-width: 1280px) {
+			.maneki-roam-desktop { display: flex; align-items: flex-start; gap: .5rem; }
+			.maneki-roam-content { flex: 1 1 0; min-width: 0; }
+			.maneki-roam-entry { position: sticky; top: .5rem; flex: 0 0 16.5rem; order: 1; }
+		}
+	</style>
+	[% } %]
+</head>
 <body>
 	<div class="container mx-auto">
 		<div class="navbar bg-base-200 mb-4 lg:hidden z-10">
@@ -100,12 +121,27 @@
 
 				</ul>
 			</div>
-			<div class="flex-1 lg:ml-48">
+			<div class="flex-1 lg:ml-48[% if (roamPilot) { %] min-w-0[% } %]">
+				[% if (roamPilot) { %]
+				<div class="maneki-roam-layout maneki-roam-desktop">
+					<aside class="maneki-roam-entry" aria-labelledby="maneki-roam-title">
+						<p class="text-xs">試験運用</p>
+						<h2 id="maneki-roam-title" class="font-bold">開店アシスタント</h2>
+						<p>商品登録・得意先QR・テスト注文の準備。</p>
+						<a class="btn btn-sm btn-primary" href="[%=roamPilot.url%]" target="_blank" rel="noopener noreferrer">Pi Roamを開く（別タブ）</a>
+						<p>招待済みのRoamアカウントが必要です。サンプルデータのみ使用してください。</p>
+					</aside>
+					<div class="maneki-roam-content">
+				[% } %]
 				<div class="card card-xs bg-base-100 border shadow-xl m-2">
 					<div class="card-body ">
 						[%- body %]
 					</div>
 				</div>
+				[% if (roamPilot) { %]
+					</div>
+				</div>
+				[% } %]
 			</div>
 		</div>
 	</div>
