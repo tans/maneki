@@ -603,7 +603,7 @@
 								src="[%=config.homeUrl%]img/feather/move.svg"
 								class="border rounded-full absolute bg-gray-50 p-2 handle" />
 							<img
-								@click="addBanner(banner, i)"
+								@click="addBanner(banner)"
 								v-bind:src="banner.photo | thumbnail"
 								style="height: 60px; margin-left: 60px" />
 							<div
@@ -644,7 +644,7 @@
 				</draggable>
 				<img
 					src="/img/plus.png"
-					@click="addBanner('', -1)"
+					@click="addBanner()"
 					class="mt-1"
 					style="width: 40px; height: 40px" />
 			</div>
@@ -809,21 +809,19 @@
 				this.newPrinterModal = false;
 			},
 
-			addBanner: function (photo, index) {
+			addBanner: function (banner) {
 				var that = this;
 				photoSelectorVm.show();
 				photoSelectorVm.callback = function (photo) {
-					if (index >= 0) {
-						var banners = that.shop.banners ? that.shop.banners : []
-						banners.splice(index, 1, { photo: photo.url, href: '' })
-						that.$set(that.shop, "banners", banners);
-					} else {
-						var banners = that.shop.banners ? that.shop.banners : [];
-						banners = banners.concat([{ photo: photo.url, href: '' }]);
-						that.$set(that.shop, "banners", banners);
+					var banners = Array.isArray(that.shop.banners) ? that.shop.banners : [];
+					if (banner) {
+						var index = banners.indexOf(banner);
+						if (index === -1) return;
+						that.$set(banners, index, Object.assign({}, banner, {photo: photo.url}));
+						return;
 					}
+					that.$set(that.shop, "banners", banners.concat([{photo: photo.url, href: "", position: "1"}]));
 				};
-
 			},
 			addLink: function () {
 			let that = this;

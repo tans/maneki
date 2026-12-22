@@ -22,6 +22,10 @@
 				</div>
 			</div>
 
+			<p v-if="categoriesLoaded && !cates.length && !items.length" class="px-2 pb-2 text-sm" role="status">
+				カテゴリがまだありません。商品を追加するには、「カテゴリ管理」で最初のカテゴリを登録してください。
+			</p>
+
 			<div class="flex p-2 items-center">
 				<select class="select select-bordered select-sm mr-2" v-model="searchCateid">
 					<option value="">すべて</option>
@@ -106,6 +110,7 @@
 						attrs: GLOBAL.attrs,
 						item_attrs: {},
 						cates: [],
+						categoriesLoaded: false,
 						cate_obj: {},
 						items: items,
 						shop: [%&JSON.stringify(shop)%],
@@ -246,6 +251,7 @@
 
 						request.get('[%=config.homeUrl%]api/shop/'+shopid+'/cates').then(function (data) {
 							self.cates=data.content.cates;
+							self.categoriesLoaded=Array.isArray(self.cates);
 							for (let cate of self.cates) {
 								self.cate_obj[cate._id]=cate;
 							}
