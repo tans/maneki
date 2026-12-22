@@ -13,6 +13,7 @@
 		status.textContent = "読み込み中…";
 		loading = true;
 		const script = document.createElement("script");
+		script.type = "module";
 		script.src = "/mine/assistant/component.js?v=2.5.1";
 		script.onload = () => {
 			if (!customElements.get("deep-chat")) return failed();

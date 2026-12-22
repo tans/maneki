@@ -1,6 +1,47 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const {readFileSync} = require("node:fs");
+const {runInNewContext} = require("node:vm");
 const {mountMerchantAssistant, merchantMessages, readAssistantConfig, pageContext} = require("../merchant-assistant.cjs");
+
+test("the assistant toggle loads Deep Chat as a module and mounts it only once", () => {
+	const client = readFileSync(require.resolve("../public/js/merchant-assistant.js"), "utf8");
+	const scripts = [];
+	const widgets = [];
+	const panel = {hidden: true};
+	const status = {};
+	let toggle;
+	const button = {
+		addEventListener(event, handler) { toggle = handler; },
+		setAttribute() {},
+	};
+	const elements = {
+		"[data-assistant-toggle]": button,
+		"#merchant-assistant-panel": panel,
+		"[data-assistant-status]": status,
+		"[data-assistant-widget]": {appendChild(element) { widgets.push(element); }},
+	};
+	runInNewContext(client, {
+		document: {
+			querySelector: () => ({querySelector: selector => elements[selector]}),
+			createElement: tag => ({tag, style: {}}),
+			head: {appendChild(script) { scripts.push(script); }},
+		},
+		customElements: {get: () => class DeepChat {}},
+	});
+
+	toggle();
+	assert.equal(panel.hidden, false);
+	assert.equal(scripts[0].type, "module");
+	scripts[0].onload();
+	assert.equal(status.hidden, true);
+	assert.equal(widgets[0].tag, "deep-chat");
+	toggle();
+	assert.equal(panel.hidden, true);
+	toggle();
+	assert.equal(scripts.length, 1);
+	assert.equal(widgets.length, 1);
+});
 
 test("bounds input and keeps only permitted dialogue fields", () => {
 	assert.deepEqual(merchantMessages({messages: [{role: "user", text: "  商品 ", shopId: "ignored"}]}), [{role: "user", text: "商品"}]);
