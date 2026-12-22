@@ -48,10 +48,13 @@
 	<div class="flex items-center gap-2">
 		<input
 			type="text"
-			class="input input-bordered input-sm w-24"
-			placeholder="品番・品名"
+			class="input input-bordered input-sm w-36"
+			placeholder="JANコード・商品名"
+			aria-label="JANコード・商品名"
+			maxlength="80"
+			@keydown.enter="!$event.isComposing && search()"
 			v-model="searchWord" />
-		<button class="btn btn-sm btn-primary" @click="search">検索</button>
+		<button class="btn btn-sm btn-primary" @click="search" :disabled="!searchWord.trim()">検索</button>
 	</div>
 	<!-- <div
 		v-if="qrcode.name"
@@ -104,7 +107,9 @@
 </div>
 
 <div class="text-sm font-bold mt-4" v-if="searchFlag">
-	<div class="w-full" v-if="searchItems.length>0">
+	<p class="px-4 py-3" role="status" v-if="searchStatus === 'loading'">検索中…</p>
+	<p class="px-4 py-3" role="alert" v-else-if="searchStatus === 'error'">検索できませんでした。もう一度お試しください。</p>
+	<div class="w-full" v-else-if="searchItems.length>0">
 		<div
 			v-for="(item, index) in searchItems"
 			class="card border bg-base-100 mx-2 mb-2 cursor-pointer"
@@ -140,8 +145,8 @@
 			</div>
 		</div>
 	</div>
-	<div v-else class="p-4 text-center">
-		検索結果がありません
+	<div v-else-if="searchStatus === 'empty'" class="p-4 text-center">
+		<span role="status">検索結果がありません。</span>
 		<button class="btn btn-sm" @click="searchFlag=false">
 			検索をクリア
 		</button>

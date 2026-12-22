@@ -462,9 +462,54 @@ router.get("/shop/:shopid", setUUID, async (ctx) => {
 	});
 });
 
+const normalizeSearchWidth = (value) => String(value ?? "")
+	.replace(/[\u3000\uFF01-\uFF5E\uFF61-\uFF9F]+/g, (run) => run.normalize("NFKC"))
+	.normalize("NFC");
+
+const kanaSearchVariants = new Map();
+for (let code = 0xff61; code <= 0xff9d; code++) {
+	const half = String.fromCharCode(code);
+	for (const mark of ["", "\uff9e", "\uff9f"]) {
+		const spelling = half + mark;
+		const full = spelling.normalize("NFKC");
+		if (Array.from(full).length === 1) {
+			kanaSearchVariants.set(full, spelling);
+		}
+	}
+}
+
+const buildProductSearchPattern = (text) =>
+	new RegExp(Array.from(text, (character) => {
+		const point = character.codePointAt(0);
+		const variants = [character];
+		if (character === " ") variants.push("\u3000");
+		if (point >= 0x21 && point <= 0x7e) {
+			variants.push(String.fromCharCode(point + 0xfee0));
+		}
+		const kana = kanaSearchVariants.get(character);
+		if (kana) variants.push(kana);
+		const decomposed = character.normalize("NFD");
+		if (decomposed !== character) variants.push(decomposed);
+		const escaped = variants.map((spelling) => _.escapeRegExp(spelling));
+		return escaped.length === 1 ? escaped[0] : "(?:" + escaped.join("|") + ")";
+	}).join(""), "i");
+
+const sortExactJanFirst = (items, keyword) => {
+	const exact = [];
+	const rest = [];
+	for (const item of items) {
+		(normalizeSearchWidth(item.jan).trim().toLowerCase() === keyword.toLowerCase()
+			? exact : rest).push(item);
+	}
+	return exact.concat(rest);
+};
+
 router.post("/shop/:shopid/search", async (ctx) => {
-	const shop = await ctx.db.SHOP.findOne(ctx.params.shopid);
-	const {qrNo, searchWord} = ctx.request.body;
+	const {qrNo, searchWord} = ctx.request.body || {};
+	const keyword = typeof searchWord === "string" ? normalizeSearchWidth(searchWord).trim() : "";
+	if (!keyword) return ctx.success({items: []});
+	if (Array.from(keyword).length > 80) return ctx.error("80文字以内で入力してください。");
+	const pattern = buildProductSearchPattern(keyword);
 	let qrcode = {};
 	if (qrNo) {
 		qrcode = await ctx.db.QRCODE.findOne({
@@ -476,13 +521,7 @@ router.post("/shop/:shopid/search", async (ctx) => {
 		shopid: monk.id(ctx.params.shopid),
 		status: {$ne: -1},
 		deleted: {$ne: true},
-		$or: [
-			{name: new RegExp(searchWord.toLowerCase())},
-			{name: new RegExp(searchWord.toUpperCase())},
-			{name: new RegExp(utils.toFullWidth(searchWord))},
-			{name: new RegExp(utils.toHalfWidth(searchWord))},
-			{jan: new RegExp(searchWord)},
-		],
+		$or: [{name: pattern}, {jan: pattern}],
 	};
 	if (qrcode && qrcode.role) {
 		query.role = qrcode.role;
@@ -497,7 +536,7 @@ router.post("/shop/:shopid/search", async (ctx) => {
 	let items = await ctx.db.ITEM.find(query, {sort: {priority: -1}});
 	await decorateItems(ctx.db, query.shopid, items, qrcode);
 
-	ctx.success({items});
+	ctx.success({items: sortExactJanFirst(items, keyword)});
 });
 
 router.post("/shop/:shopid/cate/:cateid/items", async (ctx) => {
