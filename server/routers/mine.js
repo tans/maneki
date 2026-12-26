@@ -12,6 +12,8 @@ checkLogin = async (ctx, next) => {
 		let shop = await ctx.db.SHOP.findOne(ctx.session.shop._id);
 		if (shop) {
 			ctx.state.shop = shop;
+			ctx.state.shopPageUrl =
+				config.homeUrl + (shop.shortname || shop.short || "shop/" + shop._id);
 			delete shop.password;
 			return await next();
 		} else {

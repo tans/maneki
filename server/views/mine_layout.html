@@ -61,8 +61,8 @@
 			<div class="hidden lg:block fixed w-48 top-0">
 				<div class="text-sm  mb-4 p-2">
 					<div class="text-lg font-bold">[%=shop.name%]</div>
-					<a class="underline" target="_blank"
-						href="https://maneki.cc/[%=shop.shortname%]">maneki.cc/[%=shop.shortname%]</a>
+					<a class="underline" target="_blank" rel="noopener" style="overflow-wrap: anywhere"
+						href="[%=shopPageUrl%]">[%=shopPageUrl.replace(/^https?:\/\//, "")%]</a>
 				</div>
 
 				<ul class="menu menu-vertical bg-base-200 w-full rounded-box">

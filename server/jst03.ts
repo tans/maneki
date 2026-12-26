@@ -117,15 +117,9 @@ router.get("/", async (ctx) => {
 	await ctx.render("homepage", {layout: false});
 });
 
-router.get("/:short", async (ctx) => {
-	let shop = await ctx.db.SHOP.findOne({
-		$or: [{short: ctx.params.short}, {shortname: ctx.params.short}],
-	});
-
-	if (!shop) {
-		// ctx.next();
-		return;
-	}
+const shopPageFields = {fields: ["_id", "name", "logo", "color", "desc", "tel", "short", "shortname"]};
+const renderShopPage = async (ctx, shop) => {
+	if (!shop) return;
 
 	let qrNo = ctx.session["qrcode_" + shop._id.toString()];
 	let qrcode = null;
@@ -136,6 +130,23 @@ router.get("/:short", async (ctx) => {
 		shop,
 		qrcode,
 	});
+};
+
+router.get("/shop/:shopid", async (ctx) => {
+	const {shopid} = ctx.params;
+	if (!/^[0-9a-f]{24}$/i.test(shopid)) return;
+
+	const shop = await ctx.db.SHOP.findOne({_id: shopid}, shopPageFields);
+	await renderShopPage(ctx, shop);
+});
+
+router.get("/:short", async (ctx) => {
+	const {short} = ctx.params;
+	const shop = await ctx.db.SHOP.findOne(
+		{$or: [{short}, {shortname: short}]},
+		shopPageFields,
+	);
+	await renderShopPage(ctx, shop);
 });
 
 app.use(mount("/photo", serve(path.join(__dirname, config.photoDir))));

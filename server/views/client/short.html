@@ -23,11 +23,13 @@
 			<img
 				src="[%=shop.logo%]"
 				alt="[%=shop.name%]"
-				class="w-24 rounded-full" />
-			<h2 class="card-title">[%=shop.name%]</h2>
+				class="w-24 rounded-full"
+				v-pre />
+			<h2 class="card-title" v-pre>[%=shop.name%]</h2>
 			<div
 				class="prose"
-				v-html="(showAll ? shop.desc : shop.desc.split(/\n\n/g)[0]).replace(/\n/g, '<br />')"></div>
+				style="white-space: pre-line"
+				v-text="showAll ? shop.desc : shop.desc.split(/\n\n/g)[0]"></div>
 			<div
 				class="text-center underline"
 				v-if="!showAll"
@@ -212,7 +214,7 @@
 	new Vue({
 	    el: "#app",
 	    data: {
-	        shop: [%-JSON.stringify(shop)%],
+	        shop: [%-JSON.stringify(shop).replace(/</g, "\\u003c")%],
 	        type: 'signin',
 	        form: {
 	            email: localStorage.getItem('email')||'',
@@ -224,7 +226,7 @@
 			showAll: true,
 	    },
 		created: function(){
-		    console.log(this.shop.desc.split(/\n\n/));
+		    this.shop.desc = String(this.shop.desc || "");
 		    if(this.shop.desc.split(/\n\n/).length>1){
 				this.showAll = false;
 			}
