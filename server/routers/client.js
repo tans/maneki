@@ -138,7 +138,7 @@ router.post("/short/password/forgot", async (ctx) => {
 			"client/short/password/reset?shopid=" +
 			encodeURIComponent(qrcode.shopid.toString()) +
 			"&short=" +
-			encodeURIComponent((shop && (shop.short || shop.shortname)) || "") +
+			encodeURIComponent((shop && (shop.shortname || shop.short)) || "") +
 			"&token=" +
 			encodeURIComponent(token);
 		const mailResult = await utils.sendMail({

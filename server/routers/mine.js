@@ -7,6 +7,15 @@ const config = require("../config").default;
 const iconv = require("iconv-lite");
 
 const router = new Router({prefix: "/mine"});
+// Include the top-level routes, static directories and common system URLs.
+const reservedShortnames = new Set([
+	"about", "account", "admin", "api", "assets", "auth", "cdn", "client", "css",
+	"dashboard", "docs", "features", "health", "healthz", "help", "img", "js",
+	"lib", "login", "logout", "mine", "order", "photo", "pos", "privacy", "qr",
+	"qrcode", "register", "review", "robots", "settings", "shop", "short",
+	"signin", "signup", "sitemap", "static", "status", "support", "terms", "www",
+]);
+
 checkLogin = async (ctx, next) => {
 	if (ctx.session.shop) {
 		let shop = await ctx.db.SHOP.findOne(ctx.session.shop._id);
@@ -490,6 +499,49 @@ router.get("/settings", checkLogin, async (ctx) => {
 		qrcodes,
 		layout: "mine_layout",
 	});
+});
+
+router.post("/settings/short-id", checkLogin, async (ctx) => {
+	if (!ctx.is("application/json")) return ctx.error("リクエスト形式が正しくありません。");
+
+	const {shortId} = ctx.request.body || {};
+	const input = typeof shortId === "string" ? shortId.trim() : "";
+	const shortname = input.toLowerCase();
+	if (reservedShortnames.has(shortname)) {
+		return ctx.error("この短縮IDはシステムで予約されています。");
+	}
+	// IDs starting with a letter stay outside the legacy numeric ID range.
+	if (!/^[a-zA-Z][a-zA-Z0-9-]{1,30}[a-zA-Z0-9]$/.test(input)) {
+		return ctx.error("短縮IDは英字で始め、半角英数字とハイフンで3〜32文字にしてください。末尾にハイフンは使えません。");
+	}
+
+	const shop = ctx.state.shop;
+	const created = "短縮IDを作成しました。";
+	const alreadyCreated = "この店舗には短縮IDが設定されています。";
+	const unavailable = "この短縮IDはすでに使用されています。";
+	if (shop.shortname) {
+		return shop.shortname === shortname ? ctx.success(created) : ctx.error(alreadyCreated);
+	}
+
+	const match = new RegExp(`^${shortname}$`, "i");
+	const conflict = await ctx.db.SHOP.findOne(
+		{_id: {$ne: shop._id}, $or: [{short: match}, {shortname: match}]},
+		{projection: {_id: 1}},
+	);
+	if (conflict) return ctx.error(unavailable);
+
+	await ctx.db.ensureShopShortnameIndex();
+	try {
+		const updated = await ctx.db.SHOP.findOneAndUpdate(
+			{_id: shop._id, shortname: {$in: [null, "", shortname]}},
+			{$set: {shortname}},
+			{projection: {_id: 1}},
+		);
+		return updated ? ctx.success(created) : ctx.error(alreadyCreated);
+	} catch (error) {
+		if (error.code === 11000) return ctx.error(unavailable);
+		throw error;
+	}
 });
 
 router.get("/items_stock", checkLogin, async (ctx) => {

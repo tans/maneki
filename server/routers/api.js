@@ -327,7 +327,7 @@ router.post("/password", async (ctx) => {
 
 router.post("/signup", async (ctx) => {
 	const {email, password} = ctx.request.body;
-	const body = ctx.request.body;
+	const body = _.omit(ctx.request.body, ["short", "shortname"]);
 	const normalizedEmail = normalizeEmail(email);
 	const emailQuery = buildEmailQuery(email);
 	if (!normalizedEmail || !emailQuery || !password) {

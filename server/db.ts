@@ -4,6 +4,24 @@ const _ = require("lodash");
 const DB = monk(config.dbUrl);
 
 const SHOP = DB.get("z03_shop");
+let shopShortnameIndex;
+const ensureShopShortnameIndex = () => {
+	if (!shopShortnameIndex) {
+		shopShortnameIndex = SHOP.createIndex(
+			{shortname: 1},
+			{
+				name: "unique_shop_shortname",
+				unique: true,
+				collation: {locale: "en", strength: 2},
+				partialFilterExpression: {shortname: {$gt: ""}},
+			},
+		).catch((error) => {
+			shopShortnameIndex = undefined;
+			throw error;
+		});
+	}
+	return shopShortnameIndex;
+};
 const ITEM = DB.get("z03_item");
 const PROMOTION = DB.get("z03_promotion");
 const ITEM_REMOVE = DB.get("z03_item_remove");
@@ -233,6 +251,7 @@ LOG.insert2 = async (msg) => {
 module.exports = {
 	getOrderNo,
 	nextQrNo,
+	ensureShopShortnameIndex,
 	SHOP,
 	ITEM,
 	PROMOTION,

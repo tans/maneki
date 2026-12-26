@@ -81,6 +81,30 @@
 				</div> -->
 		</div>
 
+		[% if (!shop.shortname) { %]
+		<form class="flex flex-wrap items-start gap-2 p-1" @submit.prevent="createShortId">
+			<label for="short-id" style="width: 112px">短縮ID</label>
+			<div>
+				<input
+					id="short-id"
+					type="text"
+					class="input input-bordered input-sm"
+					placeholder="例 wholesale-shop"
+					v-model.trim="shortId"
+					maxlength="32"
+					autocomplete="off"
+					autocapitalize="none"
+					spellcheck="false"
+					aria-describedby="short-id-hint"
+					:disabled="creatingShortId"
+					required />
+				<button class="btn btn-sm" type="submit" :disabled="creatingShortId">作成</button>
+				<p id="short-id-hint" class="mt-1">半角英数字とハイフンで3〜32文字。先頭は英字、末尾は英数字。作成後は変更できません。</p>
+				<p v-if="shortIdError" class="mt-1 text-error" role="alert">{{shortIdError}}</p>
+			</div>
+		</form>
+		[% } %]
+
 		<!-- <div class="p-2 flex items-center">
 			<div style="width: 80px;">得意先登録:</div>
 			<div>
@@ -694,6 +718,9 @@
 		data: function () {
 			return {
 				shop: [%& JSON.stringify(shop) %] ,
+				shortId: '',
+				shortIdError: '',
+				creatingShortId: false,
 				currentPrinter: {},
 				currentQRCode: {},
 				printers: [%& JSON.stringify(printers) %] ,
@@ -703,6 +730,24 @@
 			}
 		},
 		methods: {
+			createShortId: async function () {
+				this.shortIdError = '';
+				this.creatingShortId = true;
+				try {
+					const {data} = await axios.post('[%=config.homeUrl%]mine/settings/short-id', {
+						shortId: this.shortId
+					});
+					if (data.status) {
+						location.reload();
+						return;
+					}
+					this.shortIdError = data.content || '短縮IDを作成できませんでした。';
+				} catch (error) {
+					this.shortIdError = '短縮IDを作成できませんでした。時間をおいて再度お試しください。';
+				} finally {
+					this.creatingShortId = false;
+				}
+			},
 			save: function () {
 				axios.post('[%=config.homeUrl%]api/shop/[%=shop._id%]/settings', this.shop).then(function (res) {
 					toast.success({ message: '[%="成功しました"%]' });
