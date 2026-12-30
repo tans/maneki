@@ -12,6 +12,7 @@ const jimp = require("jimp");
 const db = require("../db");
 const conf = require("../config").default;
 const utils = require("../utils");
+const {sendSignupWelcome} = require("../merchant-welcome.cjs");
 const Printer = require("../printer");
 const {
 	annotateActivePromotions,
@@ -349,6 +350,11 @@ router.post("/signup", async (ctx) => {
 	const shop = await db.SHOP.insert(body);
 
 	ctx.session.shop = shop;
+	// Once per successful new registration; mail failure must not turn a saved
+	// account into a failed signup. No broadcast and no user-supplied mail body.
+	void sendSignupWelcome(normalizedEmail, config.homeUrl, (message) => utils.sendMail(message))
+		.then((sent) => { if (!sent) console.warn("Merchant welcome email not accepted"); })
+		.catch(() => console.warn("Merchant welcome email could not be prepared"));
 
 	return ctx.success("成功しました");
 });
