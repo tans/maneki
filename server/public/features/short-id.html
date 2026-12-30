@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>短縮IDで店舗URLを設定する | MANEKI.cc</title>
+  <meta name="description" content="MANEKIの短縮IDを設定し、覚えやすい店舗URLを取引先に案内する方法。">
+  <link rel="icon" type="image/png" href="/maneki.png">
+  <link rel="stylesheet" href="/css/receipt.css">
+  <style>
+			:root {
+				color-scheme: light;
+				--backdrop: #f2f2f2;
+				--paper: #fff;
+				--ink: #25252b;
+				--muted: #626267;
+				--rule: #c9c9c9;
+				--mono: "Courier Prime", "Courier New", monospace;
+				--brand: "IBM Plex Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+			}
+
+			body {
+				margin: 0;
+				padding: clamp(0.75rem, 3vw, 1.5rem) clamp(0.5rem, 3vw, 0.875rem);
+				background: var(--backdrop);
+				color: var(--ink);
+				font: 1rem/1.7 system-ui, "Hiragino Sans", "Yu Gothic", sans-serif;
+			}
+
+			.receipt {
+				position: relative;
+				box-sizing: border-box;
+				max-width: 26rem;
+				margin: 0 auto 0.65rem;
+				padding: clamp(1rem, 5vw, 1.5rem);
+				background: var(--paper);
+				filter: drop-shadow(0 0.125rem 0.3rem #00000012);
+			}
+
+			.receipt-header {
+				padding-bottom: 1.25rem;
+			}
+
+			.wordmark {
+				margin: 0;
+				font: italic 700 1.375rem/1.3 var(--brand);
+				letter-spacing: -0.025em;
+			}
+
+			.subtitle {
+				margin: 0.25rem 0 0.75rem;
+				color: var(--muted);
+				font-size: 0.875rem;
+			}
+
+			.actions {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.25rem 0.75rem;
+			}
+
+			a {
+				color: inherit;
+				text-underline-offset: 0.18em;
+			}
+
+			a:focus-visible {
+				outline: 2px solid var(--ink);
+				outline-offset: 3px;
+			}
+
+			.action {
+				display: inline-flex;
+				align-items: center;
+				min-height: 2.75rem;
+				padding: 0.25rem 0.5rem;
+				font-size: 0.875rem;
+			}
+
+			.action-trial {
+				background: #f0f0f0;
+				font-weight: 600;
+			}
+
+			.action-primary {
+				background: var(--ink);
+				color: #fff;
+				font-weight: 700;
+				text-decoration: none;
+			}
+
+			.action:hover {
+				text-decoration-thickness: 2px;
+			}
+
+			.action-primary:hover {
+				background: #45454d;
+				text-decoration: none;
+			}
+
+			.features,
+			.plans,
+			.setup,
+			.case-studies,
+			.receipt-footer {
+				border-top: 1px dashed var(--rule);
+				padding: 1.5rem 0;
+			}
+
+			.features {
+				display: grid;
+				gap: 1.1rem;
+			}
+
+			h2 {
+				margin: 0;
+				font-size: 0.9375rem;
+				font-weight: 650;
+			}
+
+			main p {
+				margin: 0.25rem 0 0;
+				font-size: 0.9375rem;
+			}
+
+			.plans table {
+				width: 100%;
+				margin: 0.75rem 0;
+				border-collapse: collapse;
+				font-size: 0.875rem;
+				text-align: left;
+			}
+
+			.plans th,
+			.plans td {
+				border-bottom: 1px dashed var(--rule);
+				padding: 0.4rem 0.35rem 0.4rem 0;
+			}
+
+			.plans th:last-child,
+			.plans td:last-child {
+				padding-right: 0;
+				text-align: right;
+			}
+
+			.plans a {
+				overflow-wrap: anywhere;
+			}
+
+			.setup ol {
+				margin: 0.35rem 0 0;
+				padding-left: 2.25rem;
+				font-size: 0.9375rem;
+				list-style-type: decimal-leading-zero;
+			}
+
+			.setup li::marker {
+				color: var(--muted);
+				font-family: var(--mono);
+			}
+
+			.receipt-footer {
+				padding-bottom: 0;
+				text-align: center;
+				color: var(--muted);
+				font-size: 0.8125rem;
+			}
+
+			.receipt-footer p {
+				margin: 0.25rem 0;
+			}
+
+			.receipt-footer .powered-by {
+				margin-top: 1rem;
+				font: 700 0.875rem/1.5 var(--mono);
+				letter-spacing: 0.08em;
+			}
+
+			.powered-by a {
+				font-family: var(--brand);
+				font-style: italic;
+				text-decoration-style: dashed;
+			}
+
+			.guide-step {
+				border-top: 1px dashed var(--rule);
+				padding: 1.35rem 0;
+			}
+			.guide-step .note { margin-top: .65rem; color: var(--muted); font-size: .8125rem; }
+			.guide-preview {
+				margin: .75rem 0 0;
+				border: 1px solid #d3d7d3;
+				border-radius: .55rem;
+				overflow: hidden;
+				background: #fafbf9;
+				font-size: .8125rem;
+				line-height: 1.45;
+				overflow-wrap: anywhere;
+			}
+			.preview-bar {
+				display: flex;
+				justify-content: space-between;
+				align-items: baseline;
+				gap: .5rem;
+				padding: .55rem .7rem;
+				background: #edf1eb;
+				border-bottom: 1px solid #d3d7d3;
+			}
+			.preview-bar span { color: #4f5c51; white-space: nowrap; font-size: .75rem; }
+			.preview-data { display: grid; gap: .4rem; margin: 0; padding: .65rem .7rem; }
+			.preview-row { display: grid; grid-template-columns: minmax(5rem,.8fr) minmax(0,1.2fr); gap: .5rem; align-items: baseline; }
+			.preview-row dt { color: #4f5c51; }
+			.preview-row dd { margin: 0; padding: .28rem .4rem; background: #fff; border: 1px solid #dce1db; border-radius: .25rem; }
+			.preview-action { display: inline-block; margin: 0 .7rem .65rem; padding: .25rem .5rem; background: #e3eee7; color: #214632; border: 1px solid #a8c5b2; border-radius: .25rem; font-weight: 650; }
+			.preview-action.caution { background: #fff6e2; color: #684100; border-color: #e6c589; }
+		
+    h1{font-size:1.45rem;line-height:1.45;margin:.6rem 0 .3rem}
+    .sample-url{margin:.9rem 0 0;padding:.85rem .75rem;background:#fafbf9;border:1px solid #d3d7d3;border-radius:.35rem;overflow-wrap:anywhere}
+    .sample-url strong{display:block;font-size:1.12rem;letter-spacing:-.025em}
+    .helper{font-size:.8125rem;color:var(--muted)}
+    .rules{padding-left:1.25rem;margin:.5rem 0;font-size:.875rem}
+    .guide-preview p{margin:.6rem .7rem}
+  </style>
+</head>
+<body>
+<div class="receipt">
+  <header class="receipt-header">
+    <p class="wordmark"><a href="/">MANEKI.cc</a></p>
+    <h1>お店だけの、覚えやすいURL。</h1>
+    <p class="subtitle">短縮ID（店舗URL）の設定方法</p>
+    <p>店舗名などに合わせた短縮IDを作成すると、取引先に案内しやすい店舗ページURLになります。</p>
+    <div class="sample-url" aria-label="店舗URLの例">
+      <div class="helper">短縮IDの例：sample-shop</div>
+      <strong>maneki.cc/sample-shop</strong>
+      <div class="helper">※ 架空の店舗名を使用した例です。</div>
+    </div>
+    <nav class="actions" aria-label="店舗URLの設定">
+      <a class="action action-primary" href="/mine/settings">管理画面で設定する</a>
+      <a class="action" href="/mine/signup">新規登録</a>
+    </nav>
+  </header>
+  <main>
+    <section class="guide-step" aria-labelledby="s1">
+      <h2 id="s1">01　管理画面の「設定」を開く</h2>
+      <p>MANEKIにログインし、メニューから「設定」を選びます。</p>
+      <figure class="guide-preview">
+        <figcaption class="preview-bar"><strong>管理画面</strong><span>操作イメージ</span></figcaption>
+        <dl class="preview-data"><div class="preview-row"><dt>メニュー</dt><dd>設定</dd></div><div class="preview-row"><dt>短縮ID</dt><dd>未設定</dd></div></dl>
+      </figure>
+    </section>
+    <section class="guide-step" aria-labelledby="s2">
+      <h2 id="s2">02　短縮IDを作成する</h2>
+      <p>店舗名など、取引先が覚えやすい英字を入力し、「作成」を押します。</p>
+      <figure class="guide-preview">
+        <figcaption class="preview-bar"><strong>設定 ／ 短縮ID</strong><span>操作イメージ</span></figcaption>
+        <dl class="preview-data"><div class="preview-row"><dt>短縮ID</dt><dd>sample-shop</dd></div></dl>
+        <div class="preview-action">作成</div>
+      </figure>
+      <ul class="rules">
+        <li>半角英数字・ハイフンで3〜32文字。</li>
+        <li>先頭は英字、末尾は英数字。</li>
+        <li>ほかの店舗が利用中のIDや予約済みIDは使用できません。</li>
+      </ul>
+      <p class="note"><strong>ご注意：</strong>作成後は変更できません。店舗名の綴りなどをよく確認してから作成してください。</p>
+    </section>
+    <section class="guide-step" aria-labelledby="s3">
+      <h2 id="s3">03　店舗ページを案内する</h2>
+      <p>作成後、設定画面の「ページ」に表示されたURLをコピーし、取引先に案内できます。</p>
+      <figure class="guide-preview">
+        <figcaption class="preview-bar"><strong>設定 ／ ページ</strong><span>操作イメージ</span></figcaption>
+        <dl class="preview-data"><div class="preview-row"><dt>ページ</dt><dd>https://maneki.cc/sample-shop</dd></div></dl>
+        <div class="preview-action">ページURLをコピー</div>
+      </figure>
+      <p class="note">短縮IDは店舗ページの入口です。得意先ごとの専用QRコードや注文URLは、引き続き対応する得意先にだけ共有してください。</p>
+    </section>
+    <section class="guide-step" aria-labelledby="next">
+      <h2 id="next">次にやること</h2>
+      <p>商品カテゴリと商品を登録し、テスト注文で一度流れを確認しましょう。</p>
+      <p><a href="/features/store-setup.html">開店ガイドを見る →</a></p>
+      <p><a href="/mine/items">商品管理を開く →</a></p>
+      <p class="note">本番の注文確定は実際の受注・印刷・在庫等に影響する場合があります。テスト用の取引先で確認し、意図せず確定しないようご注意ください。</p>
+    </section>
+  </main>
+  <footer class="receipt-footer"><p><a href="/">MANEKI.cc トップへ</a></p><div class="barcode" aria-hidden="true"></div></footer>
+</div>
+</body></html>
