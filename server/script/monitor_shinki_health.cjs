@@ -4,14 +4,14 @@ const fs = require("fs");
 const path = require("path");
 const monk = require("monk");
 const axios = require("axios");
-const utils = require("../utils.js");
+const {logName, probeShop} = require("./daily-ops-health.cjs");
 
 require("dotenv").config({path: path.resolve(__dirname, "../../.env"), quiet: true});
 require("dotenv").config({path: path.resolve(__dirname, "../.env"), quiet: true});
 
 const DEV_PREVIEW_EMAIL = "369600584@qq.com";
 const DEFAULT_URL = "https://maneki.cc/shinki";
-const DEFAULT_SHOP_SHORT = "shinki";
+const DEFAULT_SHOP_SHORT = probeShop;
 const DEFAULT_TIMEOUT_MS = 12000;
 const DEFAULT_COOLDOWN_MINUTES = 60;
 const DEFAULT_STATE_FILE = path.resolve(__dirname, ".monitor_shinki_health_state.json");
@@ -226,9 +226,9 @@ const writeState = (stateFile, state, checkId) => {
 	}
 };
 
-const checkUrlHealth = async ({url, timeoutMs, checkId}) => {
+const checkUrlHealth = async ({url, timeoutMs, checkId, log = logLine}) => {
 	const beginAt = Date.now();
-	logLine("INFO", "http.check_start", {
+	log("INFO", "http.check_start", {
 		checkId,
 		url,
 		timeoutMs,
@@ -267,7 +267,7 @@ const checkUrlHealth = async ({url, timeoutMs, checkId}) => {
 		};
 
 		if (status >= 400) {
-			logLine("WARN", "http.check_failed_status", meta);
+			log("WARN", "http.check_failed_status", meta);
 			return {
 				ok: false,
 				reason: `HTTP ${status}`,
@@ -279,7 +279,7 @@ const checkUrlHealth = async ({url, timeoutMs, checkId}) => {
 			};
 		}
 		if (!bodyText.trim()) {
-			logLine("WARN", "http.check_failed_empty_body", meta);
+			log("WARN", "http.check_failed_empty_body", meta);
 			return {
 				ok: false,
 				reason: "Empty response body",
@@ -291,7 +291,7 @@ const checkUrlHealth = async ({url, timeoutMs, checkId}) => {
 			};
 		}
 
-		logLine("INFO", "http.check_ok", meta);
+		log("INFO", "http.check_ok", meta);
 		return {
 			ok: true,
 			reason: "",
@@ -303,7 +303,7 @@ const checkUrlHealth = async ({url, timeoutMs, checkId}) => {
 		};
 	} catch (error) {
 		const durationMs = Date.now() - beginAt;
-		logLine("ERROR", "http.check_exception", {
+		log("ERROR", "http.check_exception", {
 			checkId,
 			url,
 			durationMs,
@@ -563,7 +563,7 @@ HTTP状态: ${result.status}
 			recipients,
 		});
 
-		const info = await utils.sendMail({
+		const info = await require("../utils.js").sendMail({
 			from: fromAddress,
 			to: recipients.join(", "),
 			subject,
@@ -601,6 +601,15 @@ HTTP状态: ${result.status}
 };
 
 const run = async () => {
+	if (process.argv.length === 3 && process.argv[2] === "--report-only") {
+		const result = await checkUrlHealth({
+			url: DEFAULT_URL, timeoutMs: DEFAULT_TIMEOUT_MS, checkId: createCheckId(), log: () => {},
+		});
+		const sample = {ts: new Date().toISOString(), shop: probeShop, ok: result.ok};
+		fs.appendFileSync(logName, JSON.stringify(sample) + "\n", {mode: 0o600});
+		console.log(JSON.stringify(sample));
+		return;
+	}
 	const options = parseArgs(process.argv.slice(2));
 	if (options.help) {
 		usage();

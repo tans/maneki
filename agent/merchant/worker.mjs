@@ -7,6 +7,7 @@ import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
 const { merchantMessages, requestByteLimit } = require("../../server/merchant-assistant.cjs");
+const ops = require("../../server/daily-ops-agent.cjs");
 const secret = process.env.MANEKI_ASSISTANT_INTERNAL_KEY;
 const modelId = process.env.MANEKI_ASSISTANT_MODEL;
 const modelUrl = new URL(process.env.MANEKI_ASSISTANT_MODEL_BASE_URL || "https://token.minapp.xin/v1");
@@ -66,13 +67,47 @@ function authorized(value) {
 	const expected = Buffer.from("Bearer " + secret);
 	return provided.length === expected.length && timingSafeEqual(provided, expected);
 }
+async function dailyOps(input, res, reply) {
+	if (!ops.validInput(input)) return reply(400, {});
+	const controller = new AbortController();
+	const abort = () => controller.abort();
+	res.once("close", abort);
+	const timer = setTimeout(abort, 18000);
+	try {
+		const output = await models.streamSimple(model, {
+			systemPrompt: [
+				"为 MANEKI 内部运营按优先级排序。只使用输入的匿名事实。",
+				"优先关注长时间无可观测记录且有访客或订单的店铺，以及近七日入驻且还缺商品目录的店铺。",
+				"activity 仅代表可观测的商品建档。不能推断登录、流失、真实交易或人工跟进。",
+				"只返回纯 JSON，例如 {\"priorities\":[{\"shop\":\"S1\",\"action\":\"check_setup_blocker\"}]}。",
+				"选恰好 min(5, 候选数量) 个不同店铺。只用对应 reason 允许的 action：" + JSON.stringify(ops.actions),
+				"不要返回解释、数值、额外字段或 Markdown，不调用工具。",
+			].join("\n"),
+			messages: [{role: "user", content: JSON.stringify(input), timestamp: Date.now()}],
+		}, {maxTokens: 512, maxRetries: 0, signal: controller.signal}).result();
+		if (output.stopReason !== "stop" || output.content.some((entry) => entry.type === "toolCall")) {
+			return reply(502, {});
+		}
+		const text = output.content.filter((entry) => entry.type === "text").map((entry) => entry.text).join("");
+		if (text.length > 2048) return reply(502, {});
+		const result = JSON.parse(text);
+		if (!ops.validOutput(input, result)) return reply(502, {});
+		const usage = {input: output.usage?.input, output: output.usage?.output};
+		return reply(200, {result, usage});
+	} finally {
+		clearTimeout(timer);
+		res.off("close", abort);
+	}
+}
+
 const server = createServer(async (req, res) => {
 	const reply = (status, body) => {
 		if (res.destroyed) return;
 		res.writeHead(status, {"content-type": "application/json; charset=utf-8", "cache-control": "no-store"});
 		res.end(JSON.stringify(body));
 	};
-	if (req.method !== "POST" || req.url !== "/chat") return reply(404, {});
+	const opsRoute = req.url === "/daily-ops";
+	if (req.method !== "POST" || (!opsRoute && req.url !== "/chat")) return reply(404, {});
 	if (!authorized(req.headers.authorization)) return reply(401, {});
 	if (running >= 8) return reply(429, {});
 	running += 1;
@@ -81,12 +116,13 @@ const server = createServer(async (req, res) => {
 		const chunks = [];
 		for await (const chunk of req) {
 			length += chunk.length;
-			if (length > requestByteLimit) { req.destroy(); return; }
+			if (length > (opsRoute ? ops.inputBytes : requestByteLimit)) { req.destroy(); return; }
 			chunks.push(chunk);
 		}
 		let input;
 		try { input = JSON.parse(Buffer.concat(chunks).toString("utf8")); }
 		catch { return reply(400, {}); }
+		if (opsRoute) return await dailyOps(input, res, reply);
 		const messages = merchantMessages(input);
 		if (!messages || !pages.has(input.page)) return reply(400, {});
 		const capability = typeof input.capability === "string" && /^[a-f0-9-]{36}$/.test(input.capability)
