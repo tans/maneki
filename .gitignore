@@ -14,4 +14,6 @@ tmp
 server/send_daily_ops_report.log
 server/script/.monitor_shinki_health_state.json
 server/.daily-ops-outbox/
+server/.monthly-ops-outbox/
+server/send_monthly_ops_report.log
 server/script/monitor_shinki_health.log

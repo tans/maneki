@@ -205,4 +205,4 @@ function combineFacts({allShops, visits, orders, items, removed, qrcodes, range,
 	return {range, shops, totalVisits: visits.total[0] || zero(), unknownVisits, orders, unknownOrders, qrcodes, missingRegistration};
 }
 
-module.exports = {activityFor, combineFacts, dayGap, orderStats, readFacts, reportRange, shiftDay, visitStats};
+module.exports = {activityFor, combineFacts, dayGap, localDay, orderStats, readFacts, reportRange, shiftDay, startOfDay, visitStats};

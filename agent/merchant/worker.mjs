@@ -8,6 +8,7 @@ import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 const { merchantMessages, requestByteLimit } = require("../../server/merchant-assistant.cjs");
 const ops = require("../../server/daily-ops-agent.cjs");
+const monthly = require("../../server/monthly-ops-agent.cjs");
 const secret = process.env.MANEKI_ASSISTANT_INTERNAL_KEY;
 const modelId = process.env.MANEKI_ASSISTANT_MODEL;
 const modelUrl = new URL(process.env.MANEKI_ASSISTANT_MODEL_BASE_URL || "https://token.minapp.xin/v1");
@@ -110,6 +111,32 @@ async function dailyOps(input, res, reply) {
 	}
 }
 
+async function monthlyOps(input, res, reply) {
+	if (!monthly.validInput(input)) return reply(400, {});
+	const controller = new AbortController();
+	const abort = () => controller.abort();
+	res.once("close", abort);
+	const timer = setTimeout(abort, 18000);
+	try {
+		const output = await models.streamSimple(model, {
+			systemPrompt: monthly.promptFor(input.language),
+			messages: [{role: "user", timestamp: Date.now(), content: JSON.stringify(
+				Object.fromEntries(monthly.fields.map((field, i) => [field, input.counts[i]])),
+			)}],
+		}, {maxTokens: 512, maxRetries: 0, signal: controller.signal}).result();
+		if (controller.signal.aborted) return reply(504, {});
+		if (output.stopReason !== "stop" || output.content.some((entry) => entry.type !== "text")) return reply(502, {});
+		const text = output.content.map((entry) => entry.text).join("");
+		let result;
+		try { result = text.length <= 1024 && JSON.parse(text); }
+		catch { return reply(422, {}); }
+		return monthly.validOutput(result) ? reply(200, {result}) : reply(422, {});
+	} finally {
+		clearTimeout(timer);
+		res.off("close", abort);
+	}
+}
+
 const server = createServer(async (req, res) => {
 	const reply = (status, body) => {
 		if (res.destroyed) return;
@@ -117,7 +144,8 @@ const server = createServer(async (req, res) => {
 		res.end(JSON.stringify(body));
 	};
 	const opsRoute = req.url === "/daily-ops";
-	if (req.method !== "POST" || (!opsRoute && req.url !== "/chat")) return reply(404, {});
+	const monthlyRoute = req.url === "/monthly-ops";
+	if (req.method !== "POST" || (!opsRoute && !monthlyRoute && req.url !== "/chat")) return reply(404, {});
 	if (!authorized(req.headers.authorization)) return reply(401, {});
 	if (running >= 8) return reply(429, {});
 	running += 1;
@@ -126,13 +154,14 @@ const server = createServer(async (req, res) => {
 		const chunks = [];
 		for await (const chunk of req) {
 			length += chunk.length;
-			if (length > (opsRoute ? ops.inputBytes : requestByteLimit)) { req.destroy(); return; }
+			if (length > (monthlyRoute ? 1024 : opsRoute ? ops.inputBytes : requestByteLimit)) { req.destroy(); return; }
 			chunks.push(chunk);
 		}
 		let input;
 		try { input = JSON.parse(Buffer.concat(chunks).toString("utf8")); }
 		catch { return reply(400, {}); }
 		if (opsRoute) return await dailyOps(input, res, reply);
+		if (monthlyRoute) return await monthlyOps(input, res, reply);
 		const messages = merchantMessages(input);
 		if (!messages || !pages.has(input.page)) return reply(400, {});
 		const capability = typeof input.capability === "string" && /^[a-f0-9-]{36}$/.test(input.capability)

@@ -29,7 +29,7 @@ function installOnce(file, data) {
 	}
 }
 
-function openOutbox(root, range, now = Date.now) {
+function openOutbox(root, range, now = Date.now, key = `maneki-daily-ops/${range.day}`) {
 	const dir = path.join(root, range.day);
 	fs.mkdirSync(dir, {recursive: true, mode: 0o700});
 	const payloadFile = path.join(dir, "payload.json");
@@ -37,7 +37,7 @@ function openOutbox(root, range, now = Date.now) {
 	const claimFile = path.join(dir, "analysis.json");
 	const attemptFile = path.join(dir, "attempt.json");
 	return {
-		key: `maneki-daily-ops/${range.day}`,
+		key,
 		sent: () => readJson(sentFile),
 		readPayload: () => readJson(payloadFile),
 		savePayload(payload) {
@@ -82,4 +82,4 @@ async function deliver({outbox, payload, apiKey, fetchMail = fetch}) {
 	return "sent";
 }
 
-module.exports = {deliver, openOutbox};
+module.exports = {deliver, installOnce, openOutbox, readJson};
