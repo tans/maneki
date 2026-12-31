@@ -120,17 +120,19 @@ async function monthlyOps(input, res, reply) {
 	try {
 		const output = await models.streamSimple(model, {
 			systemPrompt: monthly.promptFor(input.language),
-			messages: [{role: "user", timestamp: Date.now(), content: JSON.stringify(
-				Object.fromEntries(monthly.fields.map((field, i) => [field, input.counts[i]])),
-			)}],
-		}, {maxTokens: 512, maxRetries: 0, signal: controller.signal}).result();
+			messages: [{role: "user", timestamp: Date.now(), content: JSON.stringify({
+				...Object.fromEntries(monthly.fields.map((field, i) => [field, input.counts[i]])),
+				unlinked: input.counts[monthly.fields.indexOf("included")],
+				change: "Computed locally from included and prior; never write a number or direction.",
+			})}],
+		}, {maxTokens: 1024, maxRetries: 0, signal: controller.signal}).result();
 		if (controller.signal.aborted) return reply(504, {});
-		if (output.stopReason !== "stop" || output.content.some((entry) => entry.type !== "text")) return reply(502, {});
-		const text = output.content.map((entry) => entry.text).join("");
+		if (output.stopReason !== "stop" || output.content.some((entry) => entry.type === "toolCall")) return reply(502, {});
+		const text = output.content.filter((entry) => entry.type === "text").map((entry) => entry.text).join("");
 		let result;
-		try { result = text.length <= 1024 && JSON.parse(text); }
+		try { result = text.length <= 2300 && JSON.parse(text); }
 		catch { return reply(422, {}); }
-		return monthly.validOutput(result) ? reply(200, {result}) : reply(422, {});
+		return monthly.validOutput(input.language, result) ? reply(200, {result}) : reply(422, {});
 	} finally {
 		clearTimeout(timer);
 		res.off("close", abort);

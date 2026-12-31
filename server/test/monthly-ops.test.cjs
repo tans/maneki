@@ -6,15 +6,25 @@ const test = require("node:test");
 const {collectShop, monthRange, readConfig} = require("../script/monthly-ops-facts.cjs");
 const {deliver, openOutbox} = require("../script/daily-ops-mail.cjs");
 const {analyze, renderReport} = require("../script/monthly-ops-report.cjs");
-const {groups, validOutput} = require("../monthly-ops-agent.cjs");
+const {chapters, validOutput} = require("../monthly-ops-agent.cjs");
 const {internalFor, ownerFor, sendStore} = require("../script/send_monthly_ops_report.cjs");
 const id = (n) => n.toString(16).padStart(24, "0");
 const range = monthRange("2024-02", new Date("2024-02-29T16:00:00.000Z"));
 const env = {DEV_REPORT_EMAIL: "123@qq.com", MANEKI_ASSISTANT_INTERNAL_KEY: "x".repeat(32), MANEKI_ASSISTANT_INTERNAL_URL: "http://127.0.0.1:20203/chat"};
+const japanese = {
+	orders: "なお、通貨または小計を確認できない注文は{unpriced}件です。注文記録では、保存された注文が{records}件あり、そのうち集計対象は{included}件でした；同じ条件で前月は{prior}件、前月比は{change}です。取り消しの{cancelled}件と取消と重複しない削除扱いの{removed}件は対象外です。{orderLimits}。",
+	products: "対象注文では、同じ店舗の商品に結び付いたのは{ranked}商品でした。現在の登録商品は{catalog}件で、当月の登録を確認できたのは{created}件です。商品との紐付けや数量が不明な明細等は{unmatched}件で、集計した明細のうち通貨・単価が不明なのは{unpricedLines}件です。{productLimits}。",
+	customers: "得意先との紐付けを見ると、集計対象{included}件のうち、得意先を確認できない注文は{unlinked}件でした。{customerLimits}。",
+};
+const english = {
+	orders: "The records show {records} orders, with {included} included after excluding cancellations and deletions. The report excludes {cancelled} cancellations and {removed} other orders marked deleted. On the same basis, last month had {prior} included orders ({change}). {unpriced} included orders lack a confirmed currency or usable subtotal. {orderLimits}.",
+	products: "At retrieval, the catalog lists {catalog} products, and the records confirm {created} product creations this month. Included orders link to {ranked} products in this shop. {unmatched} lines or missing line sets could not be resolved, and {unpricedLines} linked lines lack a usable price or currency. {productLimits}.",
+	customers: "Out of {included} included orders, {unlinked} have no verified customer relationship. {customerLimits}.",
+};
 
 function fixture() {
 	const shop = {_id: id(1), email: "owner@example.com"};
-	const product = (n, shopid = shop._id) => ({_id: id(n), shopid, name: "Contact info must not appear"});
+	const product = (n, shopid = shop._id) => ({_id: id(n), shopid, status: 1, name: n === 3 ? "<公認商品>" : "Foreign product", jan: "4901234567894", code: "SKU-123"});
 	const order = (n, createTime, fields) => ({_id: id(n), shopid: shop._id, createTime, total: 20,
 		items: [{_id: id(3), cnt: 2, price: 10, name: "bob@example.com"}], paid: true, currency: "EUR", customerId: "forged", qrNo: 44, ...fields});
 	const data = {z03_item: [product(3), product(4), product(5, id(2))], z03_item_remove: [], z03_order: [
@@ -25,8 +35,11 @@ function fixture() {
 	// Keep the fake deliberately loose so the local shop/time guards are exercised as well as the Mongo filters.
 	const db = {collection: (name) => ({find(filter, options) {
 		assert.deepEqual(filter.shopid.$in, [shop._id, shop._id]);
-		assert(!options.projection.customerId && !options.projection.qrNo && !options.projection.name);
-		if (name === "z03_order") assert.deepEqual(filter.createTime, {$gte: range.prior, $lt: range.end});
+		assert(!options.projection.customerId && !options.projection.qrNo);
+		if (name === "z03_order") {
+			assert(!options.projection.name && !options.projection["items.name"]);
+			assert.deepEqual(filter.createTime, {$gte: range.prior, $lt: range.end});
+		}
 		return name === "z03_order" ? data[name] : {toArray: async () => data[name]};
 	}})};
 	const config = readConfig({[shop._id]: {ownerEmail: "OWNER@example.com", label: "<Approved Company>", currencyByOrder: {[id(6)]: "JPY", [id(7)]: "JPY", [id(8)]: "USD"}}}).get(shop._id);
@@ -51,10 +64,15 @@ test("collects same-shop facts only, separates currencies, never trusts submitte
 	const report = await renderReport(facts, range, config, {preview: true, model: async (input) => analyze(input, env, async (url, req) => {
 		assert.equal(url.pathname, "/monthly-ops");
 		assert.deepEqual(Object.keys(JSON.parse(req.body)), ["language", "counts"]);
-		assert.deepEqual(JSON.parse(req.body).counts, [4, 2, 1, 1, 1, 0, 2, 0, 1, 0]);
-		return {ok: true, json: async () => ({result: groups.map((keys) => [1, ...keys.slice().reverse()])})};
+		assert.deepEqual(JSON.parse(req.body).counts, [4, 2, 1, 1, 1, 0, 2, 0, 1, 0, 0]);
+		assert.doesNotMatch(req.body, /公認商品|4901234567894|SKU-123|example.com|Approved/);
+		return {ok: true, json: async () => ({result: japanese})};
 	})});
 	assert(report.modelUsed);
+	assert.match(report.text, /なお、通貨または小計を確認できない注文は0件です。注文記録では、保存された注文が4件あり、そのうち集計対象は2件でした；/);
+	assert.match(report.html, /対象注文では、同じ店舗の商品に結び付いたのは1商品でした。/);
+	assert.match(report.text, /得意先との紐付けを見ると、集計対象2件のうち、得意先を確認できない注文は2件でした。/);
+	assert.doesNotMatch(report.text + report.html, /\{\w+\}|公認商品|4901234567894|SKU-123/);
 	assert.match(report.text, /JPY 注文小計：20 \/ 20 · 0.0%/);
 	assert.match(report.text, /USD 注文小計：15.25 \/ 不明/);
 	assert.match(report.text, /未紐付け注文：2/);
@@ -63,14 +81,49 @@ test("collects same-shop facts only, separates currencies, never trusts submitte
 	const unknown = await collectShop(db, shop, range, null);
 	assert.equal(unknown.current.unpriced, 2);
 	assert.equal(unknown.current.money.size, 0);
-	assert(!validOutput(groups.map((keys) => [0, ...keys.map(() => keys[0])])));
-	const fallback = await renderReport(unknown, range, {...config, language: "en"}, {model: async () => { return "<script>invalid</script>"; }});
+	assert(!validOutput("ja", [[1, "volume"], [0, "catalog"], [1, "unlinked"]]));
+	const fallback = await renderReport(unknown, range, {...config, language: "en"}, {model: async () => "<script>invalid</script>"});
 	assert(!fallback.modelUsed);
 	assert.match(fallback.html, /&lt;Approved Company&gt;/);
-	assert.doesNotMatch(fallback.html, /<script/);
+	assert.match(fallback.html, /&lt;公認商品&gt; \/ JAN 4901234567894 \/ SKU SKU-123/);
+	assert.doesNotMatch(fallback.html, /<script|bob@example.com|Foreign product/);
+	data.z03_order[1].items = [{_id: id(5), cnt: 9, price: 99, name: "same name", jan: "4901234567894", code: "SKU-123"}];
+	const unmatched = await collectShop(db, shop, range, config);
+	assert(!unmatched.product.has(id(5)));
+	assert.equal(unmatched.unmatchedLines, 1);
+	assert.match((await renderReport(unmatched, range, config)).text, /商品・数量を確認できない明細等：不明（1）/);
 	data.z03_order = [];
 	const empty = await collectShop(db, shop, range, null);
 	assert(!empty.active && !empty.current.included && empty.withoutLines === 2);
+});
+
+test("empty month still requests model prose, and unsafe or failed generation uses the full rule edition", async () => {
+	const {shop, db, data} = fixture();
+	data.z03_order = [];
+	const facts = await collectShop(db, shop, range, null);
+	assert(!facts.active);
+	const verified = await renderReport(facts, range, {language: "en"}, {model: async (input) => {
+		assert.equal(input.language, "en");
+		assert.deepEqual(input.counts, [0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0]);
+		return english;
+	}});
+	assert(verified.modelUsed);
+	assert.match(verified.text, /Out of 0 included orders, 0 have no verified customer relationship/);
+	assert.match(verified.text, /0 included orders \(Not comparable\)/);
+	for (const orders of [japanese.orders.replace("{included}", "{prior}"), japanese.orders.replace("{included}", "12"),
+		japanese.orders.replace("集計対象", "入金額"), japanese.orders.replace("集計対象", "JPY"), japanese.orders + "流失しました。",
+		japanese.orders.replace("注文記録では、", "<b>注文記録では、</b>"), japanese.orders.replace("{change}", "2026-11")]) {
+		assert(!validOutput("ja", {...japanese, orders}));
+	}
+	assert(!validOutput("ja", {...japanese, customers: japanese.products}));
+	const status = [];
+	const failed = await renderReport(facts, range, null, {model: (input) => analyze(input, env,
+		async () => ({ok: false, status: 502}), (reason) => status.push(reason))});
+	assert.deepEqual(status, ["worker-http-502"]);
+	assert(!failed.modelUsed);
+	assert.match(failed.text, /集計ルールによる定型版/);
+	assert.deepEqual([...failed.html.matchAll(/<h2>(.*?)<\/h2>/g)].map((match) => match[1]), ["注文", "商品", "得意先"]);
+	assert.equal(chapters.length, 3);
 });
 
 test("approved current pair, one-recipient payloads, role-specific immutable replay", async (t) => {

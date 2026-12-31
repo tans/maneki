@@ -107,7 +107,9 @@ async function run() {
 		if (args.retry) { summary.noActivity = null; summary.noActivityEligible = null; }
 		console.error(JSON.stringify(summary));
 		if (dry && sample) {
-			const report = await renderReport(sample, range, null, {preview: true, model: args["with-agent"] && ((input) => analyze(input, env))});
+			const report = await renderReport(sample, range, null, {preview: true,
+				model: args["with-agent"] && ((input) => analyze(input, env, fetch, (status) => console.error(`monthly-agent: ${status}`))),
+			});
 			console.log(args.html ? report.html : report.text);
 		} else if (dry && args["shop-index"]) throw new Error("未找到指定店铺序号");
 		if (summary.failedShops || summary.outcomes.failed || summary.outcomes.blocked) process.exitCode = 1;

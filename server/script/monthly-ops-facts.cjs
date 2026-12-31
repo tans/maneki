@@ -70,6 +70,18 @@ const maxTimeMS = 15000;
 const queryOptions = (projection) => ({projection, maxTimeMS});
 const shopFilter = (shop) => ({shopid: {$in: [shop._id, bsonId(shop._id)]}});
 
+function productLabel(item, live) {
+	const name = safeLabel(item.name);
+	const publicName = live && typeof item.status === "number" && item.status >= 0 && item.deleted !== true && !item.hide;
+	const jan = typeof item.jan === "string" || Number.isSafeInteger(item.jan) ? String(item.jan).trim() : "";
+	const validJan = /^(?:\d{8}|\d{13})$/.test(jan) && [...jan].reverse().reduce((sum, digit, i) => sum + Number(digit) * (i % 2 ? 3 : 1), 0) % 10 === 0;
+	return {
+		label: publicName && !/@|https?:|www\.|\d[\d ()-]{8,}\d/i.test(name) ? name : "",
+		jan: validJan ? jan : "",
+		code: typeof item.code === "string" && /^(?=.*[a-z])[a-z\d][a-z\d._/-]{0,39}$/i.test(item.code) ? item.code : "",
+	};
+}
+
 async function listShops(db, range) {
 	const shops = await db.collection("z03_shop").find({}, {...queryOptions({_id: 1, email: 1}), sort: {_id: 1}}).toArray();
 	return shops.filter((shop) => shop._id?.getTimestamp?.() < range.end && bsonId(shop._id));
@@ -79,7 +91,7 @@ async function collectShop(db, shop, range, config) {
 	const [current, prior] = [stats(), stats()];
 	const belongs = (row) => bsonId(row.shopid) === bsonId(shop._id);
 	const [live, archived] = await Promise.all(["z03_item", "z03_item_remove"].map(async (name) =>
-		(await db.collection(name).find(shopFilter(shop), queryOptions({shopid: 1, createTime: 1})).toArray()).filter(belongs)));
+		(await db.collection(name).find(shopFilter(shop), queryOptions({shopid: 1, createTime: 1, name: 1, jan: 1, code: 1, status: 1, deleted: 1, hide: 1})).toArray()).filter(belongs)));
 	const items = new Map([...archived, ...live].map((item) => [bsonId(item._id), item]).filter(([key]) => key));
 	const liveIds = new Set(live.map((item) => bsonId(item._id)).filter(Boolean));
 	const created = [...items.values()].filter((item) => {
@@ -116,7 +128,7 @@ async function collectShop(db, shop, range, config) {
 			const key = bsonId(line?._id);
 			const count = quantity(line?.cnt);
 			if (!items.has(key) || !Number.isSafeInteger(count) || count < 1) { unmatchedLines++; continue; }
-			const entry = counter(product, key, {count: 0n, money: new Map()});
+			const entry = product.get(key) || counter(product, key, {...productLabel(items.get(key), liveIds.has(key)), count: 0n, money: new Map()});
 			entry.count += BigInt(count);
 			const price = currency ? minor(line.price, currency) : null;
 			if (price === null) unpricedLines++;
