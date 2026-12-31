@@ -76,24 +76,34 @@ async function dailyOps(input, res, reply) {
 	try {
 		const output = await models.streamSimple(model, {
 			systemPrompt: [
-				"为 MANEKI 内部运营已经按优先级选出的匿名店铺逐一选择建议，每家恰好一条。",
-				"关注入驻或首次建档后还没有订单的店铺；有商品目录和浏览时，优先检查下单流程。",
-				"activity 只表示观测到商品建档，订单也不是后台操作证据。不能推断登录、流失、真实交易或人工跟进。",
-				"只返回纯 JSON，例如 {\"priorities\":[{\"shop\":\"S1\",\"action\":\"check_order_journey\"}]}。",
-				"每个输入店铺都必须返回，只用对应 reason 允许的 action：" + JSON.stringify(ops.actions),
-				"不要返回解释、数值、额外字段或 Markdown，不调用工具。",
+				"你是 MANEKI 内部运营日报编辑。把整份输入整理成四段简洁自然的中文正文，先突出今天最值得看的内容。",
+				"输入 evidence 是已经核实、会原样填回的句子片段。输出只写其引用，如 {R}，不抄写、更改、补充任何数字、日期、人名、事实、店铺编号或因果。",
+				"只输出 JSON 对象，键恰好为 paragraphs 和 advice。paragraphs 是对象，包含 merchant、focus、business、health 四个键，值是中文段落字符串；可调整这四个键的呈现次序。",
+				"在每段按内容选择语序和断句；使用该段 leads 里至少一个原样的开头，引出事实。引用之间只用全角 。 或 ；，段末必须是 。不用空格。例（虚构引用）：先看商家侧，{X}。{Y}；{Z}。",
+				"每段必须恰好引用对应 evidence 里的所有键各一次；不要跨段引用。focus 必须按 F、S1、S2… 的原顺序。不要添加 leads 以外的文字。",
+				"advice 为按 S1、S2… 排列的建议代码字符串数组，每店从输入 allowedAdvice 对应数组选一个，结合建档和订单证据选择；没候选时填 []，仍写完整正文。",
+				"不能把门面探测当整个平台，把商品建档当登录或流失，把订单当作真实成交证明。不要 Markdown，不调用工具。",
 			].join("\n"),
-			messages: [{role: "user", content: JSON.stringify(input), timestamp: Date.now()}],
-		}, {maxTokens: 512, maxRetries: 0, signal: controller.signal}).result();
+			messages: [{role: "user", timestamp: Date.now(), content: JSON.stringify({
+				day: input.day, evidence: ops.evidenceFor(input), leads: ops.leads,
+				allowedAdvice: input.focus.map(({reason}) => ops.actions[reason]),
+			})}],
+		}, {maxTokens: 768, maxRetries: 0, signal: controller.signal}).result();
+		if (controller.signal.aborted) return reply(504, {});
 		if (output.stopReason !== "stop" || output.content.some((entry) => entry.type === "toolCall")) {
 			return reply(502, {});
 		}
 		const text = output.content.filter((entry) => entry.type === "text").map((entry) => entry.text).join("");
-		if (text.length > 2048) return reply(502, {});
-		const result = JSON.parse(text);
-		if (!ops.validOutput(input, result)) return reply(502, {});
+		if (text.length > 2048) return reply(422, {});
+		let result;
+		try { result = JSON.parse(text); }
+		catch { return reply(422, {}); }
+		if (!ops.validOutput(input, result)) return reply(422, {});
 		const usage = {input: output.usage?.input, output: output.usage?.output};
 		return reply(200, {result, usage});
+	} catch (error) {
+		if (controller.signal.aborted) return reply(504, {});
+		throw error;
 	} finally {
 		clearTimeout(timer);
 		res.off("close", abort);

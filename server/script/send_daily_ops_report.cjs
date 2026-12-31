@@ -45,9 +45,9 @@ async function collect(range, options, tryAgent, anonymize) {
 	}
 	const health = healthFacts(options["health-log"] || logName, range);
 	const candidates = followUpCandidates(facts);
-	const analysis = await analyze(candidates, {env: process.env, enabled: tryAgent()});
+	const analysis = await analyze(facts, {candidates, health, env: process.env, enabled: tryAgent()});
 	const text = render(facts, {health, candidates, analysis, anonymize});
-	return {text, analysisStatus: analysis.status, usage: analysis.usage};
+	return {text, diagnostics: {analysisStatus: analysis.status, usage: analysis.usage, narrative: analysis.narrative}};
 }
 
 async function run() {
@@ -62,9 +62,9 @@ async function run() {
 	const range = reportRange(options.date, timezone);
 	if (dry) {
 		const named = options["with-shop-names"];
-		const {text, analysisStatus, usage} = await collect(range, options, () => options["with-agent"], !named);
+		const {text, diagnostics} = await collect(range, options, () => options["with-agent"], !named);
 		console.log(text);
-		console.log(`dry-run · ${named ? "仅限内部、含店铺名称" : "店铺已脱敏"}、未发送邮件`, JSON.stringify({analysisStatus, usage}));
+		console.log(`dry-run · ${named ? "仅限内部、含店铺名称" : "店铺已脱敏"}、未发送邮件`, JSON.stringify(diagnostics));
 		return;
 	}
 	const env = process.env;
@@ -88,7 +88,7 @@ async function run() {
 			console.log(`[${range.day}] 日报正在准备，跳过并发执行`);
 			return;
 		}
-		console.log(`[${range.day}] 报告已生成`, JSON.stringify({analysis: report.analysisStatus, usage: report.usage}));
+		console.log(`[${range.day}] 报告已生成`, JSON.stringify(report.diagnostics));
 		payload = outbox.savePayload({
 			from, to: recipients, subject: `【运行日报】${range.day.replaceAll("-", "/")}`, text: report.text,
 		});
