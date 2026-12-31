@@ -18,6 +18,7 @@ function optionsFor(argv) {
 		help: {type: "boolean", short: "h"},
 		"dry-run": {type: "boolean"},
 		"with-agent": {type: "boolean"},
+		"with-shop-names": {type: "boolean"},
 		date: {type: "string"},
 		"shop-short": {type: "string"},
 		"health-log": {type: "string"},
@@ -52,7 +53,7 @@ async function collect(range, options, tryAgent, anonymize) {
 async function run() {
 	const options = optionsFor(process.argv.slice(2));
 	if (options.help) {
-		console.log("bun server/script/send_daily_ops_report.cjs [--dry-run [--date YYYY-MM-DD] [--shop-short SHORT] [--timezone ZONE] [--health-log FILE] [--with-agent]]");
+		console.log("bun server/script/send_daily_ops_report.cjs [--dry-run [--date YYYY-MM-DD] [--shop-short SHORT] [--timezone ZONE] [--health-log FILE] [--with-agent] [--with-shop-names]]");
 		return;
 	}
 	const dry = options["dry-run"];
@@ -60,9 +61,10 @@ async function run() {
 	const timezone = options.timezone || process.env.REPORT_TIMEZONE || "Asia/Shanghai";
 	const range = reportRange(options.date, timezone);
 	if (dry) {
-		const {text, analysisStatus, usage} = await collect(range, options, () => options["with-agent"], true);
+		const named = options["with-shop-names"];
+		const {text, analysisStatus, usage} = await collect(range, options, () => options["with-agent"], !named);
 		console.log(text);
-		console.log("dry-run · 店铺已脱敏、未发送邮件", JSON.stringify({analysisStatus, usage}));
+		console.log(`dry-run · ${named ? "仅限内部、含店铺名称" : "店铺已脱敏"}、未发送邮件`, JSON.stringify({analysisStatus, usage}));
 		return;
 	}
 	const env = process.env;

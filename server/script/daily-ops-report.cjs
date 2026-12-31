@@ -1,35 +1,44 @@
-const {actions, candidateLimit, resultLimit, suggestions, validOutput, count} = require("../daily-ops-agent.cjs");
-const {activityLabels, dayGap} = require("./daily-ops-facts.cjs");
+const {actions, resultLimit, suggestions, validOutput, count} = require("../daily-ops-agent.cjs");
+const {dayGap} = require("./daily-ops-facts.cjs");
 const {probeShop} = require("./daily-ops-health.cjs");
 
 const unknown = "未知";
 const sum = (rows, field) => rows.reduce((total, row) => total + row[field], 0);
+const firstThisWeek = (shop, day) => shop.activity.first && dayGap(day, shop.activity.first) < 7;
+const recentPause = ({activity}) => activity.gap !== null && activity.gap >= 3 && activity.gap < 30;
+const reasonLabels = {
+	onboard: "近期入驻",
+	first: "近7日首次观测到商品建档",
+	returned: "统计日恢复商品建档",
+	idle3: "3–6天未观测到商品建档",
+	idle7: "7–29天未观测到商品建档",
+};
 
 function followUpCandidates(facts) {
-	const priorities = {idle7: 3, onboard: 2, idle3: 1};
+	const rank = {onboard: 0, returned: 1, first: 2, idle3: 3, idle7: 3};
 	return facts.shops.flatMap((shop) => {
-		const since = shop.registered ? dayGap(facts.range.day, shop.registered) : null;
-		let reason = shop.activity.state;
-		if (shop.new7 && since >= 3 && (shop.catalog === 0 || !shop.short) && !shop.activity.last) reason = "onboard";
-		if (!Object.hasOwn(priorities, reason)) return [];
-		return [{
-			shop, reason, daysSinceRegistration: since, daysSinceActivity: shop.activity.gap,
-			catalog: shop.catalog, pv7: shop.visits.pv7, orders7: shop.orders.orders7,
-		}];
-	}).sort((a, b) =>
-		Number(Boolean(b.orders7 || b.pv7)) - Number(Boolean(a.orders7 || a.pv7)) ||
-		priorities[b.reason] - priorities[a.reason] ||
+		const {activity, catalog, visits: {pv7}, orders: {orders7}} = shop;
+		const reason = shop.new7 ? "onboard"
+			: activity.state === "returned" ? "returned"
+			: firstThisWeek(shop, facts.range.day) ? "first"
+			: !orders7 && recentPause(shop) ? activity.state : null;
+		if (!reason) return [];
+		return [{shop, reason, daysSinceRegistration: shop.registered ? dayGap(facts.range.day, shop.registered) : null,
+			daysSinceActivity: activity.gap, catalog, pv7, orders7}];
+	}).sort((a, b) => rank[a.reason] - rank[b.reason] ||
+		Number(Boolean(b.pv7 || b.orders7)) - Number(Boolean(a.pv7 || a.orders7)) ||
+		(a.reason === "onboard" ? Number(Boolean(a.orders7)) - Number(Boolean(b.orders7)) : 0) ||
 		b.orders7 - a.orders7 || b.pv7 - a.pv7 ||
-		(a.daysSinceActivity ?? 0) - (b.daysSinceActivity ?? 0) ||
-		a.shop.id.localeCompare(b.shop.id));
+		(a.daysSinceActivity ?? Infinity) - (b.daysSinceActivity ?? Infinity) || a.shop.id.localeCompare(b.shop.id));
 }
 
 async function analyze(candidates, {env, enabled, fetchWorker = fetch}) {
-	const rows = candidates.slice(0, candidateLimit);
-	const input = {candidates: rows.map(({shop, ...facts}, i) => ({...facts, shop: `S${i + 1}`}))};
+	const rows = candidates.slice(0, resultLimit);
+	const input = {candidates: rows.map(({reason, daysSinceRegistration, daysSinceActivity, catalog, pv7, orders7}, i) =>
+		({shop: `S${i + 1}`, reason, daysSinceRegistration, daysSinceActivity, catalog, pv7, orders7}))};
 	const fallback = (status) => ({
 		status,
-		choices: rows.slice(0, resultLimit).map((row) => ({...row, action: actions[row.reason][0]})),
+		choices: rows.map((row) => ({...row, action: actions[row.reason][0]})),
 	});
 	if (!rows.length) return fallback("无待跟进候选");
 	if (!enabled) return fallback("规则回退 · 本次未调用 Agent");
@@ -48,9 +57,10 @@ async function analyze(candidates, {env, enabled, fetchWorker = fetch}) {
 		if (!response.ok) return fallback(`规则回退 · Agent HTTP ${response.status}`);
 		const {result, usage} = await response.json();
 		if (!validOutput(input, result)) return fallback("规则回退 · Agent 输出校验失败");
+		const advice = new Map(result.priorities.map(({shop, action}) => [shop, action]));
 		return {
-			status: "Agent 已排序并通过事实校验",
-			choices: result.priorities.map(({shop, action}) => ({...rows[Number(shop.slice(1)) - 1], action})),
+			status: "Agent 建议通过校验",
+			choices: rows.map((row, i) => ({...row, action: advice.get(`S${i + 1}`)})),
 			usage: count(usage?.input) && count(usage?.output) ? {input: usage.input, output: usage.output} : undefined,
 		};
 	} catch (error) {
@@ -60,84 +70,66 @@ async function analyze(candidates, {env, enabled, fetchWorker = fetch}) {
 }
 
 function render(facts, {health, candidates, analysis, anonymize}) {
-	const {range, shops, totalVisits, unknownVisits, orders, unknownOrders, qrcodes} = facts;
-	const labelById = new Map(shops.map((shop, index) => [shop.id, anonymize
-		? `店铺${String(index + 1).padStart(3, "0")}`
-		: `${shop.name}（短ID ${shop.short || "未设置"}，ID ${shop.id}）`]));
-	const label = (shop) => labelById.get(shop.id);
-	const recent = shops.filter((shop) => shop.new7);
-	const newYesterday = recent.filter((shop) => shop.registered === range.day);
-	const withVisits = shops.filter((shop) => shop.visits.pv > 0).sort((a, b) => b.visits.pv - a.visits.pv);
-	const withOrders = shops.filter((shop) => shop.orders.orders > 0).sort((a, b) => b.orders.orders - a.orders.orders);
-	const visitorPairs = (v) => `${v.pv}/${v.uv} | ${v.pv7}/${v.uv7} | ${v.pv30}/${v.uv30}`;
-	const orderCells = (o) => `${o.orders} | ${o.orders7} | ${o.orders30}`;
-	const badPv = sum(unknownVisits, "pv");
-	const badOrders = sum(unknownOrders, "orders");
+	const {range, shops, totalVisits, unknownVisits, orders, unknownOrders} = facts;
+	const labels = new Map(shops.map((shop, index) => {
+		if (anonymize) return [shop.id, `店铺${String(index + 1).padStart(3, "0")}`];
+		const name = shop.name.replace(/[^\s@]+@[^\s@]+\.[^\s@]+|\+?\d[\d(). -]{6,}\d/gu, "〈联系方式已隐藏〉").trim();
+		return [shop.id, name && name !== "〈联系方式已隐藏〉" ? name : "店铺名称未知"];
+	}));
+	const label = (shop) => labels.get(shop.id);
+	const active = shops.filter((shop) => shop.visits.pv30 || shop.orders.orders30).sort((a, b) =>
+		b.orders.orders7 - a.orders.orders7 || b.visits.pv7 - a.visits.pv7 ||
+		b.orders.orders30 - a.orders.orders30 || b.visits.pv30 - a.visits.pv30);
+	const catalogDate = (shop) => `最近建档 ${shop.activity.last || unknown}`;
+	const orderDate = (shop) => `最近订单 ${shop.lastOrder || unknown}`;
+	const trading = (shop) => shop.orders.orders7 ? "近7日有交易记录"
+		: shop.orders.orders30 ? "近30日有交易记录" : "近30日无纳入订单";
+	const numberOf = (predicate) => shops.filter(predicate).length;
+	const newlyRegistered = numberOf((shop) => shop.registered === range.day);
 	const lines = [
 		"MANEKI 商家运营日报",
-		`统计日 ${range.day}（${range.timezone}）`,
-		`范围 ${range.start.toISOString()} 至 ${range.end.toISOString()}（不含结束点）`,
+		`统计日 ${range.day}（${range.timezone === "Asia/Shanghai" ? "北京时间" : range.timezone}）；近7日、近30日均含统计日。`,
+		`当日新增店铺档案 ${newlyRegistered} 家；${totalVisits.pv} 次浏览、${totalVisits.uv} 位去重访客、${sum(orders, "orders")} 单。`,
 		"",
-		"今日需要跟进",
-		`待核实店铺 ${candidates.length} 家，展示 ${analysis.choices.length} 家。运营建议来源 · ${analysis.status}`,
+		"优先跟进",
+		`按入驻、近期建档与访客/订单证据筛选：展示 ${analysis.choices.length}/${candidates.length} 家；${analysis.status}。`,
 	];
-	for (const [index, row] of analysis.choices.entries()) {
-		const basis = row.reason === "onboard"
-			? `入驻 ${row.daysSinceRegistration} 天，短ID ${row.shop.short ? "已设置" : "未设置"}，当前目录 ${row.catalog} 件，尚无可观测使用`
-			: `最近可观测使用 ${row.shop.activity.last}，相隔 ${row.daysSinceActivity} 天；近7日 PV ${row.pv7}、纳入订单 ${row.orders7} 单`;
-		lines.push(`${index + 1}. ${label(row.shop)} · ${basis}。 ${suggestions[row.action]}`);
+	for (const {shop, reason, catalog, pv7, orders7, action} of analysis.choices) {
+		const link = !anonymize && shop.short ? ` · https://maneki.cc/${shop.short}` : "";
+		lines.push(
+			`• ${label(shop)}｜${reasonLabels[reason]}${link}`,
+			`  档案 ${shop.registered || unknown}，当前 ${catalog} 件商品；${catalogDate(shop)}；近7日 ${pv7} 次浏览、${orders7} 单；${orderDate(shop)}${orders7 ? "（近7日有交易记录）" : ""}。`,
+			`  建议：${suggestions[action]}`,
+		);
 	}
-	if (!analysis.choices.length) lines.push("暂无符合当前规则的跟进候选。");
+	if (!analysis.choices.length) lines.push("本期暂无优先跟进商家。");
 	lines.push(
-		"人工跟进记录 · 尚无可核实来源，无法判断「3天未跟进」。",
 		"",
-		"入驻与使用",
-		`昨日新增店铺档案 ${newYesterday.length} 家，近7日 ${recent.length} 家（含昨日），注册日期未知 ${facts.missingRegistration} 家。`,
-		`昨日新增二维码记录 ${qrcodes} 条，按二维码文档创建时间单独统计。`,
-		...Object.entries(activityLabels).map(([state, title]) =>
-			`${title} ${shops.filter((shop) => shop.activity.state === state).length} 家`),
+		"商家侧：商品建档与入驻",
+		`近7日入驻 ${numberOf((shop) => shop.new7)} 家、首次可见建档 ${numberOf((shop) => firstThisWeek(shop, range.day))} 家；统计日恢复建档 ${numberOf((shop) => shop.activity.state === "returned")} 家。`,
+		`距最近可见建档 3–6天 ${numberOf((shop) => shop.activity.state === "idle3")} 家、7–29天 ${numberOf((shop) => recentPause(shop) && shop.activity.state === "idle7")} 家、30天及以上 ${numberOf((shop) => shop.activity.gap >= 30)} 家；无可核实建档 ${numberOf((shop) => !shop.activity.last)} 家。`,
+		"以上只反映可核实的商品建档，不代表后台登录、编辑或流失；登录、编辑与人工跟进历史未知。",
 		"",
-		"近7日入驻进度",
-		"店铺 | 注册日 | 短ID状态 | 当前目录 | 纳入订单（截至统计日） | 测试/真实",
-		...recent.map((shop) => `${label(shop)} | ${shop.registered} | ${shop.short ? "已设置" : "未设置"} | ${shop.catalog} | ${shop.orders.all} | 未知`),
+		"生意侧：近30日有访客或订单的店铺",
+		"店铺｜浏览 / 去重访客（当日 · 近7日 · 近30日）｜订单（当日 · 近7日 · 近30日）｜最近证据",
 	);
-	if (!recent.length) lines.push("无近7日新增档案。");
+	const traffic = ({pv, uv, pv7, uv7, pv30, uv30}) => `${pv}/${uv} · ${pv7}/${uv7} · ${pv30}/${uv30}`;
+	const orderCounts = (rows) => ["orders", "orders7", "orders30"].map((field) => sum(rows, field)).join(" · ");
+	for (const shop of active) {
+		lines.push(`${label(shop)}｜${traffic(shop.visits)}｜${orderCounts([shop.orders])}｜${trading(shop)}；${orderDate(shop)}；${catalogDate(shop)}`);
+	}
+	if (!active.length) lines.push("近30日无已归属店铺的访客或订单。");
+	lines.push(`总计｜${traffic(totalVisits)}｜${orderCounts(orders)}`);
+	if (unknownVisits.length || unknownOrders.length) {
+		const pv = ["pv", "pv7", "pv30"].map((field) => sum(unknownVisits, field)).join(" · ");
+		lines.push(`归属未知（已计入总数）｜浏览 ${pv}｜订单 ${orderCounts(unknownOrders)}`);
+	}
 	lines.push(
 		"",
-		"昨日有访客的店铺",
-		`已归属 ${withVisits.length} 家、${totalVisits.pv - badPv} PV；归属未知 ${badPv} PV；范围总计 ${totalVisits.pv} PV / ${totalVisits.uv} UV。`,
-		"店铺 | 昨日 PV/UV | 7日 PV/UV | 30日 PV/UV",
-		...withVisits.map((shop) => `${label(shop)} | ${visitorPairs(shop.visits)}`),
-	);
-	if (!withVisits.length) lines.push("昨日无已归属的访客店铺。");
-	const totalOrders = sum(orders, "orders");
-	lines.push(
-		`范围近7日 ${totalVisits.pv7} PV / ${totalVisits.uv7} UV，近30日 ${totalVisits.pv30} PV / ${totalVisits.uv30} UV。`,
-		"",
-		"昨日有订单的店铺",
-		`已归属 ${withOrders.length} 家、${totalOrders - badOrders} 单；归属未知 ${badOrders} 单；范围总计 ${totalOrders} 单，排除取消或删除 ${sum(orders, "excluded")} 单。`,
-		"店铺 | 昨日 | 7日 | 30日 | 最后纳入订单日",
-		...withOrders.map((shop) => `${label(shop)} | ${orderCells(shop.orders)} | ${shop.lastOrder || unknown}`),
-	);
-	if (!withOrders.length) lines.push("昨日无已归属的下单店铺。");
-	lines.push(
-		`范围近7日 ${sum(orders, "orders7")} 单，近30日 ${sum(orders, "orders30")} 单。`,
-		"",
-		"逐商家事实",
-		"店铺 | 注册日 | 目录件数（当前） | 首次/最近可观测使用 | 使用状态 | 昨日/7日/30日 PV/UV | 昨日/7日/30日订单 | 最后纳入订单日",
-		...shops.map((shop) => `${label(shop)} | ${shop.registered || unknown} | ${shop.catalog} | ${shop.activity.first || unknown}/${shop.activity.last || unknown} | ${activityLabels[shop.activity.state]} | ${visitorPairs(shop.visits).replaceAll(" | ", "；")} | ${orderCells(shop.orders).replaceAll(" | ", "；")} | ${shop.lastOrder || unknown}`),
-		"",
-		`健康监控（${probeShop} 门面探测） · 有结果 ${health.checks} 次。`,
-		health.available
+		"口径：入驻取档案创建日，商品数取当前目录；恢复建档指间隔至少7个完整无记录日后再次建档。访客跨店去重，总数不等于各店之和。订单排除取消或删除，测试与真实交易无法区分。",
+		`健康监控（${probeShop} 门面，${health.checks} 次探测）：` + (health.available
 			? `估算故障 ${health.incidents} 次、${(health.duration / 60000).toFixed(1)} 分钟，可用率 ${health.availability.toFixed(2)}%。`
-			: `全日故障次数、时长与可用率未知 · ${health.explanation}。${health.checks ? `已采集探测中有 ${health.failed} 次失败。` : ""}`,
-		"",
-		"统计口径",
-		"注册取店铺 ObjectId 的档案创建日，可能包含后台代建。目录取当前商品记录，历史日报无法还原当时目录。",
-		"可观测使用取现存及归档商品的显式建档时间并核对文档创建时间。登录、设置修改、商品编辑无可靠历史。首次表示最早可见记录。恢复须在统计日出现记录，且之前存在记录并间隔至少7个完整无记录日。持续使用须近7日有至少2个观测日，3天及以上间隔优先归入互斥的待核实组。",
-		"PV 按访问记录，UV 依次按访客 UUID、IP、单次访问标识去重。范围 UV 跨店独立去重，店铺 UV 不求和。",
-		"订单按唯一文档和创建时间统计，按查询时状态排除取消（-1）或标记删除（true），包含状态缺失的旧订单。测试与真实没有可靠标识，无法拆分。",
-		"7日和30日窗口均含昨日。运营清单仅供人工核实和决策。",
+			: `全日故障次数、时长与可用率未知（${health.explanation}）。${health.checks ? `已观测 ${health.failed} 次探测失败。` : ""}`),
 	);
 	return lines.join("\n");
 }

@@ -76,11 +76,11 @@ async function dailyOps(input, res, reply) {
 	try {
 		const output = await models.streamSimple(model, {
 			systemPrompt: [
-				"为 MANEKI 内部运营按优先级排序。只使用输入的匿名事实。",
-				"优先关注长时间无可观测记录且有访客或订单的店铺，以及近七日入驻且还缺商品目录的店铺。",
-				"activity 仅代表可观测的商品建档。不能推断登录、流失、真实交易或人工跟进。",
-				"只返回纯 JSON，例如 {\"priorities\":[{\"shop\":\"S1\",\"action\":\"check_setup_blocker\"}]}。",
-				"选恰好 min(5, 候选数量) 个不同店铺。只用对应 reason 允许的 action：" + JSON.stringify(ops.actions),
+				"为 MANEKI 内部运营已经按优先级选出的匿名店铺逐一选择建议，每家恰好一条。",
+				"关注入驻或首次建档后还没有订单的店铺；有商品目录和浏览时，优先检查下单流程。",
+				"activity 只表示观测到商品建档，订单也不是后台操作证据。不能推断登录、流失、真实交易或人工跟进。",
+				"只返回纯 JSON，例如 {\"priorities\":[{\"shop\":\"S1\",\"action\":\"check_order_journey\"}]}。",
+				"每个输入店铺都必须返回，只用对应 reason 允许的 action：" + JSON.stringify(ops.actions),
 				"不要返回解释、数值、额外字段或 Markdown，不调用工具。",
 			].join("\n"),
 			messages: [{role: "user", content: JSON.stringify(input), timestamp: Date.now()}],

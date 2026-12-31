@@ -3,14 +3,16 @@ const candidateLimit = 12;
 const resultLimit = 5;
 const inputBytes = 6144;
 const actions = {
-	onboard: ["offer_catalog_help", "check_setup_blocker"],
+	onboard: ["check_order_journey", "offer_catalog_help"],
+	first: ["check_order_journey", "offer_catalog_help"],
+	returned: ["verify_activity_channel", "check_order_journey"],
 	idle7: ["check_return_blocker", "verify_activity_channel"],
 	idle3: ["verify_activity_channel", "check_return_blocker"],
 };
 const suggestions = {
 	offer_catalog_help: "请运营确认商品目录是否需要上架协助。",
-	check_setup_blocker: "请运营核对短ID、目录和下单流程，确认遇到的入驻障碍。",
-	check_return_blocker: "请运营核对商家后台近期使用情况，再确认是否需要协助恢复。",
+	check_order_journey: "检查店铺公开入口和从浏览商品到下单的流程，确认是否需要协助。",
+	check_return_blocker: "核实近期商品维护是否有阻碍，再决定是否需要协助。",
 	verify_activity_channel: "请运营核实是否通过其他方式使用，补记已确认的情况。",
 };
 

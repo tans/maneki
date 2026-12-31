@@ -52,17 +52,6 @@ const clean = (value) => typeof value === "string"
 const zero = () => ({pv: 0, uv: 0, pv7: 0, uv7: 0, pv30: 0, uv30: 0});
 const noOrders = () => ({orders: 0, orders7: 0, orders30: 0, all: 0, last: null, excluded: 0});
 
-const activityLabels = {
-	first: "昨日首次观测到使用",
-	returned: "昨日重新活跃",
-	continued: "近7天持续使用",
-	recent: "近7天有一次观测日",
-	idle3: "3–6天无可观测使用 · 需跟进",
-	idle7: "≥7天无可观测使用 · 流失风险",
-	noEvidence: "未观测到使用 · 无法确认是否从未使用",
-	unknown: "资料缺失 · 无法判断",
-};
-
 function activityFor(days, catalog, reportDay) {
 	const ordered = [...new Set(days)].sort();
 	const first = ordered.at(0) ?? null;
@@ -152,18 +141,26 @@ async function readFacts(db, range, shopShort, ObjectId) {
 			...filter, _id: {$gte: objectIdBoundary(range.start), $lt: objectIdBoundary(range.end)},
 		}, {maxTimeMS: 15000}),
 	]);
-	return combineFacts({allShops, visits, orders, items, removed, qrcodes, range});
+	return combineFacts({allShops, visits, orders, items, removed, qrcodes, range, shopShort});
 }
 
-function combineFacts({allShops, visits, orders, items, removed, qrcodes, range}) {
+function combineFacts({allShops, visits, orders, items, removed, qrcodes, range, shopShort}) {
 	const shopRows = new Map();
+	const shortCounts = new Map();
+	for (const shop of allShops) {
+		for (const short of new Set([shop.short, shop.shortname])) {
+			shortCounts.set(short, (shortCounts.get(short) || 0) + 1);
+		}
+	}
 	let missingRegistration = 0;
 	for (const shop of allShops) {
 		const created = shop._id?.getTimestamp?.();
 		if (created >= range.end) continue;
 		if (!(created instanceof Date)) missingRegistration += 1;
+		const short = !shopShort && [shop.shortname, shop.short].find((value) => typeof value === "string" &&
+			value === value.trim() && /^(?:[a-z][a-z0-9-]{1,30}[a-z0-9]|[0-9]{1,6})$/i.test(value) && shortCounts.get(value) === 1);
 		shopRows.set(String(shop._id), {
-			id: String(shop._id), name: clean(shop.name) || "未命名店铺", short: clean(shop.short || shop.shortname),
+			id: String(shop._id), name: clean(shop.name), short,
 			registered: created instanceof Date ? localDay(created, range.timezone) : null,
 			catalog: 0, evidence: [], visits: zero(), orders: noOrders(),
 		});
@@ -208,4 +205,4 @@ function combineFacts({allShops, visits, orders, items, removed, qrcodes, range}
 	return {range, shops, totalVisits: visits.total[0] || zero(), unknownVisits, orders, unknownOrders, qrcodes, missingRegistration};
 }
 
-module.exports = {activityFor, activityLabels, combineFacts, dayGap, orderStats, readFacts, reportRange, shiftDay, visitStats};
+module.exports = {activityFor, combineFacts, dayGap, orderStats, readFacts, reportRange, shiftDay, visitStats};
