@@ -86,7 +86,8 @@ async function analyze(facts, {candidates, health, env, enabled, fetchWorker = f
 		const evidence = evidenceFor(input, result.advice);
 		return {
 			status: "Agent 全文生成 · 段落与事实引用已校验",
-			paragraphs: Object.entries(result.paragraphs).map(([section, text]) => text.replace(/\{(\w+)\}/g, (_, id) => evidence[section][id])),
+			paragraphs: Object.fromEntries(Object.entries(result.paragraphs).map(([section, text]) =>
+				[section, text.replace(/\{(\w+)\}/g, (_, id) => evidence[section][id])])),
 			narrative: {paragraphs: Object.keys(result.paragraphs).length,
 				factRefs: Object.values(evidence).reduce((n, section) => n + Object.keys(section).length, 0), candidates: rows.length},
 			shops: Object.fromEntries([["L", leader], ...rows.map(({shop}, i) => [`S${i + 1}`, shop])]),
@@ -98,76 +99,86 @@ async function analyze(facts, {candidates, health, env, enabled, fetchWorker = f
 	}
 }
 
-function render(facts, {health, candidates, analysis, anonymize}) {
+function present(facts, {health, candidates, analysis, anonymize}) {
 	const {range, shops, totalVisits, unknownVisits, orders, unknownOrders} = facts;
 	const labels = new Map(shops.map((shop, index) => {
 		if (anonymize) return [shop.id, `店铺${String(index + 1).padStart(3, "0")}`];
 		const name = shop.name.replace(/[^\s@]+@[^\s@]+\.[^\s@]+|\+?\d[\d(). -]{6,}\d/gu, "〈联系方式已隐藏〉").trim();
 		return [shop.id, name && name !== "〈联系方式已隐藏〉" ? name : "店铺名称未知"];
 	}));
+	const shopLabel = (shop) => ({name: labels.get(shop.id),
+		// Only a verified short ID on the public storefront host can become a link.
+		url: !anonymize && typeof shop.short === "string" && shop.short === shop.short.trim() && /^[a-z0-9-]+$/i.test(shop.short)
+			? `https://maneki.cc/${shop.short}` : null});
 	const {active, lifecycle: l} = reportSummary(facts);
-	const label = (shop, linked = false) => labels.get(shop.id) +
-		(linked && !anonymize && shop.short ? `（https://maneki.cc/${shop.short}）` : "");
-	const catalogDate = (shop) => `最近建档 ${shop.activity.last || unknown}`;
-	const orderDate = (shop) => `最近订单 ${shop.lastOrder || unknown}`;
-	const trading = (shop) => shop.orders.orders7 ? "近7日有交易记录"
-		: shop.orders.orders30 ? "近30日有交易记录" : "近30日无纳入订单";
-	const lines = [
-		"MANEKI 商家运营日报",
-		`统计日 ${range.day}（${range.timezone === "Asia/Shanghai" ? "北京时间" : range.timezone}）；近7日、近30日均含统计日。`,
-	];
-	if (analysis.paragraphs) {
-		lines.push(analysis.status);
-		for (const paragraph of analysis.paragraphs) {
-			lines.push("", paragraph.replace(/@(S[1-5]|L)@/g, (_, id) => `「${label(analysis.shops[id], id !== "L")}」`));
-		}
-	} else {
-		lines.push(
-			`当日新增店铺档案 ${l.newDay} 家；${totalVisits.pv} 次浏览、${totalVisits.uv} 位去重访客、${sum(orders, "orders")} 单。`,
-			"",
-			"优先跟进",
-			`按入驻、近期建档与访客/订单证据筛选：展示 ${analysis.choices.length}/${candidates.length} 家；${analysis.status}。`,
-		);
-		for (const {shop, reason, catalog, pv7, orders7, action} of analysis.choices) {
-			lines.push(
-				`• ${label(shop, true)}｜${reasonLabels[reason]}`,
-				`  档案 ${shop.registered || unknown}，当前 ${catalog} 件商品；${catalogDate(shop)}；近7日 ${pv7} 次浏览、${orders7} 单；${orderDate(shop)}${orders7 ? "（近7日有交易记录）" : ""}。`,
-				`  建议：${suggestions[action]}`,
-			);
-		}
-		if (!analysis.choices.length) lines.push("本期暂无优先跟进商家。");
-		lines.push(
-			"",
-			"商家侧：商品建档与入驻",
+	const windows = ["", "7", "30"];
+	const business = (traffic, orderRows, unassigned = false) => windows.map((suffix) => ({
+		pv: unassigned ? sum(traffic, `pv${suffix}`) : traffic[`pv${suffix}`],
+		uv: unassigned ? null : traffic[`uv${suffix}`], orders: sum(orderRows, `orders${suffix}`),
+	}));
+	const rows = active.map((shop) => ({...shopLabel(shop), stats: business(shop.visits, [shop.orders]),
+		evidence: `${shop.orders.orders7 ? "近7日有交易记录" : shop.orders.orders30 ? "近30日有交易记录" : "近30日无纳入订单"}；最近订单 ${shop.lastOrder || unknown}；最近建档 ${shop.activity.last || unknown}`}));
+	rows.push({name: "总计", stats: business(totalVisits, orders)});
+	if (unknownVisits.length || unknownOrders.length) {
+		rows.push({name: "归属未知（已计入总数）", stats: business(unknownVisits, unknownOrders, true)});
+	}
+	const recent = shops.filter((shop) => shop.new7).sort((a, b) => b.registered.localeCompare(a.registered));
+	return {
+		title: "MANEKI 商家运营日报",
+		date: `统计日 ${range.day}（${range.timezone === "Asia/Shanghai" ? "北京时间" : range.timezone}）；近7日、近30日均含统计日。`,
+		status: analysis.status,
+		paragraphs: analysis.paragraphs,
+		refs: analysis.shops && Object.fromEntries(Object.entries(analysis.shops).filter(([, shop]) => shop).map(([ref, shop]) => [ref, shopLabel(shop)])),
+		intro: `当日新增店铺档案 ${l.newDay} 家；${totalVisits.pv} 次浏览、${totalVisits.uv} 位去重访客、${sum(orders, "orders")} 单。`,
+		focusIntro: `按入驻、近期建档与访客/订单证据筛选：展示 ${analysis.choices?.length ?? 0}/${candidates.length} 家。`,
+		focus: analysis.choices?.map(({shop, reason, catalog, pv7, orders7, action}) => ({
+			...shopLabel(shop), reason: reasonLabels[reason],
+			facts: `档案 ${shop.registered || unknown}，当前 ${catalog} 件商品；最近建档 ${shop.activity.last || unknown}；近7日 ${pv7} 次浏览、${orders7} 单；最近订单 ${shop.lastOrder || unknown}${orders7 ? "（近7日有交易记录）" : ""}。`,
+			advice: `建议：${suggestions[action]}`,
+		})),
+		merchant: [
 			`近7日入驻 ${l.newWeek} 家、首次可见建档 ${l.firstWeek} 家；统计日恢复建档 ${l.returnedDay} 家。`,
 			`距最近可见建档 3–6天 ${l.gap3} 家、7–29天 ${l.gap7} 家、30天及以上 ${l.gap30} 家；无可核实建档 ${l.unobserved} 家。`,
-			"以上只反映可核实的商品建档，不代表后台登录、编辑或流失；登录、编辑与人工跟进历史未知。",
-		);
+			"商品建档不代表后台登录、编辑或流失；登录、编辑与人工跟进历史未知。",
+		],
+		// shortcut: list at most eight recent registrations; add a separate detail view if more are needed.
+		recent: recent.slice(0, 8).map((shop) => ({...shopLabel(shop), date: shop.registered, catalog: shop.catalog, lastCatalog: shop.activity.last || unknown})),
+		recentHidden: Math.max(0, recent.length - 8),
+		active: active.length,
+		rows,
+		health: `健康监控（${probeShop} 门面，${health.checks} 次探测）：` + (health.available
+			? `估算故障 ${health.incidents} 次、${(health.duration / 60000).toFixed(1)} 分钟，可用率 ${health.availability.toFixed(2)}%。`
+			: `全日故障次数、时长与可用率未知（${health.explanation}）。${health.checks ? `已观测 ${health.failed} 次探测失败。` : ""}`),
+		notes: "入驻取档案创建日，商品数取当前目录；恢复建档指间隔至少7个完整无记录日后再次建档。访客跨店去重，总数不等于各店之和。订单排除取消或删除，测试与真实交易无法区分。",
+	};
+}
+
+const refs = /@(S[1-5]|L)@/g;
+
+function render(view) {
+	const label = ({name, url}, linked) => name + (linked && url ? `（${url}）` : "");
+	const lines = [view.title, view.date, view.status];
+	if (view.paragraphs) {
+		for (const paragraph of Object.values(view.paragraphs)) {
+			lines.push("", paragraph.replace(refs, (_, id) => `「${label(view.refs[id], id !== "L")}」`));
+		}
+	} else {
+		lines.push(view.intro, "", "优先跟进", view.focusIntro);
+		for (const shop of view.focus) lines.push(`• ${label(shop, true)}｜${shop.reason}`, `  ${shop.facts}`, `  ${shop.advice}`);
+		if (!view.focus.length) lines.push("本期暂无优先跟进商家。");
+		lines.push("", "商家侧：商品建档与入驻", ...view.merchant, view.health);
 	}
-	lines.push(
-		"",
-		"附表：近30日有访客或订单的店铺",
-		"店铺｜浏览 / 去重访客（当日 · 近7日 · 近30日）｜订单（当日 · 近7日 · 近30日）｜最近证据",
-	);
-	const traffic = ({pv, uv, pv7, uv7, pv30, uv30}) => `${pv}/${uv} · ${pv7}/${uv7} · ${pv30}/${uv30}`;
-	const orderCounts = (rows) => ["orders", "orders7", "orders30"].map((field) => sum(rows, field)).join(" · ");
-	for (const shop of active) {
-		lines.push(`${label(shop)}｜${traffic(shop.visits)}｜${orderCounts([shop.orders])}｜${trading(shop)}；${orderDate(shop)}；${catalogDate(shop)}`);
+	lines.push("", "近7日新入驻");
+	for (const row of view.recent) lines.push(`${row.name}：档案 ${row.date}，当前 ${row.catalog} 件商品，最近建档 ${row.lastCatalog}。`);
+	if (!view.recent.length) lines.push("近7日无新增店铺档案。");
+	if (view.recentHidden) lines.push(`另有 ${view.recentHidden} 家近期入驻未逐一列出。`);
+	lines.push("", "附表：近30日有访客或订单的店铺", "店铺｜浏览 / 去重访客（当日 · 近7日 · 近30日）｜订单（当日 · 近7日 · 近30日）｜最近证据");
+	if (!view.active) lines.push("近30日无已归属店铺的访客或订单。");
+	for (const {name, stats, evidence} of view.rows) {
+		lines.push(`${name}｜${stats.map(({pv, uv}) => `${pv}/${uv ?? unknown}`).join(" · ")}｜${stats.map((row) => row.orders).join(" · ")}${evidence ? `｜${evidence}` : ""}`);
 	}
-	if (!active.length) lines.push("近30日无已归属店铺的访客或订单。");
-	lines.push(`总计｜${traffic(totalVisits)}｜${orderCounts(orders)}`);
-	if (unknownVisits.length || unknownOrders.length) {
-		const pv = ["pv", "pv7", "pv30"].map((field) => sum(unknownVisits, field)).join(" · ");
-		lines.push(`归属未知（已计入总数）｜浏览 ${pv}｜订单 ${orderCounts(unknownOrders)}`);
-	}
-	lines.push("", "口径：入驻取档案创建日，商品数取当前目录；恢复建档指间隔至少7个完整无记录日后再次建档。访客跨店去重，总数不等于各店之和。");
-	if (!analysis.paragraphs) {
-		lines.push("订单排除取消或删除，测试与真实交易无法区分。",
-			`健康监控（${probeShop} 门面，${health.checks} 次探测）：` + (health.available
-				? `估算故障 ${health.incidents} 次、${(health.duration / 60000).toFixed(1)} 分钟，可用率 ${health.availability.toFixed(2)}%。`
-				: `全日故障次数、时长与可用率未知（${health.explanation}）。${health.checks ? `已观测 ${health.failed} 次探测失败。` : ""}`));
-	}
+	lines.push("", `口径：${view.notes}`);
 	return lines.join("\n");
 }
 
-module.exports = {analyze, followUpCandidates, render};
+module.exports = {analyze, followUpCandidates, present, refs, render};

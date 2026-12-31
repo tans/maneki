@@ -5,7 +5,8 @@ const {parseArgs} = require("node:util");
 const {MongoClient, ObjectId} = require("mongodb");
 const {readFacts, reportRange} = require("./daily-ops-facts.cjs");
 const {healthFacts, logName} = require("./daily-ops-health.cjs");
-const {analyze, followUpCandidates, render} = require("./daily-ops-report.cjs");
+const {analyze, followUpCandidates, present, render} = require("./daily-ops-report.cjs");
+const {renderHtml} = require("./daily-ops-html.cjs");
 const {deliver, openOutbox} = require("./daily-ops-mail.cjs");
 
 require("dotenv").config({path: path.resolve(__dirname, "../../.env"), quiet: true});
@@ -17,6 +18,7 @@ function optionsFor(argv) {
 	return parseArgs({args: argv, options: {
 		help: {type: "boolean", short: "h"},
 		"dry-run": {type: "boolean"},
+		html: {type: "boolean"},
 		"with-agent": {type: "boolean"},
 		"with-shop-names": {type: "boolean"},
 		date: {type: "string"},
@@ -46,14 +48,14 @@ async function collect(range, options, tryAgent, anonymize) {
 	const health = healthFacts(options["health-log"] || logName, range);
 	const candidates = followUpCandidates(facts);
 	const analysis = await analyze(facts, {candidates, health, env: process.env, enabled: tryAgent()});
-	const text = render(facts, {health, candidates, analysis, anonymize});
-	return {text, diagnostics: {analysisStatus: analysis.status, usage: analysis.usage, narrative: analysis.narrative}};
+	const view = present(facts, {health, candidates, analysis, anonymize});
+	return {text: render(view), html: renderHtml(view), diagnostics: {analysisStatus: analysis.status, usage: analysis.usage, narrative: analysis.narrative}};
 }
 
 async function run() {
 	const options = optionsFor(process.argv.slice(2));
 	if (options.help) {
-		console.log("bun server/script/send_daily_ops_report.cjs [--dry-run [--date YYYY-MM-DD] [--shop-short SHORT] [--timezone ZONE] [--health-log FILE] [--with-agent] [--with-shop-names]]");
+		console.log("bun server/script/send_daily_ops_report.cjs [--dry-run [--date YYYY-MM-DD] [--shop-short SHORT] [--timezone ZONE] [--health-log FILE] [--with-agent] [--with-shop-names] [--html]]");
 		return;
 	}
 	const dry = options["dry-run"];
@@ -62,9 +64,15 @@ async function run() {
 	const range = reportRange(options.date, timezone);
 	if (dry) {
 		const named = options["with-shop-names"];
-		const {text, diagnostics} = await collect(range, options, () => options["with-agent"], !named);
-		console.log(text);
-		console.log(`dry-run · ${named ? "仅限内部、含店铺名称" : "店铺已脱敏"}、未发送邮件`, JSON.stringify(diagnostics));
+		const {text, html, diagnostics} = await collect(range, options, () => options["with-agent"], !named);
+		const status = `dry-run · ${named ? "仅限内部、含店铺名称" : "店铺已脱敏"}、未发送邮件`;
+		if (options.html) {
+			console.log(html);
+			console.error(status, JSON.stringify(diagnostics));
+		} else {
+			console.log(text);
+			console.log(status, JSON.stringify(diagnostics));
+		}
 		return;
 	}
 	const env = process.env;
@@ -90,7 +98,7 @@ async function run() {
 		}
 		console.log(`[${range.day}] 报告已生成`, JSON.stringify(report.diagnostics));
 		payload = outbox.savePayload({
-			from, to: recipients, subject: `【运行日报】${range.day.replaceAll("-", "/")}`, text: report.text,
+			from, to: recipients, subject: `【运行日报】${range.day.replaceAll("-", "/")}`, text: report.text, html: report.html,
 		});
 	}
 	if (payload.from !== from || JSON.stringify(payload.to) !== JSON.stringify(recipients)) {
